@@ -80,6 +80,14 @@ Default: `30`
 How often, in seconds, an open home page checks whether what `HOME` returns
 [has changed](../guides/home-page.md#figures-that-update-themselves). `None` turns it off.
 
+## `HISTORY_VALUES`
+
+Default: `True`
+
+Whether the history keeps [old and new values](../guides/forms.md#history). With `False`, it only
+says which fields changed, as Django's does, and values that were stored before aren't shown any more.
+To leave out single fields, see [](../guides/access.md#personal-data-in-the-history).
+
 ## `SEARCH`
 
 Default: `None`, for every model with `search_fields`, except those that turn out to be slow

@@ -36,6 +36,7 @@ def pages():
         "An order": f"/shop/order/{order}/change/",
         "A product": f"/shop/product/{product.pk}/change/",
         "Look-up": f"/autocomplete/?{lookup}&term={product.name.split()[0]}",
+        "Look-up, one match": f"/autocomplete/?{lookup}&term={product.name}",
         "Look-up, before typing": f"/autocomplete/?{lookup}&term=",
         "Search box": f"/search/?term={product.name.split()[0]}",
         "Search box, common word": "/search/?term=olives",

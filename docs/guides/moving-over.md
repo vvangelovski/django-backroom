@@ -24,7 +24,8 @@ as far as we can: [what that means, and what's missing there](#older-versions-of
 5. See what your history may repeat. From now on, Django's log also gets
    [old and new values](forms.md#history). Fields with a telling name, such as `api_token`, are
    left out. List others in [`secret_fields`](access.md#secrets), and names and texts that you
-   delete or redact later in [`unrecorded_fields`](access.md#personal-data-in-the-history).
+   delete or redact later in [`unrecorded_fields`](access.md#personal-data-in-the-history). Or keep
+   no values at all, with [`HISTORY_VALUES`](../reference/settings.md#history-values).
 6. When you deploy, run `python manage.py collectstatic` as usual. Without it,
    projects with hashed static files get a server error on every page. You won't see
    that while `DEBUG` is on.
@@ -206,8 +207,9 @@ package's, a link to its page.
 - **Your own admin pages.** Don't put `{{ media }}` of a `ModelAdmin` on one. It loads Django's
   scripts, which get in the way of ours. Use `{% form form %}`, which
   [brings what it needs](templates-and-scripts.md).
-- **A subclass of `ForeignKeyRawIdWidget`** is kept as it is, and its look-up button needs
-  Django's scripts. Use the plain widget, or `raw_id_fields`.
+- **A subclass of `ForeignKeyRawIdWidget`** gets our look-up button, and keeps its own
+  `url_parameters()` and `format_value()`. If it has a template, `Media` or `get_context()` of its own,
+  it stays as it is, and its button needs Django's scripts.
 
 ## What people will notice
 

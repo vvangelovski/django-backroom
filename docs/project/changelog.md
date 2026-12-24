@@ -39,6 +39,10 @@ Long inlines with `per_page` now have the numbers of their pages, and not only *
 **Next**. A filter with a template of its own is drawn with it, unless its choices are ordinary links.
 [Check I001](../reference/checks.md#notes) names such filters.
 
+The history can do without old and new values: [`HISTORY_VALUES`](../reference/settings.md#history-values).
+Eight more packages are [in the guide](../guides/packages.md#also-tried), with the lines for the button of
+django-loginas and the languages of django-parler.
+
 Fixed:
 
 - **Saving a form unchanged could store something.** If an inline had a PostgreSQL `ArrayField` with
@@ -48,6 +52,12 @@ Fixed:
   `dataset`, `target` or `elements`, some of the protection against losing your work was off.
 - If the search failed for one model, for example because its database was down, the search box
   found nothing at all.
+- The history kept passwords inside addresses, such as `imap://anna:password@example.com`. They're left
+  out now. Those stored before are still in Django's log.
+- A project's own subclass of `ForeignKeyRawIdWidget` had no button to look something up.
+- Look-ups with few matches in a big table could be slow if the column they're sorted by has an index.
+- A long help text made the head of a table in a form very tall. It opens with a click now. Tables and
+  buttons that a project's own columns return have a style.
 - With middleware that uses `request.session` after the view, live updates were a server error.
 - A slug lost Greek letters with an accent.
 - A field that depends on a group of choices stayed hidden if the group had only one.

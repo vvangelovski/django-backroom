@@ -451,6 +451,19 @@
     /* Room for ordinary words, but not for a hundred letters without a space. */
     @apply max-w-md border-t border-line break-words tabular-nums;
   }
+  /* What a column or read-only field of the project's own often returns. */
+  :is(.br-value, .br-table td) table {
+    @apply w-auto;
+  }
+  :is(.br-value, .br-table td) table :is(th, td) {
+    @apply border-t border-line px-2 py-1 text-start align-top first:ps-0 last:pe-0;
+  }
+  :is(.br-value, .br-table td) table tr:first-child > * {
+    @apply border-t-0;
+  }
+  :is(.br-value, .br-table td) a.button {
+    @apply inline-block rounded-md border border-control px-2.5 py-0.5 no-underline hover:bg-hover;
+  }
   .br-short {
     @apply whitespace-nowrap;
   }

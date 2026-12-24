@@ -38,7 +38,7 @@ Find the symptom, check the cause, then fix it. All of these came up in trials w
 | A script works after a reload, and not after a click | `DOMContentLoaded` runs once | A Stimulus controller. On a page of your own, also `<meta name="turbo-visit-control" content="reload">` in `head` |
 | A script doesn't see new inline rows | The blank row is in a `<template>`, not in the page | Listen for `formset:added` |
 | A script finds nothing | It looks for Django's HTML | `field-<name>` and `column-<name>` are the same. `.readonly` is `.br-value`. For others see `docs/guides/styling.md` |
-| A look-up button is missing, only the box for a number is there | A subclass of `ForeignKeyRawIdWidget`, which needs Django's script | The plain widget or `raw_id_fields` |
+| A look-up button is missing, only the box for a number is there | A subclass of `ForeignKeyRawIdWidget` with a template, `Media` or `get_context()` of its own, which needs Django's script | The plain widget or `raw_id_fields` |
 | Look-ups on a page of your own don't work | `{{ media }}` of a `ModelAdmin` loads Django's scripts | `{% load backroom %}` and `{% form form %}` |
 | `Stimulus is not defined` | The script runs before ours | `defer` |
 | A colour is unreadable in the dark theme | It's named once | `light-dark(a, b)` |

@@ -61,7 +61,7 @@ its own. This is one `OrderAdmin`, in both:
 - **No jQuery, no Node.** The styles and scripts come ready to use in the package.
 - **A modern look from one brand colour,** in light and dark, on a desk and on a phone.
 - **As fast as Django's admin, with quicker look-ups on big tables.** Among a million
-  products, finding one by typing took 147 ms instead of 276. Small tables won't notice.
+  products, finding one by typing took 131 ms instead of 258. Small tables won't notice.
   [All the measurements](docs/project/speed.md)
 
 ## Ships with skills for your coding agent

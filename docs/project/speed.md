@@ -17,14 +17,14 @@ lines, next to Django's admin on the same database:
 | Customers (200,000), first page | 77 ms | 5 | 74 ms | 5 |
 | An order | 36 ms | 12 | 29 ms | 14 |
 | A product | 21 ms | 7 | 22 ms | 10 |
-| Look-up | 276 ms | 4 | 147 ms | 3 |
-| Look-up, before typing | 177 ms | 4 | 120 ms | 3 |
+| Look-up | 258 ms | 4 | 131 ms | 4 |
+| Look-up, one match | 246 ms | 4 | 126 ms | 4 |
+| Look-up, before typing | 154 ms | 4 | 135 ms | 4 |
 | Search box | | | 628 ms | 8 |
 
 Lists take about as long as in Django's admin, because both run the same queries, and the
-database does nearly all of the work. Differences of a tenth are chance. Look-ups with
-many matches are faster, because they don't count them. With few, they can be slower: with 200,000
-users and an e-mail address typed in full, 175 ms instead of 85. The search box looks through four tables
+database does nearly all of the work. Differences of a tenth are chance. Look-ups are
+faster because they don't count all the matches. The search box looks through four tables
 one after the other. Django's admin has none.
 
 The shop has no indexes for any of this, on purpose. With one on the name, the first page

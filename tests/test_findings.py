@@ -15,9 +15,10 @@ from django.contrib.auth.models import Permission, User
 from django.contrib.contenttypes.models import ContentType
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.paginator import Page
-from django.db import models
+from django.db import connection, models
 from django.http import QueryDict
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 from shop.admin import (
     OrderAdmin,
@@ -199,6 +200,36 @@ class LookupTests(AdminTestCase):
         self.assertEqual(answer["results"][0]["text"], "Olives")
         self.assertEqual(answer["results"][1]["text"], "A00 olives")
         self.assertTrue(answer["pagination"]["more"])
+
+    def test_few_matches_are_found_before_sorting(self):
+        # In order, a database may read all of a big table to fill a page of them.
+        for name in ["Rye rolls", "Rye loaf"]:
+            Product.objects.create(name=name, category=self.category, unit_price=1)
+        query = {
+            "app_label": "shop",
+            "model_name": "orderline",
+            "field_name": "product",
+        }
+        for term, names in [("rye", ["Rye loaf", "Rye rolls"]), ("nothing", [])]:
+            with CaptureQueriesContext(connection) as asked:
+                answer = self.client.get(
+                    "/admin/autocomplete/", {**query, "term": term}
+                ).json()
+            self.assertEqual([one["text"] for one in answer["results"]], names)
+            self.assertFalse(answer["pagination"]["more"])
+            products = [q["sql"] for q in asked if 'FROM "shop_product"' in q["sql"]]
+            self.assertNotIn("ORDER BY", products[0])
+            self.assertEqual(len(products), 1 + bool(names))
+
+    def test_exactly_a_page_of_matches(self):
+        for number in range(20):
+            Supplier.objects.create(name=f"Rye {number:02}")
+        url = "/admin/autocomplete/?app_label=shop&model_name=product&field_name=supplier&term=rye"
+        for more in [False, True]:
+            answer = self.client.get(url).json()
+            self.assertEqual(len(answer["results"]), 20)
+            self.assertEqual(answer["pagination"]["more"], more)
+            Supplier.objects.create(name="Rye 20")
 
 
 class ChartTests(SimpleTestCase):
@@ -417,6 +448,38 @@ class MapProjectTests(AdminTestCase):
             self.assertEqual("Italy" in message, not names)
         # Not even what was stored before.
         self.assertNotContains(self.client.get(url + "history/"), "Italy")
+
+    def test_no_values_in_the_history_at_all(self):
+        supplier = Supplier.objects.create(name="Acme", country="Spain")
+        url = f"/admin/shop/supplier/{supplier.pk}/"
+        self.client.post(url + "change/", {"name": "Acme", "country": "Italy"})
+        self.assertContains(self.client.get(url + "history/"), "Italy")
+        with override_settings(BACKROOM={"HISTORY_VALUES": False}):
+            page = self.client.get(url + "history/")
+            self.assertContains(page, "ountry.")
+            self.assertNotContains(page, "Italy")
+            self.client.post(url + "change/", {"name": "Acme", "country": "France"})
+        message = LogEntry.objects.latest("pk").change_message
+        self.assertIn("ountry", message)
+        self.assertNotIn("France", message)
+
+    def test_a_long_help_text_over_a_column(self):
+        order = Order.objects.create(customer=Customer.objects.create(company="Ada"))
+        field = OrderLineInline.model._meta.get_field("quantity")
+        for text, folded in [("In boxes. " * 5, False), ("In boxes. " * 20, True)]:
+            with mock.patch.object(field, "help_text", text):
+                page = self.client.get(f"/admin/shop/order/{order.pk}/change/")
+            self.assertContains(page, text.strip())
+            self.assertEqual("<summary>Help</summary>" in page.content.decode(), folded)
+
+    def test_passwords_in_addresses(self):
+        for text, shown in [
+            ("imap://anna:pw/1@x.org", "imap://anna:pw/1@x.org"),
+            ("imap://anna:p%2Fw@x.org/in", "imap://anna:…@x.org/in"),
+            ("redis://:pw@x.org", "redis://:…@x.org"),
+            ("https://x.org:80/a@b", "https://x.org:80/a@b"),
+        ]:
+            self.assertEqual(changes.full_text(forms.CharField(), text), shown)
 
     def test_a_change_at_the_end_of_a_long_text(self):
         text = "word " * 60

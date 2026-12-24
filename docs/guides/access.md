@@ -136,7 +136,10 @@ secret turns up there, it leaves out fields
   `private_key` or `access_key`,
 - with `pass`, `pwd`, `pin`, `otp`, `cvv` or `cvc` as a word of its own, such as `mail_pass` but
   not `passenger`,
-- that you list in `secret_fields`:
+- that you list in `secret_fields`.
+
+A password inside an address, as in `imap://anna:password@example.com`, is left out too, whatever the field
+is called. This is how you name a field:
 
 ```python
 class WebhookAdmin(admin.ModelAdmin):
@@ -165,6 +168,12 @@ The history then says that the field changed, without the values. Unlike with
 `secret_fields`, people still find the record with Ctrl K, and are warned about each other's
 changes. Values that were stored before you listed a field aren't shown any more, but they're
 still in the log.
+
+To keep no old and new values at all, for any model:
+
+```python
+BACKROOM = {"HISTORY_VALUES": False}
+```
 
 Django's own part of the log has the name of each object, so think of that if your
 `__str__()` has personal data in it.

@@ -17,10 +17,11 @@ from django.utils.html import strip_tags
 from django.utils.text import Truncator
 from django.utils.translation import gettext as _
 
-from . import compat
+from . import compat, conf
 from .maps import MapInput
 
 KEY = "values"
+LOGIN = re.compile(r"(\w://[^/\s:@]*:)[^/\s@]+@")
 LONGEST = 100
 
 
@@ -55,7 +56,8 @@ def full_text(form_field, value):
         value = timezone.localtime(value)
     if isinstance(form_field.widget, forms.Textarea):
         value = strip_tags(str(value))
-    return str(localize(value))
+    # The password in an address such as imap://user:password@example.com.
+    return LOGIN.sub(r"\1…@", str(localize(value)))
 
 
 def around_change(old, new):
@@ -170,6 +172,8 @@ def add_values(message, form, formsets, admin):
     """
     if not isinstance(message, list):
         return message
+    if not conf.get("HISTORY_VALUES"):
+        return message
     changed = [entry["changed"] for entry in message if "changed" in entry]
     mine = [entry for entry in changed if "name" not in entry]
     theirs = [entry for entry in changed if "name" in entry]
@@ -238,6 +242,8 @@ def flat(fieldsets):
 def values(entry, visible):
     """``(label, old, new)`` to show with a log entry."""
     found = []
+    if not conf.get("HISTORY_VALUES"):
+        return found  # Nor those that were kept before.
     for part in compat.log_message(entry):
         changed = part.get("changed") if isinstance(part, dict) else None
         if not isinstance(changed, dict):

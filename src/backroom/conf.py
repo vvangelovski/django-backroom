@@ -59,6 +59,9 @@ DEFAULTS = {
     # "attribution" its credit, as HTML. "center" is [latitude, longitude] and
     # "zoom" where an empty map starts, and "max_zoom" the closest there is.
     "MAP": {},
+    # Whether the history keeps the old and new values of what changed, and not only the
+    # names of the fields, as Django's does.
+    "HISTORY_VALUES": True,
     # Seconds between looks at whether what HOME returns has changed. None turns it off.
     "HOME_REFRESH": 30,
     # Who else has an object open, and what changed in a list. "poll" asks the

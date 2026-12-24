@@ -10,7 +10,8 @@ Search the project for:
 - [ ] `templates/admin/`, and `*_template =` on admin classes. **Read the ones directly in
       `templates/admin/`:** they're dropped without a fallback, with any warning or button in them
 - [ ] secrets, such as API tokens: models named by one, and fields without a telling name.
-      Also personal data that the project deletes or anonymizes later
+      Also personal data that the project deletes or anonymizes later.
+      If there's much of it, `HISTORY_VALUES`: `docs/reference/settings.md`
 - [ ] what adds a second step to logging in
 - [ ] `get_urls`, `changelist_view`, `change_view` and `each_context` overrides
 - [ ] `django.jQuery`, `class Media`, and CSS that names Django admin's HTML. **See whether each

@@ -445,6 +445,8 @@ class RawIdInput(forms.TextInput):
     links_names = False
     # The objects that can be named, if not all. See check_names().
     nameable = None
+    # The project's own widget, if this stands in for one.
+    source = None
 
     def __init__(self, rel, admin_site, attrs=None, using=None):
         super().__init__(attrs)
@@ -465,6 +467,22 @@ class RawIdInput(forms.TextInput):
         context["names"] = self.names(value)
         return context
 
+    @classmethod
+    def from_subclass(cls, old):
+        """
+        For a widget of the project's own that builds on Django's. Its button needs Django's
+        scripts, so it gets ours, but keeps what it says about the address and the value.
+        """
+        new = cls(old.rel, old.admin_site, attrs=keep_attrs(old), using=old.db)
+        new.source = old
+        return new
+
+    def format_value(self, value):
+        return (self.source or super()).format_value(value)
+
+    def value_from_datadict(self, data, files, name):
+        return (self.source or super()).value_from_datadict(data, files, name)
+
     def lookup_url(self):
         opts = self.rel.model._meta
         try:
@@ -474,16 +492,21 @@ class RawIdInput(forms.TextInput):
             )
         except NoReverseMatch:
             return None
-        limits = self.rel.limit_choices_to
-        params = compat.limits_as_params(limits() if callable(limits) else limits)
-        params[compat.POPUP_VAR] = 1
-        params[compat.TO_FIELD_VAR] = self.key
+        if self.source:
+            params = {**self.source.url_parameters(), compat.POPUP_VAR: 1}
+        else:
+            limits = self.rel.limit_choices_to
+            params = compat.limits_as_params(limits() if callable(limits) else limits)
+            params[compat.POPUP_VAR] = 1
+            params[compat.TO_FIELD_VAR] = self.key
         return f"{url}?{urlencode(params)}"
 
     @property
     def key(self):
         if self.is_list:
             return self.rel.model._meta.pk.name
+        if not hasattr(self.rel, "get_related_field"):
+            return "pk"  # A project's stand-in for a relation.
         return self.rel.get_related_field().name
 
     def names(self, value):
@@ -520,11 +543,15 @@ class RawIdListInput(RawIdInput):
     shows_names = False
 
     def format_value(self, value):
+        if self.source:
+            return self.source.format_value(value)
         if isinstance(value, str):
             return value
         return ",".join(str(item) for item in value or [])
 
     def value_from_datadict(self, data, files, name):
+        if self.source:
+            return self.source.value_from_datadict(data, files, name)
         value = data.get(name)
         if value is None:
             return None
@@ -741,12 +768,30 @@ def check_names(form, request):
                     widget.nameable = related.get_queryset(request)
 
 
+def is_own_raw_id(widget):
+    """
+    A project's subclass of Django's box for an ID that can be drawn like ours: it doesn't
+    choose a template or fill it in another way.
+    """
+    base = admin_widgets.ForeignKeyRawIdWidget
+    kept = ("template_name", "get_context", "render")
+    return type(widget) is not base and any(
+        isinstance(widget, cls)
+        and all(getattr(type(widget), n, None) is getattr(cls, n, None) for n in kept)
+        and "Media" not in vars(type(widget))
+        for cls in (admin_widgets.ManyToManyRawIdWidget, base)
+    )
+
+
 def replacement_for(widget, subclasses=False):
     """
     What makes our version of a widget. A class of the project's own is kept, unless
     `subclasses` is on and it's still drawn with Django's template.
     """
     if not subclasses:
+        if type(widget) not in REPLACEMENTS and is_own_raw_id(widget):
+            is_list = isinstance(widget, admin_widgets.ManyToManyRawIdWidget)
+            return (RawIdListInput if is_list else RawIdInput).from_subclass
         return REPLACEMENTS.get(type(widget))
     for cls in type(widget).__mro__:
         if cls in REPLACEMENTS:

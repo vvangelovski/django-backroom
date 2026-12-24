@@ -81,6 +81,20 @@ class AutocompleteView(View):
         # Nobody scrolls that far, and databases refuse numbers with 20 digits.
         number = int(number) if number.isdecimal() and len(number) < 10 else 1
         start = (max(number, 1) - 1) * self.page_size
+        query = queryset.query
+        if (
+            not start
+            and query.can_filter()
+            and not (query.combinator or query.distinct_fields)
+        ):
+            # With few matches in a big table, a database may read all of it in order until
+            # it has a whole page. So look for them in any order first, and if they fit on
+            # one page, only those need sorting.
+            keys = list(
+                queryset.order_by().values_list("pk", flat=True)[: self.page_size + 1]
+            )
+            if len(keys) <= self.page_size:
+                return list(queryset.filter(pk__in=keys)) if keys else [], False
         found = list(queryset[start : start + self.page_size + 1])
         return found[: self.page_size], len(found) > self.page_size
 

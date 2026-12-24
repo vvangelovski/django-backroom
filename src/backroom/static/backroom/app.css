@@ -1576,6 +1576,43 @@
     --tw-numeric-spacing: tabular-nums;
     font-variant-numeric: var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, );
   }
+  :is(.br-value, .br-table td) table {
+    width: auto;
+  }
+  :is(.br-value, .br-table td) table :is(th, td) {
+    border-top-style: var(--tw-border-style);
+    border-top-width: 1px;
+    border-color: var(--br-line);
+    padding-inline: calc(var(--br-space) * 2);
+    padding-block: var(--br-space);
+    text-align: start;
+    vertical-align: top;
+    &:first-child {
+      padding-inline-start: 0px;
+    }
+    &:last-child {
+      padding-inline-end: 0px;
+    }
+  }
+  :is(.br-value, .br-table td) table tr:first-child > * {
+    border-top-style: var(--tw-border-style);
+    border-top-width: 0px;
+  }
+  :is(.br-value, .br-table td) a.button {
+    display: inline-block;
+    border-radius: var(--br-radius);
+    border-style: var(--tw-border-style);
+    border-width: 1px;
+    border-color: var(--br-control);
+    padding-inline: calc(var(--br-space) * 2.5);
+    padding-block: calc(var(--br-space) * 0.5);
+    text-decoration-line: none;
+    &:hover {
+      @media (hover: hover) {
+        background-color: var(--br-hover);
+      }
+    }
+  }
   .br-short {
     white-space: nowrap;
   }

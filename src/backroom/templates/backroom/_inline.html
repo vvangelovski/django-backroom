@@ -6,7 +6,7 @@
     <table class="br-table">
       <thead><tr>
         {% if inline.ordering_name %}<th class="br-check"><span class="sr-only">{% translate "Order" %}</span></th>{% endif %}
-        {% for row in inline.headers %}<th scope="col"><span{% if row.bound.field.required %} class="br-required"{% endif %}>{{ row.label|capfirst }}</span>{% if row.help_text %}<div class="br-help max-w-60 font-normal whitespace-normal">{{ row.help_text|safe }}</div>{% endif %}</th>{% endfor %}
+        {% for row in inline.headers %}<th scope="col"><span{% if row.bound.field.required %} class="br-required"{% endif %}>{{ row.label|capfirst }}</span>{% if row.help_text %}{% if row.help_text|length > 160 %}<details class="br-help max-w-60 font-normal whitespace-normal"><summary>{% translate "Help" context "backroom" %}</summary>{{ row.help_text|safe }}</details>{% else %}<div class="br-help max-w-60 font-normal whitespace-normal">{{ row.help_text|safe }}</div>{% endif %}{% endif %}</th>{% endfor %}
         <th><span class="sr-only">{% translate "Actions" context "backroom" %}</span></th>
       </tr></thead>
       {% for item in inline.items %}{% include "backroom/_inline_row.html" %}{% endfor %}

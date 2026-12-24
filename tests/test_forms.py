@@ -13,6 +13,7 @@ from unittest import mock
 from django import forms
 from django.contrib import admin
 from django.contrib.admin.models import DELETION, LogEntry
+from django.contrib.admin.widgets import ForeignKeyRawIdWidget, ManyToManyRawIdWidget
 from django.contrib.auth.models import Group, Permission, User
 from django.core.files.base import ContentFile
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -34,7 +35,12 @@ from shop.models import Category, Customer, Order, OrderLine, Product, Shipper
 
 from backroom import changes, compat, copies, site_urls
 from backroom.conf import check_model_admins
-from backroom.widgets import NumberInput, RawIdListInput
+from backroom.widgets import (
+    NumberInput,
+    RawIdInput,
+    RawIdListInput,
+    replace_widgets,
+)
 
 from . import logged, since
 from .test_views import AdminTestCase
@@ -372,6 +378,50 @@ class FormFeatureTests(AdminTestCase):
         self.assertEqual(self.product.tags.count(), 2)
         response = self.client.post(self.url, self.product_data(tags="1,x"))
         self.assertOwnPage(response, status=422)
+
+    def test_raw_id_boxes_of_the_projects_own(self):
+        class Drafts(ForeignKeyRawIdWidget):
+            def url_parameters(self):
+                return {**super().url_parameters(), "status": "draft"}
+
+            def value_from_datadict(self, data, files, name):
+                return (data.get(name) or "").replace("#", "")
+
+        class Drawn(ForeignKeyRawIdWidget):
+            template_name = "mine.html"
+
+        class Several(ManyToManyRawIdWidget):
+            pass
+
+        class StandIn:  # For a box that isn't for a relation at all.
+            model, limit_choices_to = Product, {}
+
+        class NoRelation(ForeignKeyRawIdWidget):
+            def url_parameters(self):
+                return self.base_url_parameters()
+
+        supplier = Product._meta.get_field("supplier").remote_field
+        tags = Product._meta.get_field("tags").remote_field
+
+        class Form(forms.Form):
+            one = forms.CharField(widget=Drafts(supplier, admin.site))
+            many = forms.CharField(widget=Several(tags, admin.site))
+            other = forms.CharField(widget=NoRelation(StandIn, admin.site))
+            drawn = forms.CharField(widget=Drawn(supplier, admin.site))
+
+        form = Form({"one": "#5", "many": "1,2", "other": str(self.product.pk)})
+        replace_widgets(form)
+        fields = form.fields
+        self.assertIsInstance(fields["one"].widget, RawIdInput)
+        self.assertIsInstance(fields["many"].widget, RawIdListInput)
+        self.assertIsInstance(fields["drawn"].widget, Drawn)
+        page = str(form["one"])
+        self.assertIn('value="5"', page)
+        self.assertRegex(page, r'href="[^"]*/shop/supplier/\?[^"]*status=draft')
+        self.assertRegex(page, r'href="[^"]*/shop/supplier/\?[^"]*_popup=1')
+        self.assertEqual(form["many"].value(), ["1", "2"])
+        self.assertIn('value="1,2"', str(form["many"]))
+        self.assertIn(str(self.product), str(form["other"]))
 
     def test_raw_id_list_reads_nothing_as_empty(self):
         widget = RawIdListInput(Product._meta.get_field("tags").remote_field, None)

@@ -4,19 +4,44 @@ msgid ""
 msgstr ""
 "Project-Id-Version: django-backroom 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 16:52+0000\n"
+"POT-Creation-Date: 2026-12-24 16:49+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: django-backroom\n"
 "Language-Team: fr\n"
-"Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
+"Language: \n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=utf-8\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
 "Generated-By: Babel 2.19.0\n"
+
+#: changes.py filters.py templates/backroom/_value.html
+msgid "Yes"
+msgstr ""
+
+#: changes.py filters.py templates/backroom/_value.html
+#, fuzzy
+#| msgctxt "backroom"
+#| msgid "Now"
+msgid "No"
+msgstr "Maintenant"
 
 #: compat.py
 msgid "After you’ve created a user, you’ll be able to edit more user options."
 msgstr "Une fois l’utilisateur créé, vous pourrez modifier d’autres options."
+
+#: details.py views.py
+#, python-format
+msgid "and %s more"
+msgstr "et %s de plus"
+
+#: drilldown.py
+msgid "All dates"
+msgstr ""
+
+#: filters.py templates/backroom/packages/export.html
+msgid "All"
+msgstr ""
 
 #: filters.py
 msgctxt "backroom"
@@ -48,13 +73,56 @@ msgid "To"
 msgstr "À"
 
 #: formview.py
+msgid "Someone else changed this while you had it open. Stored now:"
+msgstr "Quelqu’un d’autre a modifié ceci pendant que vous l’aviez ouvert. Enregistré maintenant :"
+
+#: formview.py
+msgid "in another order"
+msgstr "dans un autre ordre"
+
+#: formview.py views.py
+msgid "deleted, so what you typed there is left out"
+msgstr "supprimé, ce que vous y avez saisi est donc laissé de côté"
+
+#: formview.py
 msgid "Nothing has changed yet. Save to bring this version back."
 msgstr "Rien n’a encore changé. Enregistrez pour rétablir cette version."
+
+#: formview.py templates/backroom/form.html
+#: templates/backroom/packages/constance.html
+#: templates/backroom/packages/permissions_edit.html
+#, fuzzy
+#| msgctxt "backroom"
+#| msgid "Saved"
+msgid "Save"
+msgstr "Enregistré"
+
+#: formview.py
+#, python-format
+msgid "Add %s"
+msgstr ""
+
+#: formview.py
+#, fuzzy, python-format
+#| msgid "Change history"
+msgid "Change %s"
+msgstr "Historique des modifications"
+
+#: formview.py
+#, python-format
+msgid "View %s"
+msgstr ""
 
 #: formview.py
 #, python-format
 msgid "%s (choose the file again)"
 msgstr "%s (choisissez à nouveau le fichier)"
+
+#: listing.py
+#, fuzzy
+#| msgid "None yet."
+msgid "None"
+msgstr "Aucun pour l’instant."
 
 #: packages.py
 msgctxt "backroom"
@@ -84,6 +152,11 @@ msgstr "Rétablir"
 msgid "Change history"
 msgstr "Historique des modifications"
 
+#: packages.py templates/backroom/form.html
+#: templates/backroom/packages/constance.html
+msgid "History"
+msgstr ""
+
 #: packages.py
 msgid "Recover deleted"
 msgstr "Récupérer les éléments supprimés"
@@ -96,6 +169,12 @@ msgstr "Autorisations sur l’objet"
 #, python-format
 msgid "All %(name)s that match"
 msgstr "Tous les %(name)s correspondants"
+
+#: site.py
+#, fuzzy
+#| msgid "This was changed"
+msgid "Your password was changed."
+msgstr "Ceci a été modifié"
 
 #: site.py
 msgid "You don’t have permission for this"
@@ -129,6 +208,24 @@ msgstr "Vous êtes connecté"
 msgid "Close this tab and carry on where you were."
 msgstr "Fermez cet onglet et reprenez là où vous en étiez."
 
+#: site.py templates/backroom/login.html
+#: templates/backroom/packages/otp_login.html
+#, fuzzy
+#| msgctxt "backroom"
+#| msgid "Logging in as"
+msgid "Log in"
+msgstr "Connexion en tant que"
+
+#: site.py templates/backroom/base.html
+#, fuzzy
+#| msgid "Save password"
+msgid "Change password"
+msgstr "Enregistrer le mot de passe"
+
+#: site.py
+msgid "Password change successful"
+msgstr ""
+
 #: templates/backroom/_accounts.html
 msgid "This is the account you’re using. Deleting it logs you out for good."
 msgstr "C’est le compte que vous utilisez. Le supprimer vous déconnectera définitivement."
@@ -144,6 +241,10 @@ msgstr[2] "Cela efface aussi %(total)s entrées de l’historique de ses modific
 #: templates/backroom/_accounts.html
 msgid "To keep it, don’t delete the account but untick “Active” on it. They can’t log in then."
 msgstr "Pour les conserver, ne supprimez pas le compte mais décochez « Actif ». La connexion ne sera alors plus possible."
+
+#: templates/backroom/_details.html templates/backroom/dashboard/table.html
+msgid "Nothing to show."
+msgstr "Rien à afficher."
 
 #: templates/backroom/_emptied.html
 msgid "These are kept, but will no longer be linked to it:"
@@ -187,6 +288,12 @@ msgstr "La recherche a échoué. Réessayez."
 msgid "Your account can’t look these up."
 msgstr "Votre compte ne permet pas de chercher ici."
 
+#: templates/backroom/_filter.html templates/backroom/base.html
+#: templates/backroom/list.html templates/backroom/widgets/autocomplete.html
+#: templates/backroom/widgets/picker.html
+msgid "Search"
+msgstr ""
+
 #: templates/backroom/_filter.html
 msgid "Remove filter"
 msgstr "Retirer le filtre"
@@ -198,6 +305,15 @@ msgstr "Faire glisser pour réordonner"
 #: templates/backroom/_handle.html
 msgid "Move. Use the up and down arrow keys."
 msgstr "Déplacer. Utilisez les flèches haut et bas."
+
+#: templates/backroom/_inline.html
+msgid "Order"
+msgstr ""
+
+#: templates/backroom/_inline.html
+msgctxt "backroom"
+msgid "Help"
+msgstr "Aide"
 
 #: templates/backroom/_inline.html templates/backroom/list.html
 msgctxt "backroom"
@@ -213,6 +329,12 @@ msgstr "Aucun pour l’instant."
 #, python-format
 msgid "Your account can’t remove %(name)s."
 msgstr "Votre compte ne permet pas de retirer %(name)s."
+
+#: templates/backroom/_inline.html templates/backroom/list.html
+#, fuzzy, python-format
+#| msgid "New %(name)s"
+msgid "Add %(name)s"
+msgstr "Nouveau : %(name)s"
 
 #: templates/backroom/_inline.html
 #, python-format
@@ -244,11 +366,89 @@ msgstr "%%s retiré"
 msgid "New %(name)s"
 msgstr "Nouveau : %(name)s"
 
+#: templates/backroom/_inline_later.html
+msgid "Loading…"
+msgstr "Chargement…"
+
+#: templates/backroom/_inline_later.html
+#, python-format
+msgid "Show %(name)s"
+msgstr "Afficher %(name)s"
+
 #: templates/backroom/_item_actions.html
 #: templates/backroom/widgets/related.html
 msgctxt "backroom"
 msgid "Edit"
 msgstr "Modifier"
+
+#: templates/backroom/_item_actions.html
+#: templates/backroom/widgets/related.html
+msgid "View"
+msgstr ""
+
+#: templates/backroom/_item_actions.html templates/backroom/form.html
+msgid "View on site"
+msgstr ""
+
+#: templates/backroom/_item_actions.html templates/backroom/form.html
+#: templates/backroom/packages/import.html
+msgid "Delete"
+msgstr ""
+
+#: templates/backroom/_item_actions.html templates/backroom/widgets/array.html
+#: templates/backroom/widgets/autocomplete.html
+#: templates/backroom/widgets/file.html templates/backroom/widgets/map.html
+#, fuzzy
+#| msgid "Remove all"
+msgid "Remove"
+msgstr "Tout retirer"
+
+#: templates/backroom/_progress.html
+#, python-format
+msgid "%(done)s of %(total)s"
+msgstr "%(done)s sur %(total)s"
+
+#: templates/backroom/_progress.html
+#, python-format
+msgid "No news since %(time)s. It may have stopped."
+msgstr "Pas de nouvelles depuis %(time)s. L’opération s’est peut-être arrêtée."
+
+#: templates/backroom/_progress.html
+msgid "This went wrong and stopped."
+msgstr "Une erreur s’est produite et l’opération s’est arrêtée."
+
+#: templates/backroom/_progress.html
+msgid "Done."
+msgstr "Terminé."
+
+#: templates/backroom/_progress.html templates/backroom/widgets/url.html
+msgctxt "backroom"
+msgid "Open"
+msgstr "Ouvrir"
+
+#: templates/backroom/_progress.html templates/backroom/base.html
+#: templates/backroom/widgets/raw_id.html
+#: templates/backroom/widgets/related.html
+msgid "Close"
+msgstr ""
+
+#: templates/backroom/_row.html
+msgctxt "backroom"
+msgid "Select"
+msgstr "Sélectionner"
+
+#: templates/backroom/_row.html
+#, python-format
+msgid "Details of %(object)s"
+msgstr "Détails de %(object)s"
+
+#: templates/backroom/_value.html
+msgid "Unknown"
+msgstr ""
+
+#: templates/backroom/base.html
+msgid "Skip to main content"
+msgstr ""
 
 #: templates/backroom/base.html
 msgctxt "backroom"
@@ -269,6 +469,14 @@ msgid "No page matches."
 msgstr "Aucune page ne correspond."
 
 #: templates/backroom/base.html
+msgid "View site"
+msgstr ""
+
+#: templates/backroom/base.html
+msgid "Log out"
+msgstr ""
+
+#: templates/backroom/base.html
 msgctxt "backroom"
 msgid "Theme"
 msgstr "Thème"
@@ -287,6 +495,15 @@ msgstr "Clair"
 msgctxt "backroom"
 msgid "Dark"
 msgstr "Sombre"
+
+#: templates/backroom/base.html
+msgid "Started by you"
+msgstr "Lancé par vous"
+
+#: templates/backroom/base.html
+#, python-format
+msgid "Someone else is logged in here now, as %%s. Nothing was saved. What you typed is still here. Log in as yourself in another tab, then try again."
+msgstr "Quelqu’un d’autre est maintenant connecté ici, sous le nom %%s. Rien n’a été enregistré. Votre saisie est toujours là. Connectez-vous avec votre compte dans un autre onglet, puis réessayez."
 
 #: templates/backroom/base.html
 msgid "There’s no connection, so nothing was saved. What you typed is still here. Try again in a moment."
@@ -332,6 +549,19 @@ msgid "No more than %%s characters fit here. The rest was left out."
 msgstr "Pas plus de %%s caractères ici. Le reste a été laissé de côté."
 
 #: templates/backroom/base.html
+msgid "The connection broke before the answer came, so this may or may not have been done. Load the page again to see."
+msgstr "La connexion a été coupée avant l’arrivée de la réponse : ceci a peut-être été fait, ou non. Rechargez la page pour le savoir."
+
+#: templates/backroom/base.html
+#, python-format
+msgid "This couldn’t be read as a date: %%s"
+msgstr "Ceci n’a pas pu être lu comme une date : %%s"
+
+#: templates/backroom/base.html
+msgid "That’s more than one value, and only one fits here. Nothing was pasted."
+msgstr "Il y a plus d’une valeur, et une seule tient ici. Rien n’a été collé."
+
+#: templates/backroom/base.html
 msgid "Pictures and files can’t be added here."
 msgstr "Impossible d’ajouter des images ou des fichiers ici."
 
@@ -355,10 +585,6 @@ msgstr "Résultats"
 #: templates/backroom/dashboard/chart.html
 msgid "Show the numbers"
 msgstr "Afficher les chiffres"
-
-#: templates/backroom/dashboard/table.html
-msgid "Nothing to show."
-msgstr "Rien à afficher."
 
 #: templates/backroom/delete.html
 #, python-format
@@ -396,6 +622,17 @@ msgid "No, go back"
 msgstr "Non, retour"
 
 #: templates/backroom/delete_selected.html
+#, fuzzy, python-format
+#| msgid "Deleting “%(name)s” would also delete related objects, and your account can’t delete these types:"
+msgid "Deleting the selected %(objects_name)s would result in deleting related objects, but your account doesn't have permission to delete the following types of objects:"
+msgstr "Supprimer « %(name)s » supprimerait aussi des objets liés, et votre compte ne permet pas de supprimer ces types :"
+
+#: templates/backroom/delete_selected.html
+#, python-format
+msgid "Deleting the selected %(objects_name)s would require deleting the following protected related objects:"
+msgstr ""
+
+#: templates/backroom/delete_selected.html
 #, python-format
 msgid "Are you sure you want to delete the selected %(objects_name)s? This can’t be undone."
 msgstr "Voulez-vous vraiment supprimer les %(objects_name)s sélectionnés ? Cette action est irréversible."
@@ -404,7 +641,18 @@ msgstr "Voulez-vous vraiment supprimer les %(objects_name)s sélectionnés ? Cet
 msgid "In total:"
 msgstr "Au total :"
 
+#: templates/backroom/delete_selected.html
+msgid "Yes, I’m sure"
+msgstr ""
+
+#: templates/backroom/delete_selected.html
+#, fuzzy
+#| msgid "No, go back"
+msgid "No, take me back"
+msgstr "Non, retour"
+
 #: templates/backroom/form.html templates/backroom/list.html
+#: templates/backroom/packages/constance.html
 msgid "You have unsaved changes. Leave this page?"
 msgstr "Des modifications ne sont pas enregistrées. Quitter cette page ?"
 
@@ -431,6 +679,14 @@ msgid "open the stored version"
 msgstr "ouvrez la version enregistrée"
 
 #: templates/backroom/form.html
+msgid "Nothing was saved, because your account can’t change this any more:"
+msgstr "Rien n’a été enregistré, car votre compte ne peut plus modifier ceci :"
+
+#: templates/backroom/form.html
+msgid "The rest of what you typed is still here. Save again to go on without it."
+msgstr "Le reste de votre saisie est toujours là. Enregistrez à nouveau pour continuer sans cela."
+
+#: templates/backroom/form.html
 msgid "This removes your own access. You may not be able to undo it yourself."
 msgstr "Cela supprime votre propre accès. Vous ne pourrez peut-être pas l’annuler vous-même."
 
@@ -450,7 +706,25 @@ msgstr[2] "%(total)s erreurs"
 msgid "(has errors)"
 msgstr "(contient des erreurs)"
 
+#: templates/backroom/form.html
+#, fuzzy
+#| msgid "Save changes"
+msgid "Save as new"
+msgstr "Enregistrer les modifications"
+
+#: templates/backroom/form.html
+msgid "Save and continue editing"
+msgstr ""
+
+#: templates/backroom/form.html
+#, fuzzy
+#| msgid "Add another"
+msgid "Save and add another"
+msgstr "Ajouter un autre"
+
 #: templates/backroom/history.html
+#: templates/backroom/packages/constance_history.html
+#: templates/backroom/packages/otp_device.html
 #: templates/backroom/packages/reversion_history.html
 #: templates/backroom/packages/simple_history.html
 msgctxt "backroom"
@@ -458,6 +732,7 @@ msgid "Back"
 msgstr "Retour"
 
 #: templates/backroom/history.html
+#: templates/backroom/packages/constance_history.html
 #: templates/backroom/packages/reversion_history.html
 #: templates/backroom/packages/simple_history_list.html
 msgctxt "backroom"
@@ -465,6 +740,7 @@ msgid "When"
 msgstr "Quand"
 
 #: templates/backroom/history.html
+#: templates/backroom/packages/constance_history.html
 #: templates/backroom/packages/reversion_history.html
 #: templates/backroom/packages/simple_history_list.html
 msgctxt "backroom"
@@ -472,6 +748,7 @@ msgid "Who"
 msgstr "Qui"
 
 #: templates/backroom/history.html
+#: templates/backroom/packages/constance_history.html
 #: templates/backroom/packages/reversion_history.html
 #: templates/backroom/packages/simple_history_list.html
 msgctxt "backroom"
@@ -490,18 +767,21 @@ msgid "became"
 msgstr "est devenu"
 
 #: templates/backroom/history.html templates/backroom/list.html
+#: templates/backroom/packages/constance_history.html
 #: templates/backroom/packages/simple_history_list.html
 msgctxt "backroom"
 msgid "Pagination"
 msgstr "Pagination"
 
 #: templates/backroom/history.html
+#: templates/backroom/packages/constance_history.html
 #: templates/backroom/packages/simple_history_list.html
 msgctxt "backroom"
 msgid "Newer"
 msgstr "Plus récents"
 
 #: templates/backroom/history.html
+#: templates/backroom/packages/constance_history.html
 #: templates/backroom/packages/simple_history_list.html
 msgctxt "backroom"
 msgid "Older"
@@ -513,9 +793,31 @@ msgstr "Plus anciens"
 msgid "Nothing has been recorded. It was probably created outside this admin."
 msgstr "Rien n’a été consigné. L’élément a sans doute été créé en dehors de cette administration."
 
+#: templates/backroom/index.html templates/backroom/widgets/related.html
+msgid "Add"
+msgstr ""
+
+#: templates/backroom/index.html
+#, fuzzy
+#| msgid "You don’t have permission for this"
+msgid "You don’t have permission to view or edit anything."
+msgstr "Vous n’avez pas l’autorisation nécessaire"
+
 #: templates/backroom/index.html
 msgid "Your recent changes"
 msgstr "Vos modifications récentes"
+
+#: templates/backroom/index.html
+msgid "Everyone’s changes"
+msgstr "Modifications de tout le monde"
+
+#: templates/backroom/list.html
+msgid "Hide counts"
+msgstr ""
+
+#: templates/backroom/list.html
+msgid "Show counts"
+msgstr ""
 
 #: templates/backroom/list.html
 msgid "Clear all"
@@ -545,11 +847,6 @@ msgid "Select all on this page"
 msgstr "Tout sélectionner sur cette page"
 
 #: templates/backroom/list.html
-msgctxt "backroom"
-msgid "Select"
-msgstr "Sélectionner"
-
-#: templates/backroom/list.html
 #, python-format
 msgid "Select all %(total)s"
 msgstr "Sélectionner les %(total)s"
@@ -562,6 +859,10 @@ msgstr "Tout sélectionner"
 msgctxt "backroom"
 msgid "Run"
 msgstr "Exécuter"
+
+#: templates/backroom/list.html
+msgid "Clear selection"
+msgstr ""
 
 #: templates/backroom/list.html
 msgid "Save changes"
@@ -581,6 +882,71 @@ msgstr "Pas encore de %(name)s."
 msgid "The list has changed."
 msgstr "La liste a changé."
 
+#: templates/backroom/list.html
+#, fuzzy
+#| msgctxt "backroom"
+#| msgid "Show"
+msgid "Show all"
+msgstr "Afficher"
+
+#: templates/backroom/live_list.html
+#, python-format
+msgid "%(new)s new"
+msgstr "Nouveaux : %(new)s"
+
+#: templates/backroom/live_list.html
+#, python-format
+msgid "%(waiting)s changed"
+msgstr "Modifiés : %(waiting)s"
+
+#: templates/backroom/live_list.html
+#, python-format
+msgid "%(count)s gone"
+msgstr "Partis : %(count)s"
+
+#: templates/backroom/live_list.html templates/backroom/live_object.html
+msgctxt "backroom"
+msgid "Show"
+msgstr "Afficher"
+
+#: templates/backroom/live_object.html
+msgid "This was deleted"
+msgstr "Ceci a été supprimé"
+
+#: templates/backroom/live_object.html
+#, python-format
+msgid "%(changed_by)s changed this"
+msgstr "%(changed_by)s a modifié ceci"
+
+#: templates/backroom/live_object.html
+msgid "This was changed"
+msgstr "Ceci a été modifié"
+
+#: templates/backroom/live_object.html
+msgid "Open the stored version"
+msgstr "Ouvrez la version enregistrée"
+
+#: templates/backroom/live_object.html
+#, python-format
+msgid "%(editing)s is editing this"
+msgid_plural "%(editing)s are editing this"
+msgstr[0] "%(editing)s modifie ceci en ce moment"
+msgstr[1] "%(editing)s modifient ceci en ce moment"
+msgstr[2] "%(editing)s modifient ceci en ce moment"
+
+#: templates/backroom/live_object.html
+#, python-format
+msgid "%(looking)s has this open"
+msgid_plural "%(looking)s have this open"
+msgstr[0] "%(looking)s a ouvert ceci"
+msgstr[1] "%(looking)s ont ouvert ceci"
+msgstr[2] "%(looking)s ont ouvert ceci"
+
+#: templates/backroom/login.html
+#, python-format
+msgid "You are authenticated as %(username)s, but are not authorized to access this page. Would you like to login to a different account?"
+msgstr ""
+
 #: templates/backroom/packages/_columns.html
 #: templates/backroom/packages/export.html
 msgctxt "backroom"
@@ -592,6 +958,31 @@ msgctxt "backroom"
 msgid "Name"
 msgstr "Nom"
 
+#: templates/backroom/packages/_permissions.html
+#, fuzzy
+#| msgid "Object permissions"
+msgid "Permissions"
+msgstr "Autorisations sur l’objet"
+
+#: templates/backroom/packages/_settings.html
+msgctxt "backroom"
+msgid "Current file"
+msgstr "Fichier actuel"
+
+#: templates/backroom/packages/_settings.html
+msgctxt "backroom"
+msgid "Default"
+msgstr "Valeur par défaut"
+
+#: templates/backroom/packages/_settings.html
+msgctxt "backroom"
+msgid "Reset to default"
+msgstr "Rétablir la valeur par défaut"
+
+#: templates/backroom/packages/constance_history.html
+msgid "Nothing has been changed yet."
+msgstr "Rien n’a encore été modifié."
+
 #: templates/backroom/packages/export.html
 #, python-format
 msgid "%(total)s selected object."
@@ -600,11 +991,22 @@ msgstr[0] "%(total)s objet sélectionné."
 msgstr[1] "%(total)s objets sélectionnés."
 msgstr[2] "%(total)s objets sélectionnés."
 
+#: templates/backroom/packages/hijack_button.html
+msgctxt "backroom"
+msgid "Impersonate"
+msgstr "Prendre l’identité"
+
+#: templates/backroom/packages/hijack_button.html
+#, python-format
+msgid "Impersonate %(name)s"
+msgstr "Prendre l’identité de %(name)s"
+
 #: templates/backroom/packages/import.html
 msgid "Nothing is stored yet. Check what will change, then confirm."
 msgstr "Rien n’est encore enregistré. Vérifiez ce qui va changer, puis confirmez."
 
 #: templates/backroom/packages/import.html
+#: templates/backroom/packages/otp_login.html
 msgctxt "backroom"
 msgid "Continue"
 msgstr "Continuer"
@@ -641,6 +1043,13 @@ msgid "What will change"
 msgstr "Ce qui va changer"
 
 #: templates/backroom/packages/import.html
+#, fuzzy
+#| msgctxt "backroom"
+#| msgid "Unchanged"
+msgid "Change"
+msgstr "Inchangé"
+
+#: templates/backroom/packages/import.html
 msgctxt "backroom"
 msgid "New"
 msgstr "Nouveau"
@@ -662,6 +1071,47 @@ msgstr "Confirmer l’importation"
 #: templates/backroom/packages/import.html
 msgid "Choose another file"
 msgstr "Choisir un autre fichier"
+
+#: templates/backroom/packages/otp_device.html
+msgid "Scan this with an app for codes, or type the address into it. Whoever sees it can make the same codes."
+msgstr "Scannez ceci avec une application de codes, ou saisissez-y l’adresse. Quiconque la voit peut créer les mêmes codes."
+
+#: templates/backroom/packages/otp_device.html
+msgctxt "backroom"
+msgid "QR code"
+msgstr "Code QR"
+
+#: templates/backroom/packages/otp_login.html
+msgctxt "backroom"
+msgid "Logging in as"
+msgstr "Connexion en tant que"
+
+#: templates/backroom/packages/otp_login.html
+msgctxt "backroom"
+msgid "Someone else?"
+msgstr "Quelqu’un d’autre ?"
+
+#: templates/backroom/packages/otp_login.html
+msgid "Enter the code from your device to finish."
+msgstr "Saisissez le code de votre appareil pour terminer."
+
+#: templates/backroom/packages/otp_login.html
+msgctxt "backroom"
+msgid "Device"
+msgstr "Appareil"
+
+#: templates/backroom/packages/otp_login.html
+msgctxt "backroom"
+msgid "Code"
+msgstr "Code"
+
+#: templates/backroom/packages/otp_login.html
+msgid "This site needs a second step to log in, and your account has none set up. Ask an administrator to add a device for you."
+msgstr "Ce site demande une seconde étape pour se connecter, et votre compte n’en a aucune. Demandez à un administrateur d’ajouter un appareil pour vous."
+
+#: templates/backroom/packages/otp_login.html
+msgid "Send me a code"
+msgstr "M’envoyer un code"
 
 #: templates/backroom/packages/permissions.html
 msgctxt "backroom"
@@ -732,6 +1182,12 @@ msgid "Add another"
 msgstr "Ajouter un autre"
 
 #: templates/backroom/widgets/autocomplete.html
+#, fuzzy
+#| msgid "Clear all"
+msgid "Clear"
+msgstr "Tout effacer"
+
+#: templates/backroom/widgets/autocomplete.html
 msgid "Choose one from the list, or clear the box."
 msgstr "Choisissez dans la liste, ou videz le champ."
 
@@ -786,10 +1242,6 @@ msgid "Click the map to place the point. With the keyboard, move the map with th
 msgstr "Cliquez sur la carte pour placer le point. Au clavier, déplacez la carte avec les flèches et appuyez sur Entrée."
 
 #: templates/backroom/widgets/map.html
-msgid "Click the map to add corners, then Finish. With the keyboard, move the map with the arrow keys and press Enter for each corner."
-msgstr "Cliquez sur la carte pour ajouter des sommets, puis sur Terminer. Au clavier, déplacez la carte avec les flèches et appuyez sur Entrée pour chaque sommet."
-
-#: templates/backroom/widgets/map.html
 msgid "Drag the pin to move it."
 msgstr "Faites glisser le repère pour le déplacer."
 
@@ -798,8 +1250,17 @@ msgid "Click a shape to change it."
 msgstr "Cliquez sur une forme pour la modifier."
 
 #: templates/backroom/widgets/map.html
+#, python-format
 msgid "Shape %%s"
 msgstr "Forme %%s"
+
+#: templates/backroom/widgets/map.html
+msgid "Click the map to add corners, then Finish. With the keyboard, move the map with the arrow keys and press Enter for each corner."
+msgstr "Cliquez sur la carte pour ajouter des sommets, puis sur Terminer. Au clavier, déplacez la carte avec les flèches et appuyez sur Entrée pour chaque sommet."
+
+#: templates/backroom/widgets/map.html
+msgid "This shape has too many corners to show them all. Zoom in to move them."
+msgstr "Cette forme a trop de sommets pour les afficher tous. Zoomez pour les déplacer."
 
 #: templates/backroom/widgets/map.html
 msgid "Drag a corner to move it, or a small dot to add one. Delete removes a corner."
@@ -810,8 +1271,16 @@ msgid "Enter a latitude from -90 to 90 and a longitude from -180 to 180."
 msgstr "Saisissez une latitude de -90 à 90 et une longitude de -180 à 180."
 
 #: templates/backroom/widgets/map.html
+msgid "This shape isn’t finished. Press Finish to keep it, or Cancel."
+msgstr "Cette forme n’est pas terminée. Appuyez sur « Terminer » pour la garder, ou sur « Annuler »."
+
+#: templates/backroom/widgets/map.html
 msgid "As text"
 msgstr "En texte"
+
+#: templates/backroom/widgets/now.html
+msgid "Today"
+msgstr ""
 
 #: templates/backroom/widgets/now.html
 msgctxt "backroom"
@@ -841,8 +1310,20 @@ msgid "Look up"
 msgstr "Rechercher"
 
 #: templates/backroom/widgets/related.html
+#, fuzzy, python-format
+#| msgid "Add another"
+msgid "Add another %(model)s"
+msgstr "Ajouter un autre"
+
+#: templates/backroom/widgets/related.html
 #, python-format
 msgid "Edit selected %(model)s"
+msgstr "Modifier la sélection : %(model)s"
+
+#: templates/backroom/widgets/related.html
+#, fuzzy, python-format
+#| msgid "Edit selected %(model)s"
+msgid "View selected %(model)s"
 msgstr "Modifier la sélection : %(model)s"
 
 #: templates/backroom/widgets/rich_text.html
@@ -850,15 +1331,10 @@ msgctxt "backroom"
 msgid "Formatting"
 msgstr "Mise en forme"
 
-#: templates/backroom/widgets/url.html
-msgctxt "backroom"
-msgid "Open"
-msgstr "Ouvrir"
-
 #: views.py
 #, python-format
-msgid "and %s more"
-msgstr "et %s de plus"
+msgid "%(name)s with ID “%(key)s” doesn’t exist. Perhaps it was deleted?"
+msgstr ""
 
 #: views.py
 msgid "That page doesn’t exist any more."
@@ -869,14 +1345,44 @@ msgid "The filters in that address don’t work, so everything is shown."
 msgstr "Les filtres de cette adresse ne fonctionnent pas, tout est donc affiché."
 
 #: views.py
+#, fuzzy
+#| msgid "(has errors)"
+msgid "Database error"
+msgstr "(contient des erreurs)"
+
+#: views.py
+msgid "Something’s wrong with your database installation. Make sure the appropriate database tables have been created, and make sure the database is readable by the appropriate user."
+msgstr ""
+
+#: views.py
+#, python-format
+msgid "%(count)s %(name)s was changed successfully."
+msgid_plural "%(count)s %(name)s were changed successfully."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: views.py
 #, python-format
 msgid "Someone changed this to “%s” while you had it open. Save again to replace that."
 msgstr "Quelqu’un a remplacé cette valeur par « %s » pendant que vous l’aviez ouverte. Enregistrez à nouveau pour la remplacer."
 
 #: views.py
+#, fuzzy, python-format
+#| msgid "Delete %(name)s"
+msgid "Cannot delete %(name)s"
+msgstr "Supprimer %(name)s"
+
+#: views.py
 #, python-format
 msgid "Delete %(name)s"
 msgstr "Supprimer %(name)s"
+
+#: views.py
+#, fuzzy, python-format
+#| msgid "Change history"
+msgid "Change history: %s"
+msgstr "Historique des modifications"
 
 #: views.py
 #, python-format
@@ -894,6 +1400,10 @@ msgid "Date"
 msgstr "Date"
 
 #: widgets.py
+msgid "Time"
+msgstr ""
+
+#: widgets.py
 msgid "Enter a whole number, with only digits in it, such as 1250."
 msgstr "Saisissez un nombre entier, avec des chiffres seulement, comme 1250."
 
@@ -906,193 +1416,19 @@ msgctxt "backroom"
 msgid "Item"
 msgstr "Élément"
 
-msgid "Nothing was saved, because your account can’t change this any more:"
-msgstr "Rien n’a été enregistré, car votre compte ne peut plus modifier ceci :"
-
-msgid "The rest of what you typed is still here. Save again to go on without it."
-msgstr "Le reste de votre saisie est toujours là. Enregistrez à nouveau pour continuer sans cela."
-
-msgid "deleted, so what you typed there is left out"
-msgstr "supprimé, ce que vous y avez saisi est donc laissé de côté"
-
-msgid "in another order"
-msgstr "dans un autre ordre"
-
-msgid "Everyone’s changes"
-msgstr "Modifications de tout le monde"
-
-#, python-format
-msgid "Someone else is logged in here now, as %%s. Nothing was saved. What you typed is still here. Log in as yourself in another tab, then try again."
-msgstr "Quelqu’un d’autre est maintenant connecté ici, sous le nom %%s. Rien n’a été enregistré. Votre saisie est toujours là. Connectez-vous avec votre compte dans un autre onglet, puis réessayez."
-
-msgid "The connection broke before the answer came, so this may or may not have been done. Load the page again to see."
-msgstr "La connexion a été coupée avant l’arrivée de la réponse : ceci a peut-être été fait, ou non. Rechargez la page pour le savoir."
-
-#, python-format
-msgid "This couldn’t be read as a date: %%s"
-msgstr "Ceci n’a pas pu être lu comme une date : %%s"
-
-msgid "That’s more than one value, and only one fits here. Nothing was pasted."
-msgstr "Il y a plus d’une valeur, et une seule tient ici. Rien n’a été collé."
-
-msgid "This shape has too many corners to show them all. Zoom in to move them."
-msgstr "Cette forme a trop de sommets pour les afficher tous. Zoomez pour les déplacer."
-
-msgid "This shape isn’t finished. Press Finish to keep it, or Cancel."
-msgstr "Cette forme n’est pas terminée. Appuyez sur « Terminer » pour la garder, ou sur « Annuler »."
-
-msgid "Someone else changed this while you had it open. Stored now:"
-msgstr "Quelqu’un d’autre a modifié ceci pendant que vous l’aviez ouvert. Enregistré maintenant :"
-
-msgid "object"
-msgstr "objet"
-
+#: widgets.py
 msgctxt "backroom"
 msgid "Amount"
 msgstr "Montant"
 
+#: widgets.py
 msgctxt "backroom"
 msgid "Currency"
 msgstr "Devise"
 
-msgctxt "backroom"
-msgid "Impersonate"
-msgstr "Prendre l’identité"
+#: widgets.py
+msgid "Hold down “Control”, or “Command” on a Mac, to select more than one."
+msgstr ""
 
-#, python-format
-msgid "Impersonate %(name)s"
-msgstr "Prendre l’identité de %(name)s"
-
-msgctxt "backroom"
-msgid "Current file"
-msgstr "Fichier actuel"
-
-msgctxt "backroom"
-msgid "Default"
-msgstr "Valeur par défaut"
-
-msgctxt "backroom"
-msgid "Reset to default"
-msgstr "Rétablir la valeur par défaut"
-
-msgid "Nothing has been changed yet."
-msgstr "Rien n’a encore été modifié."
-
-msgctxt "backroom"
-msgid "Logging in as"
-msgstr "Connexion en tant que"
-
-msgctxt "backroom"
-msgid "Someone else?"
-msgstr "Quelqu’un d’autre ?"
-
-msgid "Enter the code from your device to finish."
-msgstr "Saisissez le code de votre appareil pour terminer."
-
-msgctxt "backroom"
-msgid "Device"
-msgstr "Appareil"
-
-msgctxt "backroom"
-msgid "Code"
-msgstr "Code"
-
-msgid "This site needs a second step to log in, and your account has none set up. Ask an administrator to add a device for you."
-msgstr "Ce site demande une seconde étape pour se connecter, et votre compte n’en a aucune. Demandez à un administrateur d’ajouter un appareil pour vous."
-
-msgid "Send me a code"
-msgstr "M’envoyer un code"
-
-msgid "Scan this with an app for codes, or type the address into it. Whoever sees it can make the same codes."
-msgstr "Scannez ceci avec une application de codes, ou saisissez-y l’adresse. Quiconque la voit peut créer les mêmes codes."
-
-msgctxt "backroom"
-msgid "QR code"
-msgstr "Code QR"
-
-#: templates/backroom/live
-#, python-format
-msgid "%(new)s new"
-msgstr "Nouveaux : %(new)s"
-
-#: templates/backroom/live
-#, python-format
-msgid "%(waiting)s changed"
-msgstr "Modifiés : %(waiting)s"
-
-#: templates/backroom/live
-#, python-format
-msgid "%(count)s gone"
-msgstr "Partis : %(count)s"
-
-#: templates/backroom/live
-msgctxt "backroom"
-msgid "Show"
-msgstr "Afficher"
-
-#: templates/backroom/live
-#, python-format
-msgid "%(changed_by)s changed this"
-msgstr "%(changed_by)s a modifié ceci"
-
-#: templates/backroom/live
-msgid "This was changed"
-msgstr "Ceci a été modifié"
-
-#: templates/backroom/live
-msgid "This was deleted"
-msgstr "Ceci a été supprimé"
-
-#: templates/backroom/live
-#, python-format
-msgid "%(editing)s is editing this"
-msgid_plural "%(editing)s are editing this"
-msgstr[0] "%(editing)s modifie ceci en ce moment"
-msgstr[1] "%(editing)s modifient ceci en ce moment"
-msgstr[2] "%(editing)s modifient ceci en ce moment"
-
-#: templates/backroom/live
-#, python-format
-msgid "%(looking)s has this open"
-msgid_plural "%(looking)s have this open"
-msgstr[0] "%(looking)s a ouvert ceci"
-msgstr[1] "%(looking)s ont ouvert ceci"
-msgstr[2] "%(looking)s ont ouvert ceci"
-
-#: templates/backroom/live_object.html
-msgid "Open the stored version"
-msgstr "Ouvrez la version enregistrée"
-
-#: templates/backroom/base.html
-msgid "Started by you"
-msgstr "Lancé par vous"
-
-#: templates/backroom/_progress.html
-#, python-format
-msgid "%(done)s of %(total)s"
-msgstr "%(done)s sur %(total)s"
-
-#: templates/backroom/_progress.html
-#, python-format
-msgid "No news since %(time)s. It may have stopped."
-msgstr "Pas de nouvelles depuis %(time)s. L’opération s’est peut-être arrêtée."
-
-#: templates/backroom/_progress.html
-msgid "This went wrong and stopped."
-msgstr "Une erreur s’est produite et l’opération s’est arrêtée."
-
-#: templates/backroom/_progress.html
-msgid "Done."
-msgstr "Terminé."
-
-#: templates/backroom/_row.html
-#, python-format
-msgid "Details of %(object)s"
-msgstr "Détails de %(object)s"
-
-msgid "Loading…"
-msgstr "Chargement…"
-
-#, python-format
-msgid "Show %(name)s"
-msgstr "Afficher %(name)s"
+#~ msgid "object"
+#~ msgstr "objet"

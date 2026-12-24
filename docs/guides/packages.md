@@ -264,6 +264,63 @@ These work as they are:
 - [djangorestframework-api-key](https://florimondmanca.github.io/djangorestframework-api-key/):
   a new key is shown once, and revoking it works.
 
+## Also tried
+
+We compared these with Django's admin once, page by page, on Django 5.2 and 6.1. They aren't part of the
+tests that run for every version:
+
+| Package | Version | |
+| --- | --- | --- |
+| [django-admin-inline-paginator](https://pypi.org/project/django-admin-inline-paginator/) | 0.4 | Works, but isn't needed: use [`per_page`](inlines.md#many-rows) on an ordinary inline |
+| [django-auditlog](https://django-auditlog.readthedocs.io/) | 3.4 | Works as it is |
+| [django-error-report-2](https://pypi.org/project/django-error-report-2/) | 0.4 | Works as it is |
+| [django-flags](https://cfpb.github.io/django-flags/) | 5.3 | Works as it is |
+| [django-loginas](https://pypi.org/project/django-loginas/) | 0.3 | Users' pages stay with Django until you [add its button](#django-loginas) |
+| [django-mailbox](https://django-mailbox.readthedocs.io/) | 4.10 | Works as it is |
+| [django-parler](https://django-parler.readthedocs.io/) | 2.4 | Forms stay with Django until you [add its languages](#django-parler) |
+| [django-q2](https://django-q2.readthedocs.io/) | 1.11 | Works as it is |
+
+### django-loginas
+
+Its **Log in as user** comes from a template. As an [object action](actions.md), it's a button of
+Backroom's, and the package still decides who may use it:
+
+```python
+from django.contrib.auth.admin import UserAdmin
+from loginas.views import user_login
+
+
+class MyUserAdmin(UserAdmin):
+    django_pages = []
+    object_actions = ["log_in_as"]
+
+    @admin.action(description="Log in as this user")
+    def log_in_as(self, request, obj):
+        return user_login(request, str(obj.pk))
+```
+
+### django-parler
+
+The tabs for the languages come from a template too. Links above the form do the same:
+
+```python
+from parler.admin import TranslatableAdmin
+
+
+class BookAdmin(TranslatableAdmin):
+    django_pages = []
+
+    def get_object_links(self, request, obj):
+        available = self.get_available_languages(obj)
+        tabs = self.get_language_tabs(request, obj, available)
+        links = [
+            (name, url) for url, name, _code, status in tabs if status != "current"
+        ]
+        return [*super().get_object_links(request, obj), *links]
+```
+
+The heading doesn't say which language is open. We haven't tried its inlines with tabs, or deleting a translation.
+
 ## Templates of your own
 
 If you replaced one of a package's templates by naming yours on the class, such as

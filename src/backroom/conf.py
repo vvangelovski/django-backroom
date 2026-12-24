@@ -505,10 +505,10 @@ def filters_with_templates(model_admin):
             yield found
 
 
-def needs_djangos_jquery(media):
+def needs_djangos_jquery(scripts):
     return any(
         str(getattr(asset, "_path", asset)).startswith(DJANGOS_JQUERY)
-        for asset in media._js
+        for asset in scripts
     )
 
 
@@ -559,13 +559,24 @@ def has_our_form(model_admin):
     return not django_page_reasons(model_admin, "form")
 
 
+def scripts_of(thing):
+    """
+    A project may work out its ``media`` with ``static()``. With hashed files, that fails
+    until collectstatic has run, and a check mustn't get in the way of that.
+    """
+    try:
+        return thing.media._js
+    except Exception:
+        return []
+
+
 def boxes_without_jquery(model_admin):
     """Names of boxes whose scripts borrow the jQuery of Django's admin."""
     if not has_our_form(model_admin):
         return
     for admin in [model_admin, *model_admin.inlines]:
         for name, widget in boxes_of(admin):
-            if needs_djangos_jquery(widget.media):
+            if needs_djangos_jquery(scripts_of(widget)):
                 yield name
 
 
@@ -603,18 +614,18 @@ def scripts_without_jquery(model_admin):
         admins.append(inline(model_admin.model, model_admin.admin_site))
     media = []
     for admin in admins:
-        media.append((type(admin).__name__, admin.media))
+        media.append((type(admin).__name__, scripts_of(admin)))
         media += [
-            (name, widget.media)
+            (name, scripts_of(widget))
             for name, widget in boxes_of(admin)
-            if not needs_djangos_jquery(widget.media)  # Those have W008.
+            if not needs_djangos_jquery(scripts_of(widget))  # Those have W008.
         ]
     # All of them are on the same page.
-    paths = [path_of(asset) for _source, one in media for asset in one._js]
+    paths = [path_of(asset) for _source, one in media for asset in one]
     if any(BRINGS_JQUERY.search(script_text(path)) for path in paths):
         return
     for source, one in media:
-        for asset in filter(is_kept, one._js):
+        for asset in filter(is_kept, one):
             if NEEDS_JQUERY.search(script_text(path_of(asset))):
                 yield path_of(asset), source
 

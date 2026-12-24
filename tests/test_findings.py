@@ -21,6 +21,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.paginator import Page
 from django.db import connection, models
 from django.http import HttpResponse, QueryDict
+from django.templatetags.static import static
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
@@ -753,3 +754,11 @@ class HashedFilesTests(SimpleTestCase):
             staticfiles_storage, "url", side_effect=ValueError("Missing entry")
         ):
             self.assertEqual(check_model_admins(None), [])
+
+            class StaticAdmin(SupplierAdmin):
+                @property
+                def media(self):
+                    return forms.Media(js=[static("shop/menu.js")])
+
+            found = conf.scripts_without_jquery(StaticAdmin(Supplier, admin.site))
+            self.assertEqual(list(found), [])

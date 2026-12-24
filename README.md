@@ -47,7 +47,7 @@ its own. This is one `OrderAdmin`, in both:
 | --- | --- |
 | ![A list of orders in Django's admin](docs/_static/screenshots/compare-django.webp) | ![The same list in Backroom, with coloured labels and a button on each open order](docs/_static/screenshots/compare-backroom.webp) |
 
-> **This is a beta, 0.1.0b4.** Everything described here is built. Names of settings, template
+> **This is a beta, 0.1.0b5.** Everything described here is built. Names of settings, template
 > blocks and CSS classes can still change before 0.1.0. It runs on Django 2.2 to 6.1 and Python
 > 3.8 or newer.
 >

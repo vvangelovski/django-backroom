@@ -1,6 +1,9 @@
 # Changelog
 
-## Not released yet
+## 0.1.0b5
+
+2026-12-24. If you use django-admin-sortable2, or have secrets such as API tokens in your forms, update
+from any earlier version: the first two faults here are in all of them. Nothing in your project has to change.
 
 Fixed:
 

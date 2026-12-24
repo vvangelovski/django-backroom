@@ -22,6 +22,9 @@ urlpatterns = [
 :::{admonition} This is a beta
 Install it with `pip install django-backroom`, then follow [the steps](guides/moving-over.md#install).
 Names of settings, template blocks and CSS classes can still change before 0.1.0.
+
+If your team uses the admin a lot, first
+[serve it beside Django's admin](guides/moving-over.md#try-it-beside-djangos-admin), in staging or production.
 :::
 
 Everything in the pictures comes from the example shop in the repository.

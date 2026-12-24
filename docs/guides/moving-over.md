@@ -32,6 +32,11 @@ as far as we can: [what that means, and what's missing there](#older-versions-of
 
 ## Try it beside Django's admin
 
+**If your team uses the admin a lot, do this before you switch,** in staging or in production.
+Both admins work with the same data and permissions, so people can do their real work in the new one
+and go back to the old one at any time. Checks and tests don't find everything: a script of a
+package's that no longer runs only shows when someone uses it.
+
 ```python
 from backroom import site_urls
 
@@ -50,6 +55,14 @@ admin has to keep its own name, `admin`, or the links between its pages break.
 
 [A script in the package](coding-agents.md#check-that-nothing-was-lost) compares the two for you. It
 opens every model's pages in both, with different permissions, and lists what's different.
+
+Before you switch, have someone do each of these in the new one:
+
+- the tasks they do every day, from the first click to the last,
+- everything that isn't a plain box: dragging rows, look-ups, lists of values, editors,
+- each button, action and page that your project or a package adds,
+- what `python manage.py check` warned about. W008 and W009 name boxes and scripts that need the
+  [jQuery of Django's admin](jquery.md).
 
 ## Switch
 

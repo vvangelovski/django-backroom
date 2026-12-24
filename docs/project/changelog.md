@@ -20,6 +20,8 @@ New:
 - [django-better-admin-arrayfield](../guides/packages.md#boxes-that-search) works, with our boxes.
 - Check [W009](../reference/checks.md#warnings) names scripts that use `django.jQuery`. W008 also
   looks at boxes that a package's model field brings.
+- The guide to moving over says to [try it beside Django's admin](../guides/moving-over.md#try-it-beside-djangos-admin)
+  first if your team uses the admin a lot, and what to try.
 - A guide to [the debug toolbar](../guides/packages.md#django-debug-toolbar).
 
 ## 0.1.0b4

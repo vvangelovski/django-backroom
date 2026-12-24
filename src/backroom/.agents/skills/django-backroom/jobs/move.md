@@ -47,8 +47,12 @@ Run the project's tests and keep the result.
 ## 3. Switch
 
 Change the line in `urls.py` to `path("admin/", site_urls(admin.site))`. Don't rewrite
-`admin.py` for this. If people should compare first, serve it at a second address, and check
-that whatever protects the first one also protects the second.
+`admin.py` for this.
+
+**If staff use the admin a lot, recommend a second address first,** in staging or production:
+`path("new-admin/", site_urls(admin.site, name="new_admin"))`, beside `admin.site.urls`. They do their
+real work there before you switch. Ask, if the user hasn't said. Check that whatever protects the first
+address also protects the second.
 
 **Run the project's tests now,** before you move any page. For tests that fail, see
 `jobs/troubleshoot.md`. If there's a second step to logging in, try it with a password only.

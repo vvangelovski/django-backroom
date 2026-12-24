@@ -50,6 +50,10 @@ its own. This is one `OrderAdmin`, in both:
 > **This is a beta, 0.1.0b4.** Everything described here is built. Names of settings, template
 > blocks and CSS classes can still change before 0.1.0. It runs on Django 2.2 to 6.1 and Python
 > 3.8 or newer.
+>
+> **Does your team work in the admin all day?** Then don't switch in one go.
+> [Serve Backroom beside Django's admin first](docs/guides/moving-over.md#try-it-beside-djangos-admin),
+> in staging or production, and let people do their real work in it.
 
 ## Why Backroom
 
@@ -242,7 +246,10 @@ Open <http://localhost:8000/admin/>. The same shop in Django's admin is at
    ```
 
 4. Run `python manage.py migrate` and `python manage.py check`. The check names the templates of
-   yours that need a look.
+   yours that need a look, and scripts that need the jQuery of Django's admin, which Backroom
+   doesn't load.
+5. If you use the admin a lot, keep both addresses for a while, in staging or production. Switch
+   when people have done their usual work in the new one.
 
 **What to look at first:** templates and scripts you wrote for Django's admin don't apply to
 Backroom's pages. If you replaced the template of a model's page, that page stays with Django

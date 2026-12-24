@@ -5,8 +5,7 @@ That's what decides what goes in.
 
 ## Built
 
-Backroom isn't released yet. All of this is built and can be tried in the
-[example project](../guides/example-project.md):
+All of this can be tried in the [example project](../guides/example-project.md):
 
 - The pages of Django's admin, drawn from the `ModelAdmin` classes you have, on Django 2.2 to 6.1.
 - [Lists](../guides/lists.md) with coloured labels, rows that open, and filters for ranges, texts
@@ -22,7 +21,7 @@ Backroom isn't released yet. All of this is built and can be tried in the
 - [A skill for coding agents](../guides/coding-agents.md).
 - German, Spanish, French and Hebrew.
 
-## Still open before the first release
+## Still open before 0.1.0
 
 - Someone who speaks each language reads the translations.
 - People, and not only simulated ones, work with it.

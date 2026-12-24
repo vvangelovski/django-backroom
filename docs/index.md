@@ -19,10 +19,9 @@ urlpatterns = [
 ]
 ```
 
-:::{admonition} In development
-Backroom isn't released yet, so `pip install django-backroom` doesn't work. Install it
-[from a clone of the repository](guides/moving-over.md#install) until then. What these pages
-describe is built, unless they say otherwise.
+:::{admonition} This is a beta
+Install it with `pip install django-backroom`, then follow [the steps](guides/moving-over.md#install).
+Names of settings, template blocks and CSS classes can still change before 0.1.0.
 :::
 
 Everything in the pictures comes from the example shop in the repository.

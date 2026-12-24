@@ -34,8 +34,9 @@ its own. This is one `OrderAdmin`, in both:
 | --- | --- |
 | ![A list of orders in Django's admin](docs/_static/screenshots/compare-django.webp) | ![The same list in Backroom, with coloured labels and a button on each open order](docs/_static/screenshots/compare-backroom.webp) |
 
-> **In development, not released yet.** Everything described here is built and can be tried. It
-> runs on Django 2.2 to 6.1 and Python 3.8 or newer.
+> **This is a beta, 0.1.0b1.** Everything described here is built. Names of settings, template
+> blocks and CSS classes can still change before 0.1.0. It runs on Django 2.2 to 6.1 and Python
+> 3.8 or newer.
 
 ## Why Backroom
 
@@ -206,8 +207,7 @@ Open <http://localhost:8000/admin/>. The same shop in Django's admin is at
 
 ### Your own project
 
-1. Install it. Until the first release, that's from a clone of this repository:
-   `pip install /path/to/django-backroom`.
+1. Install it: `pip install django-backroom`.
 2. Add `"backroom"` to `INSTALLED_APPS`, and keep `"django.contrib.admin"`. It holds your
    registrations and the change log.
 3. Serve it beside Django's admin, in `urls.py`:

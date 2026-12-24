@@ -90,8 +90,7 @@ that Django's admin ignores.
 ## When Django's admin is the better choice
 
 - **It does all you need.** If a few people you trust use it now and then, it's one package less.
-- **You need a release.** Backroom is still in development, and nobody uses it in production
-  yet.
+- **You need something proven.** Backroom is a beta, and nobody uses it in production yet.
 - **You rely on a package with admin pages of its own** that isn't on [our
   list](guides/packages.md). Its pages may stay in Django's look.
 - **You need another language.** Our own texts are in English, German, Spanish, French and

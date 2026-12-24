@@ -6,7 +6,7 @@ from docutils import nodes
 project = "django-backroom"
 author = "Vasil Vangelovski"
 copyright = "2026, Vasil Vangelovski"
-release = version = "0.1 (in development)"
+release = version = "0.1 beta"
 
 extensions = ["myst_parser", "sphinx.ext.intersphinx", "sphinx_copybutton"]
 myst_enable_extensions = ["attrs_inline", "colon_fence", "deflist"]

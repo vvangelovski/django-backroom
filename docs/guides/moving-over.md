@@ -9,10 +9,9 @@ as far as we can: [what that means, and what's missing there](#older-versions-of
 
 ## Install
 
-1. Install the package, however your project does that. It isn't on PyPI until the first
-   release. Until then, clone [the repository](https://github.com/vvangelovski/django-backroom)
-   and run `pip install /path/to/django-backroom`. For a server, build a file to install there
-   with `pip wheel --no-deps /path/to/django-backroom`.
+1. Install the package `django-backroom`, however your project does that. With pip, it's
+   `pip install django-backroom`. In a list of requirements, name the exact version,
+   `django-backroom==0.1.0b1`: it's a beta, and names can still change before 0.1.0.
 2. Add `"backroom"` to `INSTALLED_APPS`. Its place doesn't matter, unless you
    [extend our templates](templates.md) from an app,
    which then has to come first. Keep `"django.contrib.admin"`, which holds your

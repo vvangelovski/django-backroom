@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "django-backroom"
-version = "0.0.1"
+version = "0.1.0b1"
 description = "A modern Django admin built on Turbo and Stimulus"
 dynamic = ["readme"]
 requires-python = ">=3.8"
@@ -18,7 +18,7 @@ license-files = [
 authors = [{ name = "Vasil Vangelovski" }]
 dependencies = ["Django>=2.2"]
 classifiers = [
-  "Development Status :: 2 - Pre-Alpha",
+  "Development Status :: 4 - Beta",
   "Framework :: Django",
   "Framework :: Django :: 2.2",
   "Framework :: Django :: 3.0",
@@ -36,6 +36,7 @@ classifiers = [
 ]
 
 [project.urls]
+Documentation = "https://django-backroom.readthedocs.io/"
 Repository = "https://github.com/vvangelovski/django-backroom"
 Issues = "https://github.com/vvangelovski/django-backroom/issues"
 

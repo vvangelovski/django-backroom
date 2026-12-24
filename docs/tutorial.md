@@ -9,13 +9,11 @@ You need Python 3.10 or later and Django 3.2 or later. Backroom also runs on [ol
 versions](guides/moving-over.md#older-versions-of-django), but the code here would look a
 little different.
 
-Backroom isn't released yet, so it's installed from a clone of its repository. In a new, empty
-folder:
+In a new, empty folder:
 
 ```sh
-git clone https://github.com/vvangelovski/django-backroom.git ../django-backroom
 python -m venv .venv && source .venv/bin/activate
-pip install ../django-backroom
+pip install django-backroom
 django-admin startproject library .
 python manage.py startapp books
 ```

@@ -18,7 +18,7 @@ All of this can be tried in the [example project](../guides/example-project.md):
   figures and charts, and a [search box](../guides/search.md) for everything.
 - [Maps](../guides/maps.md) for GeoDjango.
 - [Support for packages](../guides/packages.md) that extend the admin.
-- [A skill for coding agents](../guides/coding-agents.md).
+- [Skills for coding agents](../guides/coding-agents.md), for moving, customising and upgrading.
 - German, Spanish, French and Hebrew.
 
 ## Still open before 0.1.0

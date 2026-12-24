@@ -70,7 +70,8 @@ class VisitInline(admin.StackedInline):
 
 ![An order whose lines are folded, with how many there are](../_static/screenshots/inline-later.webp)
 
-In a tab, that's when the tab is chosen. With `"collapse"` in `classes`, it's when the inline is
+In a tab, that's when the tab is chosen. (The first tab is open from the start, so put some fields in
+one before it.) With `"collapse"` in `classes`, it's when the inline is
 unfolded, and the number beside its name says how many rows there are. Otherwise it's when the
 inline scrolls into view. What people typed elsewhere in the form stays.
 

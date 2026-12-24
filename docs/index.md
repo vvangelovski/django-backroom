@@ -35,6 +35,8 @@ Everything in the pictures comes from the example shop in the repository.
 - **Have a project already?** [Moving over](guides/moving-over.md) has the steps, and
   what doesn't carry over. A coding agent can do it with [the skill](guides/coding-agents.md)
   that's in the package.
+- **Working with a coding agent?** The package brings
+  [skills](guides/coding-agents.md) for moving, customising and upgrading.
 - **Looking something up?** [Settings](reference/settings.md) and
   [`ModelAdmin` options](reference/modeladmin.md) list everything.
 

@@ -81,6 +81,15 @@ reloads with a message that says so.
 Django's own {func}`~django.contrib.admin.action` decorator works too, without the last
 two.
 
+## In a test
+
+```python
+address = reverse("admin:shop_order_action", args=["object", "refund", order.pk])
+self.client.post(address)
+```
+
+`"object"` is the button on the object's page, and `"row"` the one in the list.
+
 ## Writing the history
 
 Nothing is written to the object's history by itself, because only you know what

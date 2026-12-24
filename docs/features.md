@@ -72,11 +72,13 @@ the last column says what to write.
 
 [Try it yourself](guides/example-project.md): the example shop has both admins side by side.
 
-## Help with the move
+## Help with the move, and after it
 
-- **[A skill for coding agents](guides/coding-agents.md)** is in the package, with the
-  documentation for your version. Your agent reads how to move a project over, and doesn't have
-  to guess.
+- **[Skills for your coding agent](guides/coding-agents.md)** are in the package, with the
+  documentation for your version: for moving over, building, branding, upgrading and
+  troubleshooting. Your agent doesn't have to guess.
+- **[A script that compares both admins](guides/coding-agents.md#check-that-nothing-was-lost)** opens
+  the pages of every model in each, with different permissions, and lists what's different.
 - **[Checks](reference/checks.md)** name each of your templates and methods that doesn't carry
   over, when you run `manage.py check`.
 

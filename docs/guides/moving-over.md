@@ -45,6 +45,9 @@ admin has to keep its own name, `admin`, or the links between its pages break.
 > second login step protects `/admin/` by its path, it doesn't protect
 > `/new-admin/`. The same is true for any second address, whoever serves it.
 
+[A script in the package](coding-agents.md#check-that-nothing-was-lost) compares the two for you. It
+opens every model's pages in both, with different permissions, and lists what's different.
+
 ## Switch
 
 ```python

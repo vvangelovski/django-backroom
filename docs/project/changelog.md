@@ -30,6 +30,11 @@ The last two were for our own use. With the prefix, a page or controller of your
 Also new: `br-up`, the link back above a title, is one of the
 [classes that keep their names](../guides/styling.md#classes).
 
+The skill for coding agents now has [a part for each job](../guides/coding-agents.md): moving, checking,
+recipes, branding, templates, Turbo, upgrading, troubleshooting and packages. A script in it
+[compares Backroom with Django's admin](../guides/coding-agents.md#check-that-nothing-was-lost), page
+by page.
+
 Fixed:
 
 - A slug lost Greek letters with an accent.

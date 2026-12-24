@@ -17,10 +17,12 @@ PACKAGE = Path(backroom.__file__).parent
 
 class IsolationTests(SimpleTestCase):
     def test_only_compat_imports_django_admin(self):
+        # The agent skill's script opens Django's admin to compare. Backroom never runs it.
+        allowed = ["compat.py", "compare_admins.py"]
         offenders = [
             path.name
             for path in PACKAGE.rglob("*.py")
-            if path.name != "compat.py" and "django.contrib.admin" in path.read_text()
+            if path.name not in allowed and "django.contrib.admin" in path.read_text()
         ]
         self.assertEqual(offenders, [])
 

@@ -21,6 +21,7 @@
   <a href="docs/guides/example-project.md">Try the example shop</a> ·
   <a href="docs/features.md">Compare with Django's admin</a> ·
   <a href="docs/guides/moving-over.md">Move your project</a> ·
+  <a href="docs/guides/coding-agents.md">Skills for your agent</a> ·
   <a href="docs/index.md">Documentation</a>
 </p>
 
@@ -62,6 +63,28 @@ its own. This is one `OrderAdmin`, in both:
 - **As fast as Django's admin, with quicker look-ups on big tables.** Among a million
   products, finding one by typing took 147 ms instead of 276. Small tables won't notice.
   [All the measurements](docs/project/speed.md)
+
+## Ships with skills for your coding agent
+
+Claude Code, Codex, Cursor and the like haven't seen Backroom, and tend to guess. So the package
+brings what they need to know: **skills for moving, customising and upgrading,** and the
+documentation of the version you installed. Tell your agent:
+
+> Move our admin to Backroom. First read
+> `backroom/.agents/skills/django-backroom/SKILL.md` in the installed package.
+
+| You ask for | Your agent knows |
+| --- | --- |
+| **[Moving over](docs/guides/coding-agents.md#move-a-project-over)** | What to look for in your project first, what doesn't carry over, and what to put in its place |
+| **[A check that nothing was lost](docs/guides/coding-agents.md#check-that-nothing-was-lost)** | A script that opens each model's pages in both admins, with four levels of permission, and lists the differences it finds |
+| **[New features](docs/guides/coding-agents.md#build-with-it)** | The exact option for status labels, opening rows, tabs, buttons, dashboards and live updates |
+| **[Your brand, your pages](docs/guides/coding-agents.md#build-with-it)** | Which styles and template blocks keep their names, so that the result survives upgrades |
+| **[An upgrade](docs/guides/coding-agents.md#upgrade)** | What was renamed, where to look for it, and what to check afterwards |
+| **[Help when it's stuck](docs/guides/coding-agents.md#when-something-doesnt-work)** | Dozens of symptoms with their cause and fix, and what to do about third-party packages |
+
+It reads a short overview, and then only the file for the job. In our trials, agents with only
+the skill to go by moved nine open source projects, among them django-helpdesk, MapIt and Taiga.
+What they stumbled over went back into it.
 
 ## What you get without writing anything
 
@@ -124,21 +147,6 @@ class OrderAdmin(admin.ModelAdmin):
 
 [Everything side by side with Django's admin](docs/features.md), and when Django's is the
 better choice.
-
-## Your coding agent already knows how
-
-Coding agents haven't seen Backroom, and tend to guess. So the package brings
-**[a skill](docs/guides/coding-agents.md)** that tells them how to move a project over, what
-usually goes wrong and what to read. The documentation for your version is in the package too.
-Tell your agent:
-
-> Move our admin to Backroom. First read
-> `backroom/.agents/skills/django-backroom/SKILL.md` in the installed package.
-
-It starts by listing what your project changed in Django's admin, compares both admins when
-it's done, and reports what it didn't test. In our trials, agents with only this skill to go by
-moved nine open source projects, among them django-helpdesk, MapIt and Taiga. What they
-stumbled over went back into the skill and the guides.
 
 ## Why upgrades are easier
 

@@ -614,9 +614,10 @@ def login_form_class(site):
 
 
 def path_of(asset):
-    # Django 6.1 and django-hijack wrap paths in objects whose str() is a tag.
-    path = getattr(asset, "path", asset)
-    return str(getattr(asset, "_path", path))
+    # Django 6.1 and django-hijack wrap paths in objects whose str() is a tag. Django's
+    # ``path`` is the finished address, which hashed files only have after collectstatic.
+    path = getattr(asset, "_path", None)
+    return str(getattr(asset, "path", asset) if path is None else path)
 
 
 # Our pages do what the scripts of these packages do.

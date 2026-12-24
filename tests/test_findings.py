@@ -16,6 +16,7 @@ from django.contrib.auth.models import Permission, User
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.sessions.backends.db import SessionStore
 from django.contrib.sessions.middleware import SessionMiddleware
+from django.contrib.staticfiles.storage import staticfiles_storage
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.paginator import Page
 from django.db import connection, models
@@ -743,3 +744,12 @@ class LargeProjectTests(AdminTestCase):
         self.assertEqual(problem.obj, Base)
         self.assertIn("OrderAdmin", problem.msg)
         self.assertIn("and 1 more are Django's own", problem.msg)
+
+
+class HashedFilesTests(SimpleTestCase):
+    def test_check_before_collectstatic(self):
+        """Asking for a hashed file's address fails until there's a list of them."""
+        with mock.patch.object(
+            staticfiles_storage, "url", side_effect=ValueError("Missing entry")
+        ):
+            self.assertEqual(check_model_admins(None), [])

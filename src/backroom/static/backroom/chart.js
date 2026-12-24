@@ -324,5 +324,5 @@
     }
   }
 
-  window.Backroom.application.register("chart", ChartController);
+  window.Backroom.application.register("br-chart", ChartController);
 })();

@@ -32,6 +32,9 @@ Run with `python manage.py check`, and by themselves with `runserver` and `migra
   database with psycopg 3, or `LIVE_REDIS` with the package `redis`, and Django 4.2 or newer.
   Pages ask every ten seconds instead. [Guide](../guides/instant-updates.md)
 
+`backroom.W007`
+: `detail_actions` is now called `object_actions`. The old name stops working in 0.1.0.
+
 If you know about one and it's fine, for example because you still serve Django's admin
 as well, add it to {setting}`SILENCED_SYSTEM_CHECKS`.
 
@@ -56,7 +59,7 @@ as well, add it to {setting}`SILENCED_SYSTEM_CHECKS`.
 : An inline has both `ordering_field` and `per_page`.
 
 `backroom.E007`
-: `row_actions` or `detail_actions` names a method that doesn't exist.
+: `row_actions` or `object_actions` names a method that doesn't exist.
 
 `backroom.E008`
 : `LIVE` isn't `"poll"`, `"stream"` or `False`.

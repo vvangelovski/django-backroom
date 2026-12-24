@@ -150,5 +150,4 @@ an order that's only half typed. That takes the *Save* button.
 
 ## Scripts
 
-When a row is added, Backroom sends `formset:added`, as Django's admin does, and an event of its
-own, `inline:added`. See [](templates-and-scripts.md#scripts).
+When a row is added, Backroom sends `formset:added`, as Django's admin does. See [](templates-and-scripts.md#scripts).

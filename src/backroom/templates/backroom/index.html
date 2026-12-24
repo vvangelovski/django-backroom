@@ -2,7 +2,7 @@
 {% block content %}
 <h1>{{ title }}</h1>
 {% block dashboard %}{% if parts %}
-<div class="br-dashboard"{% if live %} data-controller="live" data-live-url-value="{% url 'admin:live' %}" data-live-note-value="{{ live.note }}" data-live-after-value="{{ live.after }}"{% endif %}>
+<div class="br-dashboard"{% if live %} data-controller="br-live" data-br-live-url-value="{% url 'admin:backroom_live' %}" data-br-live-note-value="{{ live.note }}" data-br-live-after-value="{{ live.after }}"{% endif %}>
   {% for part in parts %}{% home_part part forloop.counter0 as drawn %}<section class="br-part-{{ part.width|default:'half' }}" id="part-{{ drawn.index }}" data-mark="{{ drawn.mark }}">{{ drawn.html }}</section>{% endfor %}
 </div>
 {% endif %}{% endblock %}

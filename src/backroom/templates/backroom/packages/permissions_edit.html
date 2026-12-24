@@ -6,6 +6,6 @@
   {% csrf_token %}
   {{ form.non_field_errors }}
   {% include "backroom/packages/_fields.html" %}
-  <div class="br-actions"><button class="br-button br-button-primary">{% translate "Save" %}</button></div>
+  <div class="br-form-buttons"><button class="br-button br-button-primary">{% translate "Save" %}</button></div>
 </form>
 {% endblock %}

@@ -82,7 +82,7 @@
     for (const old of document.querySelectorAll("[data-notice]")) old.remove();
     if (!form.isConnected) return;
     // They agreed to lose these.
-    if (isOneAction(form)) unsavedForm()?.setAttribute("data-unsaved-dirty-value", "false");
+    if (isOneAction(form)) unsavedForm()?.setAttribute("data-br-unsaved-dirty-value", "false");
     release();
     checkedForm = form;
     form.requestSubmit(submitter?.isConnected ? submitter : null);
@@ -91,7 +91,7 @@
 
   // A button that does something with one object, rather than saving a form.
   function isOneAction(form) {
-    return form.matches("[data-controller~=confirm]");
+    return form.matches("[data-controller~=br-confirm]");
   }
 
   // Something to do with the ticked rows of a list, whose boxes may have been edited.
@@ -100,7 +100,7 @@
   }
 
   function unsavedForm() {
-    return document.querySelector("form[data-unsaved-dirty-value=true]");
+    return document.querySelector("form[data-br-unsaved-dirty-value=true]");
   }
 
   document.addEventListener(
@@ -150,7 +150,7 @@
   // may have saved the form before its answer got lost.
   document.addEventListener("turbo:fetch-request-error", ({ target }) => {
     if (target.matches("form[method=post]")) {
-      if ("unsavedDirtyValue" in target.dataset) target.dataset.unsavedDirtyValue = true;
+      if ("brUnsavedDirtyValue" in target.dataset) target.dataset.brUnsavedDirtyValue = true;
       say("unsure");
     } else if (target.matches("turbo-frame:not(#list)")) {
       say("part");
@@ -180,7 +180,7 @@
     const { target: form } = event;
     const { response } = event.detail.fetchResponse;
     const { status } = response;
-    if (!form.matches("form[method=post][data-controller~=unsaved]")) return;
+    if (!form.matches("form[method=post][data-controller~=br-unsaved]")) return;
     // It was saved, and it's the next page that can't be shown.
     if (response.redirected) return;
     if (status === 422 && response.headers.has("X-Backroom-Outdated")) {
@@ -192,7 +192,7 @@
     if (status < 400 || status === 422) return;
     if (!document.getElementById("br-notice")) return;
     event.preventDefault();
-    form.dataset.unsavedDirtyValue = true;
+    form.dataset.brUnsavedDirtyValue = true;
     tellFailure(response.clone());
   });
 
@@ -217,7 +217,7 @@
     if (form.dataset.turbo !== "false" || form.method !== "post") return false;
     if (!document.getElementById("br-notice") || form.target) return false;
     if (isOneAction(form)) return true;
-    if (!form.matches("[data-controller~=unsaved]") || isBulkAction(form, submitter)) {
+    if (!form.matches("[data-controller~=br-unsaved]") || isBulkAction(form, submitter)) {
       return false;
     }
     // A button of the project's own, which may answer with anything.
@@ -234,7 +234,7 @@
   }
 
   async function send(form, submitter) {
-    const isDirty = "unsavedDirtyValue" in form.dataset;
+    const isDirty = "brUnsavedDirtyValue" in form.dataset;
     sending.add(form);
     submitter?.setAttribute("aria-busy", "true");
     let response, content;
@@ -246,7 +246,7 @@
       });
       content = await response.clone().blob();
     } catch {
-      if (isDirty) form.dataset.unsavedDirtyValue = true;
+      if (isDirty) form.dataset.brUnsavedDirtyValue = true;
       say(isOneAction(form) ? "unsureAction" : "unsure");
       return finish(form, submitter);
     }
@@ -263,7 +263,7 @@
       return;
     }
     if (status >= 400) {
-      if (isDirty) form.dataset.unsavedDirtyValue = true;
+      if (isDirty) form.dataset.brUnsavedDirtyValue = true;
       await tellFailure(response);
     } else if (content.size) {
       const disposition = headers.get("Content-Disposition") ?? "";
@@ -393,8 +393,8 @@
   function mayRedraw(event) {
     const form = unsavedForm();
     if (!form) return;
-    if (window.confirm(form.dataset.unsavedMessageValue)) {
-      form.dataset.unsavedDirtyValue = false;
+    if (window.confirm(form.dataset.brUnsavedMessageValue)) {
+      form.dataset.brUnsavedDirtyValue = false;
       return;
     }
     event.preventDefault();
@@ -1089,20 +1089,20 @@
   });
 
   const application = Application.start();
-  application.register("message", MessageController);
-  application.register("notice", NoticeController);
-  application.register("unsaved", UnsavedController);
-  application.register("theme", ThemeController);
-  application.register("sidebar", SidebarController);
-  application.register("list", ListController);
-  application.register("query", QueryController);
-  application.register("popover", PopoverController);
-  application.register("narrow", NarrowController);
-  application.register("expand", ExpandController);
-  application.register("selection", SelectionController);
-  application.register("combobox", ComboboxController);
-  application.register("palette", PaletteController);
-  application.register("confirm", ConfirmController);
+  application.register("br-message", MessageController);
+  application.register("br-notice", NoticeController);
+  application.register("br-unsaved", UnsavedController);
+  application.register("br-theme", ThemeController);
+  application.register("br-sidebar", SidebarController);
+  application.register("br-list", ListController);
+  application.register("br-query", QueryController);
+  application.register("br-popover", PopoverController);
+  application.register("br-narrow", NarrowController);
+  application.register("br-expand", ExpandController);
+  application.register("br-selection", SelectionController);
+  application.register("br-combobox", ComboboxController);
+  application.register("br-palette", PaletteController);
+  application.register("br-confirm", ConfirmController);
 
   // Projects can register their own controllers on this application.
   window.Backroom = { application, ComboboxController, remark };

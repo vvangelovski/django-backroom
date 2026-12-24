@@ -247,6 +247,7 @@ until you move it, so nothing disappears without a word. Templates for the whole
 | [Tutorial](docs/tutorial.md) | A small admin from nothing, in fifteen minutes |
 | [Moving over](docs/guides/moving-over.md) | The steps for an existing project, what carries over and what doesn't |
 | [`ModelAdmin` options](docs/reference/modeladmin.md) and [settings](docs/reference/settings.md) | To look something up |
+| [Changelog](docs/project/changelog.md) | What to change when you update |
 | [All guides](docs/index.md) | Lists, forms, maps, deploying and the rest |
 | [Working on Backroom](docs/project/contributing.md) | Tests, styles and translations |
 

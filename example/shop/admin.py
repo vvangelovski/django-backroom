@@ -289,7 +289,7 @@ class OrderAdmin(admin.ModelAdmin):
     }
     row_details = ["shipper", "reason", OrderLineInline]
     row_actions = ["mark_shipped"]
-    detail_actions = ["mark_shipped", "refund", "copy"]
+    object_actions = ["mark_shipped", "refund", "copy"]
 
     def get_queryset(self, request):
         total = Sum(

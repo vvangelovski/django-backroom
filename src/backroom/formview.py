@@ -653,7 +653,7 @@ class FormView(ModelView):
             obj = self.model_admin.get_object(self.request, str(self.key_of(obj)))
             if obj is None:
                 return []
-        return actions.buttons(self, "detail", obj)
+        return actions.buttons(self, "object", obj)
 
     def object_links(self, obj):
         if obj is None:

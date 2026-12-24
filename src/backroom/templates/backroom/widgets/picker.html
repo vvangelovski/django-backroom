@@ -1,14 +1,14 @@
-{% load i18n %}<div class="br-picker" data-controller="picker">
-  <select name="{{ widget.name }}" id="{{ widget.attrs.id }}_select" multiple hidden data-picker-target="select">{% for group, options, index in widget.optgroups %}{% for option in options %}<option value="{{ option.value|stringformat:'s' }}"{% if option.selected %} selected{% endif %}>{{ option.label }}</option>{% endfor %}{% endfor %}</select>
+{% load i18n %}<div class="br-picker" data-controller="br-picker">
+  <select name="{{ widget.name }}" id="{{ widget.attrs.id }}_select" multiple hidden data-br-picker-target="select">{% for group, options, index in widget.optgroups %}{% for option in options %}<option value="{{ option.value|stringformat:'s' }}"{% if option.selected %} selected{% endif %}>{{ option.label }}</option>{% endfor %}{% endfor %}</select>
   <div>
-    <p>{% translate "Available" context "backroom" %} <span class="text-muted" data-picker-target="availableCount"></span></p>
-    <input type="search" placeholder="{% translate 'Search' %}" autocomplete="off" data-unsaved-ignore data-action="picker#filter keydown.enter->picker#addFirst" data-picker-target="search"{% include "django/forms/widgets/attrs.html" %}>
-    <ul aria-label="{% translate 'Available' context "backroom" %}" data-picker-target="available" data-action="click->picker#move keydown->picker#key"></ul>
-    <button type="button" class="br-link-button" data-action="picker#addAll"{% if widget.attrs.disabled %} disabled{% endif %}>{% translate "Add all shown" %}</button>
+    <p>{% translate "Available" context "backroom" %} <span class="text-muted" data-br-picker-target="availableCount"></span></p>
+    <input type="search" placeholder="{% translate 'Search' %}" autocomplete="off" data-unsaved-ignore data-action="br-picker#filter keydown.enter->br-picker#addFirst" data-br-picker-target="search"{% include "django/forms/widgets/attrs.html" %}>
+    <ul aria-label="{% translate 'Available' context "backroom" %}" data-br-picker-target="available" data-action="click->br-picker#move keydown->br-picker#key"></ul>
+    <button type="button" class="br-link-button" data-action="br-picker#addAll"{% if widget.attrs.disabled %} disabled{% endif %}>{% translate "Add all shown" %}</button>
   </div>
   <div>
-    <p>{% translate "Chosen" context "backroom" %} <span class="text-muted" data-picker-target="chosenCount"></span></p>
-    <ul aria-label="{% translate 'Chosen' context "backroom" %}" data-picker-target="chosen" data-action="click->picker#move keydown->picker#key"></ul>
-    <button type="button" class="br-link-button" data-action="picker#removeAll"{% if widget.attrs.disabled %} disabled{% endif %}>{% translate "Remove all" %}</button>
+    <p>{% translate "Chosen" context "backroom" %} <span class="text-muted" data-br-picker-target="chosenCount"></span></p>
+    <ul aria-label="{% translate 'Chosen' context "backroom" %}" data-br-picker-target="chosen" data-action="click->br-picker#move keydown->br-picker#key"></ul>
+    <button type="button" class="br-link-button" data-action="br-picker#removeAll"{% if widget.attrs.disabled %} disabled{% endif %}>{% translate "Remove all" %}</button>
   </div>
 </div>

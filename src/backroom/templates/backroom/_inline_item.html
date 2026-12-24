@@ -1,4 +1,4 @@
-{% load i18n %}<div class="br-item" role="group" id="{{ item.row_id }}" aria-label="{{ item.name|default:inline.verbose_name|striptags }}" data-inline-target="item"{% if item.original %} data-saved{% elif item.form.is_bound and item.form.has_changed %} data-touched{% endif %}>
+{% load i18n %}<div class="br-item" role="group" id="{{ item.row_id }}" aria-label="{{ item.name|default:inline.verbose_name|striptags }}" data-br-inline-target="item"{% if item.original %} data-saved{% elif item.form.is_bound and item.form.has_changed %} data-touched{% endif %}>
   <div class="br-item-head">
     {% if inline.ordering_name %}{% include "backroom/_handle.html" %}{% endif %}
     <strong class="me-auto font-medium wrap-anywhere">{% if item.original %}{{ item.name }}{% else %}{% blocktranslate with name=inline.verbose_name %}New {{ name }}{% endblocktranslate %}{% endif %}</strong>

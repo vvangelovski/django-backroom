@@ -24,7 +24,7 @@
   <input type="hidden" name="action" value="delete_selected">
   <input type="hidden" name="post" value="yes">
   {% if deletes_self %}<label class="flex items-center gap-2"><input type="checkbox" name="_lockout" value="1" required> {% translate "Delete my own account anyway" %}</label>{% endif %}
-  <div class="br-actions">
+  <div class="br-form-buttons">
     <button class="br-button br-button-danger">{% translate "Yes, I’m sure" %}</button>
     <a class="br-button" href="{{ request.get_full_path }}">{% translate "No, take me back" %}</a>
   </div>

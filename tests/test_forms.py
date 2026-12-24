@@ -411,7 +411,11 @@ class LinkAndButtonTests(AdminTestCase):
             get_list_links=lambda *args: [("Price list", "/prices.pdf")],
             get_object_links=lambda *args: [
                 ("Contract", "/contract.pdf"),
-                ("Reject", "/no/", {"class": "br-button-delete", "target": "_blank"}),
+                (
+                    "Reject",
+                    "/no/",
+                    {"class": "br-button-danger-quiet", "target": "_blank"},
+                ),
             ],
             get_object_buttons=lambda *args: [("_print", "Save and print")],
             response_change=response_change,
@@ -423,9 +427,7 @@ class LinkAndButtonTests(AdminTestCase):
             url = f"/admin/shop/shipper/{shipper.pk}/change/"
             page = self.client.get(url)
             self.assertContains(page, '<a href="/contract.pdf">Contract</a>', html=True)
-            reject = (
-                '<a href="/no/" class="br-button-delete" target="_blank">Reject</a>'
-            )
+            reject = '<a href="/no/" class="br-button-danger-quiet" target="_blank">Reject</a>'
             self.assertContains(page, reject, html=True)
             self.assertContains(page, 'name="_print"')
             data = {"name": shipper.name, "phone": shipper.phone, "_print": "1"}
@@ -474,7 +476,7 @@ class PopupTests(AdminTestCase):
     def test_list(self):
         response = self.client.get("/admin/shop/supplier/?_popup=1&_to_field=id&q=pine")
         self.assertOwnPage(response)
-        self.assertContains(response, f'data-pick-value-param="{self.supplier.pk}"')
+        self.assertContains(response, f'data-br-pick-value-param="{self.supplier.pk}"')
         self.assertContains(response, 'name="_popup" value="1"')
 
     def test_other_fields_cannot_be_probed(self):
@@ -650,7 +652,7 @@ class UserTests(AdminTestCase):
 
     def test_group_permissions_use_our_picker(self):
         response = self.client.get("/admin/auth/group/add/")
-        self.assertContains(response, 'data-controller="picker"')
+        self.assertContains(response, 'data-controller="br-picker"')
         self.client.post(
             "/admin/auth/group/add/", {"name": "Staff", "permissions": [1, 2]}
         )
@@ -810,7 +812,7 @@ class ConflictTests(AdminTestCase):
         order = Order.objects.create(customer=Customer.objects.create(company="B"))
         url = f"/admin/shop/order/{order.pk}/change/"
         opened = self.client.get(url).context["opened"]
-        action = f"/admin/shop/order/detail-action/mark_shipped/{order.pk}/"
+        action = f"/admin/shop/order/object-action/mark_shipped/{order.pk}/"
         Order.objects.update(ordered="2020-01-01")
         response = self.client.post(action, {"_opened": opened}, follow=True)
         self.assertContains(response, "was changed since you opened this page")

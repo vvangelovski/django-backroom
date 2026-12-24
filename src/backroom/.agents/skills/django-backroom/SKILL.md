@@ -1,6 +1,6 @@
 ---
 name: django-backroom
-description: Move a Django project from django.contrib.admin to django-backroom, or build admin pages with it. Use when a project has "backroom" in INSTALLED_APPS or its requirements, when someone asks to replace, modernise or restyle the Django admin with Backroom, or for its options such as conditional_fields, row_actions, detail_actions, ordering_field, BACKROOM settings and backroom.filters.
+description: Move a Django project from django.contrib.admin to django-backroom, or build admin pages with it. Use when a project has "backroom" in INSTALLED_APPS or its requirements, when someone asks to replace, modernise or restyle the Django admin with Backroom, or for its options such as conditional_fields, row_actions, object_actions, ordering_field, BACKROOM settings and backroom.filters.
 ---
 
 # django-backroom
@@ -19,6 +19,7 @@ it's the `docs/` folder at the top.
 | Any `ModelAdmin` option or hook | `docs/reference/modeladmin.md` |
 | An `AdminSite` of the project's own | `docs/reference/adminsite.md` |
 | `BACKROOM = {...}` | `docs/reference/settings.md` |
+| Update from an older version | `docs/project/changelog.md` |
 | A check such as `backroom.W004` | `docs/reference/checks.md` |
 | Filters, coloured labels, rows that open, editing in lists | `docs/guides/lists.md` |
 | Tabs, conditional fields, rich text | `docs/guides/forms.md` |
@@ -106,7 +107,7 @@ console should be clean. Requests from a script don't show what JavaScript does.
   and personal data that the project deletes or anonymizes in `unrecorded_fields`. Then
   search as staff with few permissions, and look at what comes up.
 - **A button to a page that already exists,** such as one that asks first, is a link from
-  `get_object_links()`, not a `detail_actions` method.
+  `get_object_links()`, not an `object_actions` method.
 - **A form on a page of your own** is one line: `{% load backroom %}`, then `{% form form %}`.
   To arrange fields yourself, copy the structure under "Forms" in
   `docs/guides/templates-and-scripts.md` rather than guess from the class names.

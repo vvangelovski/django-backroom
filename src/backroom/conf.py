@@ -261,14 +261,14 @@ def unknown_icon(place, icon, obj=None):
 
 NO_TEMPLATES = (
     "Backroom's pages have their own templates. For extra buttons and content, see "
-    "row_actions, detail_actions and BACKROOM['HOME'], or extend Backroom's templates."
+    "row_actions, object_actions and BACKROOM['HOME'], or extend Backroom's templates."
 )
 
 
 DJANGO_PAGE = (
     "Set django_pages = [] on the class to use Backroom's page without it, or add to "
     "that page with a template of your own, backroom/<app>/<model>/%s.html. See "
-    "row_actions, detail_actions and BACKROOM['HOME'] for what can replace it. To "
+    "row_actions, object_actions and BACKROOM['HOME'] for what can replace it. To "
     "keep Django's page and hide this message, list it: django_pages = ['%s']."
 )
 
@@ -292,6 +292,7 @@ def check_templates(app_configs, **kwargs):
 
 def check_model_admins(app_configs, **kwargs):
     """Point out customisations that Backroom can't use, or that are mistyped."""
+    from . import actions
     from .compat import (
         CUSTOM_PAGES,
         SITE_TEMPLATES,
@@ -391,10 +392,18 @@ def check_model_admins(app_configs, **kwargs):
                             id="backroom.E006",
                         )
                     )
-                for name in [
-                    *(getattr(admin, "row_actions", None) or []),
-                    *(getattr(admin, "detail_actions", None) or []),
-                ]:
+                if getattr(admin, "detail_actions", None) is not None:
+                    problems.append(
+                        checks.Warning(
+                            "detail_actions is now called object_actions.",
+                            hint="Rename it. The old name stops working in 0.1.0.",
+                            obj=admin,
+                            id="backroom.W007",
+                        )
+                    )
+                for name in actions.names(admin, "row") + actions.names(
+                    admin, "object"
+                ):
                     if not callable(getattr(admin, name, None)):
                         problems.append(
                             checks.Error(

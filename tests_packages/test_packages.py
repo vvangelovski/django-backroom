@@ -361,7 +361,7 @@ class GuardianTests(PackageTestCase):
         self.assertEqual(response.status_code, 302)
         page = self.client.get(response.url)
         self.assertOurs(page)
-        self.assertContains(page, 'data-controller="picker"')
+        self.assertContains(page, 'data-controller="br-picker"')
         self.client.post(response.url, {"permissions": ["change_folder"]})
         self.assertEqual(get_perms(reader, folder), ["change_folder"])
         address = f"{url}permissions/group-manage/{group.pk}/"
@@ -751,7 +751,7 @@ class WaffleTests(PackageTestCase):
         url = f"{self.url}flag/{flag.pk}/change/"
         page = self.client.get(url)
         self.assertOurs(page)
-        self.assertContains(page, 'data-controller="raw-id')
+        self.assertContains(page, 'data-controller="br-raw-id')
         data = {
             "name": "new-basket",
             "users": f"{self.user.pk}",
@@ -820,7 +820,7 @@ class OtpTests(PackageTestCase):
                     theirs = getattr(stranger, method)(address)
                     self.assertEqual(ours.status_code, theirs.status_code)
                     self.assertNotContains(
-                        ours, "br-sidebar", status_code=ours.status_code
+                        ours, 'class="br-sidebar"', status_code=ours.status_code
                     )
                     if ours.status_code == 200:
                         self.assertRegex(
@@ -835,7 +835,7 @@ class OtpTests(PackageTestCase):
         self.device.throttle_reset()
         right = {**self.password, "otp_device": device, "otp_token": self.code()}
         self.assertRedirects(self.client.post(self.login, right), "/admin/")
-        self.assertContains(self.client.get("/admin/"), "br-sidebar")
+        self.assertContains(self.client.get("/admin/"), 'class="br-sidebar"')
 
     def test_someone_elses_device(self):
         other = User.objects.create_superuser("other", password="pw")

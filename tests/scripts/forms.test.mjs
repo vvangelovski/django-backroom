@@ -53,7 +53,7 @@ test("a slug", () => {
 
 // conditions.py decides the same on the server, and tests/test_forms.py tests it there.
 test("the values that decide whether a field shows", () => {
-  const { valuesOf } = load("forms.js").controllers.conditions.prototype;
+  const { valuesOf } = load("forms.js").controllers["br-conditions"].prototype;
   const box = (value, checked, isGroup) => ({
     type: "checkbox",
     id: isGroup ? "id_name_0" : "id_name",

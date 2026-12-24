@@ -36,7 +36,7 @@ class MapTests(TestCase):
     def test_replaces_both_of_djangos_maps(self):
         for page in ("depot", "deliveryarea", "route"):
             response = self.client.get(f"/admin/deliveries/{page}/add/")
-            self.assertContains(response, 'data-controller="map"')
+            self.assertContains(response, 'data-controller="br-map"')
             self.assertNotContains(response, "cdn.jsdelivr.net")
             self.assertNotContains(response, "OLMapWidget")
 
@@ -108,7 +108,7 @@ class MapTests(TestCase):
         viewer.user_permissions.add(Permission.objects.get(codename="view_depot"))
         self.client.force_login(viewer)
         response = self.client.get(self.url)
-        self.assertContains(response, 'data-map-locked-value="true"')
+        self.assertContains(response, 'data-br-map-locked-value="true"')
         self.assertNotContains(response, 'name="location"')
 
     def test_keeps_a_map_of_your_own_and_your_starting_point(self):

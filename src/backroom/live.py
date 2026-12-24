@@ -56,6 +56,14 @@ MAX_ROWS = 500
 MANY = 100
 
 
+def changed(what, using=None):
+    """
+    Say that an object changed, or anything of a model. Saving does so by itself.
+    Call this after ``QuerySet.update()``, ``bulk_create()`` or SQL of your own.
+    """
+    hints.announce(what, using=using)
+
+
 def is_on(model_admin):
     return conf.get("LIVE") and getattr(model_admin, "live", True)
 

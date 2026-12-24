@@ -11,7 +11,8 @@ as far as we can: [what that means, and what's missing there](#older-versions-of
 
 1. Install the package `django-backroom`, however your project does that. With pip, it's
    `pip install django-backroom`. In a list of requirements, name the exact version,
-   `django-backroom==0.1.0b2`: it's a beta, and names can still change before 0.1.0.
+   `django-backroom==0.1.0b2`: it's a beta, and names can still change before
+   0.1.0. The [changelog](../project/changelog.md) lists them.
 2. Add `"backroom"` to `INSTALLED_APPS`. Its place doesn't matter, unless you
    [extend our templates](templates.md) from an app,
    which then has to come first. Keep `"django.contrib.admin"`, which holds your
@@ -133,7 +134,7 @@ to leave to Django:
 ```python
 class OrderAdmin(admin.ModelAdmin):
     change_form_template = "shop/order_form.html"  # for Django's admin
-    detail_actions = ["print_invoice"]  # the same button in Backroom
+    object_actions = ["print_invoice"]  # the same button in Backroom
     django_pages = []  # nothing is left to Django
 ```
 
@@ -212,8 +213,8 @@ URLs, status codes and form data are as before, with these differences:
 - The context of a form page has `form`, and no `adminform` or `inline_admin_formsets`.
   Test inlines by what the page says, as in
   `assertContains(response, "Enter a number.", status_code=422)`.
-- The address of a [detail action](actions.md) is
-  `reverse("admin:shop_order_action", args=["detail", "refund", order.pk])`. It takes a POST.
+- The address of an [object action](actions.md) is
+  `reverse("admin:shop_order_action", args=["object", "refund", order.pk])`. It takes a POST.
 - A forged request for an action that isn't offered answers with a redirect and a message.
 - A request to delete your own account needs `_lockout=1` too.
 - The HTML differs. In lists, a line break follows the text of a cell, so look for the text

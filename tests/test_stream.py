@@ -13,7 +13,7 @@ from django.db import connection, transaction
 from django.test import Client, TransactionTestCase, override_settings
 from shop.models import Customer, Order
 
-from backroom import hints, messengers
+from backroom import hints, live, messengers
 from backroom.older import sync_to_async
 
 from . import since
@@ -71,7 +71,7 @@ class StreamTests:
 
         for function, hears in [
             (self.order.save, True),
-            (lambda: hints.changed(Order), True),
+            (lambda: live.changed(Order), True),
             (lambda: Customer.objects.create(company="B"), False),
             (lambda: hints.send("shop.order", "1", "presence"), False),
             (lambda: Order.objects.filter(pk=self.order.pk).first().delete(), True),

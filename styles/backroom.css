@@ -165,7 +165,7 @@
     @apply w-40;
   }
   /* Keeps the sticky buttons from covering the field in use. */
-  html:has(.br-actions, .br-selection-bar:not([hidden])) {
+  html:has(.br-form-buttons, .br-selection-bar:not([hidden])) {
     scroll-padding-bottom: 6rem;
   }
   /* Rows that swap places would make the page scroll along under the finger. */
@@ -194,7 +194,7 @@
   .br-button-danger {
     @apply border-error bg-error text-on-error hover:bg-error hover:brightness-110;
   }
-  .br-button-delete {
+  .br-button-danger-quiet {
     @apply border-transparent text-error shadow-none hover:border-error;
   }
   .br-link-button {
@@ -732,13 +732,13 @@
   tr[data-gone] > td:not(.br-check) > * {
     @apply opacity-50;
   }
-  form:has(> .br-actions) .br-selection-bar {
+  form:has(> .br-form-buttons) .br-selection-bar {
     @apply bottom-22;
   }
   /* Zoomed in, there's no room for bars that stay in view. The one for ticked rows
      keeps its place a little longer, or ticking one would seem to do nothing. */
   @media (max-height: 30rem) {
-    .br-actions {
+    .br-form-buttons {
       position: static !important;
     }
   }
@@ -1036,11 +1036,11 @@
   .br-delete {
     @apply inline-flex cursor-pointer items-center gap-1.5;
   }
-  [data-inline-target="item"]:has(.br-delete input:checked) {
+  [data-br-inline-target="item"]:has(.br-delete input:checked) {
     background: color-mix(in oklab, var(--br-surface) 90%, var(--br-error));
   }
-  [data-inline-target="item"]:has(.br-delete input:checked) .br-value,
-  [data-inline-target="item"]:has(.br-delete input:checked) [data-field] {
+  [data-br-inline-target="item"]:has(.br-delete input:checked) .br-value,
+  [data-br-inline-target="item"]:has(.br-delete input:checked) [data-field] {
     @apply opacity-50;
   }
   .br-handle {
@@ -1105,7 +1105,9 @@
     .br-table .br-related-actions {
       @apply opacity-0;
     }
-    .br-table :is(tr, [data-inline-target="item"]):is(:hover, :focus-within) .br-related-actions {
+    .br-table
+      :is(tr, [data-br-inline-target="item"]):is(:hover, :focus-within)
+      .br-related-actions {
       @apply opacity-100;
     }
   }
@@ -1157,7 +1159,7 @@
   .br-picker li button::before {
     @apply me-2 text-muted content-["+"];
   }
-  .br-picker [data-picker-target="chosen"] button::before {
+  .br-picker [data-br-picker-target="chosen"] button::before {
     @apply content-["×"];
   }
   .br-dialog {
@@ -1271,12 +1273,12 @@
     @apply m-0 px-2.5 pt-2.5 text-muted;
   }
 
-  .br-actions {
+  .br-form-buttons {
     @apply sticky bottom-0 z-10 -mx-4 mt-6 flex flex-wrap gap-2 border-t border-line bg-surface px-4 py-3 md:-mx-8 md:px-8;
   }
   /* On a phone the first row of buttons stays in view, and the rest wait at the end. */
   @media (width < 30rem) {
-    .br-actions:has(> :nth-child(4)) {
+    .br-form-buttons:has(> :nth-child(4)) {
       @apply -bottom-12;
     }
   }
@@ -1426,7 +1428,7 @@
     color-scheme: light !important;
   }
   .br-sidebar,
-  .br-actions,
+  .br-form-buttons,
   .br-selection-bar,
   .br-tab-list,
   .br-related-actions,
@@ -1442,7 +1444,7 @@
   .br-filter > a,
   turbo-frame > div:has(> .br-filter) > a,
   form[role="search"]:has(input:placeholder-shown),
-  main nav:not(:has([data-list-target="total"])),
+  main nav:not(:has([data-br-list-target="total"])),
   main nav[aria-label] > a,
   main :is(.br-button, .br-link-button) {
     display: none !important;

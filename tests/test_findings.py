@@ -214,7 +214,7 @@ class SkillTests(AdminTestCase):
         with self.settings(TIME_ZONE="America/New_York"), timezone.override(None):
             page = self.client.get("/admin/shop/product/add/")
         date, time = re.findall(
-            r'data-now-offset-value="(-?\d+)"[^>]*><input[^>]*offer_ends_', page.text
+            r'data-br-now-offset-value="(-?\d+)"[^>]*><input[^>]*offer_ends_', page.text
         )
         self.assertEqual(date, time)
         self.assertIn(int(date), (-5 * 3600, -4 * 3600))
@@ -457,13 +457,13 @@ class LargeProjectTests(AdminTestCase):
         url = "/admin/shop/shipper/"
         values = {"list_per_page": 2, "actions": ["delete_selected"]}
         with mock.patch.multiple(ShipperAdmin, create=True, **values):
-            self.assertContains(self.client.get(url), "selection#selectAcross")
+            self.assertContains(self.client.get(url), "br-selection#selectAcross")
             with mock.patch.object(
                 ShipperAdmin, "actions_selection_counter", False, create=True
             ):
                 page = self.client.get(url)
         self.assertContains(page, "br-selection-bar")
-        self.assertNotContains(page, "selection#selectAcross")
+        self.assertNotContains(page, "br-selection#selectAcross")
 
     def test_a_paginator_with_only_what_django_asks_for(self):
         class Plain:
@@ -494,7 +494,7 @@ class LargeProjectTests(AdminTestCase):
         special = Special.objects.get(pk=shipper.pk)
         with mock.patch.object(ShipperAdmin, "get_object", return_value=special):
             page = self.client.get(f"/admin/shop/shipper/{shipper.pk}/change/")
-            note = re.search('data-live-note-value="([^"]+)', page.text)[1]
+            note = re.search('data-br-live-note-value="([^"]+)', page.text)[1]
             response = self.client.post(
                 "/admin/live/",
                 json.dumps({"note": note}),

@@ -226,7 +226,7 @@ After `QuerySet.update()`, `bulk_create()` or SQL of your own, say it yourself. 
 pages find out when they next ask, within 40 seconds:
 
 ```python
-from backroom.hints import changed
+from backroom.live import changed
 
 Order.objects.filter(shipped=None).update(status="late")
 changed(Order)  # or changed(order), for one

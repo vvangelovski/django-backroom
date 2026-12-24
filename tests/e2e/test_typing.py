@@ -72,7 +72,9 @@ class TypingTests(BrowserTestCase):
         self.page.route(
             "**/autocomplete/**", lambda route: (time.sleep(0.4), route.continue_())
         )
-        product = self.page.locator("[data-inline-target=item] [role=combobox]").first
+        product = self.page.locator(
+            "[data-br-inline-target=item] [role=combobox]"
+        ).first
         price = self.page.locator("[name=lines-0-unit_price]")
         product.fill("")
         product.press_sequentially("Ajvar")

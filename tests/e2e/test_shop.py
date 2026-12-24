@@ -226,7 +226,7 @@ class ShopTests(BrowserTestCase):
         add = self.page.get_by_role("button", name="Add order line")
         for name in ["Olives", "Salt cod", "Flatbread"]:
             add.click()
-            row = self.page.locator("tbody[data-inline-target=item]").last
+            row = self.page.locator("tbody[data-br-inline-target=item]").last
             self.choose(row.get_by_role("combobox"), name)
             row.get_by_label("Unit price").fill("2,50")
         # Later rows move up, or Django would miss the last one.
@@ -408,7 +408,7 @@ class ShopTests(BrowserTestCase):
 
     # Extras
 
-    def test_row_and_detail_actions(self):
+    def test_row_and_object_actions(self):
         order = self.make_order("Ajvar")
         self.page.get_by_role("button", name="Mark as shipped").click()
         self.expect(self.page.get_by_text("is marked as shipped")).to_be_visible()
@@ -463,7 +463,7 @@ class ShopTests(BrowserTestCase):
         order = self.make_order("Ajvar")
         self.page.goto(f"/admin/shop/order/{order.pk}/change/")
         self.page.get_by_role("button", name="Add order line").click()
-        row = self.page.locator("tbody[data-inline-target=item]").last
+        row = self.page.locator("tbody[data-br-inline-target=item]").last
         row.get_by_role("combobox").press_sequentially("olives")
         self.expect(self.page.get_by_role("option")).not_to_have_count(0)
         self.expect(row.get_by_role("option", name="Olives")).to_be_visible()
@@ -489,7 +489,7 @@ class ShopTests(BrowserTestCase):
         add = self.page.get_by_role("button", name="Add order line")
         add.click()
         add.click()
-        rows = self.page.locator("tbody[data-inline-target=item]")
+        rows = self.page.locator("tbody[data-br-inline-target=item]")
         self.expect(rows).to_have_count(3)
         rows.nth(1).get_by_role("button", name="Remove").focus()
         self.page.keyboard.press("Enter")
@@ -672,7 +672,7 @@ class ShopTests(BrowserTestCase):
         order = Order.objects.filter(lines__isnull=False).first()
         page = self.page
         page.goto(f"/admin/shop/order/{order.pk}/change/")
-        links = page.locator("[data-inline-target=item] .br-related-actions").first
+        links = page.locator("[data-br-inline-target=item] .br-related-actions").first
         page.get_by_label("Customer").first.focus()
         page.mouse.move(0, 0)
         self.expect(links).to_have_css("opacity", "0")

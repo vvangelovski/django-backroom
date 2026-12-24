@@ -118,18 +118,18 @@ class BackroomSite:
             path(
                 "search/",
                 self.protect(SearchView.as_view(framework=self)),
-                name="search",
+                name="backroom_search",
             ),
-            path("theme.css", theme_view, name="theme"),
-            path("session/", self.public(self.session), name="session"),
-            path("logged-in/", self.protect(self.logged_in), name="logged_in"),
+            path("theme.css", theme_view, name="backroom_theme"),
+            path("session/", self.public(self.session), name="backroom_session"),
+            path("logged-in/", self.protect(self.logged_in), name="backroom_logged_in"),
             path(
                 "live/",
                 self.protect(csrf_exempt(self.live)),
-                name="live",
+                name="backroom_live",
             ),
             # The only address for the second process. See hints.py.
-            path("live/stream/", self.live_stream(), name="live_stream"),
+            path("live/stream/", self.live_stream(), name="backroom_live_stream"),
             path(
                 "autocomplete/",
                 self.protect(self.site.autocomplete_view),
@@ -445,6 +445,7 @@ class BackroomSite:
     def ask_to_log_in(self, request):
         if is_popup(request):
             # A login page may refuse to be shown in a frame.
+            done = self.reverse("backroom_logged_in")
             response = TemplateResponse(
                 request,
                 "backroom/message.html",
@@ -453,7 +454,7 @@ class BackroomSite:
                     is_popup=True,
                     title=_("You were logged out"),
                     message=_("Log in again, then close this box and open it again."),
-                    link_url=f"{self.reverse('login')}?next={self.reverse('logged_in')}",
+                    link_url=f"{self.reverse('login')}?next={done}",
                     link_label=_("Log in in a new tab"),
                 ),
                 status=403,

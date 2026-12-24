@@ -102,14 +102,14 @@ class ModelViewTests(OverrideTestCase):
                     f"{base}/row-details/{order.pk}/"
                 ).status_code,
             }
-            for place in ("row", "detail"):
+            for place in ("row", "object"):
                 Order.objects.update(status="open")
                 url = f"{base}/{place}-action/ship/{order.pk}/"
                 self.client.post(url)
                 order.refresh_from_db()
                 found[who][place] = order.status == "shipped"
         self.assertEqual(
-            found["root"], {"search": True, "details": 200, "row": True, "detail": True}
+            found["root"], {"search": True, "details": 200, "row": True, "object": True}
         )
         return found["clerk"]
 
@@ -118,7 +118,7 @@ class ModelViewTests(OverrideTestCase):
             search_fields = ["customer__company"]
             list_display = ["pk", "status"]
             row_details = ["customer"]
-            row_actions = detail_actions = ["ship"]
+            row_actions = object_actions = ["ship"]
 
             def ship(self, request, obj):
                 obj.status = "shipped"
@@ -164,7 +164,7 @@ class ModelViewTests(OverrideTestCase):
                     "search": False,
                     "details": 403,
                     "row": False,
-                    "detail": True,
+                    "object": True,
                 }
                 self.assertEqual(self.check_guard(guard), refused)
         # Searching must not leave a message for the next page.
@@ -179,7 +179,7 @@ class ModelViewTests(OverrideTestCase):
             self.assertContains(self.client.get(page), "Not for you.")
         self.assertEqual(
             self.check_guard(Form),
-            {"search": True, "details": 200, "row": True, "detail": False},
+            {"search": True, "details": 200, "row": True, "object": False},
         )
 
     def test_a_list_that_starts_with_a_filter_refuses_nobody(self):
@@ -258,7 +258,7 @@ class ModelViewTests(OverrideTestCase):
         self.assertContains(response, "Tidy up")
         self.assertContains(response, 'name="_continue"')
         self.assertNotContains(response, 'name="_addanother"')
-        self.assertNotContains(response, "br-button-delete")
+        self.assertNotContains(response, "br-button-danger-quiet")
 
     def test_a_page_of_its_own(self):
         class Report(admin.ModelAdmin):
@@ -316,6 +316,19 @@ class SiteTests(OverrideTestCase):
         self.mount((Category, admin.ModelAdmin), site_class=Open, extra=[enquiry])
         self.client.logout()
         self.assertContains(self.client.get("/admin/enquiry/"), "form")
+
+    def test_a_page_of_the_project_called_search(self):
+        class Site(AdminSite):
+            def get_urls(self):
+                page = path(
+                    "mine/", lambda request: HttpResponse("mine"), name="search"
+                )
+                return [page, *super().get_urls()]
+
+        self.mount((Category, admin.ModelAdmin), site_class=Site)
+        self.assertContains(self.client.get("/admin/mine/"), "mine")
+        page = self.client.get("/admin/")
+        self.assertContains(page, 'data-br-palette-url-value="/admin/search/?"')
 
     def test_unknown_addresses(self):
         catch_all = path("<path:rest>", lambda request, rest: HttpResponse("other"))
@@ -777,7 +790,7 @@ class SavingTests(OverrideTestCase):
 class SwitchingOverTests(OverrideTestCase):
     def test_a_typed_key_that_belongs_to_another_object(self):
         def edit_key(cls):
-            return type("KeyAdmin", (cls,), {"detail_actions": ["touch"]})
+            return type("KeyAdmin", (cls,), {"object_actions": ["touch"]})
 
         class TagAdmin(admin.ModelAdmin):
             def touch(self, request, obj):

@@ -1,13 +1,13 @@
-{% load i18n %}<div class="br-choose" data-controller="choose" data-choose-url-value="{{ url }}" data-choose-none-value="{% translate 'No results found' %}" data-choose-failed-value="{% translate 'The search failed. Try again.' %}" data-choose-denied-value="{% translate 'Your account can’t look these up.' %}" data-choose-remove-value="{% translate 'Remove' %}">
-  <select name="{{ widget.name }}" id="{{ widget.attrs.id }}_select"{% if multiple %} multiple{% endif %} hidden data-choose-target="select">{% for group, options, index in widget.optgroups %}{% for option in options %}<option value="{{ option.value|stringformat:'s' }}"{% if option.selected %} selected{% endif %}>{{ option.label }}</option>{% endfor %}{% endfor %}</select>
-  {% if multiple %}<ul class="br-chips" data-choose-target="chips"></ul>{% endif %}
+{% load i18n %}<div class="br-choose" data-controller="br-choose" data-br-choose-url-value="{{ url }}" data-br-choose-none-value="{% translate 'No results found' %}" data-br-choose-failed-value="{% translate 'The search failed. Try again.' %}" data-br-choose-denied-value="{% translate 'Your account can’t look these up.' %}" data-br-choose-remove-value="{% translate 'Remove' %}">
+  <select name="{{ widget.name }}" id="{{ widget.attrs.id }}_select"{% if multiple %} multiple{% endif %} hidden data-br-choose-target="select">{% for group, options, index in widget.optgroups %}{% for option in options %}<option value="{{ option.value|stringformat:'s' }}"{% if option.selected %} selected{% endif %}>{{ option.label }}</option>{% endfor %}{% endfor %}</select>
+  {% if multiple %}<ul class="br-chips" data-br-choose-target="chips"></ul>{% endif %}
   <div class="relative">
-    <input type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="{{ widget.attrs.id }}_options" placeholder="{% translate 'Search' %}" autocomplete="off" data-unsaved-ignore data-choose-target="input" data-action="click->choose#open input->choose#type keydown->choose#key blur->choose#left"{% include "django/forms/widgets/attrs.html" %}>
-    {% if not multiple and not widget.required %}<button type="button" class="br-clear" aria-label="{% translate 'Clear' %}" data-choose-target="clear" data-action="choose#clear" hidden>×</button>{% endif %}
-    <div class="br-options" data-choose-target="panel" hidden>
-      <ul role="listbox" id="{{ widget.attrs.id }}_options" data-choose-target="list" data-action="scroll->choose#more" hidden></ul>
-      <p role="status" data-choose-target="status" hidden></p>
+    <input type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="{{ widget.attrs.id }}_options" placeholder="{% translate 'Search' %}" autocomplete="off" data-unsaved-ignore data-br-choose-target="input" data-action="click->br-choose#open input->br-choose#type keydown->br-choose#key blur->br-choose#left"{% include "django/forms/widgets/attrs.html" %}>
+    {% if not multiple and not widget.required %}<button type="button" class="br-clear" aria-label="{% translate 'Clear' %}" data-br-choose-target="clear" data-action="br-choose#clear" hidden>×</button>{% endif %}
+    <div class="br-options" data-br-choose-target="panel" hidden>
+      <ul role="listbox" id="{{ widget.attrs.id }}_options" data-br-choose-target="list" data-action="scroll->br-choose#more" hidden></ul>
+      <p role="status" data-br-choose-target="status" hidden></p>
     </div>
   </div>
-  <p class="br-problem" role="alert" data-choose-target="problem" hidden>{% translate "Choose one from the list, or clear the box." %}</p>
+  <p class="br-problem" role="alert" data-br-choose-target="problem" hidden>{% translate "Choose one from the list, or clear the box." %}</p>
 </div>

@@ -50,8 +50,8 @@ class ProgressTests(ProgressTestCase):
     def note(self, url="/admin/shop/supplier/"):
         response = self.client.get(url)
         found = re.search(
-            r'class="br-jobs".*?data-live-note-value="([^"]+)" '
-            r'data-live-after-value="(-?\d+)"',
+            r'class="br-jobs".*?data-br-live-note-value="([^"]+)" '
+            r'data-br-live-after-value="(-?\d+)"',
             response.content.decode(),
             re.DOTALL,
         )
@@ -184,7 +184,7 @@ HOME = {"HOME": "tests.test_progress.home"}
 class HomeTests(ProgressTestCase):
     def open(self, url="/admin/"):
         text = self.client.get(url).content.decode()
-        note = re.search(r'br-dashboard".*?data-live-note-value="([^"]+)"', text)
+        note = re.search(r'br-dashboard".*?data-br-live-note-value="([^"]+)"', text)
         marks = dict(re.findall(r'id="part-(\d+)" data-mark="(\w+)"', text))
         return note and unescape(note[1]), marks
 

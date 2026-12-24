@@ -55,7 +55,7 @@ These pages use a few words in the same way throughout:
 **The search box**
 : What Ctrl K opens. It searches the whole admin. The one above a list only searches that list.
 
-**A row or detail action**
+**A row or object action**
 : A button for one object, in the list or on its form. *Bulk actions* are Django's own, for all
   ticked rows.
 
@@ -135,5 +135,6 @@ reference/checks
 project/how-it-works
 project/speed
 project/contributing
+project/changelog
 project/plan
 ```

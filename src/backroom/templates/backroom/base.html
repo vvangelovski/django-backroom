@@ -15,7 +15,7 @@
   {% endif %}<script src="{% static 'backroom/early.js' %}" data-turbo-track="reload"></script>
   <link rel="stylesheet" href="{% static 'backroom/fonts.css' %}" data-turbo-track="reload">
   <link rel="stylesheet" href="{% static 'backroom/app.css' %}" data-turbo-track="reload">
-  <link rel="stylesheet" href="{% url 'admin:theme' %}?{{ accent|urlencode }}" data-turbo-track="reload">
+  <link rel="stylesheet" href="{% url 'admin:backroom_theme' %}?{{ accent|urlencode }}" data-turbo-track="reload">
   <script src="{% static 'backroom/vendor/turbo.js' %}" defer data-turbo-track="reload"></script>
   <script src="{% static 'backroom/vendor/stimulus.js' %}" defer data-turbo-track="reload"></script>
   <script src="{% static 'backroom/app.js' %}" defer data-turbo-track="reload"></script>
@@ -28,29 +28,29 @@
 </head>
 <body class="{% if opts %}app-{{ opts.app_label }} model-{{ opts.model_name }}{% endif %}"{% if is_popup %} data-popup{% endif %}{% if environment %} data-environment="{{ environment.kind }}"{% endif %}>
   <a class="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-2 focus:z-50 focus:bg-surface focus:p-2" href="#main" data-turbo="false">{% translate "Skip to main content" %}</a>
-  <div class="{% if not is_popup %}min-h-screen md:grid md:grid-cols-[15rem_minmax(0,1fr)]{% endif %}" data-controller="sidebar">
+  <div class="{% if not is_popup %}min-h-screen md:grid md:grid-cols-[15rem_minmax(0,1fr)]{% endif %}" data-controller="br-sidebar">
     {% if has_permission and not is_popup %}
     <aside class="br-sidebar">{% block sidebar %}
       <div class="flex items-center justify-between gap-4 px-4 py-3 md:block md:px-5 md:pt-5">
         <a class="text-lg/snug font-bold tracking-tight text-ink no-underline" href="{% url 'admin:index' %}">{% if logo %}<img class="max-h-10 max-w-full" src="{{ logo }}" alt="{{ site_header }}">{% else %}{{ site_header }}{% endif %}</a>
         {% if environment %}<span class="br-label br-label-{{ environment.kind }} br-environment">{{ environment.text }}</span>{% endif %}
-        <button type="button" class="br-button md:hidden" aria-expanded="false" aria-controls="sidebar-body" data-sidebar-target="toggle" data-action="sidebar#toggle">{% icon "menu" %} {% translate "Menu" context "backroom" %}</button>
+        <button type="button" class="br-button md:hidden" aria-expanded="false" aria-controls="sidebar-body" data-br-sidebar-target="toggle" data-action="br-sidebar#toggle">{% icon "menu" %} {% translate "Menu" context "backroom" %}</button>
       </div>
-      <div class="hidden min-h-0 flex-1 flex-col pt-1 md:flex md:pt-0" id="sidebar-body" data-sidebar-target="body">
-        <button type="button" class="br-button br-search mx-4 mb-2 gap-3 max-md:w-[calc(100%-2rem)]" data-action="sidebar#search" aria-keyshortcuts="Control+K Meta+K">{% icon "search" %}{% translate "Search" %}<span class="sr-only">, </span> <kbd class="ms-auto font-sans text-xs font-normal text-muted">Ctrl K</kbd></button>
-        <input type="search" class="br-find mx-4 mb-2 w-auto" aria-label="{% translate 'Find a page' %}" placeholder="{% translate 'Find a page' %}" autocomplete="off" data-sidebar-target="search" data-action="input->sidebar#filter keydown.enter->sidebar#open">
-        <nav class="flex-1 overflow-y-auto px-2 pb-4 md:ps-3 md:pe-0" aria-label="{% translate 'Main' context "backroom" %}" data-sidebar-target="nav">
+      <div class="hidden min-h-0 flex-1 flex-col pt-1 md:flex md:pt-0" id="sidebar-body" data-br-sidebar-target="body">
+        <button type="button" class="br-button br-search mx-4 mb-2 gap-3 max-md:w-[calc(100%-2rem)]" data-action="br-sidebar#search" aria-keyshortcuts="Control+K Meta+K">{% icon "search" %}{% translate "Search" %}<span class="sr-only">, </span> <kbd class="ms-auto font-sans text-xs font-normal text-muted">Ctrl K</kbd></button>
+        <input type="search" class="br-find mx-4 mb-2 w-auto" aria-label="{% translate 'Find a page' %}" placeholder="{% translate 'Find a page' %}" autocomplete="off" data-br-sidebar-target="search" data-action="input->br-sidebar#filter keydown.enter->br-sidebar#open">
+        <nav class="flex-1 overflow-y-auto px-2 pb-4 md:ps-3 md:pe-0" aria-label="{% translate 'Main' context "backroom" %}" data-br-sidebar-target="nav">
           {% for section in sidebar %}
-          <section data-sidebar-target="section">
+          <section data-br-sidebar-target="section">
             {% if section.title %}<h2 class="mx-3 mt-4 mb-1 text-[0.8125rem] font-medium text-muted">{{ section.title }}</h2>{% endif %}
             <ul>
               {% for item in section.items %}
-              <li><a href="{{ item.url }}"{% if item.outside %} data-turbo="false"{% endif %} data-sidebar-target="link"{% if item.url == request.path %} aria-current="page"{% elif item.is_current %} aria-current="true"{% endif %}>{% if item.icon %}{% icon item.icon %}{% endif %}<span>{{ item.label }}</span></a></li>
+              <li><a href="{{ item.url }}"{% if item.outside %} data-turbo="false"{% endif %} data-br-sidebar-target="link"{% if item.url == request.path %} aria-current="page"{% elif item.is_current %} aria-current="true"{% endif %}>{% if item.icon %}{% icon item.icon %}{% endif %}<span>{{ item.label }}</span></a></li>
               {% endfor %}
             </ul>
           </section>
           {% endfor %}
-          <p class="text-muted" data-sidebar-target="empty" hidden>{% translate "No page matches." %}</p>
+          <p class="text-muted" data-br-sidebar-target="empty" hidden>{% translate "No page matches." %}</p>
         </nav>
         <div class="br-account">
           <span class="font-semibold wrap-anywhere">{{ request.user.get_username }}</span>
@@ -59,8 +59,8 @@
             {% if can_change_password %}<a href="{% url 'admin:password_change' %}">{% translate "Change password" %}</a>{% endif %}
             <form method="post" action="{% url 'admin:logout' %}" data-turbo="false" data-unchecked>{% csrf_token %}<button class="br-link-button">{% translate "Log out" %}</button></form>
           </div>
-          <label class="flex items-center justify-between gap-3 text-muted" data-controller="theme">{% translate "Theme" context "backroom" %}
-            <select class="min-h-0 w-auto py-0.5" data-theme-target="select" data-action="theme#change">
+          <label class="flex items-center justify-between gap-3 text-muted" data-controller="br-theme">{% translate "Theme" context "backroom" %}
+            <select class="min-h-0 w-auto py-0.5" data-br-theme-target="select" data-action="br-theme#change">
               <option value="">{% translate "System" context "backroom" %}</option>
               <option value="light">{% translate "Light" context "backroom" %}</option>
               <option value="dark">{% translate "Dark" context "backroom" %}</option>
@@ -73,14 +73,14 @@
     <main id="main" tabindex="-1" class="{% block main_class %}min-w-0 px-4 pt-5 pb-12 md:col-start-2 md:px-8 md:pt-7 md:pb-16{% endblock %} outline-none">
       {% block notice %}{% endblock %}
       {% for message in messages %}
-      <div class="br-message br-message-{{ message|message_kind }}" role="status" data-controller="message" data-turbo-temporary>
+      <div class="br-message br-message-{{ message|message_kind }}" role="status" data-controller="br-message" data-turbo-temporary>
         {% icon message|message_icon %}
         <span>{{ message }}</span>
-        <button type="button" class="cursor-pointer px-1 text-xl/none" data-action="message#dismiss" aria-label="{% translate 'Close' %}">×</button>
+        <button type="button" class="cursor-pointer px-1 text-xl/none" data-action="br-message#dismiss" aria-label="{% translate 'Close' %}">×</button>
       </div>
       {% endfor %}
       {% if has_permission and not is_popup and jobs.items %}
-      <ul class="br-jobs" aria-label="{% translate 'Started by you' %}" data-controller="live" data-live-url-value="{% url 'admin:live' %}" data-live-note-value="{{ jobs.note }}" data-live-after-value="{{ jobs.after }}">
+      <ul class="br-jobs" aria-label="{% translate 'Started by you' %}" data-controller="br-live" data-br-live-url-value="{% url 'admin:backroom_live' %}" data-br-live-note-value="{{ jobs.note }}" data-br-live-after-value="{{ jobs.after }}">
         {% for item in jobs.items %}{% include "backroom/_progress.html" %}{% endfor %}
       </ul>
       {% endif %}
@@ -89,19 +89,19 @@
   </div>
   {% if has_permission %}
   {# What app.js says when a form can't be sent. #}
-  <template id="br-notice" data-user="{{ user_key }}" data-other-user="{% translate 'Someone else is logged in here now, as %s. Nothing was saved. What you typed is still here. Log in as yourself in another tab, then try again.' %}" data-session-url="{% url 'admin:session' %}" data-log-in-url="{% url 'admin:login' %}?next={% url 'admin:logged_in' %}" data-log-in="{% translate 'Log in in a new tab' %}" data-offline="{% translate 'There’s no connection, so nothing was saved. What you typed is still here. Try again in a moment.' %}" data-logged-out="{% translate 'You were logged out, so nothing was saved. What you typed is still here. Log in again in another tab, then try again.' %}" data-unsure="{% translate 'The connection broke while this was being sent, so it may or may not have been saved. What you typed is still here. Look at the stored version in another tab before you save again.' %}" data-unsaved="{% translate 'You have changes that aren’t saved. This button would throw them away. Go on without them?' %}" data-failed="{% translate 'The server ran into a problem (error %s), so this probably wasn’t saved. What you typed is still here. Try again, or look at the stored version in another tab first.' %}" data-refused="{% translate 'The server refused this (error %s), so it wasn’t saved. What you typed is still here.' %}" data-answer="{% translate 'Show its answer' %}" data-search-logged-out="{% translate 'You were logged out. Log in again in another tab, then search again.' %}" data-blocked="{% translate 'This page can’t be shown here.' %}" data-too-long="{% translate 'No more than %s characters fit here. The rest was left out.' %}" data-unsure-action="{% translate 'The connection broke before the answer came, so this may or may not have been done. Load the page again to see.' %}" data-bad-date="{% translate 'This couldn’t be read as a date: %s' %}" data-several-cells="{% translate 'That’s more than one value, and only one fits here. Nothing was pasted.' %}" data-no-files="{% translate 'Pictures and files can’t be added here.' %}" data-part="{% translate 'A part of this page couldn’t be loaded. What you typed is still here.' %}" data-stale="{% translate 'There’s no connection, so this list is still the old one.' %}">
-    <div class="br-message br-message-error br-message-floating" role="alert" data-controller="message" data-turbo-temporary>
+  <template id="br-notice" data-user="{{ user_key }}" data-other-user="{% translate 'Someone else is logged in here now, as %s. Nothing was saved. What you typed is still here. Log in as yourself in another tab, then try again.' %}" data-session-url="{% url 'admin:backroom_session' %}" data-log-in-url="{% url 'admin:login' %}?next={% url 'admin:backroom_logged_in' %}" data-log-in="{% translate 'Log in in a new tab' %}" data-offline="{% translate 'There’s no connection, so nothing was saved. What you typed is still here. Try again in a moment.' %}" data-logged-out="{% translate 'You were logged out, so nothing was saved. What you typed is still here. Log in again in another tab, then try again.' %}" data-unsure="{% translate 'The connection broke while this was being sent, so it may or may not have been saved. What you typed is still here. Look at the stored version in another tab before you save again.' %}" data-unsaved="{% translate 'You have changes that aren’t saved. This button would throw them away. Go on without them?' %}" data-failed="{% translate 'The server ran into a problem (error %s), so this probably wasn’t saved. What you typed is still here. Try again, or look at the stored version in another tab first.' %}" data-refused="{% translate 'The server refused this (error %s), so it wasn’t saved. What you typed is still here.' %}" data-answer="{% translate 'Show its answer' %}" data-search-logged-out="{% translate 'You were logged out. Log in again in another tab, then search again.' %}" data-blocked="{% translate 'This page can’t be shown here.' %}" data-too-long="{% translate 'No more than %s characters fit here. The rest was left out.' %}" data-unsure-action="{% translate 'The connection broke before the answer came, so this may or may not have been done. Load the page again to see.' %}" data-bad-date="{% translate 'This couldn’t be read as a date: %s' %}" data-several-cells="{% translate 'That’s more than one value, and only one fits here. Nothing was pasted.' %}" data-no-files="{% translate 'Pictures and files can’t be added here.' %}" data-part="{% translate 'A part of this page couldn’t be loaded. What you typed is still here.' %}" data-stale="{% translate 'There’s no connection, so this list is still the old one.' %}">
+    <div class="br-message br-message-error br-message-floating" role="alert" data-controller="br-message" data-turbo-temporary>
       {% icon "circle-alert" %}
       <span></span>
-      <button type="button" class="cursor-pointer px-1 text-xl/none" data-action="message#dismiss" aria-label="{% translate 'Close' %}">×</button>
+      <button type="button" class="cursor-pointer px-1 text-xl/none" data-action="br-message#dismiss" aria-label="{% translate 'Close' %}">×</button>
     </div>
   </template>
   {% endif %}
   {% if has_permission and not is_popup %}
-  <dialog class="br-palette" aria-label="{% translate 'Search' %}" data-controller="palette" data-action="keydown.ctrl+k@window->palette#open keydown.meta+k@window->palette#open click->palette#outside" data-palette-url-value="{% url 'admin:search' %}?" data-palette-none-value="{% translate 'No results found' %}" data-palette-failed-value="{% translate 'The search failed. Try again.' %}">
-    <input type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="palette-options" aria-label="{% translate 'Search pages and records' %}" placeholder="{% translate 'Search pages and records' %}" autocomplete="off" data-palette-target="input" data-action="input->palette#type keydown->palette#key">
-    <ul role="listbox" id="palette-options" aria-label="{% translate 'Results' context "backroom" %}" data-palette-target="list" hidden></ul>
-    <p role="status" data-palette-target="status" hidden></p>
+  <dialog class="br-palette" aria-label="{% translate 'Search' %}" data-controller="br-palette" data-action="keydown.ctrl+k@window->br-palette#open keydown.meta+k@window->br-palette#open click->br-palette#outside" data-br-palette-url-value="{% url 'admin:backroom_search' %}?" data-br-palette-none-value="{% translate 'No results found' %}" data-br-palette-failed-value="{% translate 'The search failed. Try again.' %}">
+    <input type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="palette-options" aria-label="{% translate 'Search pages and records' %}" placeholder="{% translate 'Search pages and records' %}" autocomplete="off" data-br-palette-target="input" data-action="input->br-palette#type keydown->br-palette#key">
+    <ul role="listbox" id="palette-options" aria-label="{% translate 'Results' context "backroom" %}" data-br-palette-target="list" hidden></ul>
+    <p role="status" data-br-palette-target="status" hidden></p>
   </dialog>
   {% endif %}
 </body>

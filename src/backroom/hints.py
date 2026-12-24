@@ -14,6 +14,7 @@ import asyncio
 import json
 import logging
 import secrets
+import warnings
 from contextlib import suppress
 from functools import partial
 from time import monotonic
@@ -67,19 +68,27 @@ def connect():
 
 def saved(sender, instance, using, raw=False, **kwargs):
     if not raw:
-        changed(instance, using=using)
+        announce(instance, using=using)
 
 
 def relations_changed(sender, instance, action, using, **kwargs):
     if action.startswith("post_"):
-        changed(instance, using=using)
+        announce(instance, using=using)
 
 
 def changed(what, using=None):
-    """
-    Say that an object changed, or anything of a model. Saving does so by itself.
-    Call this after ``QuerySet.update()``, ``bulk_create()`` or SQL of your own.
-    """
+    """The name of ``backroom.live.changed()`` before 0.1.0."""
+    warnings.warn(
+        "backroom.hints.changed() is now backroom.live.changed(). The old name stops "
+        "working in 0.1.0.",
+        FutureWarning,
+        stacklevel=2,
+    )
+    announce(what, using=using)
+
+
+def announce(what, using=None):
+    """See ``live.changed()``."""
     if not is_on():
         return
     is_object = isinstance(what, models.Model)

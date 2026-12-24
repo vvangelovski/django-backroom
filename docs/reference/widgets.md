@@ -41,5 +41,5 @@ class DeliveryDate(DateInput):
 ```
 
 `ArrayInput`, `AutocompleteSelect`, `AutocompleteSelectMultiple`, `DateInput`,
-`FileInput`, `NumberInput`, `Picker`, `RawIdInput`, `RawIdListInput`, `RelatedWidget`,
+`FileInput`, `NumberInput`, `RawIdInput`, `RawIdListInput`, `RelatedWidget`,
 `RichTextEditor`, `SplitDateTimeInput`, `TimeInput` and `URLInput` are there.

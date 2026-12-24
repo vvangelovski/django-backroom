@@ -9,6 +9,7 @@ import copy
 import json
 import re
 import unicodedata
+import warnings
 
 import django
 from django import forms
@@ -32,7 +33,6 @@ __all__ = [
     "DateInput",
     "FileInput",
     "NumberInput",
-    "Picker",
     "RawIdInput",
     "RawIdListInput",
     "RelatedWidget",
@@ -305,10 +305,22 @@ def split_array(field):
     field.prepare_value = lambda value: value
 
 
+def __getattr__(name):
+    if name != "Picker":
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    warnings.warn(
+        "backroom.widgets.Picker is now TwoListSelect. The old name stops working in "
+        "0.1.0.",
+        FutureWarning,
+        stacklevel=2,
+    )
+    return TwoListSelect
+
+
 # Choosing related objects
 
 
-class Picker(forms.SelectMultiple):
+class TwoListSelect(forms.SelectMultiple):
     """Two lists, what's available and what's chosen. Each can be searched."""
 
     template_name = "backroom/widgets/picker.html"
@@ -674,7 +686,7 @@ REPLACEMENTS = {
     admin_widgets.AdminSplitDateTime: simple(SplitDateTimeInput),
     admin_widgets.AdminFileWidget: simple(FileInput),
     admin_widgets.AdminRadioSelect: radio,
-    admin_widgets.FilteredSelectMultiple: simple(Picker),
+    admin_widgets.FilteredSelectMultiple: simple(TwoListSelect),
     admin_widgets.ForeignKeyRawIdWidget: raw_id(RawIdInput),
     admin_widgets.ManyToManyRawIdWidget: raw_id(RawIdListInput),
     admin_widgets.AutocompleteSelect: autocomplete(AutocompleteSelect),
@@ -741,8 +753,8 @@ def adapt_parts(widget):
 
 
 CLEARABLE = (
-    '<span class="br-clearable" data-controller="clearable" '
-    'data-action="input->clearable#typed">{0} '
+    '<span class="br-clearable" data-controller="br-clearable" '
+    'data-action="input->br-clearable#typed">{0} '
     '<label class="flex w-fit items-center gap-2 pt-1">{3} {2}</label></span>'
 )
 
@@ -791,7 +803,7 @@ def replace_widgets(form, admin=None, subclasses=False):
                 new.attrs.setdefault("inputmode", mode)
         if isinstance(new, FileInput):
             new.is_image = isinstance(field, forms.ImageField)
-        if isinstance(new, Picker):
+        if isinstance(new, TwoListSelect):
             # Django's advice for its own box, which works differently.
             hint = gettext(
                 "Hold down “Control”, or “Command” on a Mac, to select more than one."

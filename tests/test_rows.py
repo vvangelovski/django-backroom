@@ -163,7 +163,7 @@ class DetailsTests(RowTestCase):
 
     def test_live(self):
         text = self.client.get("/admin/shop/order/").content.decode()
-        note = text.split('data-live-note-value="')[1].split('"')[0]
+        note = text.split('data-br-live-note-value="')[1].split('"')[0]
         mark = self.client.get(self.url).content.decode().split('data-mark="')[1][:20]
 
         def ask(client=self.client):
@@ -228,7 +228,7 @@ class MultipleChoiceTests(RowTestCase):
         page = self.client.get("/admin/shop/order/?status__in=open,shipped&q=")
         self.assertContains(page, "Open, Shipped</strong>")
         self.assertContains(page, 'name="status__in" value="open,shipped"')
-        self.assertContains(page, 'value="open" data-query-target="choice" checked')
+        self.assertContains(page, 'value="open" data-br-query-target="choice" checked')
         found = page.context_data["list"].filters[0]
         self.assertNotIn("status", found.clear_url)
         # Sorting keeps them.

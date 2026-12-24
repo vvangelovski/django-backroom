@@ -8,7 +8,7 @@ list both. Often there's a simpler replacement:
 
 | You had | Now |
 | --- | --- |
-| `change_form_template` for an extra button | A [detail action](actions.md). For a link to a page you already have, such as one that asks first, [`get_object_links()`](../reference/modeladmin.md#links-and-buttons) |
+| `change_form_template` for an extra button | An [object action](actions.md). For a link to a page you already have, such as one that asks first, [`get_object_links()`](../reference/modeladmin.md#links-and-buttons) |
 | `change_list_template` for an extra button | A link from [`get_list_links()`](../reference/modeladmin.md) to a page of your own |
 | `index.html` with figures | A [home page](home-page.md) |
 | `base_site.html` with a logo and colours | [`LOGO`, `ACCENT`](look.md) and [`STYLES`](styling.md) |
@@ -69,7 +69,7 @@ For a link back above the title, use `<p><a class="br-up" href="…">Orders</a><
 | --- | --- |
 | `br-button` | Any button |
 | `br-button br-button-primary` | The main one on the page |
-| `br-button br-button-delete` | A link to a page that asks before it deletes something |
+| `br-button br-button-danger-quiet` | A link to a page that asks before it deletes something |
 | `br-button br-button-danger` | The button on that page that does it |
 
 A page that extends `admin/base_site.html` keeps Django's look, and still works. A template
@@ -204,7 +204,8 @@ Backroom.application.register(
 );
 ```
 
-The controller runs for an element with its name. On a form, a method can add one:
+Any name will do that doesn't start with `br-`, which is for our own controllers. The controller
+runs for an element with its name. On a form, a method can add one:
 
 ```python
 class OrderAdmin(admin.ModelAdmin):
@@ -224,8 +225,7 @@ Events you can listen to:
 | Event | When |
 | --- | --- |
 | `turbo:load` | A page has been shown, the first time and after each visit |
-| `inline:added` | A row was added to an inline. `event.target` is the row |
-| `formset:added`, `formset:removed` | The same, [as Django's admin sends them](inv:django:std:label#admin-javascript-inline-form-events), with the name of the inline in `event.detail.formsetName` |
+| `formset:added`, `formset:removed` | A row was added to an inline or removed, [as Django's admin sends them](inv:django:std:label#admin-javascript-inline-form-events), with the name of the inline in `event.detail.formsetName` |
 | `input`, `change` | As usual, also when our widgets change a value |
 
 ### Example: fill in a price

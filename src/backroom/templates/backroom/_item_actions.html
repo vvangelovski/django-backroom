@@ -1,4 +1,4 @@
 {% load i18n %}{% if item.change_url %}<a href="{{ item.change_url }}">{% if item.can_change %}{% translate "Edit" context "backroom" %}{% else %}{% translate "View" %}{% endif %}</a>{% endif %}
 {% if item.site_url %}<a href="{{ item.site_url }}" data-turbo="false">{% translate "View on site" %}</a>{% endif %}
 {% if item.original %}{% if item.can_delete %}<label class="br-delete">{{ item.deletion_field }} {% translate "Delete" %}</label>{% endif %}
-{% elif inline.can_add %}<button type="button" class="br-link-button" data-action="inline#remove">{% translate "Remove" %}</button>{% endif %}
+{% elif inline.can_add %}<button type="button" class="br-link-button" data-action="br-inline#remove">{% translate "Remove" %}</button>{% endif %}

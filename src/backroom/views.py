@@ -607,7 +607,7 @@ class DetailsView(ModelView):
 
 
 class ActionView(ModelView):
-    """Runs a row or detail action. See ``actions.py``."""
+    """Runs a row or object action. See ``actions.py``."""
 
     http_method_names = ["post", "options"]
 
@@ -618,7 +618,7 @@ class ActionView(ModelView):
         return response
 
     def post(self, request, place, action, object_id):
-        if place not in ("row", "detail") or action not in actions.names(
+        if place not in ("row", "object") or action not in actions.names(
             self.model_admin, place
         ):
             raise Http404
@@ -676,6 +676,6 @@ class ActionView(ModelView):
 
     def go_back(self, place, obj):
         url = self.list_url
-        if place == "detail" and self.model_admin.get_object(self.request, obj.pk):
+        if place == "object" and self.model_admin.get_object(self.request, obj.pk):
             url = self.with_list_state(self.url("change", compat.quote(obj.pk)))
         return HttpResponseRedirect(url)

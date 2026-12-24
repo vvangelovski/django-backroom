@@ -1,6 +1,6 @@
-{% load i18n %}<div class="br-array" data-controller="array" data-array-name-value="{{ widget.name }}">
-  <input type="hidden" name="{{ widget.name }}" value="" data-array-target="marker">
-  <ul class="list-none ps-0" data-array-target="list">{% for item in items %}<li class="br-array-item">{{ item }}<button type="button" class="br-link-button" data-action="array#remove">{% translate "Remove" %}</button></li>{% endfor %}</ul>
-  <template data-array-target="blank"><li class="br-array-item">{{ blank }}<button type="button" class="br-link-button" data-action="array#remove">{% translate "Remove" %}</button></li></template>
-  <button type="button" class="br-link-button" id="{{ widget.attrs.id }}" data-array-target="add" data-action="array#add">{% translate "Add another" %}</button>
+{% load i18n %}<div class="br-array" data-controller="br-array" data-br-array-name-value="{{ widget.name }}">
+  <input type="hidden" name="{{ widget.name }}" value="" data-br-array-target="marker">
+  <ul class="list-none ps-0" data-br-array-target="list">{% for item in items %}<li class="br-array-item">{{ item }}<button type="button" class="br-link-button" data-action="br-array#remove">{% translate "Remove" %}</button></li>{% endfor %}</ul>
+  <template data-br-array-target="blank"><li class="br-array-item">{{ blank }}<button type="button" class="br-link-button" data-action="br-array#remove">{% translate "Remove" %}</button></li></template>
+  <button type="button" class="br-link-button" id="{{ widget.attrs.id }}" data-br-array-target="add" data-action="br-array#add">{% translate "Add another" %}</button>
 </div>

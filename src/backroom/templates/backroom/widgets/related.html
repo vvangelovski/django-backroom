@@ -1,8 +1,8 @@
-{% load i18n backroom %}<div class="br-related" data-controller="related" data-action="input->related#refresh change->related#refresh" data-related-model-value="{{ model_key }}" data-related-close-value="{% translate 'Close' %}">
+{% load i18n backroom %}<div class="br-related" data-controller="br-related" data-action="input->br-related#refresh change->br-related#refresh" data-br-related-model-value="{{ model_key }}" data-br-related-close-value="{% translate 'Close' %}">
   <div>{{ inner }}</div>
   <div class="br-related-actions">
-    {% if add_url %}<a href="{{ add_url }}" data-action="related#open" aria-label="{% blocktranslate %}Add another {{ model }}{% endblocktranslate %}" title="{% blocktranslate %}Add another {{ model }}{% endblocktranslate %}">{% icon "plus" %}<span>{% translate "Add" %}</span></a>{% endif %}
-    {% if change_url %}<a data-url="{{ change_url }}" data-related-target="one" data-action="related#open" aria-label="{% blocktranslate %}Edit selected {{ model }}{% endblocktranslate %}" title="{% blocktranslate %}Edit selected {{ model }}{% endblocktranslate %}" hidden>{% icon "pencil" %}<span>{% translate "Edit" context "backroom" %}</span></a>{% endif %}
-    {% if view_url %}<a data-url="{{ view_url }}" data-related-target="one" data-action="related#open" aria-label="{% blocktranslate %}View selected {{ model }}{% endblocktranslate %}" title="{% blocktranslate %}View selected {{ model }}{% endblocktranslate %}" hidden>{% icon "eye" %}<span>{% translate "View" %}</span></a>{% endif %}
+    {% if add_url %}<a href="{{ add_url }}" data-action="br-related#open" aria-label="{% blocktranslate %}Add another {{ model }}{% endblocktranslate %}" title="{% blocktranslate %}Add another {{ model }}{% endblocktranslate %}">{% icon "plus" %}<span>{% translate "Add" %}</span></a>{% endif %}
+    {% if change_url %}<a data-url="{{ change_url }}" data-br-related-target="one" data-action="br-related#open" aria-label="{% blocktranslate %}Edit selected {{ model }}{% endblocktranslate %}" title="{% blocktranslate %}Edit selected {{ model }}{% endblocktranslate %}" hidden>{% icon "pencil" %}<span>{% translate "Edit" context "backroom" %}</span></a>{% endif %}
+    {% if view_url %}<a data-url="{{ view_url }}" data-br-related-target="one" data-action="br-related#open" aria-label="{% blocktranslate %}View selected {{ model }}{% endblocktranslate %}" title="{% blocktranslate %}View selected {{ model }}{% endblocktranslate %}" hidden>{% icon "eye" %}<span>{% translate "View" %}</span></a>{% endif %}
   </div>
 </div>

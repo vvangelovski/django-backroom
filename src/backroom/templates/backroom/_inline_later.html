@@ -1,5 +1,5 @@
 {% load i18n %}{# Turbo fetches it when it comes into view. Until then, saving leaves its rows alone. #}
-<turbo-frame class="br-later" id="{{ section.frame_id }}" target="_top" loading="lazy" src="{{ section.url }}" data-controller="later">
+<turbo-frame class="br-later" id="{{ section.frame_id }}" target="_top" loading="lazy" src="{{ section.url }}" data-controller="br-later">
   <input type="hidden" name="{{ section.closed_name }}" value="{{ section.formset.closed_count }}">
-  <p class="mt-3 mb-0"><span class="br-loading">{% translate "Loading…" %}</span><a href="{{ section.url }}" data-action="later#load">{% blocktranslate with name=section.label|striptags|lower %}Show {{ name }}{% endblocktranslate %}</a></p>
+  <p class="mt-3 mb-0"><span class="br-loading">{% translate "Loading…" %}</span><a href="{{ section.url }}" data-action="br-later#load">{% blocktranslate with name=section.label|striptags|lower %}Show {{ name }}{% endblocktranslate %}</a></p>
 </turbo-frame>

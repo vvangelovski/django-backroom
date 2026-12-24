@@ -6,7 +6,7 @@ What you can import. Anything else may change without notice.
 : [Serves a site with Backroom's pages.](adminsite.md)
 
 `backroom.actions.action(*, description=None, permissions=None, confirm=None, danger=False)`
-: [Decorates a method](../guides/actions.md) for `row_actions` or `detail_actions`.
+: [Decorates a method](../guides/actions.md) for `row_actions` or `object_actions`.
 
 `backroom.dashboard`
 : [`Number`, `Chart` and `Table`](../guides/home-page.md#parts), for the home page.
@@ -15,7 +15,7 @@ What you can import. Anything else may change without notice.
 : [`AutocompleteFilter`, `DateRangeFilter`, `MultipleChoiceFilter`, `NumberRangeFilter`, `TextFilter` and
   `FormFilter`](../guides/lists.md#filters), for `list_filter`.
 
-`backroom.hints.changed(what)`
+`backroom.live.changed(what)`
 : [Tells open pages](../guides/instant-updates.md#what-sends-the-news) that an object changed, or any of a
   model. Only needed after `update()` and the like.
 

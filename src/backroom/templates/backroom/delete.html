@@ -22,7 +22,7 @@
   {% if is_popup %}<input type="hidden" name="_popup" value="1">{% endif %}
   {% if to_field %}<input type="hidden" name="_to_field" value="{{ to_field }}">{% endif %}
   {% if deletes_self %}<label class="flex items-center gap-2"><input type="checkbox" name="_lockout" value="1" required> {% translate "Delete my own account anyway" %}</label>{% endif %}
-  <div class="br-actions">
+  <div class="br-form-buttons">
     <button class="br-button br-button-danger">{% translate "Yes, delete" %}</button>
     {% if not is_popup %}<a class="br-button" href="{{ back_url }}">{% translate "No, go back" %}</a>{% endif %}
   </div>

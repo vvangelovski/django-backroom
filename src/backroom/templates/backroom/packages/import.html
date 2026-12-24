@@ -7,13 +7,13 @@
 <p>{% translate "Nothing is stored yet. Check what will change, then confirm." %}</p>
 {% else %}
 {% own_widgets form %}
-<form method="post" enctype="multipart/form-data" novalidate data-turbo="false" data-controller="guess-format">
+<form method="post" enctype="multipart/form-data" novalidate data-turbo="false" data-controller="br-guess-format">
   {% csrf_token %}
   {% if form.errors %}<p class="br-message br-message-error" role="alert">{% translate "Please correct the errors below." %}</p>{% endif %}
   {{ form.non_field_errors }}
   {% include "backroom/packages/_columns.html" %}
   {% include "backroom/packages/_fields.html" %}
-  <div class="br-actions"><button class="br-button br-button-primary">{% translate "Continue" context "backroom" %}</button></div>
+  <div class="br-form-buttons"><button class="br-button br-button-primary">{% translate "Continue" context "backroom" %}</button></div>
 </form>
 {% endif %}
 
@@ -60,7 +60,7 @@
 <form method="post" action="{% model_url 'process_import' %}" data-turbo="false">
   {% csrf_token %}
   {% own_widgets confirm_form %}{% include "backroom/packages/_fields.html" with form=confirm_form %}
-  <div class="br-actions"><button class="br-button br-button-primary" name="confirm" value="1">{% translate "Confirm import" %}</button><a class="br-button" href="{% model_url 'import' %}">{% translate "Choose another file" %}</a></div>
+  <div class="br-form-buttons"><button class="br-button br-button-primary" name="confirm" value="1">{% translate "Confirm import" %}</button><a class="br-button" href="{% model_url 'import' %}">{% translate "Choose another file" %}</a></div>
 </form>
 {% endif %}
 {% endblock %}

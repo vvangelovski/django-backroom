@@ -56,4 +56,5 @@ reverse("admin:index", current_app="new_admin")
 Inside an admin page it's in `request.current_app`, and
 the `{% url %}` tag uses it by itself.
 
-Backroom adds `search`, `theme` and `<app>_<model>_action`. They're for its own use.
+Backroom's own pages have names that start with `backroom_`, and each model has
+`<app>_<model>_action` and `<app>_<model>_row_details` as well. Keep them free for it.

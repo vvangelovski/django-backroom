@@ -219,7 +219,9 @@ class LaterScreenshots(CameraTestCase):
         page.mouse.wheel(0, 3000)
         page.wait_for_timeout(300)
         self.shoot(
-            "inline-later", page.locator(".field-ordered"), page.locator(".br-actions")
+            "inline-later",
+            page.locator(".field-ordered"),
+            page.locator(".br-form-buttons"),
         )
 
 

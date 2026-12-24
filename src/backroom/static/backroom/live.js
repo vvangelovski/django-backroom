@@ -76,7 +76,7 @@
     }
 
     get isEditing() {
-      return document.querySelector("#main form[data-unsaved-dirty-value=true]") !== null;
+      return document.querySelector("#main form[data-br-unsaved-dirty-value=true]") !== null;
     }
 
     // Figures on a big screen, which nobody touches.
@@ -289,5 +289,5 @@
     if (animationName === "br-news") target.closest("[data-news]")?.removeAttribute("data-news");
   });
 
-  window.Backroom.application.register("live", LiveController);
+  window.Backroom.application.register("br-live", LiveController);
 })();

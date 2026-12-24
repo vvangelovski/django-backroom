@@ -142,7 +142,7 @@ These keep their names and their purpose. Use them to change how something looks
 | `br-button` | A button, or a link that looks like one |
 | `br-button-primary` | With it: the main one on a page |
 | `br-button-danger` | With it: does something that can't be undone |
-| `br-button-delete` | With it: leads to a page that does |
+| `br-button-danger-quiet` | With it: leads to a page that does |
 | `br-link-button` | A button that looks like a link |
 | `br-message` | A box with a message. Put all of the text in one element |
 | `br-message-success`, `br-message-warning`, `br-message-error` | With it: what kind |
@@ -151,6 +151,7 @@ These keep their names and their purpose. Use them to change how something looks
 | `br-section` | A group of fields or a part of a page, starting with an `<h2>` or `<legend>` |
 | `br-field` | A label and its field, side by side on a wide screen |
 | `br-field-invalid` | With it: there's a mistake |
+| `br-up` | A link back above the title |
 | `br-required` | On a label: adds the star |
 | `br-help` | Small grey text |
 | `br-value` | A value that can't be edited |
@@ -164,7 +165,7 @@ These keep their names and their purpose. Use them to change how something looks
 | `br-sidebar` | The sidebar |
 | `br-filter` | The button of one filter |
 | `br-inline` | The rows of one inline |
-| `br-actions` | The bar with *Save* at the bottom of a form |
+| `br-form-buttons` | The bar with *Save* at the bottom of a form |
 | `br-dashboard` | The figures and charts on the home page |
 
 You'll find more `br-` classes in the HTML. Those aren't in this list because we want to be

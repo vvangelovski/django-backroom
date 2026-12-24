@@ -53,7 +53,7 @@ the last column says what to write.
 | Hundreds of inline rows | All on one page | [In pages](guides/inlines.md#many-rows) | `per_page` |
 | A form with many inlines | Loads all of their rows each time | [Loads them when someone opens a tab](guides/inlines.md#rows-that-load-when-opened) | `lazy` |
 | Formatted text | A package | [An editor](guides/forms.md#rich-text) | `rich_text_fields` |
-| A button on a form | A template and a method | [One method](guides/actions.md) | `detail_actions` |
+| A button on a form | A template and a method | [One method](guides/actions.md) | `object_actions` |
 | [Maps](guides/maps.md) | Editing only. People who may only look see coordinates | A map for them too, handles on the corners, boxes for latitude and longitude | By itself |
 
 ![Status is Refunded, so a box for the reason has appeared below it](_static/screenshots/conditional.webp)

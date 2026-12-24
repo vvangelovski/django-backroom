@@ -10,11 +10,11 @@
 </div>
 <p class="sr-only" role="status" id="list-status"></p>
 {# Search, filter, sort and page links replace only this frame. Everything else leaves it. #}
-<turbo-frame id="list" class="block" target="_top" data-controller="list">
+<turbo-frame id="list" class="block" target="_top" data-controller="br-list">
   {% block above %}{% endblock %}
   <div class="relative mb-4 flex flex-wrap items-center gap-2">
     {% if list.changelist.search_fields %}
-    <form class="me-2 flex w-full md:w-80" role="search" data-controller="query" data-action="submit->query#clean" data-turbo-frame="list" data-turbo-action="advance">
+    <form class="me-2 flex w-full md:w-80" role="search" data-controller="br-query" data-action="submit->br-query#clean" data-turbo-frame="list" data-turbo-action="advance">
       {% for name, value in list.search_hidden %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
       <input type="search" id="list-search" class="min-w-0 rounded-e-none" name="q" value="{{ list.changelist.query }}" aria-label="{% translate 'Search' %} {{ title }}" placeholder="{% translate 'Search' %}"{% if list.changelist.search_help_text %} aria-describedby="list-search-help"{% endif %}>
       <button class="br-button rounded-s-none border-s-0">{% translate "Search" %}</button>
@@ -37,11 +37,11 @@
 
   {% for title, label, errors in list.filter_errors %}<div class="br-message br-message-error" role="alert"><span>{{ title|capfirst }}, {{ label }}: {{ errors.0 }}</span></div>{% endfor %}
   {% if live %}{# Has no height, so what appears here moves nothing. See live.js. #}
-  <div class="br-list-news" role="status" id="list-news" data-controller="live" data-turbo="true" data-live-url-value="{% url 'admin:live' %}" data-live-note-value="{{ live.note }}"{% if live.topic %} data-live-stream-value="{% url 'admin:live_stream' %}?topic={{ live.topic|urlencode }}"{% endif %}></div>{% endif %}
-  {% if list.has_actions %}<form method="post" id="object-action" data-turbo="false" data-controller="confirm" data-action="submit->confirm#ask">{% csrf_token %}</form>{% endif %}
+  <div class="br-list-news" role="status" id="list-news" data-controller="br-live" data-turbo="true" data-br-live-url-value="{% url 'admin:backroom_live' %}" data-br-live-note-value="{{ live.note }}"{% if live.topic %} data-br-live-stream-value="{% url 'admin:backroom_live_stream' %}?topic={{ live.topic|urlencode }}"{% endif %}></div>{% endif %}
+  {% if list.has_actions %}<form method="post" id="object-action" data-turbo="false" data-controller="br-confirm" data-action="submit->br-confirm#ask">{% csrf_token %}</form>{% endif %}
   {% if list.rows %}
   {# Actions may answer with a file or a confirmation page, which Turbo can't show, so the form opts out and the links inside opt back in. #}
-  <form method="post" novalidate data-turbo="false"{% if formset.is_multipart %} enctype="multipart/form-data"{% endif %} data-controller="selection{% if formset %} unsaved{% endif %}" data-selection-label-value="{% if list.pages %}{% translate '%s selected on this page' %}{% else %}{% translate '%s selected' %}{% endif %}" data-selection-across-label-value="{% if shows_count %}{% translate 'All %s selected' %}{% else %}{% translate 'All selected' %}{% endif %}" data-selection-total-value="{{ list.changelist.result_count }}"{% if formset %} data-action="input->unsaved#changed change->unsaved#changed submit->unsaved#submitted beforeunload@window->unsaved#leaving turbo:before-visit@window->unsaved#visiting" data-unsaved-message-value="{% translate 'You have unsaved changes. Leave this page?' %}"{% endif %}>
+  <form method="post" novalidate data-turbo="false"{% if formset.is_multipart %} enctype="multipart/form-data"{% endif %} data-controller="br-selection{% if formset %} br-unsaved{% endif %}" data-br-selection-label-value="{% if list.pages %}{% translate '%s selected on this page' %}{% else %}{% translate '%s selected' %}{% endif %}" data-br-selection-across-label-value="{% if shows_count %}{% translate 'All %s selected' %}{% else %}{% translate 'All selected' %}{% endif %}" data-br-selection-total-value="{{ list.changelist.result_count }}"{% if formset %} data-action="input->br-unsaved#changed change->br-unsaved#changed submit->br-unsaved#submitted beforeunload@window->br-unsaved#leaving turbo:before-visit@window->br-unsaved#visiting" data-br-unsaved-message-value="{% translate 'You have unsaved changes. Leave this page?' %}"{% endif %}>
     {% csrf_token %}
     {# Enter in a text box presses the first button in the form. Without this, that would be Run. #}
     {% if formset %}<button class="sr-only" name="_save" value="1" tabindex="-1" aria-hidden="true"></button>{{ formset.management_form }}{% endif %}
@@ -49,7 +49,7 @@
       <table class="br-table" id="result_list">
         <thead>
           <tr>
-            {% if action_form %}<th class="br-check"><input type="checkbox" aria-label="{% translate 'Select all on this page' %}" data-unsaved-ignore data-selection-target="all" data-action="selection#toggleAll"></th>{% endif %}
+            {% if action_form %}<th class="br-check"><input type="checkbox" aria-label="{% translate 'Select all on this page' %}" data-unsaved-ignore data-br-selection-target="all" data-action="br-selection#toggleAll"></th>{% endif %}
             {% for header in list.headers %}
             <th scope="col" class="{% if forloop.first and list.rows.0.details_url %}br-has-expand {% endif %}column-{{ header.name }}{% if header.is_name %} br-row-name{% elif header.is_number %} br-amount{% endif %}"{% if header.direction %} aria-sort="{{ header.direction }}ending"{% endif %}>{% if header.sort_url %}<a id="sort-{{ forloop.counter }}" href="{{ header.sort_url }}" data-turbo-frame="list" data-turbo-action="advance">{{ header.label|capfirst }}</a>{% else %}{{ header.label|capfirst }}{% endif %}</th>
             {% endfor %}
@@ -64,17 +64,17 @@
       </table>
     </div>
     {% if action_form %}
-    <div class="br-selection-bar" data-selection-target="bar" data-action="change->selection#ready">
-      <span data-selection-target="count" role="status"></span>
-      {% if list.pages and list.selects_across %}<button type="button" class="br-link-button" data-selection-target="across" data-action="selection#selectAcross" hidden>{% if shows_count %}{% blocktranslate with total=list.changelist.result_count %}Select all {{ total }}{% endblocktranslate %}{% else %}{% translate "Select all" %}{% endif %}</button>{% endif %}
+    <div class="br-selection-bar" data-br-selection-target="bar" data-action="change->br-selection#ready">
+      <span data-br-selection-target="count" role="status"></span>
+      {% if list.pages and list.selects_across %}<button type="button" class="br-link-button" data-br-selection-target="across" data-action="br-selection#selectAcross" hidden>{% if shows_count %}{% blocktranslate with total=list.changelist.result_count %}Select all {{ total }}{% endblocktranslate %}{% else %}{% translate "Select all" %}{% endif %}</button>{% endif %}
       {% for field in action_form.hidden_fields %}{% if field.name != "select_across" %}{{ field }}{% endif %}{% endfor %}
-      <input type="hidden" name="select_across" value="0" data-selection-target="acrossInput">
+      <input type="hidden" name="select_across" value="0" data-br-selection-target="acrossInput">
       {% for field in action_form.visible_fields %}<label>{{ field.label|cut:":" }} {{ field }}</label>{% endfor %}
-      <button class="br-button br-button-primary" data-selection-target="run" name="index" value="0">{% translate "Run" context "backroom" %}</button>
-      <button type="button" class="br-link-button" data-action="selection#clear" data-selection-target="clear" hidden>{% translate "Clear selection" %}</button>
+      <button class="br-button br-button-primary" data-br-selection-target="run" name="index" value="0">{% translate "Run" context "backroom" %}</button>
+      <button type="button" class="br-link-button" data-action="br-selection#clear" data-br-selection-target="clear" hidden>{% translate "Clear selection" %}</button>
     </div>
     {% endif %}
-    {% if formset %}<div class="br-actions"><button class="br-button br-button-primary" name="_save" value="1">{% translate "Save changes" %}</button></div>{% endif %}
+    {% if formset %}<div class="br-form-buttons"><button class="br-button br-button-primary" name="_save" value="1">{% translate "Save changes" %}</button></div>{% endif %}
   </form>
   {% elif list.hides_objects %}
   <div class="br-empty"><p>{% blocktranslate with name=opts.verbose_name_plural %}No {{ name }} match this search.{% endblocktranslate %}</p>{% if list.is_narrowed %}<a class="br-button" href="{{ list.reset_url }}" data-turbo-frame="list" data-turbo-action="advance">{% translate "Clear all" %}</a>{% endif %}</div>
@@ -84,8 +84,8 @@
 
   <nav class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-muted" aria-label="{% translate 'Pagination' context "backroom" %}">
     {# Also read out by screen readers after a search or a new page. #}
-    {% if not shows_count %}<span class="sr-only" data-list-target="total">{% translate "The list has changed." %}</span>
-    {% else %}<span data-list-target="total">{{ list.changelist.result_count }} {% if list.changelist.result_count == 1 %}{{ opts.verbose_name }}{% else %}{{ opts.verbose_name_plural }}{% endif %}</span>{% endif %}
+    {% if not shows_count %}<span class="sr-only" data-br-list-target="total">{% translate "The list has changed." %}</span>
+    {% else %}<span data-br-list-target="total">{{ list.changelist.result_count }} {% if list.changelist.result_count == 1 %}{{ opts.verbose_name }}{% else %}{{ opts.verbose_name_plural }}{% endif %}</span>{% endif %}
     {% if list.pages %}
     <span class="br-pages">
       {% if list.previous_url %}<a id="page-previous" rel="prev" href="{{ list.previous_url }}" data-turbo-frame="list" data-turbo-action="advance">{% translate "Previous" context "backroom" %}</a>{% endif %}

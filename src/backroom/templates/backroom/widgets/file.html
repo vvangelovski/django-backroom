@@ -1,8 +1,8 @@
-{% load i18n %}<div class="br-file" data-controller="file"{% if is_image %} data-file-image-value="true"{% endif %}>
-  {% if widget.is_initial %}<div class="mb-2 flex flex-wrap items-center gap-x-5 gap-y-2" data-file-target="current">
+{% load i18n %}<div class="br-file" data-controller="br-file"{% if is_image %} data-br-file-image-value="true"{% endif %}>
+  {% if widget.is_initial %}<div class="mb-2 flex flex-wrap items-center gap-x-5 gap-y-2" data-br-file-target="current">
     <a class="wrap-anywhere" href="{{ widget.value.url }}" target="_blank" rel="noopener">{% if is_image %}<img src="{{ widget.value.url }}" alt="{{ widget.value }}">{% else %}{{ widget.value }}{% endif %}</a>
     {% if not widget.required %}<label class="flex items-center gap-2"><input type="checkbox" name="{{ widget.checkbox_name }}" id="{{ widget.checkbox_id }}"{% if widget.attrs.disabled %} disabled{% endif %}> {% translate "Remove" %}</label>{% endif %}
   </div>{% endif %}
-  <img class="mb-2" alt="{% translate 'Preview of the new image' %}" data-file-target="preview" hidden>
-  <input type="file" name="{{ widget.name }}"{% if is_image and not widget.attrs.accept %} accept="image/*"{% endif %} data-action="file#show"{% include "django/forms/widgets/attrs.html" %}>
+  <img class="mb-2" alt="{% translate 'Preview of the new image' %}" data-br-file-target="preview" hidden>
+  <input type="file" name="{{ widget.name }}"{% if is_image and not widget.attrs.accept %} accept="image/*"{% endif %} data-action="br-file#show"{% include "django/forms/widgets/attrs.html" %}>
 </div>

@@ -11,7 +11,7 @@ from backroom.actions import action
 
 class OrderAdmin(admin.ModelAdmin):
     row_actions = ["mark_shipped"]  # In the list.
-    detail_actions = ["mark_shipped", "refund"]  # On the object's page.
+    object_actions = ["mark_shipped", "refund"]  # On the object's page.
 
     @action(description="Mark as shipped", permissions=["ship"])
     def mark_shipped(self, request, obj):

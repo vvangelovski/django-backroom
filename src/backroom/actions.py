@@ -3,7 +3,7 @@ Buttons for one object, on its row in the list or on its own page::
 
     class OrderAdmin(admin.ModelAdmin):
         row_actions = ["mark_shipped"]
-        detail_actions = ["mark_shipped", "refund"]
+        object_actions = ["mark_shipped", "refund"]
 
         @admin.action(description="Mark as shipped", permissions=["change"])
         def mark_shipped(self, request, obj): ...
@@ -80,7 +80,12 @@ def label(function):
 
 
 def names(model_admin, place):
-    return list(getattr(model_admin, f"{place}_actions", None) or [])
+    """The methods listed for a place: row or object."""
+    found = getattr(model_admin, f"{place}_actions", None)
+    if found is None and place == "object":
+        # Its name before 0.1.0. See backroom.W007.
+        found = getattr(model_admin, "detail_actions", None)
+    return list(found or [])
 
 
 def visible_fields(view):
@@ -96,7 +101,7 @@ def visible_fields(view):
 
 
 def buttons(view, place, obj):
-    """The buttons this user may use on this object. ``place``: row or detail."""
+    """The buttons this user may use on this object. ``place``: row or object."""
     found = []
     seen = None
     for name in names(view.model_admin, place):

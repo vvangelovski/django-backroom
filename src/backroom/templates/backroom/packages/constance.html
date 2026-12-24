@@ -5,7 +5,7 @@
   <h1>{{ title }}</h1>
   {% if has_history %}<a class="br-button" href="{% model_url 'history' %}">{% icon "history" %} {% translate "History" %}</a>{% endif %}
 </div>
-<form method="post" novalidate autocomplete="off"{% if form.is_multipart %} enctype="multipart/form-data"{% endif %} data-controller="unsaved" data-action="input->unsaved#changed change->unsaved#changed submit->unsaved#submitted beforeunload@window->unsaved#leaving turbo:before-visit@window->unsaved#visiting" data-unsaved-message-value="{% translate 'You have unsaved changes. Leave this page?' %}">
+<form method="post" novalidate autocomplete="off"{% if form.is_multipart %} enctype="multipart/form-data"{% endif %} data-controller="br-unsaved" data-action="input->br-unsaved#changed change->br-unsaved#changed submit->br-unsaved#submitted beforeunload@window->br-unsaved#leaving turbo:before-visit@window->br-unsaved#visiting" data-br-unsaved-message-value="{% translate 'You have unsaved changes. Leave this page?' %}">
   {% csrf_token %}
   {{ form.non_field_errors }}
   {% for field in form.hidden_fields %}{{ field.errors }}{{ field }}{% endfor %}
@@ -21,6 +21,6 @@
   </fieldset>{% endif %}
   {% endfor %}
   {% else %}{% include "backroom/packages/_settings.html" %}{% endif %}
-  {% if can_save %}<div class="br-actions"><button class="br-button br-button-primary">{% translate "Save" %}</button></div>{% endif %}
+  {% if can_save %}<div class="br-form-buttons"><button class="br-button br-button-primary">{% translate "Save" %}</button></div>{% endif %}
 </form>
 {% endblock %}

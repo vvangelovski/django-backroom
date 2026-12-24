@@ -1,8 +1,8 @@
 {% load i18n l10n %}{% include "backroom/dashboard/_heading.html" %}
-<div data-controller="chart" data-chart-kind-value="{{ part.kind }}" data-chart-title-value="{{ part.title }}">
-  <div class="br-chart" data-chart-target="plot"></div>
+<div data-controller="br-chart" data-br-chart-kind-value="{{ part.kind }}" data-br-chart-title-value="{{ part.title }}">
+  <div class="br-chart" data-br-chart-target="plot"></div>
   <details class="br-help"><summary class="cursor-pointer">{% translate "Show the numbers" %}</summary>
-    <table class="br-table mt-2" data-chart-target="table">
+    <table class="br-table mt-2" data-br-chart-target="table">
       <thead><tr><td></td>{% for name in part.series %}<th scope="col">{{ name }}</th>{% endfor %}</tr></thead>
       <tbody>{% for row in part.rows %}<tr>{% for cell in row %}{% if forloop.first %}<th scope="row">{{ cell }}</th>{% else %}<td data-value="{{ cell|default_if_none:''|unlocalize }}">{{ cell|default_if_none:"" }}</td>{% endif %}{% endfor %}</tr>{% endfor %}</tbody>
     </table>

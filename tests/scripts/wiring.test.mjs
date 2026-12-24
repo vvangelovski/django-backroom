@@ -8,10 +8,18 @@ import { load } from "./load.mjs";
 // The one with the base of others comes first.
 const { controllers, Backroom } = load("app.js");
 const base = Backroom.ComboboxController;
+const ours = Object.keys(controllers);
 for (const path of globSync(["src/backroom/static/backroom/*.js", "example/**/static/**/*.js"])) {
   if (path.endsWith("/app.js") || !readFileSync(path, "utf8").includes(".register(")) continue;
-  Object.assign(controllers, load(path, [], { base }).controllers);
+  const found = load(path, [], { base }).controllers;
+  if (path.startsWith("src/")) ours.push(...Object.keys(found));
+  Object.assign(controllers, found);
 }
+
+// Registering a name again replaces the controller that had it. Projects have the other names.
+test("ours have a prefix", () => {
+  for (const name of ours) assert.match(name, /^br-/);
+});
 
 const markup = globSync(["{src,example,example_gis}/**/*.{html,py}"]).map((path) => {
   const text = readFileSync(path, "utf8");

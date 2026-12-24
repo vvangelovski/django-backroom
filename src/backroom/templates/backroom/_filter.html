@@ -1,36 +1,36 @@
 {% load i18n %}<div class="br-filter{% if filter.is_active %} br-filter-active{% endif %}">
-  <details data-controller="popover" data-action="keydown.esc->popover#close click@window->popover#closeOutside toggle->popover#opened focusout->popover#left">
+  <details data-controller="br-popover" data-action="keydown.esc->br-popover#close click@window->br-popover#closeOutside toggle->br-popover#opened focusout->br-popover#left">
     <summary id="filter-button-{{ filter.params.0|slugify }}">{{ filter.title|capfirst }}{% if filter.summary %}: <strong class="max-w-64 truncate font-semibold">{{ filter.summary }}</strong>{% endif %}</summary>
     <div class="br-filter-panel">
       {% if filter.kind == "choices" %}
-      <div data-controller="narrow">
-        {% if filter.is_long %}<input type="search" aria-label="{% translate 'Find a choice' %}" placeholder="{% translate 'Find a choice' %}" autocomplete="off" data-action="narrow#filter" class="mb-2">{% endif %}
+      <div data-controller="br-narrow">
+        {% if filter.is_long %}<input type="search" aria-label="{% translate 'Find a choice' %}" placeholder="{% translate 'Find a choice' %}" autocomplete="off" data-action="br-narrow#filter" class="mb-2">{% endif %}
         <ul>
-          {% for choice in filter.choices %}<li data-narrow-target="choice"><a href="{{ choice.query_string }}" data-turbo-frame="list" data-turbo-action="advance"{% if choice.selected %} aria-current="true"{% endif %}>{{ choice.display }}</a></li>{% endfor %}
+          {% for choice in filter.choices %}<li data-br-narrow-target="choice"><a href="{{ choice.query_string }}" data-turbo-frame="list" data-turbo-action="advance"{% if choice.selected %} aria-current="true"{% endif %}>{{ choice.display }}</a></li>{% endfor %}
         </ul>
       </div>
       {% elif filter.kind == "several" %}
-      <form data-controller="query narrow" data-action="submit->query#clean" data-turbo-frame="list" data-turbo-action="advance">
+      <form data-controller="br-query br-narrow" data-action="submit->br-query#clean" data-turbo-frame="list" data-turbo-action="advance">
         {% for name, value in filter.hidden %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
-        <input type="hidden" name="{{ filter.params.0 }}" value="{{ filter.in_address }}" data-query-target="joined">
-        {% if filter.is_long %}<input type="search" aria-label="{% translate 'Find a choice' %}" placeholder="{% translate 'Find a choice' %}" autocomplete="off" data-action="narrow#filter" class="mb-2">{% endif %}
+        <input type="hidden" name="{{ filter.params.0 }}" value="{{ filter.in_address }}" data-br-query-target="joined">
+        {% if filter.is_long %}<input type="search" aria-label="{% translate 'Find a choice' %}" placeholder="{% translate 'Find a choice' %}" autocomplete="off" data-action="br-narrow#filter" class="mb-2">{% endif %}
         <ul role="group" aria-labelledby="filter-button-{{ filter.params.0|slugify }}">
-          {% for choice in filter.choices %}<li data-narrow-target="choice"><label><input type="checkbox" value="{{ choice.value }}" data-query-target="choice"{% if choice.selected %} checked{% endif %}> {{ choice.display }}</label></li>{% endfor %}
+          {% for choice in filter.choices %}<li data-br-narrow-target="choice"><label><input type="checkbox" value="{{ choice.value }}" data-br-query-target="choice"{% if choice.selected %} checked{% endif %}> {{ choice.display }}</label></li>{% endfor %}
         </ul>
         <button class="br-button br-button-primary mt-2.5">{% translate "Apply" context "backroom" %}</button>
       </form>
       {% else %}
-      <form data-controller="query" data-action="submit->query#clean{% if filter.kind == 'search' %} combobox:chosen->query#send{% endif %}" data-turbo-frame="list" data-turbo-action="advance" novalidate>
+      <form data-controller="br-query" data-action="submit->br-query#clean{% if filter.kind == 'search' %} br-combobox:chosen->br-query#send{% endif %}" data-turbo-frame="list" data-turbo-action="advance" novalidate>
         {% for name, value in filter.hidden %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
         {% if filter.kind == "form" %}
         {% for field in filter.form %}<div class="mb-2.5"><label class="block" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}
         <button class="br-button br-button-primary">{% translate "Apply" context "backroom" %}</button>
         {% else %}
-        <div data-controller="combobox" data-combobox-url-value="{% url 'admin:autocomplete' %}?app_label={{ filter.search.app_label }}&amp;model_name={{ filter.search.model_name }}&amp;field_name={{ filter.search.field_name }}" data-combobox-none-value="{% translate 'No results found' %}" data-combobox-failed-value="{% translate 'The search failed. Try again.' %}" data-combobox-denied-value="{% translate 'Your account can’t look these up.' %}">
-          <input type="hidden" name="{{ filter.search.name }}" data-combobox-target="value">
-          <input type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="options-{{ filter.search.name }}" aria-label="{% translate 'Search' %} {{ filter.title }}" placeholder="{% translate 'Search' %}" autocomplete="off" data-combobox-target="input" data-action="focus->combobox#search input->combobox#type keydown->combobox#key">
-          <ul class="mt-2" role="listbox" id="options-{{ filter.search.name }}" aria-label="{{ filter.title }}" data-combobox-target="list" hidden></ul>
-          <p class="mx-2.5 mt-2 mb-0 text-muted" role="status" data-combobox-target="status" hidden></p>
+        <div data-controller="br-combobox" data-br-combobox-url-value="{% url 'admin:autocomplete' %}?app_label={{ filter.search.app_label }}&amp;model_name={{ filter.search.model_name }}&amp;field_name={{ filter.search.field_name }}" data-br-combobox-none-value="{% translate 'No results found' %}" data-br-combobox-failed-value="{% translate 'The search failed. Try again.' %}" data-br-combobox-denied-value="{% translate 'Your account can’t look these up.' %}">
+          <input type="hidden" name="{{ filter.search.name }}" data-br-combobox-target="value">
+          <input type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="options-{{ filter.search.name }}" aria-label="{% translate 'Search' %} {{ filter.title }}" placeholder="{% translate 'Search' %}" autocomplete="off" data-br-combobox-target="input" data-action="focus->br-combobox#search input->br-combobox#type keydown->br-combobox#key">
+          <ul class="mt-2" role="listbox" id="options-{{ filter.search.name }}" aria-label="{{ filter.title }}" data-br-combobox-target="list" hidden></ul>
+          <p class="mx-2.5 mt-2 mb-0 text-muted" role="status" data-br-combobox-target="status" hidden></p>
         </div>
         {% endif %}
       </form>

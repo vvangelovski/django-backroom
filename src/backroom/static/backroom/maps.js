@@ -610,5 +610,5 @@
     }
   }
 
-  window.Backroom.application.register("map", MapController);
+  window.Backroom.application.register("br-map", MapController);
 })();

@@ -21,8 +21,8 @@ from backroom.models import Presence
 from . import records_who
 from .test_views import AdminTestCase
 
-NOTE = re.compile(r'data-live-note-value="([^"]+)"')
-PAGE = re.compile(r'data-live-page-value="([^"]+)"')
+NOTE = re.compile(r'data-br-live-note-value="([^"]+)"')
+PAGE = re.compile(r'data-br-live-page-value="([^"]+)"')
 ROW = re.compile(r'data-key="([^"]+)" data-mark="([^"]+)"')
 
 
@@ -350,10 +350,13 @@ class StreamTests(AdminTestCase):
     def test_without_postgresql(self):
         self.assertEqual([w.id for w in hints.check_stream(None)], ["backroom.W006"])
         response = self.client.get("/admin/shop/supplier/")
-        self.assertContains(response, "data-live-note-value")
-        self.assertNotContains(response, "data-live-stream-value")
+        self.assertContains(response, "data-br-live-note-value")
+        self.assertNotContains(response, "data-br-live-stream-value")
         with self.captureOnCommitCallbacks(execute=True) as callbacks:
-            hints.changed(self.product)
+            live.changed(self.product)
+            # Its name before 0.1.0.
+            with self.assertWarns(FutureWarning):
+                hints.changed(self.product)
         self.assertEqual(callbacks, [])
 
 

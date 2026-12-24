@@ -15,7 +15,7 @@ These are plain attributes. Django's admin ignores them.
 : Names of text fields that get an editor and store HTML. Also on inlines.
   [Guide](../guides/forms.md#rich-text)
 
-`row_actions`, `detail_actions`
+`row_actions`, `object_actions`
 : Names of methods to offer as buttons for one object, in the list or on its page.
   [Guide](../guides/actions.md)
 
@@ -83,7 +83,7 @@ Three methods add links and buttons that aren't [actions](../guides/actions.md).
 
 `get_list_links(request)`
 : `(label, address)` pairs to show above the list. A dictionary of HTML attributes can
-  follow, such as `("Reject", url, {"class": "br-button-delete", "target": "_blank"})`.
+  follow, such as `("Reject", url, {"class": "br-button-danger-quiet", "target": "_blank"})`.
 
 `get_object_links(request, obj)`
 : The same, to show above an object's form.

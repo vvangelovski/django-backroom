@@ -38,6 +38,7 @@ classifiers = [
 [project.urls]
 Documentation = "https://django-backroom.readthedocs.io/"
 Repository = "https://github.com/vvangelovski/django-backroom"
+Changelog = "https://django-backroom.readthedocs.io/en/latest/project/changelog/"
 Issues = "https://github.com/vvangelovski/django-backroom/issues"
 
 [dependency-groups]
@@ -161,6 +162,7 @@ replacement = '](https://github.com/vvangelovski/django-backroom/blob/v$HFPR_VER
 [tool.hatch.build.targets.wheel.force-include]
 "docs/guides" = "backroom/.agents/skills/django-backroom/docs/guides"
 "docs/reference" = "backroom/.agents/skills/django-backroom/docs/reference"
+"docs/project/changelog.md" = "backroom/.agents/skills/django-backroom/docs/project/changelog.md"
 "docs/project/contributing.md" = "backroom/.agents/skills/django-backroom/docs/project/contributing.md"
 "docs/project/speed.md" = "backroom/.agents/skills/django-backroom/docs/project/speed.md"
 "docs/tutorial.md" = "backroom/.agents/skills/django-backroom/docs/tutorial.md"

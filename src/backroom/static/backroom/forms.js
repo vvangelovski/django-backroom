@@ -866,7 +866,7 @@
       const { panelTarget: panel, listTarget: list } = this;
       list.style.maxHeight = "";
       // Stop above the Save buttons, so that they can be pressed while the list is open.
-      const buttons = this.form?.querySelector(".br-actions")?.getBoundingClientRect();
+      const buttons = this.form?.querySelector(".br-form-buttons")?.getBoundingClientRect();
       const isInTheWay = buttons && buttons.top >= box.bottom;
       const bottom = Math.min(window.innerHeight, isInTheWay ? buttons.top : Infinity);
       const below = bottom - box.bottom - 8;
@@ -998,10 +998,10 @@
     dialog.append(bar, frame);
 
     const leave = () => {
-      const form = frame.contentDocument?.querySelector("[data-unsaved-dirty-value=true]");
-      if (form && !window.confirm(form.dataset.unsavedMessageValue)) return;
+      const form = frame.contentDocument?.querySelector("[data-br-unsaved-dirty-value=true]");
+      if (form && !window.confirm(form.dataset.brUnsavedMessageValue)) return;
       // Asked already, so the browser needn't.
-      form?.setAttribute("data-unsaved-dirty-value", "false");
+      form?.setAttribute("data-br-unsaved-dirty-value", "false");
       dialog.close();
     };
     const receive = (event) => {
@@ -1092,7 +1092,7 @@
 
     // Other fields for the same kind of object, and the rows still to be added.
     *everySelect() {
-      const selector = `[data-related-model-value="${this.modelValue}"]`;
+      const selector = `[data-br-related-model-value="${this.modelValue}"]`;
       const templates = [...document.querySelectorAll("template")];
       for (const root of [document, ...templates.map((t) => t.content)]) {
         for (const element of root.querySelectorAll(selector)) {
@@ -1260,8 +1260,7 @@
       const isFree = (el) => el.matches("select, [type=checkbox], [type=radio]") || !el.value;
       const same = field && this.boxOf(`${index}-${field}`);
       (same || fields.find(isFree) || fields[0])?.focus();
-      this.dispatch("added", { target: item });
-      // The same as Django's, for scripts that listen for it.
+      // The same as Django's, for scripts that listen for it. Our own do too.
       const detail = { formsetName: this.prefixValue };
       item.dispatchEvent(new CustomEvent("formset:added", { bubbles: true, detail }));
     }
@@ -1300,7 +1299,7 @@
 
     // Says which row a Remove button belongs to, as it's reached.
     label({ target }) {
-      if (!target.matches("[data-action*='inline#remove']")) return;
+      if (!target.matches("[data-action*='br-inline#remove']")) return;
       const name = this.nameOf(this.itemOf({ target }));
       target.setAttribute("aria-label", `${target.textContent.trim()}: ${name}`);
     }
@@ -1512,24 +1511,24 @@
     }
   }
 
-  application.register("clearable", ClearableController);
-  application.register("default", DefaultController);
-  application.register("guess-format", GuessFormatController);
-  application.register("check-all", CheckAllController);
-  application.register("first-field", FirstFieldController);
-  application.register("conditions", ConditionsController);
-  application.register("prepopulate", PrepopulateController);
-  application.register("tabs", TabsController);
-  application.register("problems", ProblemsController);
-  application.register("now", NowController);
-  application.register("file", FileController);
-  application.register("rich-text", RichTextController);
-  application.register("picker", PickerController);
-  application.register("choose", ChooseController);
-  application.register("array", ArrayController);
-  application.register("related", RelatedController);
-  application.register("raw-id", RawIdController);
-  application.register("pick", PickController);
-  application.register("inline", InlineController);
-  application.register("later", LaterController);
+  application.register("br-clearable", ClearableController);
+  application.register("br-default", DefaultController);
+  application.register("br-guess-format", GuessFormatController);
+  application.register("br-check-all", CheckAllController);
+  application.register("br-first-field", FirstFieldController);
+  application.register("br-conditions", ConditionsController);
+  application.register("br-prepopulate", PrepopulateController);
+  application.register("br-tabs", TabsController);
+  application.register("br-problems", ProblemsController);
+  application.register("br-now", NowController);
+  application.register("br-file", FileController);
+  application.register("br-rich-text", RichTextController);
+  application.register("br-picker", PickerController);
+  application.register("br-choose", ChooseController);
+  application.register("br-array", ArrayController);
+  application.register("br-related", RelatedController);
+  application.register("br-raw-id", RawIdController);
+  application.register("br-pick", PickController);
+  application.register("br-inline", InlineController);
+  application.register("br-later", LaterController);
 })();

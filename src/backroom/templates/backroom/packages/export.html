@@ -5,7 +5,7 @@
 <h1 class="mb-4">{{ title }}</h1>
 {% own_widgets form %}
 {# Answers with a file, so the page stays. #}
-<form method="post"{% if export_url %} action="{{ export_url }}"{% endif %} novalidate data-turbo="false" data-controller="conditions check-all" data-action="input->conditions#update change->conditions#update">
+<form method="post"{% if export_url %} action="{{ export_url }}"{% endif %} novalidate data-turbo="false" data-controller="br-conditions br-check-all" data-action="input->br-conditions#update change->br-conditions#update">
   {% csrf_token %}
   {% if form.initial.export_items %}<p>{% blocktranslate count total=form.initial.export_items|length %}{{ total }} selected object.{% plural %}{{ total }} selected objects.{% endblocktranslate %}</p>{% endif %}
   {% if form.errors %}<p class="br-message br-message-error" role="alert">{% translate "Please correct the errors below." %}</p>{% endif %}
@@ -15,11 +15,11 @@
   <div class="br-field">
     <span id="columns_label">{% translate "Columns" context "backroom" %}</span>
     <div role="group" aria-labelledby="columns_label">
-      <label class="mb-1.5 flex w-fit items-center gap-2"><input type="checkbox" checked data-check-all-target="all" data-action="check-all#toggle"> {% translate "All" %}</label>
+      <label class="mb-1.5 flex w-fit items-center gap-2"><input type="checkbox" checked data-br-check-all-target="all" data-action="br-check-all#toggle"> {% translate "All" %}</label>
       {% for field in form.visible_fields %}{% if field.field.is_selectable_field %}<label class="flex w-fit items-center gap-2 py-0.5"{% if form.resources|length > 1 %} data-show-when='{"resource": ["{{ field.field.resource_index }}"]}'{% endif %}>{{ field }} {{ field.label }}</label>{% endif %}{% endfor %}
     </div>
   </div>
   {% else %}{% include "backroom/packages/_columns.html" %}{% endif %}
-  <div class="br-actions"><button class="br-button br-button-primary">{% translate "Export" context "backroom" %}</button></div>
+  <div class="br-form-buttons"><button class="br-button br-button-primary">{% translate "Export" context "backroom" %}</button></div>
 </form>
 {% endblock %}

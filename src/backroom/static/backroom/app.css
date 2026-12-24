@@ -873,7 +873,7 @@
   input.br-number:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"]) {
     width: calc(var(--br-space) * 40);
   }
-  html:has(.br-actions, .br-selection-bar:not([hidden])) {
+  html:has(.br-form-buttons, .br-selection-bar:not([hidden])) {
     scroll-padding-bottom: 6rem;
   }
   html:has(.br-dragging) {
@@ -979,7 +979,7 @@
       }
     }
   }
-  .br-button-delete {
+  .br-button-danger-quiet {
     border-color: transparent;
     color: var(--br-error);
     --tw-shadow: 0 0 #0000;
@@ -2089,11 +2089,11 @@
   tr[data-gone] > td:not(.br-check) > * {
     opacity: 50%;
   }
-  form:has(> .br-actions) .br-selection-bar {
+  form:has(> .br-form-buttons) .br-selection-bar {
     bottom: calc(var(--br-space) * 22);
   }
   @media (max-height: 30rem) {
-    .br-actions {
+    .br-form-buttons {
       position: static !important;
     }
   }
@@ -2644,13 +2644,13 @@
     align-items: center;
     gap: calc(var(--br-space) * 1.5);
   }
-  [data-inline-target="item"]:has(.br-delete input:checked) {
+  [data-br-inline-target="item"]:has(.br-delete input:checked) {
     background: var(--br-surface);
     @supports (color: color-mix(in lab, red, red)) {
       background: color-mix(in oklab, var(--br-surface) 90%, var(--br-error));
     }
   }
-  [data-inline-target="item"]:has(.br-delete input:checked) .br-value, [data-inline-target="item"]:has(.br-delete input:checked) [data-field] {
+  [data-br-inline-target="item"]:has(.br-delete input:checked) .br-value, [data-br-inline-target="item"]:has(.br-delete input:checked) [data-field] {
     opacity: 50%;
   }
   .br-handle {
@@ -2784,7 +2784,7 @@
     .br-table .br-related-actions {
       opacity: 0%;
     }
-    .br-table :is(tr, [data-inline-target="item"]):is(:hover, :focus-within) .br-related-actions {
+    .br-table :is(tr, [data-br-inline-target="item"]):is(:hover, :focus-within) .br-related-actions {
       opacity: 100%;
     }
   }
@@ -2945,7 +2945,7 @@
     --tw-content: "+";
     content: var(--tw-content);
   }
-  .br-picker [data-picker-target="chosen"] button::before {
+  .br-picker [data-br-picker-target="chosen"] button::before {
     --tw-content: "×";
     content: var(--tw-content);
   }
@@ -3215,7 +3215,7 @@
     padding-top: calc(var(--br-space) * 2.5);
     color: var(--br-muted);
   }
-  .br-actions {
+  .br-form-buttons {
     position: sticky;
     bottom: 0px;
     z-index: 10;
@@ -3238,7 +3238,7 @@
     }
   }
   @media (width < 30rem) {
-    .br-actions:has(> :nth-child(4)) {
+    .br-form-buttons:has(> :nth-child(4)) {
       bottom: calc(var(--br-space) * -12);
     }
   }
@@ -3406,7 +3406,7 @@
   :root {
     color-scheme: light !important;
   }
-  .br-sidebar, .br-actions, .br-selection-bar, .br-tab-list, .br-related-actions, .br-row-actions, .br-row-buttons, .br-check, .br-expand, .br-handle, .br-message button, .br-job > button, .br-filter:not(.br-filter-active), .br-filter-panel, .br-filter > a, turbo-frame > div:has(> .br-filter) > a, form[role="search"]:has(input:placeholder-shown), main nav:not(:has([data-list-target="total"])), main nav[aria-label] > a, main :is(.br-button, .br-link-button) {
+  .br-sidebar, .br-form-buttons, .br-selection-bar, .br-tab-list, .br-related-actions, .br-row-actions, .br-row-buttons, .br-check, .br-expand, .br-handle, .br-message button, .br-job > button, .br-filter:not(.br-filter-active), .br-filter-panel, .br-filter > a, turbo-frame > div:has(> .br-filter) > a, form[role="search"]:has(input:placeholder-shown), main nav:not(:has([data-br-list-target="total"])), main nav[aria-label] > a, main :is(.br-button, .br-link-button) {
     display: none !important;
   }
   [role="tabpanel"][hidden] {

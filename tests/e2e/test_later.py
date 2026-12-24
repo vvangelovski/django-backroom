@@ -42,7 +42,7 @@ class LaterTests(BrowserTestCase):
             return list(self.order.lines.values_list("quantity", flat=True))
 
     def save(self):
-        old = self.page.locator("form[data-controller~=unsaved]").element_handle()
+        old = self.page.locator("form[data-controller~=br-unsaved]").element_handle()
         self.page.get_by_role("button", name="Save and continue editing").click()
         self.page.wait_for_function("form => !form.isConnected", arg=old)
         self.expect(self.page.locator(".br-message-success")).to_be_visible()
@@ -105,7 +105,7 @@ class LaterTests(BrowserTestCase):
         self.expect(self.page.locator("[name=lines-1-quantity]")).to_be_visible()
         self.assertEqual(len(self.asked), 1)
         self.expect(
-            self.page.locator("form[data-unsaved-dirty-value=true]")
+            self.page.locator("form[data-br-unsaved-dirty-value=true]")
         ).to_have_count(0)
 
     def test_tab(self):

@@ -8,6 +8,7 @@ Four parts. The script does the first, and only you can do the others.
 history of every model, with Django's pages and with Backroom's: as the superuser, as staff who may only view, as staff who may add
 and change, and as staff with no permissions. It compares statuses, the rows and the count of
 lists for filters, sort orders and a search, and which actions are offered.
+**Run it before you delete old views and templates.** Django's pages need them too.
 
 Run it from the folder with `manage.py`, in the project's environment, **on a copy of the
 data.** It takes back what it does in the database, but the project's own code runs too:
@@ -64,6 +65,9 @@ find "$(python -c 'import django, pathlib; print(pathlib.Path(django.__path__[0]
 With `DEBUG = False`, after `collectstatic`, on a port that nothing else uses. Locally,
 `runserver --insecure` serves the static files then, but not hashed ones:
 
+- [ ] **wherever people drag rows: drag one, and load the page again**
+- [ ] **in every box that isn't a plain one: add a value, remove one, save.** Read the console
+- [ ] a list and a form left open for a minute. Then read the server's log for errors at `/live/`
 - [ ] one save, one mistake, one pop-up beside a related field, one new inline row
 - [ ] **the object with the most inline rows: open it and save it.** Django refuses a form with
       more than 1,000 values, in both admins

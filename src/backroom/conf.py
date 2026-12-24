@@ -18,10 +18,13 @@ Optional settings, all under one name::
 """
 
 import re
+from functools import lru_cache
+from pathlib import Path
 
 from django.apps import apps
 from django.conf import settings
 from django.core import checks
+from django.core.exceptions import SuspiciousFileOperation
 from django.templatetags.static import static
 from django.utils.module_loading import import_string
 
@@ -320,6 +323,7 @@ def check_model_admins(app_configs, **kwargs):
     # Often a package's base class has the reason, for dozens of others.
     left_to_django = {}
     own_filters = {}
+    scripts = {}
     for site in registered_sites():
         if names := ignored_overrides(site):
             problems.append(
@@ -375,6 +379,8 @@ def check_model_admins(app_configs, **kwargs):
                         id="backroom.W008",
                     )
                 )
+            for path, source in scripts_without_jquery(model_admin):
+                scripts.setdefault(path, []).append(source)
             for found in filters_with_templates(model_admin):
                 own_filters.setdefault(found, cls)
             for admin in [cls, *model_admin.inlines]:
@@ -438,6 +444,18 @@ def check_model_admins(app_configs, **kwargs):
                                 id="backroom.E007",
                             )
                         )
+    for path, sources in scripts.items():
+        names = list(dict.fromkeys(sources))
+        more = f" and {len(names) - 3} more" if len(names) > 3 else ""
+        problems.append(
+            checks.Warning(
+                f"The script {path} of {', '.join(names[:3])}{more} uses "
+                "django.jQuery, which Backroom's pages don't have.",
+                hint="Look on the page for what it does. The guide 'An admin with a "
+                "lot of jQuery' shows how to replace it, or bring jQuery along.",
+                id="backroom.W009",
+            )
+        )
     for found, cls in own_filters.items():
         problems.append(
             checks.Info(
@@ -494,28 +512,111 @@ def needs_djangos_jquery(media):
     )
 
 
-def boxes_without_jquery(model_admin):
-    """Names of boxes whose scripts borrow the jQuery of Django's admin."""
+def boxes_of(admin):
+    """``(name, widget)`` for the boxes we'd show as they are."""
     from . import light
-    from .widgets import replacement_for
+    from .widgets import make_array_input, replacement_for
 
     widgets = {}
-    for admin in [model_admin, *model_admin.inlines]:
-        for name, field in getattr(admin.form, "base_fields", {}).items():
-            widgets[f"{admin.form.__name__}.{name}"] = field.widget
-        for options in (admin.formfield_overrides or {}).values():
-            widget = options.get("widget")
-            if widget is not None:
-                widget = widget() if isinstance(widget, type) else widget
-                widgets[f"{type(widget).__name__} in formfield_overrides"] = widget
+    # The settings of django-constance have no model behind them.
+    for field in getattr(admin.model._meta, "get_fields", list)():
+        # A package's field may bring its own box.
+        if hasattr(field, "formfield") and not is_ours_or_djangos(field):
+            try:
+                widgets[f"{admin.model.__name__}.{field.name}"] = (
+                    field.formfield().widget
+                )
+            except Exception:  # noqa: S112
+                continue  # Nothing to edit, or it needs the form.
+    for name, field in getattr(admin.form, "base_fields", {}).items():
+        widgets[f"{admin.form.__name__}.{name}"] = field.widget
+    for options in (admin.formfield_overrides or {}).values():
+        widget = options.get("widget")
+        if widget is not None:
+            widget = widget() if isinstance(widget, type) else widget
+            widgets[f"{type(widget).__name__} in formfield_overrides"] = widget
     for name, widget in widgets.items():
         widget = getattr(widget, "widget", widget)
-        if type(widget).__module__.startswith(("django.", "backroom.")):
-            continue
-        if replacement_for(widget) or light.make_for(widget):
-            continue
-        if needs_djangos_jquery(widget.media):
-            yield name
+        if not (
+            is_ours_or_djangos(widget)
+            or replacement_for(widget)
+            or light.make_for(widget)
+            or make_array_input(widget)
+        ):
+            yield name, widget
+
+
+def is_ours_or_djangos(thing):
+    return type(thing).__module__.startswith(("django.", "backroom."))
+
+
+def has_our_form(model_admin):
+    from .compat import django_page_reasons
+
+    chosen = getattr(model_admin, "django_pages", None)
+    if chosen is not None:
+        return "form" not in chosen
+    return not django_page_reasons(model_admin, "form")
+
+
+def boxes_without_jquery(model_admin):
+    """Names of boxes whose scripts borrow the jQuery of Django's admin."""
+    if not has_our_form(model_admin):
+        return
+    for admin in [model_admin, *model_admin.inlines]:
+        for name, widget in boxes_of(admin):
+            if needs_djangos_jquery(widget.media):
+                yield name
+
+
+NEEDS_JQUERY = re.compile(r"\bdjango\s*\.\s*jQuery\b")
+BRINGS_JQUERY = re.compile(
+    r"\bdjango\s*\.\s*jQuery\s*=[^=]|\bwindow\.django\s*=[^=]|\bdjango\s*=\s*\{"
+)
+
+
+@lru_cache(maxsize=None)
+def script_text(path):
+    """What's in a script of the project's static files, or nothing if it isn't there."""
+    if not apps.is_installed("django.contrib.staticfiles") or "//" in path:
+        return ""
+    from django.contrib.staticfiles import finders
+
+    try:
+        found = finders.find(path.lstrip("/"))
+        return Path(found).read_text("utf-8", "replace") if found else ""
+    except (OSError, SuspiciousFileOperation):
+        return ""
+
+
+def scripts_without_jquery(model_admin):
+    """
+    ``(path, where it's from)`` for scripts of the project and its packages that use the
+    ``django.jQuery`` of Django's admin, and don't bring one along.
+    """
+    from .compat import is_kept, path_of
+
+    if not has_our_form(model_admin):
+        return
+    admins = [model_admin]
+    for inline in model_admin.inlines:
+        admins.append(inline(model_admin.model, model_admin.admin_site))
+    media = []
+    for admin in admins:
+        media.append((type(admin).__name__, admin.media))
+        media += [
+            (name, widget.media)
+            for name, widget in boxes_of(admin)
+            if not needs_djangos_jquery(widget.media)  # Those have W008.
+        ]
+    # All of them are on the same page.
+    paths = [path_of(asset) for _source, one in media for asset in one._js]
+    if any(BRINGS_JQUERY.search(script_text(path)) for path in paths):
+        return
+    for source, one in media:
+        for asset in filter(is_kept, one._js):
+            if NEEDS_JQUERY.search(script_text(path_of(asset))):
+                yield path_of(asset), source
 
 
 def source_of(cls, name):

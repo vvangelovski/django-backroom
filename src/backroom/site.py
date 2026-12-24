@@ -1,4 +1,5 @@
 import copy
+import logging
 import re
 from functools import update_wrapper
 
@@ -53,6 +54,8 @@ from .older import (
 from .search import SearchView
 from .turbo import keep_messages, mark, tell_location, tell_outdated, version
 from .views import ActionView, DeleteView, DetailsView, HistoryView, ListView, is_popup
+
+logger = logging.getLogger("backroom")
 
 
 def user_key(user):
@@ -424,7 +427,7 @@ class BackroomSite:
         return self.public(update_wrapper(inner, view))
 
     def refuse(self, request):
-        """Say that this isn't allowed on a page that still has the menu."""
+        """Say that this isn't allowed on a page that still has the menu, if it can."""
         for connection in open_connections():
             # Django only undoes what a view did for errors that reach it.
             if (
@@ -432,17 +435,18 @@ class BackroomSite:
                 and connection.in_atomic_block
             ):
                 connection.set_rollback(True)
-        return TemplateResponse(
-            request,
-            "backroom/message.html",
-            self.context(
-                request,
-                is_popup=is_popup(request),
-                title=_("You don’t have permission for this"),
-                message=_("Your account isn’t allowed to open this page or do this."),
-            ),
-            status=403,
+        try:
+            context = self.context(request)
+        except Exception:
+            # The menu asks for permissions, and a rule of the project's may fail there.
+            logger.exception("Can't show the menu.")
+            context = self.base_context(request, menu=False)
+        context.update(
+            is_popup=is_popup(request),
+            title=_("You don’t have permission for this"),
+            message=_("Your account isn’t allowed to open this page or do this."),
         )
+        return TemplateResponse(request, "backroom/message.html", context, status=403)
 
     def ask_to_log_in(self, request):
         if is_popup(request):
@@ -543,10 +547,10 @@ class BackroomSite:
             dict(compat.model_admins(self.site)),
         )
 
-    def base_context(self, request):
+    def base_context(self, request, menu=True):
         """What every page needs. ``each_context()`` has it as well."""
         has_permission = self.site.has_permission(request)
-        app_list = self.app_list(request) if has_permission else []
+        app_list = self.app_list(request) if has_permission and menu else []
         site_url = self.site.site_url
         if site_url == "/" and request.META.get("SCRIPT_NAME"):
             site_url = request.META["SCRIPT_NAME"]
@@ -564,7 +568,9 @@ class BackroomSite:
             "can_change_password": has_permission
             and request.user.has_usable_password(),
             "app_list": app_list,
-            "sidebar": conf.sidebar(request, app_list) if has_permission else [],
+            "sidebar": conf.sidebar(request, app_list)
+            if has_permission and menu
+            else [],
             "jobs": SimpleLazyObject(lambda: live.follow_progress(request)),
         }
 

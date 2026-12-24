@@ -278,6 +278,10 @@ msgstr "Anwenden"
 msgid "No results found"
 msgstr "Keine Ergebnisse gefunden"
 
+#: search.py
+msgid "The search failed here. Open the list"
+msgstr "Die Suche ist hier fehlgeschlagen. Liste öffnen"
+
 #: templates/backroom/_filter.html templates/backroom/base.html
 #: templates/backroom/widgets/autocomplete.html
 msgid "The search failed. Try again."

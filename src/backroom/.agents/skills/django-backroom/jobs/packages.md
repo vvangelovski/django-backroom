@@ -6,11 +6,11 @@ Take one package at a time. Search `docs/guides/packages.md` for its name instea
 
 | Which | What to do |
 | --- | --- |
-| **Nothing to do:** admin-autocomplete-filter, admin-rangefilter, autocomplete-light, axes, celery-beat, celery-results, countries, guardian, hijack, import-export, ordered-model, phonenumber-field, REST framework's tokens and API keys, reversion, simple-history, solo, taggit, waffle | Leave its classes and settings alone. Don't import or register anything of Backroom's |
-| **One setting to think of:** allauth, constance, impersonate, modeltranslation, money, oauth-toolkit, otp | Read its section. It's about secrets, languages, currencies or who gets in |
+| **Nothing to do:** admin-autocomplete-filter, admin-rangefilter, autocomplete-light, axes, better-admin-arrayfield, celery-beat, celery-results, countries, guardian, hijack, import-export, ordered-model, phonenumber-field, REST framework's tokens and API keys, reversion, simple-history, solo, taggit, waffle | Leave its classes and settings alone. Don't import or register anything of Backroom's |
+| **One setting to think of:** allauth, constance, debug-toolbar, impersonate, modeltranslation, money, oauth-toolkit, otp, social-auth | Read its section. It's about secrets, languages, currencies or who gets in |
 | **Tried once, fine as they are:** auditlog, error-report-2, flags, mailbox, q2. admin-inline-paginator too, but `per_page` replaces it | Nothing |
 | **A button or tabs to add back:** loginas, parler | Copy the few lines from its section |
-| **Lists stay with Django:** mptt, treebeard, and `SortableAdminMixin` of admin-sortable2 | Right as it is, since people drag there. The other pages are Backroom's |
+| **Lists stay with Django:** mptt, treebeard, and `SortableAdminMixin` of admin-sortable2 | Leave it so, since people drag there. **Drag a row to see that it works.** The other pages are Backroom's |
 | **Forms stay with Django, or need a few lines:** nested-inline, polymorphic, sitetree, dj-stripe, pghistory, handleref, grappelli, admin-cursor-paginator | Read its section |
 
 **Don't "fix" W004 for a list that people reorder by dragging.** `django_pages = []` there takes
@@ -25,7 +25,7 @@ On Django before 5.2, name the package's version from the table "On an older Dja
    ```sh
    PACKAGE=the_import_name
    FOLDER="$(python -c "import $PACKAGE; print($PACKAGE.__path__[0])")"
-   find "$FOLDER" -path '*templates/admin*'; grep -rnE "_template|get_urls|class Media|jQuery|render\(" "$FOLDER" --include='admin*.py'
+   find "$FOLDER" -path '*templates/admin*'; grep -rnE "_template|get_urls|class Media|jQuery|render\(" "$FOLDER" --include='*.py'
    ```
 
 2. **Run `manage.py check`.** W004 names pages that stay with Django, W003 replaced templates by their
@@ -34,7 +34,8 @@ On Django before 5.2, name the package's version from the table "On an older Dja
 
    | It brings | Then |
    | --- | --- |
-   | Fields, widgets, filters, actions, `get_urls()` | Nothing to do. Try each once |
+   | Fields, widgets, filters, actions, `get_urls()` | Nothing to do, unless `check` says W008 or W009 or `grep -rl django.jQuery "$FOLDER"` finds a script: `docs/guides/jquery.md`. Try each once |
+   | Middleware that reads the session or the answer | Leave a page open for a minute, and read the log |
    | A template that adds a link or button | `django_pages = []`, and add it back with `get_object_links()` or `get_list_links()` |
    | A template with a warning | `messages.warning()` in `change_view()`, on `GET` |
    | A template drawn by its own script, such as a tree | Leave that page to Django |

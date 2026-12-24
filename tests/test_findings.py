@@ -6,7 +6,7 @@ import json
 import re
 from decimal import Decimal
 from pathlib import Path
-from types import SimpleNamespace
+from types import MethodType, SimpleNamespace
 from unittest import mock
 
 from django import forms
@@ -14,10 +14,12 @@ from django.contrib import admin
 from django.contrib.admin.models import LogEntry
 from django.contrib.auth.models import Permission, User
 from django.contrib.contenttypes.models import ContentType
+from django.contrib.sessions.backends.db import SessionStore
+from django.contrib.sessions.middleware import SessionMiddleware
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.paginator import Page
 from django.db import connection, models
-from django.http import QueryDict
+from django.http import HttpResponse, QueryDict
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
@@ -30,7 +32,7 @@ from shop.admin import (
 )
 from shop.models import Customer, Order, Product, Shipper, Supplier
 
-from backroom import changes, compat, conflicts, copies, turbo
+from backroom import changes, compat, conf, conflicts, copies, live, turbo
 from backroom.actions import is_allowed
 from backroom.conf import check_model_admins, check_settings
 from backroom.dashboard import Chart
@@ -555,6 +557,76 @@ class MapProjectTests(AdminTestCase):
         found = [p for p in check_model_admins(None) if p.id == "backroom.W008"]
         self.assertEqual(len(found), 1, found)
         self.assertIn("name", found[0].msg)
+
+    def test_scripts_that_need_the_jquery_of_the_admin(self):
+        def found(*scripts):
+            media = type("Media", (), {"js": scripts})
+            cls = type("ScriptAdmin", (SupplierAdmin,), {"Media": media})
+            model_admin = cls(Supplier, admin.site)
+            return [path for path, _source in conf.scripts_without_jquery(model_admin)]
+
+        texts = {
+            "needs.js": "(function($) { $('a') })(django.jQuery);",
+            "brings.js": "window.django = { jQuery: window.jQuery.noConflict(true) };",
+            "plain.js": "document.querySelector('a');",
+        }
+        with mock.patch.object(conf, "script_text", lambda path: texts.get(path, "")):
+            self.assertEqual(found("plain.js", "needs.js"), ["needs.js"])
+            self.assertEqual(found("brings.js", "needs.js"), [])
+            with mock.patch.object(
+                SupplierAdmin, "django_pages", ["form"], create=True
+            ):
+                self.assertEqual(found("needs.js"), [])
+        self.assertIn("jQuery", conf.script_text("admin/js/jquery.init.js"))
+        self.assertEqual(conf.script_text("https://example.com/x.js"), "")
+
+    def test_a_rule_that_fails_in_the_menu(self):
+        supplier = Supplier.objects.create(name="Acme")
+
+        def has_add_permission(self, request, obj=None):
+            raise AttributeError("owner")
+
+        def refuse(self, request, obj=None):
+            return False
+
+        with mock.patch.multiple(
+            SupplierAdmin,
+            has_add_permission=has_add_permission,
+            has_view_permission=refuse,
+            has_change_permission=refuse,
+            create=True,
+        ), self.assertLogs("backroom", "ERROR"):
+            page = self.client.get(f"/admin/shop/supplier/{supplier.pk}/change/")
+        self.assertContains(page, "You don’t have permission", status_code=403)
+
+    def test_middleware_that_reads_the_session(self):
+        session = SessionStore()
+        session["name"] = "Anna"
+        unsaved = live.UnsavedSession(session)
+        self.assertTrue(unsaved.accessed)
+        self.assertTrue(unsaved.modified)
+        self.assertEqual(unsaved.get("name"), "Anna")
+        # What makes Django's own middleware save nothing.
+        request = SimpleNamespace(session=unsaved, COOKIES={})
+        response = HttpResponse()
+        middleware = SessionMiddleware(lambda request: response)
+        with mock.patch.object(SessionStore, "save") as save:
+            self.assertIs(middleware.process_response(request, response), response)
+        save.assert_not_called()
+
+    def test_methods_that_a_class_adds_to_itself(self):
+        class HandleAdmin(admin.ModelAdmin):
+            is_on = False
+
+            def __init__(self, *args):
+                super().__init__(*args)
+                self.handle = MethodType(lambda this, obj=None: this.is_on, self)
+
+        original = HandleAdmin(Supplier, admin.site)
+        clone = compat.copy_with_methods(original)
+        clone.is_on = True
+        self.assertTrue(clone.handle())
+        self.assertFalse(original.handle())
 
     def test_a_long_help_text_over_a_column(self):
         order = Order.objects.create(customer=Customer.objects.create(company="Ada"))

@@ -39,6 +39,10 @@ Run with `python manage.py check`, and by themselves with `runserver` and `migra
 : A form has a box whose scripts need the jQuery of Django's admin, which Backroom's pages don't
   load. The boxes of [django-autocomplete-light](../guides/packages.md#boxes-that-search) are fine.
 
+`backroom.W009`
+: A script of the project or of a package uses `django.jQuery`, and nothing on the page brings it. It
+  stops there. See [](../guides/jquery.md). Only scripts in your static files are looked at.
+
 ## Errors
 
 `backroom.E001`

@@ -170,6 +170,8 @@ class CompareTests(SimpleTestCase):
         out = self.run_python(
             SCRIPT, "shop.Shipper", settings="faulty_settings", expect=1
         )
-        self.assertIn("DIFFERENT for superuser: /django-admin/shop/shipper/\n", out)
-        self.assertIn("DIFFERENT for viewer: /django-admin/shop/shipper/\n", out)
+        self.assertIn("DIFFERENT for superuser: /django-admin/shop/shipper/", out)
+        self.assertRegex(
+            out, r"shipper/ and \d+ more with the same answer, also for .*viewer"
+        )
         self.assertRegex(out, r"count: Django (\d+)\n")

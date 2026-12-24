@@ -146,6 +146,10 @@ The history also leaves out, whatever the field is called:
   they're stored,
 - model fields with `Encrypted` in the name of their class.
 
+If two people have the same form open and one of them changes a secret, the new one stays, and the
+other is told which field it was. The message shows "…" instead of the value. This needs a box that
+shows what's stored. For one that's always empty, your own code decides what an empty box means.
+
 It can't recognise a secret in an ordinary text field called `payload` or `endpoint`. Name those:
 
 ```python
@@ -153,8 +157,7 @@ class WebhookAdmin(admin.ModelAdmin):
     secret_fields = ["endpoint"]
 ```
 
-The history still says that such a field changed. But nobody is warned when two people change it at once: the last one to save wins, as in
-Django's admin.
+The history still says that such a field changed.
 
 The [search box](search.md) doesn't show a record that is named by such a value, as API
 tokens often are. It has a link to the list of matching tokens instead, for those who may

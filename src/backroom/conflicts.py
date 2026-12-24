@@ -11,6 +11,7 @@ import re
 from datetime import datetime, time, timezone
 from time import time as clock
 
+from django import forms
 from django.core.validators import EMPTY_VALUES
 from django.utils.crypto import constant_time_compare
 from django.utils.timezone import is_aware
@@ -97,19 +98,54 @@ def fields_of(user, form, admin):
     return digests(user, form.instance, form.stored_key, names)
 
 
-def open_fields(base_fields, forms, admin):
+def open_fields(base_fields, all_forms, admin):
     """
     Names of the fields whose values the user may see. A form's ``__init__()`` can
     make a field secret, so this looks at the forms and not only at their class.
+
+    A secret counts if the form shows it, as with an API token in an ordinary box.
+    Otherwise a form that was open for a while would put back the old one. Without seeing
+    it, someone could find out here whether a guess is right.
     """
     return {
         name
         for name, field in base_fields.items()
         if not any(
             changes.is_secret(name, form.fields.get(name, field), admin)
-            for form in forms
+            and not shows_secret(form, name)
+            for form in all_forms
         )
     }
+
+
+PROBE = "backroom-probe"
+
+
+def shows_secret(form, name):
+    """Whether the stored value of a secret can be read in the form."""
+    # Validation puts what was sent on the object, so only the first answer counts.
+    known = vars(form).setdefault("shown_secrets", {})
+    if name not in known:
+        known[name] = name in form.fields and is_readable(form, name)
+    return known[name]
+
+
+def is_readable(form, name):
+    field = form.fields[name]
+    widget = getattr(field.widget, "widget", field.widget)
+    if isinstance(field, forms.ModelChoiceField):
+        # What it leads to may be secret, but its number isn't.
+        return type(widget).__module__.startswith(("django.", "backroom."))
+    try:
+        if PROBE not in widget.render(name, PROBE):
+            return False
+        # The form may start with something else than what's stored, such as "****".
+        return form.instance.pk is None or form.get_initial_for_field(
+            field, name
+        ) == form.instance._meta.get_field(name).value_from_object(form.instance)
+    except Exception:
+        # Not a box for text, or not a field of the model.
+        return False
 
 
 def snapshot(user, form, formsets, admin):

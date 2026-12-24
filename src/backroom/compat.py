@@ -464,6 +464,18 @@ def is_overridden(cls, name):
     return not owner.__module__.startswith(("django.", "backroom."))
 
 
+def copy_with_methods(model_admin):
+    """
+    A copy whose own methods work on the copy. Some classes add methods to the instance
+    in ``__init__()``, as django-admin-sortable2 does for the column with the handles.
+    """
+    clone = copy.copy(model_admin)
+    for name, value in vars(model_admin).items():
+        if isinstance(value, types.MethodType) and value.__self__ is model_admin:
+            setattr(clone, name, types.MethodType(value.__func__, clone))
+    return clone
+
+
 def clone_site(site, name, backroom):
     """
     Copy ``site`` and its ``ModelAdmin`` instances under another URL name.
@@ -479,7 +491,7 @@ def clone_site(site, name, backroom):
     clone.backroom = backroom
     clone._registry = {}
     for model, model_admin in registry.items():
-        model_admin = copy.copy(model_admin)
+        model_admin = copy_with_methods(model_admin)
         with_pages(model_admin, ModelPages)
         model_admin.admin_site = clone
         # The delete action renders this template through Django's own code.
@@ -601,38 +613,43 @@ def login_form_class(site):
     return site.login_form or AdminAuthenticationForm
 
 
+def path_of(asset):
+    # Django 6.1 and django-hijack wrap paths in objects whose str() is a tag.
+    path = getattr(asset, "path", asset)
+    return str(getattr(asset, "_path", path))
+
+
+# Our pages do what the scripts of these packages do.
+REPLACED_MEDIA = (
+    "admin/",
+    "import_export/",
+    "adminsortable2/",
+    "hijack/",
+    "django-admin-autocomplete-filter/",
+    "js/django_better_admin_arrayfield",
+    "css/django_better_admin_arrayfield",
+)
+
+
+def is_kept(asset):
+    path = path_of(asset)
+    return (
+        not path.startswith(REPLACED_MEDIA)
+        and path not in packages.scripts_we_replace()
+    )
+
+
 def third_party_media(media):
     """
     The project's own scripts and styles as HTML, without those of Django's admin,
     and whether they need the page to be loaded in full.
     """
-
-    def path_of(asset):
-        # Django 6.1 and django-hijack wrap paths in objects whose str() is a tag.
-        path = getattr(asset, "path", asset)
-        return str(getattr(asset, "_path", path))
-
-    def keep(asset):
-        # Our pages do what the scripts of these packages do.
-        return (
-            not path_of(asset).startswith(
-                (
-                    "admin/",
-                    "import_export/",
-                    "adminsortable2/",
-                    "hijack/",
-                    "django-admin-autocomplete-filter/",
-                )
-            )
-            and path_of(asset) not in packages.scripts_we_replace()
-        )
-
     kept = forms.Media(
         css={
-            medium: [path for path in paths if keep(path)]
+            medium: [path for path in paths if is_kept(path)]
             for medium, paths in media._css.items()
         },
-        js=[path for path in media._js if keep(path)],
+        js=[path for path in media._js if is_kept(path)],
     )
     # A script not written for Turbo expects a page load of its own.
     needs_load = any(

@@ -1,5 +1,27 @@
 # Changelog
 
+## Not released yet
+
+Fixed:
+
+- Rows of a list with `SortableAdminMixin` from django-admin-sortable2 couldn't be dragged.
+- A form that was open while someone else changed a [secret](../guides/access.md#secrets), such as an
+  API token, put the old one back.
+- [Live updates](../guides/live.md) answered with an error in projects with django-structlog, or other
+  middleware that reads the session.
+- If a permission rule of the project's failed while the menu was drawn, a refused page was a server
+  error instead of a 403.
+- The search box said that nothing was found if the search of a model failed. It says so now.
+- `compare_admins.py` works with a first log-in backend that only knows about permissions, such as
+  django-rules, and lists pages with the same fault together.
+
+New:
+
+- [django-better-admin-arrayfield](../guides/packages.md#boxes-that-search) works, with our boxes.
+- Check [W009](../reference/checks.md#warnings) names scripts that use `django.jQuery`. W008 also
+  looks at boxes that a package's model field brings.
+- A guide to [the debug toolbar](../guides/packages.md#django-debug-toolbar).
+
 ## 0.1.0b4
 
 2026-12-24. **The history no longer keeps old and new values,** unless you ask for it with

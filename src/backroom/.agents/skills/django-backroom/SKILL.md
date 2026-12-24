@@ -1,6 +1,6 @@
 ---
 name: django-backroom
-description: Use when working on a Django project that has, or is getting, django-backroom ("backroom" in INSTALLED_APPS or the requirements, a BACKROOM setting, site_urls(), backroom.W001 to W007 warnings), and when someone asks to replace, modernise, restyle or extend the Django admin with Backroom. Covers moving over from django.contrib.admin, comparing the two, building with options such as status_labels, row_details, row_actions, object_actions, conditional_fields and lazy inlines, branding, templates, Turbo and Stimulus, third-party admin packages, upgrades, and things that don't work.
+description: Use when working on a Django project that has, or is getting, django-backroom ("backroom" in INSTALLED_APPS or the requirements, a BACKROOM setting, site_urls(), backroom.W001 to W009 warnings), and when someone asks to replace, modernise, restyle or extend the Django admin with Backroom. Covers moving over from django.contrib.admin, comparing the two, building with options such as status_labels, row_details, row_actions, object_actions, conditional_fields and lazy inlines, branding, templates, Turbo and Stimulus, third-party admin packages, upgrades, and things that don't work.
 ---
 
 # django-backroom

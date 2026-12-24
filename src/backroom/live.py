@@ -471,15 +471,16 @@ def leave_session_alone(request):
 
 class UnsavedSession:
     """
-    For the project's middleware, which may still use the session afterwards. Django's own
-    asks for these two first, and saves nothing if there's no answer.
+    For middleware, which may still use the session afterwards. Django's own asks whether
+    it's empty before it saves, and saves nothing if there's no answer. Others may want to
+    know whether it was used, such as django-structlog's.
     """
 
     def __init__(self, session):
         self._session = session
 
     def __getattr__(self, name):
-        if name in ("accessed", "modified", "_session"):
+        if name in ("is_empty", "_session"):
             raise AttributeError(name)
         return getattr(self._session, name)
 

@@ -45,11 +45,11 @@ class SecretTests(OverrideTestCase):
     def data(self, **changes):
         return {"name": "Changed", "country": "Oman", "website": "", **changes}
 
-    def assertKept(self, **options):
+    def assertKept(self, readable=False, **options):
         attributes = {"fields": ["name", "country", "website"], **options}
         self.mount((Supplier, type("SecretAdmin", (admin.ModelAdmin,), attributes)))
         opened = self.client.get(self.url).context["opened"]
-        self.assertNotIn("website", json.loads(opened))
+        self.assertEqual("website" in json.loads(opened), readable)
         opened = json.dumps({**json.loads(opened), "website": "0", "name": "0"})
         response = self.client.post(self.url, {**self.data(), "_opened": opened})
         self.assertContains(response, "Someone changed", status_code=422)
@@ -74,7 +74,35 @@ class SecretTests(OverrideTestCase):
         self.assertKept(formfield_for_dbfield=formfield_for_dbfield)
 
     def test_by_choice(self):
-        self.assertKept(secret_fields=["website"])
+        self.assertKept(readable=True, secret_fields=["website"])
+
+    def test_a_form_that_shows_something_else(self):
+        class Masked(forms.ModelForm):
+            def __init__(self, *args, **kwargs):
+                super().__init__(*args, **kwargs)
+                self.initial["website"] = "****"
+
+        self.assertKept(form=Masked, secret_fields=["website"])
+
+    def test_an_old_secret_is_not_put_back(self):
+        """Someone changed the token while the form was open, and it was sent with it."""
+        attributes = {"fields": ["name", "website"], "secret_fields": ["website"]}
+        self.mount((Supplier, type("SecretAdmin", (admin.ModelAdmin,), attributes)))
+        opened = self.client.get(self.url).context["opened"]
+        old = self.supplier.website
+        Supplier.objects.update(website="https://rotated.example")
+        data = {"name": "Mine", "website": old, "_opened": opened}
+        page = self.client.post(self.url, data, follow=True)
+        self.supplier.refresh_from_db()
+        self.assertEqual(self.supplier.name, "Mine")
+        self.assertEqual(self.supplier.website, "https://rotated.example")
+        self.assertContains(page, "Website: …")
+        # Both changed it.
+        Supplier.objects.update(website="https://again.example")
+        data["website"] = "https://mine.example"
+        page = self.client.post(self.url, data)
+        self.assertContains(page, "Someone changed", status_code=422)
+        self.assertNotContains(page, "again.example", status_code=422)
 
     def test_names(self):
         from backroom.changes import is_secret_name

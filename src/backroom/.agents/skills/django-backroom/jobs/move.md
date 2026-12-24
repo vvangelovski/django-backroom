@@ -1,7 +1,11 @@
 # Move a project over
 
-Read `docs/guides/moving-over.md` too, all of it except "Older versions of Django" if the
-project has 5.2 or newer.
+**Is it a small one?** That's a project without `templates/admin/`, `*_template =`, `class Media` or
+overridden admin views. Then do "Install" and "Switch" below, look for secrets, and go to
+`jobs/check.md`. It's three lines of code.
+
+Otherwise read `docs/guides/moving-over.md` too: up to "Pages with templates of your own", and of the
+rest what you find in part 1.
 
 ## 1. Take stock, before you change anything
 

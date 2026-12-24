@@ -87,6 +87,7 @@ class SearchView(View):
                 # Such as a foreign key in search_fields, or a database that's down. Its
                 # own list fails as well, but the other models can still be searched.
                 logger.exception("Can't search %s.", opts.label)
+                found.append(self.failed(opts, group))
                 continue
             finally:
                 if monotonic() - before > SLOW:
@@ -135,6 +136,12 @@ class SearchView(View):
             # It may need something that only its own page sends.
             logger.exception("Can't search %s.", model_admin.opts.label)
             return True
+
+    def failed(self, opts, group):
+        """Instead of nothing, which would mean that there's no such record."""
+        url = self.framework.reverse(f"{opts.app_label}_{opts.model_name}_changelist")
+        text = _("The search failed here. Open the list")
+        return self.result(text, url, group)
 
     def more(self, opts, term, group):
         url = self.framework.reverse(f"{opts.app_label}_{opts.model_name}_changelist")

@@ -39,7 +39,7 @@ Find the symptom, check the cause, then fix it. All of these came up in trials w
 | A script doesn't see new inline rows | The blank row is in a `<template>`, not in the page | Listen for `formset:added` |
 | A script finds nothing | It looks for Django's HTML | `field-<name>` and `column-<name>` are the same. `.readonly` is `.br-value`. For others see `docs/guides/jquery.md` |
 | `$("#id_x").val()` is a name, not a number | `#id_x` is the box of a look-up. The value is in the hidden `<select>` | `[name="x"]` |
-| Check W008 | A box borrows Django's jQuery | `docs/guides/jquery.md` |
+| Check W008 or W009 | It borrows Django's jQuery | `docs/guides/jquery.md` |
 | A package's CSS wins over `STYLES` | `Media` comes later | A more exact selector |
 | A look-up button is missing, only the box for a number is there | A subclass of `ForeignKeyRawIdWidget` with a template, `Media` or `get_context()` of its own, which needs Django's script | The plain widget or `raw_id_fields` |
 | Look-ups on a page of your own don't work | `{{ media }}` of a `ModelAdmin` loads Django's scripts | `{% load backroom %}` and `{% form form %}` |
@@ -53,7 +53,7 @@ Find the symptom, check the cause, then fix it. All of these came up in trials w
 | The action menu is gone | It appears once a row is ticked | Right as it is |
 | An action that needs no row can't be reached, such as "Sync all" | The same | A page of its own, and a link from `get_list_links()` |
 | Ctrl K is slow | It searches all models with `search_fields`, also the biggest | `BACKROOM = {"SEARCH": ["shop.Order", …]}` |
-| Ctrl K leaves a model out | It has no `search_fields`, its search fails, or it was too slow | The log says which. Often a foreign key in `search_fields`: write `customer__name` |
+| Ctrl K leaves a model out | It has no `search_fields`, or it was too slow | The log says which. Often a foreign key in `search_fields`: write `customer__name` |
 | Ctrl K doesn't find a record by its name | The name is a secret, or in `secret_fields` | For personal data, use `unrecorded_fields`, which only keeps values out of the history |
 | A filter lacks something it had | It has a template of its own, and its choices are links, so Backroom lists them itself | Offer it as another choice, or use a filter from `docs/guides/lists.md` |
 | A filter shows as a chip without a name | A package hid it with an empty `template` | Return `False` from its `has_output()` |

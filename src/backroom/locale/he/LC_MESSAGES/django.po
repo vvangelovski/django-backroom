@@ -279,6 +279,10 @@ msgstr "החלה"
 msgid "No results found"
 msgstr "לא נמצאו תוצאות"
 
+#: search.py
+msgid "The search failed here. Open the list"
+msgstr "החיפוש נכשל כאן. פתיחת הרשימה"
+
 #: templates/backroom/_filter.html templates/backroom/base.html
 #: templates/backroom/widgets/autocomplete.html
 msgid "The search failed. Try again."

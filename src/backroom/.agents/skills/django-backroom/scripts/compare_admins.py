@@ -8,6 +8,8 @@ with different permissions, and says where the answers differ.
 Without models, it looks at all of them. Pages that the project or a package adds aren't opened.
 If manage.py adds folders to Python's path, name them in PYTHONPATH.
 
+Run it before you delete old views and templates: Django's pages need them too.
+
 It needs "backroom" in INSTALLED_APPS, a superuser, and data to look at. urls.py can have either
 admin, or both. Everything runs in a transaction that is taken back. Still, use a copy of the
 data: the project's own code runs, and what it does elsewhere can't be taken back.
@@ -39,6 +41,7 @@ def main():
 
     # Import what urls.py imports, so that every model is registered.
     import_module(root_urlconf())
+    sort_out_names(options)
     logging.disable(logging.CRITICAL)  # Refused pages are part of the plan.
     reports = []
     # Among other things, this keeps emails from being sent.
@@ -68,6 +71,15 @@ def read_options():
         help="also save objects unchanged. This runs the project's save() and signals",
     )
     return parser.parse_args()
+
+
+def sort_out_names(options):
+    """After --users, models look like more names."""
+    from django.apps import apps
+
+    labels = {model._meta.label for model in apps.get_models()}
+    options.models += [name for name in options.users if name in labels]
+    options.users = [name for name in options.users if name not in labels]
 
 
 def set_up(settings):
@@ -192,9 +204,10 @@ class Comparison:
         if response is None or response.status_code != 200:
             answer = visitor.look(self.address)
             sys.exit(
-                f"  A superuser gets {answer} instead of the home page. If a second step "
-                "guards the log-in, turn it off in settings of your own for this, and "
-                "test it by hand."
+                f"  A superuser gets {answer} instead of the home page. If that's an "
+                "error, it's the project's or Backroom's. If a second step guards the "
+                "log-in, turn it off in settings of your own for this, and test it by "
+                "hand."
             )
 
     def addresses(self, visitor):
@@ -266,19 +279,50 @@ class Comparison:
         print(
             "  It compares statuses, rows, counts and actions. It can't see boxes whose "
             "script fails, filters that\n  offer less, missing buttons or secrets in the "
-            "history. For those, see parts 2 to 4 of jobs/check.md."
+            "history. For those, see parts 2 to 4 of jobs/check.md.\n"
+            "  At least try by hand: drag a row wherever people reorder, add and remove "
+            "a value in every box\n  that isn't a plain one, and leave a list and a form "
+            "open for a minute, then read the server's log."
         )
-        for who, url, old, new in self.different:
-            print(f"  DIFFERENT for {who}: {url}")
-            for name in sorted({*old, *new}, key=str):
-                if old.get(name) != new.get(name):
-                    print(f"    {name}: Django {short(old.get(name))}")
-                    print(f"    {name}: Backroom {short(new.get(name))}")
-        for who, url, answer in self.broken:
-            print(f"  An error in both, for {who}: {url} {answer.get('error', '')}")
+        for found in grouped(self.different, lambda one: differences(*one[2:])):
+            who, url, old, new = found[0]
+            print(f"  DIFFERENT for {who}: {url}{more(found)}")
+            for line in differences(old, new):
+                print(f"    {line}")
+        for found in grouped(self.broken, lambda one: one[2].get("error")):
+            who, url, answer = found[0]
+            error = answer.get("error", "")
+            print(f"  An error in both, for {who}: {url}{more(found)} {error}")
         for page, url in self.left.items():
             print(f"  Still Django's page: {page}, such as {url}")
         return not self.different
+
+
+def differences(old, new):
+    lines = []
+    for name in sorted({*old, *new}, key=str):
+        if old.get(name) != new.get(name):
+            lines.append(f"{name}: Django {short(old.get(name))}")
+            lines.append(f"{name}: Backroom {short(new.get(name))}")
+    return lines
+
+
+def grouped(found, cause):
+    """One fault can show on hundreds of pages. Those are together, the first in front."""
+    groups = {}
+    for one in found:
+        groups.setdefault(re.sub(r"\d+", "0", str(cause(one))), []).append(one)
+    return list(groups.values())
+
+
+def more(found):
+    if not found[1:]:
+        return ""
+    others = [
+        who for who in dict.fromkeys(one[0] for one in found) if who != found[0][0]
+    ]
+    also = f", also for {', '.join(others)}" if others else ""
+    return f" and {len(found) - 1} more with the same answer{also}"
 
 
 def short(value):
@@ -327,10 +371,17 @@ def queries(changelist):
 class Visitor:
     def __init__(self, user):
         from django.conf import settings
+        from django.contrib.auth import load_backend
         from django.test import Client
 
         self.client = Client()
-        self.client.force_login(user, backend=settings.AUTHENTICATION_BACKENDS[0])
+        # Some only know about permissions, and can't say who's logged in.
+        backend = next(
+            path
+            for path in settings.AUTHENTICATION_BACKENDS
+            if hasattr(load_backend(path), "get_user")
+        )
+        self.client.force_login(user, backend=backend)
         self.error = None
 
     def get(self, url, data=None):

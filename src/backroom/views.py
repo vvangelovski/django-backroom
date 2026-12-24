@@ -398,7 +398,9 @@ class ListView(ModelView):
                 continue
             for name in conflicts.settle(self.request.user, form, opened, form.opened):
                 found = True
-                stored = changes.as_text(form.fields[name], form.initial.get(name))
+                stored = changes.as_told(
+                    name, form.fields[name], form.initial.get(name), self.model_admin
+                )
                 form.add_error(
                     name,
                     _(

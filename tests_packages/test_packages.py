@@ -9,12 +9,16 @@ from unittest import mock, skipIf, skipUnless
 import django
 from constance import config
 from constance.admin import ConstanceForm
+from django import forms
 from django.apps import apps
 from django.contrib import admin
 from django.contrib.auth.models import Group, Permission, User
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase, override_settings
 from django.urls import URLPattern, get_resolver
+from django.utils.datastructures import MultiValueDict
+from django_better_admin_arrayfield.admin.mixins import DynamicArrayMixin
+from django_better_admin_arrayfield.forms.fields import DynamicArrayField
 from django_otp.oath import totp
 from django_otp.plugins.otp_email.models import EmailDevice
 from django_otp.plugins.otp_static.models import StaticDevice
@@ -41,7 +45,9 @@ from library.models import (
 from reversion.models import Version
 from waffle.models import Flag, Switch
 
+from backroom import compat
 from backroom.conf import check_model_admins
+from backroom.widgets import replace_widgets
 from tests.e2e.browser import BrowserTestCase
 
 INSTALLED = {
@@ -934,7 +940,60 @@ class SearchBoxTests(PackageTestCase):
         self.assertEqual(found, [])
 
 
+class ArrayTests(TestCase):
+    """Without a database that has arrays, so without the field for models."""
+
+    def test_our_boxes(self):
+        class NamesForm(forms.Form):
+            names = DynamicArrayField(forms.CharField(max_length=5), required=False)
+
+        form = NamesForm(initial={"names": ["Anna", "Ben"]})
+        replace_widgets(form)
+        self.assertInHTML(
+            '<input type="text" name="names" value="Ben" aria-label="Item">',
+            str(form["names"]),
+        )
+        self.assertIn("br-array#add", str(form["names"]))
+        for sent, clean in [
+            (["", "Anna", "Cleo"], ["Anna", "Cleo"]),
+            (['["Anna", "Cleo"]'], ["Anna", "Cleo"]),
+        ]:
+            form = NamesForm(MultiValueDict({"names": sent}))
+            replace_widgets(form)
+            self.assertTrue(form.is_valid(), form.errors)
+            self.assertEqual(form.cleaned_data["names"], clean)
+
+    def test_its_script_is_left_out(self):
+        media = forms.Media(
+            js=DynamicArrayMixin.Media.js, css=DynamicArrayMixin.Media.css
+        )
+        self.assertEqual(compat.third_party_media(media), ("", False))
+
+
 class BrowserTests(BrowserTestCase):
+    def test_dragging_a_row_of_a_sortable_list(self):
+        record = Record.objects.create(name="Record")
+        for place, title in enumerate(["One", "Two", "Three"], 1):
+            Track.objects.create(record=record, title=title, place=place)
+        page = self.page
+        page.goto("/admin/library/track/")
+        handles = page.locator(".drag[order]")
+        self.expect(handles).to_have_count(3)
+        first, last = handles.nth(0).bounding_box(), handles.nth(2).bounding_box()
+        page.mouse.move(first["x"] + 4, first["y"] + 4)
+        page.mouse.down()
+        with page.expect_response("**/*update*/") as answer:
+            for step in range(1, 13):
+                way = last["y"] + 8 - first["y"]
+                page.mouse.move(first["x"] + 4, first["y"] + 4 + way * step / 12)
+                page.wait_for_timeout(40)
+            page.mouse.up()
+        self.assertEqual(answer.value.status, 200)
+        titles = Track.objects.order_by("place").values_list("title", flat=True)
+        self.assertEqual(list(titles), ["Two", "Three", "One"])
+        # A list that stays with Django brings its scripts.
+        self.problems[:] = [p for p in self.problems if not p.startswith("Loaded ")]
+
     def test_boxes_that_search(self):
         for name in ["Loft", "Quay"]:
             Branch.objects.create(name=name)

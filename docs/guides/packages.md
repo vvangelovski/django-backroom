@@ -17,6 +17,7 @@ version named here. The last column says where the package itself supports less 
 | [django-allauth](#django-allauth) | 65.23 | |
 | [django-autocomplete-light](#boxes-that-search) | 5.0 | 6.1 works in our tests, but isn't in its own list yet |
 | [django-axes](#django-axes) | 9.1 | |
+| [django-better-admin-arrayfield](#boxes-that-search) | 1.4 | Our own boxes, one for each value |
 | [django-celery-beat](#django-celery-beat) | 2.9 | **Not Django 6.1 yet** |
 | [django-celery-results](#fields-tokens-and-the-rest) | 2.6 | 6.0 and 6.1 work in our tests, but aren't in its own list yet |
 | [django-constance](#django-constance) | 4.5 | |
@@ -60,6 +61,7 @@ one that installs and then fails. The versions we tested:
 | django-allauth | 65.19.7 | 0.63.6 | 0.54.0 |
 | django-autocomplete-light | 3.12.1 | 3.12.1 | 3.9.1 |
 | django-axes | 8.3.1 | 7.0.2 | 5.27.0 |
+| django-better-admin-arrayfield | 1.4.2 | 1.4.2 | 1.4.2 |
 | django-celery-beat | 2.9.0 | 2.9.0 | 2.2.1 |
 | django-celery-results | 2.6.0 | 2.6.0 | 2.4.0 |
 | django-constance | 4.5.0 | 3.1.0 | 2.9.1 |
@@ -122,6 +124,9 @@ same view of yours. You change nothing. These work:
 - values of other fields with `forward`, except for `forward.JavaScript`,
 - a new object from what was typed, with `create_field`,
 - groups. Results with HTML in them are shown as text.
+
+[django-better-admin-arrayfield](https://pypi.org/project/django-better-admin-arrayfield/)'s field for lists
+of values gets one box for each of them, too, like any `ArrayField` here.
 
 A widget of yours stays as it is if it has its own template, `Media` or `autocomplete_function`. Then its
 scripts don't find jQuery, and [check W008](../reference/checks.md#warnings) names it. See
@@ -291,6 +296,8 @@ tests that run for every version:
 
 | Package | Version | |
 | --- | --- | --- |
+| [django-debug-toolbar](https://django-debug-toolbar.readthedocs.io/) | 9.0 | Needs [one setting](#django-debug-toolbar) |
+| [django-structlog](https://django-structlog.readthedocs.io/) | 12.0 | Works as it is |
 | [django-admin-inline-paginator](https://pypi.org/project/django-admin-inline-paginator/) | 0.4 | Works, but isn't needed: use [`per_page`](inlines.md#many-rows) on an ordinary inline |
 | [django-auditlog](https://django-auditlog.readthedocs.io/) | 3.4 | Works as it is |
 | [django-error-report-2](https://pypi.org/project/django-error-report-2/) | 0.4 | Works as it is |
@@ -299,6 +306,24 @@ tests that run for every version:
 | [django-mailbox](https://django-mailbox.readthedocs.io/) | 4.10 | Works as it is |
 | [django-parler](https://django-parler.readthedocs.io/) | 2.4 | Forms stay with Django until you [add its languages](#django-parler) |
 | [django-q2](https://django-q2.readthedocs.io/) | 1.11 | Works as it is |
+
+### django-debug-toolbar
+
+Turbo changes the page without loading it, which takes the toolbar away. Tell it to stay:
+
+```python
+DEBUG_TOOLBAR_CONFIG = {"ROOT_TAG_EXTRA_ATTRS": "data-turbo-permanent"}
+```
+
+### social-auth-app-django
+
+`UserSocialAuth.extra_data` holds people's access tokens. List it as a [secret](access.md#secrets):
+
+```python
+from social_django.admin import UserSocialAuthOption
+
+UserSocialAuthOption.secret_fields = ["extra_data"]
+```
 
 ### django-loginas
 

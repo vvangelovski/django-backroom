@@ -166,7 +166,7 @@ class FormView(ModelView):
                 for inline, formset in formsets
                 for item, names in self.settle_rows(formset)
             ]
-            if found := self.describe_conflicts(both, rows, object_id):
+            if found := self.describe_conflicts(form, both, rows, object_id):
                 transaction.savepoint_rollback(savepoint, using)
                 return self.show(
                     form, formsets, obj, name=name, status=422, conflicts=found
@@ -232,7 +232,12 @@ class FormView(ModelView):
             for name in names:
                 if name not in item.fields or item.fields[name].widget.is_hidden:
                     continue
-                value = changes.as_text(item.fields[name], item.cleaned_data.get(name))
+                value = changes.as_told(
+                    name,
+                    item.fields[name],
+                    item.cleaned_data.get(name),
+                    inline or self.model_admin,
+                )
                 empty = self.model_admin.get_empty_value_display()
                 label = plain(item[name].label)
                 found.append(f"{start}{label}: {value or empty}")
@@ -242,7 +247,7 @@ class FormView(ModelView):
         told = _("Someone else changed this while you had it open. Stored now:")
         messages.warning(self.request, f"{told} {'; '.join(found[:8] + more)}")
 
-    def describe_conflicts(self, fields, rows, object_id):
+    def describe_conflicts(self, form, fields, rows, object_id):
         """``(label, stored value)`` for whatever this user and someone else changed."""
         if not (fields or rows or self.gone):
             return []
@@ -253,23 +258,25 @@ class FormView(ModelView):
         found = [
             (
                 compat.label_for_field(name, type(stored), self.model_admin),
-                display_value(name, stored, self.model_admin),
+                Value(changes.HIDDEN)
+                if changes.is_secret(name, form.fields[name], self.model_admin)
+                else display_value(name, stored, self.model_admin),
             )
             for name in fields
         ]
         moved = {}
-        for inline, form, names in rows:
+        for inline, row, names in rows:
             ordering = packages.ordering_field(inline)
             if ordering in names:
                 moved[inline.verbose_name_plural] = Value(_("in another order"))
             values = [
-                f"{form[name].label} "
-                + changes.as_text(form.fields[name], form.initial.get(name))
+                f"{row[name].label} "
+                + changes.as_told(name, row.fields[name], row.initial.get(name), inline)
                 for name in names
-                if name != ordering and not form.fields[name].widget.is_hidden
+                if name != ordering and not row.fields[name].widget.is_hidden
             ]
             if values:
-                original = type(form.instance)._base_manager.get(pk=form.stored_key)
+                original = type(row.instance)._base_manager.get(pk=row.stored_key)
                 label = f"{capfirst(inline.verbose_name)} {original}"
                 found.append((label, Value(", ".join(values))))
         return [*found, *moved.items(), *self.gone]

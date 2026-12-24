@@ -161,6 +161,7 @@ class SearchTests(AdminTestCase):
             with self.assertLogs("backroom", "ERROR") as logged:
                 found = self.search("mountain")
         self.assertIn(("Products", "Mountain tea"), found)
+        self.assertIn(("Orders", "The search failed here. Open the list"), found)
         self.assertIn("Can't search shop.Order", logged.output[0])
 
     def test_a_database_error_leaves_the_others(self):

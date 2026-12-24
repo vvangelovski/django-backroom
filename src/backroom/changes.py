@@ -25,6 +25,7 @@ from .maps import MapInput
 KEY = "values"
 LOGIN = re.compile(r"(\w://[^/\s:@]*:)[^/\s@]+@")
 LONGEST = 100
+HIDDEN = "…"
 
 
 def as_text(form_field, value):
@@ -127,6 +128,13 @@ def is_secret(name, form_field, admin):
         or isinstance(widget, forms.PasswordInput)
         or hides_value(widget)
     )
+
+
+def as_told(name, form_field, value, admin):
+    """For a message about someone else's change, which only names a secret."""
+    if is_secret(name, form_field, admin):
+        return HIDDEN if value not in form_field.empty_values else ""
+    return as_text(form_field, value)
 
 
 def hides_value(widget):

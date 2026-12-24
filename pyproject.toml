@@ -1,12 +1,12 @@
 [build-system]
-requires = ["hatchling>=1.27"]
+requires = ["hatchling>=1.27", "hatch-fancy-pypi-readme"]
 build-backend = "hatchling.build"
 
 [project]
 name = "django-backroom"
 version = "0.0.1"
 description = "A modern Django admin built on Turbo and Stimulus"
-readme = "README.md"
+dynamic = ["readme"]
 requires-python = ">=3.8"
 license = "MIT"
 license-files = [
@@ -32,7 +32,12 @@ classifiers = [
   "Framework :: Django :: 5.2",
   "Framework :: Django :: 6.0",
   "Framework :: Django :: 6.1",
+  "Programming Language :: Python :: 3",
 ]
+
+[project.urls]
+Repository = "https://github.com/vvangelovski/django-backroom"
+Issues = "https://github.com/vvangelovski/django-backroom/issues"
 
 [dependency-groups]
 test = ["Pillow", "psycopg[binary]", "redis"]
@@ -123,6 +128,22 @@ exclude_also = [
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/backroom"]
+
+# PyPI shows the README, but not the files it links to. There, the pictures and links go to
+# GitHub, to the tag of the same version.
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+path = "README.md"
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '(!\[[^\]]*\]\(|src="|srcset=")(docs/)'
+replacement = '\1https://raw.githubusercontent.com/vvangelovski/django-backroom/v$HFPR_VERSION/\2'
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '(\]\(|href=")(docs/|src/|LICENSE)'
+replacement = '\1https://github.com/vvangelovski/django-backroom/blob/v$HFPR_VERSION/\2'
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '\]\(#'
+replacement = '](https://github.com/vvangelovski/django-backroom/blob/v$HFPR_VERSION/README.md#'
 
 # The skill for coding agents points to these.
 [tool.hatch.build.targets.wheel.force-include]

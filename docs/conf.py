@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 from docutils import nodes
@@ -25,6 +26,8 @@ DJANGO_ROLES = ["setting"]
 
 html_theme = "furo"
 html_title = "Backroom"
+# Where the pages are, for search engines. Read the Docs sets it.
+html_baseurl = os.environ.get("READTHEDOCS_CANONICAL_URL", "")
 html_static_path = ["_static"]
 html_css_files = ["docs.css"]
 html_js_files = [("docs.js", {"defer": "defer"})]

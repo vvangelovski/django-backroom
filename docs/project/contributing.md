@@ -15,8 +15,8 @@ tox -e django61,lint,docs
 
 Those three are a good check before a commit, and need nothing else. On each push, CI also runs
 the oldest Django, the browser tests, and the packages on Django 5.2. All versions run once a
-week. Before a release, start *All versions* under *Actions* on GitHub, or run
-`git push -f origin HEAD:full-tests`.
+week and for each release. To run them sooner, start *All versions* under *Actions* on GitHub, or
+run `git push -f origin HEAD:full-tests`.
 
 For one test while you work, there's no need for tox:
 
@@ -90,6 +90,15 @@ Skip strings that Django has; a test lists any that neither has.
 
 Single words have the context `"backroom"`: `{% translate "Open" context "backroom" %}`.
 Without it, our word for a link would replace a project's word for a status.
+
+## Releases
+
+1. Set `version` in `pyproject.toml`, and commit it.
+2. Make a release on GitHub with a new tag, `v` and that version, such as `v0.1.0`.
+3. The workflow `publish.yml` builds the package and runs all the tests. Then it waits: open the
+   run under *Actions* and approve it. That puts the package on [PyPI](https://pypi.org).
+
+A version on PyPI can't be replaced, only followed by a newer one.
 
 ## Documentation
 

@@ -1,4 +1,4 @@
-# Everything, once a week and before a release. To start it by hand, use "Run workflow" on
+# Everything, once a week and for each release (publish.yml). To start it by hand, use "Run workflow" on
 # GitHub, or push what you want to test: git push -f origin HEAD:full-tests
 name: All versions
 on:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [full-tests]
-    tags: ["v*"]
+  workflow_call:
 permissions:
   contents: read
 jobs:

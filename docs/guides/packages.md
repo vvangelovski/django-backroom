@@ -17,7 +17,6 @@ version named here. The last column says where the package itself supports less 
 | [django-allauth](#django-allauth) | 65.23 | |
 | [django-autocomplete-light](#boxes-that-search) | 5.0 | 6.1 works in our tests, but isn't in its own list yet |
 | [django-axes](#django-axes) | 9.1 | |
-| [django-better-admin-arrayfield](#boxes-that-search) | 1.4 | Our own boxes, one for each value |
 | [django-celery-beat](#django-celery-beat) | 2.9 | **Not Django 6.1 yet** |
 | [django-celery-results](#fields-tokens-and-the-rest) | 2.6 | 6.0 and 6.1 work in our tests, but aren't in its own list yet |
 | [django-constance](#django-constance) | 4.5 | |
@@ -61,7 +60,6 @@ one that installs and then fails. The versions we tested:
 | django-allauth | 65.19.7 | 0.63.6 | 0.54.0 |
 | django-autocomplete-light | 3.12.1 | 3.12.1 | 3.9.1 |
 | django-axes | 8.3.1 | 7.0.2 | 5.27.0 |
-| django-better-admin-arrayfield | 1.4.2 | 1.4.2 | 1.4.2 |
 | django-celery-beat | 2.9.0 | 2.9.0 | 2.2.1 |
 | django-celery-results | 2.6.0 | 2.6.0 | 2.4.0 |
 | django-constance | 4.5.0 | 3.1.0 | 2.9.1 |
@@ -125,9 +123,6 @@ same view of yours. You change nothing. These work:
 - a new object from what was typed, with `create_field`,
 - groups. Results with HTML in them are shown as text.
 
-[django-better-admin-arrayfield](https://pypi.org/project/django-better-admin-arrayfield/)'s field for lists
-of values gets one box for each of them, too, like any `ArrayField` here.
-
 A widget of yours stays as it is if it has its own template, `Media` or `autocomplete_function`. Then its
 scripts don't find jQuery, and [check W008](../reference/checks.md#warnings) names it. See
 [](jquery.md).
@@ -153,6 +148,20 @@ SocialAppAdmin.secret_fields = ["settings"]
 [django-axes](https://django-axes.readthedocs.io/) locks people out of our log-in page as it
 does with Django's. Delete someone's attempts in the list to let them in again.
 
+### django-better-admin-arrayfield
+
+Its script needs the jQuery of Django's admin, so *Add another* does nothing on Backroom's forms, and
+[check W009](../reference/checks.md#warnings) names it. You don't need it here: Django's own field gets one
+box for each value. Change the import, take `DynamicArrayMixin` off your admin classes, and run
+`makemigrations`:
+
+```python
+from django.contrib.postgres.fields import ArrayField
+```
+
+The migration doesn't touch the database. Leave the package installed for as long as older migrations
+import it.
+
 ### django-celery-beat
 
 [django-celery-beat](https://django-celery-beat.readthedocs.io/)'s tasks and schedules have
@@ -169,6 +178,24 @@ your groups, a box that fits each kind of value, and **Reset to default**. **His
 shows who changed which setting. `CONSTANCE_ADDITIONAL_FIELDS` and a `change_list_form` of
 your own work. If you put your own `admin/constance/change_list.html` in a templates
 folder, it isn't used: extend `backroom/packages/constance.html` instead.
+
+### django-guardian with grappelli
+
+If `"grappelli"` is in `INSTALLED_APPS`, django-guardian uses templates of its own for it. On those, the box
+with the permissions of one user or group stays empty. If you don't need grappelli any more, take it out.
+Otherwise name the usual templates on your class:
+
+```python
+class PlanAdmin(GuardedModelAdmin):
+    def get_obj_perms_manage_template(self):
+        return "backroom/packages/permissions.html"
+
+    def get_obj_perms_manage_user_template(self):
+        return "backroom/packages/permissions_edit.html"
+
+    def get_obj_perms_manage_group_template(self):
+        return "backroom/packages/permissions_edit.html"
+```
 
 ### django-hijack
 
@@ -413,6 +440,7 @@ the pages of each type only lose the package's breadcrumbs, so set `django_pages
 
 [django-grappelli](https://django-grappelli.readthedocs.io/)'s templates aren't used. It can stay
 installed, which you need if pages of your own load its scripts. Otherwise remove it.
+[With django-guardian](#django-guardian-with-grappelli), it needs a few lines.
 **Turn `autocomplete_lookup_fields` into Django's `autocomplete_fields`,** or people get a
 box for a bare number. `related_label()` and `autocomplete_search_fields()` have no effect:
 the label is the object's `str()` unless you write

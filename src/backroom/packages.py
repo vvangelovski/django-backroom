@@ -254,20 +254,6 @@ class GuardianPages(PackagePages):
             links.append((_("Object permissions"), url))
         return links
 
-    # With grappelli installed, these name guardian's templates for it.
-
-    def get_obj_perms_manage_template(self):
-        found = super().get_obj_perms_manage_template()
-        return self.obj_perms_manage_template if "/grappelli/" in found else found
-
-    def get_obj_perms_manage_user_template(self):
-        found = super().get_obj_perms_manage_user_template()
-        return self.obj_perms_manage_user_template if "/grappelli/" in found else found
-
-    def get_obj_perms_manage_group_template(self):
-        found = super().get_obj_perms_manage_group_template()
-        return self.obj_perms_manage_group_template if "/grappelli/" in found else found
-
     def get_obj_perms_manage_user_form(self, request):
         return with_our_widgets(super().get_obj_perms_manage_user_form(request))
 

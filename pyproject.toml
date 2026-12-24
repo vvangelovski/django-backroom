@@ -52,7 +52,6 @@ packages = [
   "django-allauth[mfa,socialaccount]",
   "django-autocomplete-light",
   "django-axes",
-  "django-better-admin-arrayfield",
   "django-celery-results",
   "django-constance",
   "django-countries",

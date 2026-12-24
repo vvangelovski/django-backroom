@@ -672,8 +672,6 @@ REPLACED_MEDIA = (
     "adminsortable2/",
     "hijack/",
     "django-admin-autocomplete-filter/",
-    "js/django_better_admin_arrayfield",
-    "css/django_better_admin_arrayfield",
 )
 
 

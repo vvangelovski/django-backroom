@@ -295,21 +295,6 @@ def read_array(text):
     return [text] if text else []
 
 
-def make_array_input(widget):
-    """Our version of django-better-admin-arrayfield's boxes, or None for others."""
-    cls = type(widget)
-    package = "django_better_admin_arrayfield."
-    if cls.__module__.startswith(package) and hasattr(widget, "subwidget_form"):
-        return from_dynamic_array
-    return None
-
-
-def from_dynamic_array(widget):
-    item = widget.subwidget_form(attrs=widget.attrs)
-    make = REPLACEMENTS.get(type(item))
-    return ArrayInput(make(item) if make else item)
-
-
 class HiddenArrayInput(forms.HiddenInput):
     """What an ``ArrayField`` started with, for a form that compares it when it's saved."""
 
@@ -871,7 +856,6 @@ def replace_widgets(form, admin=None, subclasses=False):
             replacement_for(old, subclasses)
             or maps.make_for(old)
             or light.make_for(old)
-            or make_array_input(old)
         )
         if make is None and isinstance(old, forms.MultiWidget):
             adapt_parts(old)

@@ -73,7 +73,8 @@ With `DEBUG = False`, after `collectstatic`, on a port that nothing else uses. L
 - [ ] **the object with the most inline rows: open it and save it.** Django refuses a form with
       more than 1,000 values, in both admins
 - [ ] one search with Ctrl K as the superuser. Read the log for models it skipped
-- [ ] each page with a script or styles of the project's
+- [ ] each form with a script or styles of the project's. **Read the console:** "$ is not defined" means
+      that a template of Django's admin brought jQuery (`docs/guides/jquery.md`)
 - [ ] light, dark, and as narrow as a phone. The console stays clean, except for a 422 after a
       mistake
 

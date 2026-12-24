@@ -12,8 +12,6 @@ Fixed:
 
 - What a project sets on its `AdminSite` or a registered `ModelAdmin` after `site_urls()` counts now, as in
   Django's admin: `has_permission`, `site_header` and the like.
-- With django-grappelli installed, django-guardian's page for one user had an empty box, so permissions
-  couldn't be given or taken.
 - Logging out leads to `LOGOUT_REDIRECT_URL`, if you set it.
 - The pages before deleting said "This can't be undone", and what would be left without a link, even if
   the project's own `delete_model()`, `delete_queryset()` or `delete()` does something else.
@@ -38,15 +36,16 @@ Fixed:
 
 New:
 
-- [django-better-admin-arrayfield](../guides/packages.md#boxes-that-search) works, with our boxes.
 - Check [W009](../reference/checks.md#warnings) names scripts that use `django.jQuery`. W008 also
   looks at boxes that a package's model field brings.
 - Check [E010](../reference/checks.md#errors) says so if another template engine, such as Jinja2, takes
-  Backroom's templates. Check [W010](../reference/checks.md#warnings) names scripts that need a global `$`.
+  Backroom's templates.
 - The guide to moving over says to [try it beside Django's admin](../guides/moving-over.md#try-it-beside-djangos-admin)
   first if your team uses the admin a lot, and what to try.
 - The log-in page links to `admin_password_reset`, if your `urls.py` has it, as Django's does.
 - Links from `get_object_links()` to pages of the same object remember the list's filters.
+- What to do about [django-better-admin-arrayfield](../guides/packages.md#django-better-admin-arrayfield), and
+  about [django-guardian if django-grappelli is installed](../guides/packages.md#django-guardian-with-grappelli).
 - Guides to [the debug toolbar](../guides/packages.md#django-debug-toolbar) and django-object-actions.
   [Older versions of Django](../guides/older-django.md) and [reusable apps](../guides/reusable-apps.md)
   have pages of their own.

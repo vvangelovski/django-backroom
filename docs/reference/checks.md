@@ -44,11 +44,6 @@ Run with `python manage.py check`, and by themselves with `runserver` and `migra
 : A script of the project or of a package uses `django.jQuery`, and nothing on the page brings it. It
   stops there. See [](../guides/jquery.md). Only scripts in your static files are looked at.
 
-`backroom.W010`
-: You have a template for Django's admin, such as `admin/base_site.html`, and a script in `class Media`
-  uses a global `$` or `jQuery`. If that template brought it, the script stops here. Name jQuery in
-  `class Media` too, before the script. See [](../guides/jquery.md).
-
 ## Errors
 
 `backroom.E001`

@@ -5,7 +5,6 @@ django-admin-rangefilter==0.15.0
 django-admin-sortable2==2.4
 django-allauth==65.19.7
 django-autocomplete-light==3.12.1
-django-better-admin-arrayfield==1.4.2
 django-axes==8.3.1
 django-celery-beat==2.9.0
 django-celery-results==2.6.0

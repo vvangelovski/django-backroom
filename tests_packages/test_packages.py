@@ -4,22 +4,17 @@ import re
 from copy import deepcopy
 from importlib import import_module
 from importlib.metadata import version as version_of
-from types import SimpleNamespace
 from unittest import mock, skipIf, skipUnless
 
 import django
 from constance import config
 from constance.admin import ConstanceForm
-from django import forms
 from django.apps import apps
 from django.contrib import admin
 from django.contrib.auth.models import Group, Permission, User
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase, override_settings
 from django.urls import URLPattern, get_resolver
-from django.utils.datastructures import MultiValueDict
-from django_better_admin_arrayfield.admin.mixins import DynamicArrayMixin
-from django_better_admin_arrayfield.forms.fields import DynamicArrayField
 from django_otp.oath import totp
 from django_otp.plugins.otp_email.models import EmailDevice
 from django_otp.plugins.otp_static.models import StaticDevice
@@ -46,9 +41,7 @@ from library.models import (
 from reversion.models import Version
 from waffle.models import Flag, Switch
 
-from backroom import compat
 from backroom.conf import check_model_admins
-from backroom.widgets import replace_widgets
 from tests.e2e.browser import BrowserTestCase
 
 INSTALLED = {
@@ -379,11 +372,6 @@ class GuardianTests(PackageTestCase):
         self.assertEqual(get_perms(reader, folder), ["change_folder"])
         address = f"{url}permissions/group-manage/{group.pk}/"
         self.assertOurs(self.client.get(address))
-        # Then the package names other templates, whose scripts don't know our boxes.
-        with_grappelli = SimpleNamespace(INSTALLED_APPS=["grappelli"])
-        with mock.patch("guardian.admin.settings", with_grappelli):
-            for page in (response.url, address, f"{url}permissions/"):
-                self.assertOurs(self.client.get(page))
 
     def test_link_without_the_addresses(self):
         folder = Folder.objects.create(name="Plans")
@@ -964,36 +952,6 @@ class SearchBoxTests(PackageTestCase):
     def test_check(self):
         found = [p for p in check_model_admins(None) if p.obj is ParcelAdmin]
         self.assertEqual(found, [])
-
-
-class ArrayTests(TestCase):
-    """Without a database that has arrays, so without the field for models."""
-
-    def test_our_boxes(self):
-        class NamesForm(forms.Form):
-            names = DynamicArrayField(forms.CharField(max_length=5), required=False)
-
-        form = NamesForm(initial={"names": ["Anna", "Ben"]})
-        replace_widgets(form)
-        self.assertInHTML(
-            '<input type="text" name="names" value="Ben" aria-label="Item">',
-            str(form["names"]),
-        )
-        self.assertIn("br-array#add", str(form["names"]))
-        for sent, clean in [
-            (["", "Anna", "Cleo"], ["Anna", "Cleo"]),
-            (['["Anna", "Cleo"]'], ["Anna", "Cleo"]),
-        ]:
-            form = NamesForm(MultiValueDict({"names": sent}))
-            replace_widgets(form)
-            self.assertTrue(form.is_valid(), form.errors)
-            self.assertEqual(form.cleaned_data["names"], clean)
-
-    def test_its_script_is_left_out(self):
-        media = forms.Media(
-            js=DynamicArrayMixin.Media.js, css=DynamicArrayMixin.Media.css
-        )
-        self.assertEqual(compat.third_party_media(media), ("", False))
 
 
 class BrowserTests(BrowserTestCase):

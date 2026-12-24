@@ -66,7 +66,7 @@ newer ones once a month.
 ## Other packages
 
 A third-party package gets code of its own only if many projects use it **and** it breaks
-without. Otherwise, write down in [](../guides/packages.md) how to make it work with the
+without. It must still be maintained, and we must have seen it in at least two real projects. Otherwise, write down in [](../guides/packages.md) how to make it work with the
 ordinary options. Both kinds have a test in `tests_packages`, so that we notice when a new
 release changes something.
 

@@ -608,12 +608,16 @@ class MapProjectTests(AdminTestCase):
             model_admin = cls(Supplier, admin.site)
             return [path for path, _source in conf.scripts_without_jquery(model_admin)]
 
+        read = conf.script_text
         texts = {
             "needs.js": "(function($) { $('a') })(django.jQuery);",
             "brings.js": "window.django = { jQuery: window.jQuery.noConflict(true) };",
             "plain.js": "document.querySelector('a');",
         }
-        with mock.patch.object(conf, "script_text", lambda path: texts.get(path, "")):
+        # Django's own files as they are: one of them brings jQuery, but not to our pages.
+        with mock.patch.object(
+            conf, "script_text", lambda path: texts.get(path) or read(path)
+        ):
             self.assertEqual(found("plain.js", "needs.js"), ["needs.js"])
             self.assertEqual(found("brings.js", "needs.js"), [])
             with mock.patch.object(
@@ -621,23 +625,6 @@ class MapProjectTests(AdminTestCase):
             ):
                 self.assertEqual(found("needs.js"), [])
         self.assertIn("jQuery", conf.script_text("admin/js/jquery.init.js"))
-
-    def test_scripts_that_need_a_global(self):
-        def found(*scripts):
-            media = type("Media", (), {"js": scripts})
-            cls = type("ScriptAdmin", (SupplierAdmin,), {"Media": media})
-            return list(conf.scripts_with_a_global(cls(Supplier, admin.site)))
-
-        texts = {
-            "global.js": "$(document).ready(start);",
-            "long.js": "jQuery('a').hide();",
-            "wrapped.js": "(function($) { $('a') })(django.jQuery);",
-            "variable.js": "const $ = (s) => document.querySelector(s); $('a');",
-            "plain.js": "cost = '$(5)'; form.$el.focus(); // `$(this)`",
-        }
-        with mock.patch.object(conf, "script_text", lambda path: texts.get(path, "")):
-            self.assertEqual(found(*texts), ["global.js", "long.js"])
-            self.assertEqual(found("vendor/jquery.min.js", "global.js"), [])
 
     def test_text_of_scripts_from_elsewhere(self):
         self.assertEqual(conf.script_text("https://example.com/x.js"), "")

@@ -35,7 +35,7 @@ Find the symptom, check the cause, then fix it. All of these came up in trials.
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| `django` or `$` is not defined, checks W008 to W010 | There's no jQuery | `docs/guides/jquery.md`: rewrite the few lines, or bring a jQuery along |
+| `django` or `$` is not defined, check W008 or W009 | There's no jQuery | `docs/guides/jquery.md`: rewrite the few lines, or bring a jQuery along |
 | A script works after a reload, and not after a click | `DOMContentLoaded` runs once | A Stimulus controller. On a page of your own, also `<meta name="turbo-visit-control" content="reload">` in `head` |
 | A script doesn't see new inline rows | The blank row is in a `<template>`, not in the page | Listen for `formset:added` |
 | A script finds nothing | It looks for Django's HTML | `field-<name>` and `column-<name>` are the same. `.readonly` is `.br-value`. For others see `docs/guides/jquery.md` |

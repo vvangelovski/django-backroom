@@ -345,7 +345,6 @@ def check_model_admins(app_configs, **kwargs):
         ignored_overrides,
         model_admins,
         registered_sites,
-        replaced_templates,
     )
 
     problems = []
@@ -354,8 +353,6 @@ def check_model_admins(app_configs, **kwargs):
     left_to_django = {}
     own_filters = {}
     scripts = {}
-    globals_ = {}
-    has_own_base = bool(replaced_templates(["admin/base.html", "admin/base_site.html"]))
     for site in registered_sites():
         if names := ignored_overrides(site):
             problems.append(
@@ -413,9 +410,6 @@ def check_model_admins(app_configs, **kwargs):
                 )
             for path, source in scripts_without_jquery(model_admin):
                 scripts.setdefault(path, []).append(source)
-            if has_own_base:
-                for path in scripts_with_a_global(model_admin):
-                    globals_.setdefault(path, cls.__name__)
             for found in filters_with_templates(model_admin):
                 own_filters.setdefault(found, cls)
             for admin in [cls, *model_admin.inlines]:
@@ -491,17 +485,6 @@ def check_model_admins(app_configs, **kwargs):
                 id="backroom.W009",
             )
         )
-    for path, source in globals_.items():
-        problems.append(
-            checks.Warning(
-                f"The script {path} of {source} uses a global $ or jQuery, and nothing "
-                "that Backroom loads brings it.",
-                hint="Your template for Django's admin may have brought it. Name it in "
-                "class Media too, before this script. See the guide 'An admin with a "
-                "lot of jQuery'.",
-                id="backroom.W010",
-            )
-        )
     for found, cls in own_filters.items():
         problems.append(
             checks.Info(
@@ -561,7 +544,7 @@ def needs_djangos_jquery(scripts):
 def boxes_of(admin):
     """``(name, widget)`` for the boxes we'd show as they are."""
     from . import light
-    from .widgets import make_array_input, replacement_for
+    from .widgets import replacement_for
 
     widgets = {}
     # The settings of django-constance have no model behind them.
@@ -587,7 +570,6 @@ def boxes_of(admin):
             is_ours_or_djangos(widget)
             or replacement_for(widget)
             or light.make_for(widget)
-            or make_array_input(widget)
         ):
             yield name, widget
 
@@ -626,6 +608,8 @@ def boxes_without_jquery(model_admin):
                 yield name
 
 
+# For check W009. It gets no exceptions for scripts that this mistakes for others: if it
+# starts to need them, the check should go.
 NEEDS_JQUERY = re.compile(r"\bdjango\s*\.\s*jQuery\b")
 BRINGS_JQUERY = re.compile(
     r"\bdjango\s*\.\s*jQuery\s*=[^=]|\bwindow\.django\s*=[^=]|\bdjango\s*=\s*\{"
@@ -666,42 +650,14 @@ def scripts_without_jquery(model_admin):
             for name, widget in boxes_of(admin)
             if not needs_djangos_jquery(scripts_of(widget))  # Those have W008.
         ]
-    # All of them are on the same page.
-    paths = [path_of(asset) for _source, one in media for asset in one]
+    # All of them are on the same page, but Django's own, which bring jQuery, aren't.
+    paths = [path_of(asset) for _, one in media for asset in one if is_kept(asset)]
     if any(BRINGS_JQUERY.search(script_text(path)) for path in paths):
         return
     for source, one in media:
         for asset in filter(is_kept, one):
             if NEEDS_JQUERY.search(script_text(path_of(asset))):
                 yield path_of(asset), source
-
-
-# On its own, and not as part of a name or of a string such as "$(this)" in a comment.
-USES_GLOBAL = re.compile(r"(?<![\w$.'\"`/])(?:\$|jQuery)\s*[.(]")
-# As a parameter, a variable, or a jQuery that sets itself.
-HAS_ITS_OWN = re.compile(
-    r"function\s*\w*\s*\([^)]*\$|\(?\$\)?\s*=>|\$\s*=[^=]|function\s+\$|"
-    r"import\s+\$|\bjQuery\s*=[^=]"
-)
-
-
-def scripts_with_a_global(model_admin):
-    """The same for a ``$`` that only a template of Django's admin could have brought."""
-    if not has_our_form(model_admin):
-        return
-    from .compat import is_kept, path_of
-
-    media = scripts_of(model_admin)
-    paths = [path_of(asset) for asset in media if is_kept(asset)]
-    texts = [script_text(path) for path in paths]
-    # One from another host can't be read. Its name has to do.
-    if any("jquery" in path.lower() for path in paths) or any(
-        HAS_ITS_OWN.search(text) and "fn.init" in text for text in texts
-    ):
-        return
-    for path, text in zip(paths, texts):
-        if USES_GLOBAL.search(text) and not HAS_ITS_OWN.search(text):
-            yield path
 
 
 def source_of(cls, name):

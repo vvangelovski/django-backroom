@@ -97,7 +97,8 @@ its `include()`. Django uses the first address that matches.
   extend `admin/base_site.html`. To match Backroom, extend `backroom/base.html` and
   return a `TemplateResponse`. With `render()` the menu stays empty.
   [How to do it](templates-and-scripts.md#pages-of-your-own)
-- **`Media`:** your stylesheets and scripts load. List columns have Django's
+- **`Media`:** your stylesheets and scripts load. Open each form that has some, and look at the browser's
+  console: "$ is not defined" means that the script [needs jQuery](jquery.md). List columns have Django's
   `field-<name>` and `column-<name>` classes, and form rows have `field-<name>`.
   Other class names and the surrounding HTML are different. For example, `.readonly` is
   [`.br-value`](styling.md#classes).

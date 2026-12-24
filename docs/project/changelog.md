@@ -1,36 +1,29 @@
 # Changelog
 
-## Not released yet
-
-- **Fixed:** in a project with `USE_TZ = False`, *Today* and *Now* filled in the time of the
-  person's computer. Now it's the server's, as with `USE_TZ = True`.
-- A form left open doesn't move a node of django-treebeard back to where it was.
-- A filter with its own `choices()` that picks one without being asked says so above the list.
-- The log-in page links to `admin_password_reset`, if your `urls.py` has it, as Django's does.
-- Text boxes are as high as their `rows` say. Buttons without a class look like buttons, and
-  line breaks in your own HTML no longer leave gaps in a form.
-- Links from `get_object_links()` to pages of the same object remember the list's filters.
-- The script that compares both admins works with django-hosts and django-scopes, stops if no
-  page came from Backroom, and says how far it is.
-- Older versions of Django and reusable apps have pages of their own in the docs.
-
 ## 0.1.0b5
 
-2026-12-24. If you use django-admin-sortable2, or have secrets such as API tokens in your forms, update
-from any earlier version: the first two faults here are in all of them. Nothing in your project has to change.
+2026-12-24. If you use django-admin-sortable2, have `USE_TZ = False`, or have secrets such as API tokens in your forms, update
+from any earlier version: the first three faults here are in all of them. Nothing in your project has to change.
 
 Fixed:
 
 - Rows of a list with `SortableAdminMixin` from django-admin-sortable2 couldn't be dragged.
 - A form that was open while someone else changed a [secret](../guides/access.md#secrets), such as an
   API token, put the old one back.
+- With `USE_TZ = False`, *Today* and *Now* filled in the time of the person's computer. Now it's the
+  server's, as with `USE_TZ = True`.
+- A form that was open while someone moved a node of a django-treebeard tree put it back.
+- A filter with its own `choices()` that picks one without being asked didn't say so above the list.
+- Text boxes ignored their `rows`, buttons without a class looked like text, and line breaks in your
+  own HTML left gaps in a form.
 - [Live updates](../guides/live.md) answered with an error in projects with django-structlog, or other
   middleware that reads the session.
 - If a permission rule of the project's failed while the menu was drawn, a refused page was a server
   error instead of a 403.
 - The search box said that nothing was found if the search of a model failed. It says so now.
 - `compare_admins.py` works with a first log-in backend that only knows about permissions, such as
-  django-rules, and lists pages with the same fault together.
+  django-rules, and with django-hosts and django-scopes. It lists pages with the same fault together,
+  stops if no page came from Backroom, and says how far it is.
 
 New:
 
@@ -39,7 +32,11 @@ New:
   looks at boxes that a package's model field brings.
 - The guide to moving over says to [try it beside Django's admin](../guides/moving-over.md#try-it-beside-djangos-admin)
   first if your team uses the admin a lot, and what to try.
-- A guide to [the debug toolbar](../guides/packages.md#django-debug-toolbar).
+- The log-in page links to `admin_password_reset`, if your `urls.py` has it, as Django's does.
+- Links from `get_object_links()` to pages of the same object remember the list's filters.
+- Guides to [the debug toolbar](../guides/packages.md#django-debug-toolbar) and django-object-actions.
+  [Older versions of Django](../guides/older-django.md) and [reusable apps](../guides/reusable-apps.md)
+  have pages of their own.
 
 ## 0.1.0b4
 

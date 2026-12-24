@@ -1,9 +1,9 @@
 # Changelog
 
-## Not released yet
+## 0.1.0b3
 
-Some names have changed, so that they can stay the same from 0.1.0 on. If you use 0.1.0b2, search
-your project for the names on the left.
+2026-12-24. Some names have changed, so that they can stay the same from 0.1.0 on. If you used
+0.1.0b2, search your project for the names on the left.
 
 These still work, with a warning, and stop working in 0.1.0:
 

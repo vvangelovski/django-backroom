@@ -1,5 +1,19 @@
 # Changelog
 
+## Not released yet
+
+- **Fixed:** in a project with `USE_TZ = False`, *Today* and *Now* filled in the time of the
+  person's computer. Now it's the server's, as with `USE_TZ = True`.
+- A form left open doesn't move a node of django-treebeard back to where it was.
+- A filter with its own `choices()` that picks one without being asked says so above the list.
+- The log-in page links to `admin_password_reset`, if your `urls.py` has it, as Django's does.
+- Text boxes are as high as their `rows` say. Buttons without a class look like buttons, and
+  line breaks in your own HTML no longer leave gaps in a form.
+- Links from `get_object_links()` to pages of the same object remember the list's filters.
+- The script that compares both admins works with django-hosts and django-scopes, stops if no
+  page came from Backroom, and says how far it is.
+- Older versions of Django and reusable apps have pages of their own in the docs.
+
 ## 0.1.0b5
 
 2026-12-24. If you use django-admin-sortable2, or have secrets such as API tokens in your forms, update

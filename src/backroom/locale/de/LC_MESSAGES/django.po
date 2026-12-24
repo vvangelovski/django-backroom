@@ -192,6 +192,10 @@ msgstr "Sie wurden abgemeldet"
 msgid "Log in again, then close this box and open it again."
 msgstr "Melden Sie sich wieder an, schließen Sie dann dieses Fenster und öffnen Sie es erneut."
 
+#: templates/backroom/login.html
+msgid "Forgotten your password?"
+msgstr "Passwort vergessen?"
+
 #: site.py templates/backroom/base.html
 msgid "Log in in a new tab"
 msgstr "In einem neuen Tab anmelden"

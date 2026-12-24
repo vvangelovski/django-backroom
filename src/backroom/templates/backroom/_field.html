@@ -12,7 +12,7 @@
   {% else %}
   <span>{{ row.label }}</span>
   <div>
-    <div class="br-value">{% include "backroom/_value.html" with value=row.value is_popup=is_popup only %}</div>
+    <div class="br-value{% if row.value.has_tags %} br-value-html{% endif %}">{% include "backroom/_value.html" with value=row.value is_popup=is_popup only %}</div>
     {% if row.help_text %}<div class="br-help">{{ row.help_text|safe }}</div>{% endif %}
   </div>
   {% endif %}

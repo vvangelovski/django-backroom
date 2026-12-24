@@ -20,6 +20,7 @@
     <input type="hidden" name="next" value="{{ next }}">
     {% block buttons %}<button class="br-button br-button-primary mt-2 w-full justify-center">{% translate "Log in" %}</button>{% endblock %}
   </form>
+  {% if password_reset_url %}<p class="mt-4 mb-0"><a href="{{ password_reset_url }}" data-turbo="false">{% translate "Forgotten your password?" %}</a></p>{% endif %}
   {% block below %}{% endblock %}
 </div>
 {% endblock %}

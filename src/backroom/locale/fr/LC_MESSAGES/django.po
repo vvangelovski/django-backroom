@@ -192,6 +192,10 @@ msgstr "Vous avez été déconnecté"
 msgid "Log in again, then close this box and open it again."
 msgstr "Reconnectez-vous, puis fermez cette fenêtre et ouvrez-la à nouveau."
 
+#: templates/backroom/login.html
+msgid "Forgotten your password?"
+msgstr "Mot de passe oublié ?"
+
 #: site.py templates/backroom/base.html
 msgid "Log in in a new tab"
 msgstr "Se connecter dans un nouvel onglet"

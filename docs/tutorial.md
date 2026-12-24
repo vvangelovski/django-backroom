@@ -6,7 +6,7 @@ fifteen minutes, and assumes you've made a Django project before.
 ## Start a project
 
 You need Python 3.10 or later and Django 3.2 or later. Backroom also runs on [older
-versions](guides/moving-over.md#older-versions-of-django), but the code here would look a
+versions](guides/older-django.md), but the code here would look a
 little different.
 
 In a new, empty folder:

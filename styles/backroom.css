@@ -159,6 +159,10 @@
   textarea {
     @apply h-28 resize-y;
   }
+  /* Django writes 10 when nobody asked for a height. */
+  textarea[rows]:not([rows="10"]) {
+    @apply h-auto;
+  }
   :is(input, select, textarea):disabled {
     @apply cursor-not-allowed bg-panel text-muted;
   }
@@ -191,6 +195,13 @@
   .br-button {
     @apply inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md border bg-surface px-3.5 py-1 text-[0.9375rem] font-medium whitespace-nowrap text-ink no-underline shadow-xs hover:border-control hover:bg-hover;
     border-color: color-mix(in oklab, var(--br-line), var(--br-control) 45%);
+  }
+  /* A project's own, which would look like text. */
+  :where(main button:not([class])) {
+    @apply inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md border border-control bg-surface px-3.5 py-1 text-[0.9375rem] font-medium whitespace-nowrap text-ink hover:bg-hover;
+  }
+  :where(.br-table td button:not([class])) {
+    @apply min-h-7 px-2.5 py-0 text-sm;
   }
   .br-button-primary {
     @apply border-brand bg-brand text-on-brand hover:bg-brand hover:brightness-110;
@@ -836,6 +847,7 @@
     @apply whitespace-pre-line wrap-anywhere;
   }
   /* The line breaks of a value count, but not those of a template. */
+  .br-value-html,
   .br-value turbo-frame {
     white-space: normal;
   }

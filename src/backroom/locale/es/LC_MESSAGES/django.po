@@ -192,6 +192,10 @@ msgstr "Se ha cerrado su sesión"
 msgid "Log in again, then close this box and open it again."
 msgstr "Inicie sesión de nuevo, cierre este cuadro y vuelva a abrirlo."
 
+#: templates/backroom/login.html
+msgid "Forgotten your password?"
+msgstr "¿Ha olvidado su contraseña?"
+
 #: site.py templates/backroom/base.html
 msgid "Log in in a new tab"
 msgstr "Iniciar sesión en otra pestaña"

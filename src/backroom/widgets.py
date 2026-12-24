@@ -10,9 +10,11 @@ import json
 import re
 import unicodedata
 import warnings
+from datetime import datetime
 
 import django
 from django import forms
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator, URLValidator
 from django.db.models import CASCADE
@@ -54,12 +56,14 @@ class NowMixin:
     def get_context(self, name, value, attrs):
         context = super().get_context(name, value, attrs)
         # The server's time zone decides what "now" means, not the browser's.
-        now = timezone.now()
-        if timezone.is_aware(now):
-            offset = timezone.localtime(now).utcoffset().total_seconds()
-            # On the widget, because that's all a widget of several parts passes on.
-            context["widget"]["offset"] = int(offset)
-            context["widget"]["zone"] = timezone.get_current_timezone()
+        if settings.USE_TZ:
+            now, zone = timezone.localtime(), timezone.get_current_timezone()
+        else:
+            # What datetime.now() goes by, which Django sets to TIME_ZONE.
+            now, zone = datetime.now().astimezone(), settings.TIME_ZONE
+        # On the widget, because that's all a widget of several parts passes on.
+        context["widget"]["offset"] = int(now.utcoffset().total_seconds())
+        context["widget"]["zone"] = zone
         return context
 
 

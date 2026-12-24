@@ -443,6 +443,25 @@ had a button for another way to log in, add that button yourself.
   until you set `django_pages = []` on its base class.
 - [django-pghistory](https://django-pghistory.readthedocs.io/)'s *Events* links come from
   templates that aren't used. Add them with `get_object_links()`.
+- [django-object-actions](https://github.com/crccheck/django-object-actions) names templates
+  of its own, so its pages stay Django's. Set `django_pages = []`, and link to the view that it
+  adds for each button:
+
+  ```python
+  class ShipmentAdmin(DjangoObjectActions, admin.ModelAdmin):
+      django_pages = []
+      change_actions = ["reprint"]
+
+      def get_object_links(self, request, obj):
+          links = []
+          for name in self.get_change_actions(request, str(obj.pk), ""):
+              keys = {"pk": obj.pk, "tool": name}
+              url = reverse("admin:shop_shipment_actions", kwargs=keys)
+              links.append((getattr(self, name).label, url))
+          return links
+  ```
+
+  Better, make them [object actions](actions.md): those need a POST, and can ask first.
 - [django-admin-cursor-paginator](https://pypi.org/project/django-admin-cursor-paginator/)'s
   lists stay Django's, because pages without numbers need its template.
 

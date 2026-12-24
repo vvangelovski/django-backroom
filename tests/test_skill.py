@@ -127,6 +127,16 @@ class CompareTests(SimpleTestCase):
             "    return rows.exclude(pk=rows.first().pk) if is_ours else rows\n"
             "ShipperAdmin.get_queryset = get_queryset\n"
         )
+        # As django-hosts does it.
+        (path / "hosts_settings.py").write_text(
+            "from faulty_settings import *\n"
+            "MIDDLEWARE = ['hosts_settings.pick', *MIDDLEWARE]\n"
+            "def pick(get_response):\n"
+            "    def middleware(request):\n"
+            "        request.urlconf = 'faulty_urls'\n"
+            "        return get_response(request)\n"
+            "    return middleware\n"
+        )
         cls.run_python("-m", "django", "migrate", "-v0")
         cls.run_python("-m", "django", "seed_shop")
         cls.run_python(
@@ -165,6 +175,12 @@ class CompareTests(SimpleTestCase):
         self.assertEqual(same, total)
         self.assertGreater(int(total), 100)
         self.assertEqual(database.read_bytes(), before)
+
+    def test_middleware_that_picks_the_addresses(self):
+        out = self.run_python(
+            SCRIPT, "shop.Shipper", settings="hosts_settings", expect=1
+        )
+        self.assertIn("DIFFERENT for superuser: /django-admin/shop/shipper/", out)
 
     def test_a_difference(self):
         out = self.run_python(

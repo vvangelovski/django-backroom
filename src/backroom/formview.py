@@ -662,6 +662,14 @@ class FormView(ModelView):
                 return []
         return actions.buttons(self, "object", obj)
 
+    def own_links(self, obj):
+        """The project's links. Those to its pages for this object bring the list along."""
+        start = self.url("changelist") + f"{compat.quote(self.key_of(obj))}/"
+        for label, url, *more in self.model_admin.get_object_links(self.request, obj):
+            if str(url).startswith(start) and "?" not in str(url):
+                url = self.with_list_state(url)
+            yield (label, url, *more)
+
     def object_links(self, obj):
         if obj is None:
             return {}
@@ -669,9 +677,7 @@ class FormView(ModelView):
         can_delete = self.model_admin.has_delete_permission(self.request, obj)
         return {
             "actions": [] if self.is_popup else self.action_buttons(obj),
-            "links": []
-            if self.is_popup
-            else as_links(self.model_admin.get_object_links(self.request, obj)),
+            "links": [] if self.is_popup else as_links(self.own_links(obj)),
             "history_url": self.with_list_state(self.url("history", key)),
             "delete_url": self.with_list_state(self.url("delete", key))
             if can_delete

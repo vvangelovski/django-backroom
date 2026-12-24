@@ -119,6 +119,8 @@ guides/turbo
 guides/deploying
 guides/access
 guides/packages
+guides/older-django
+guides/reusable-apps
 guides/using-it
 ```
 

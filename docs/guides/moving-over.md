@@ -5,7 +5,7 @@ does it for you, [give it the skill](coding-agents.md) that comes with the packa
 
 You need Django 2.2 or newer, and Python 3.8 or newer. So you can move over first and
 upgrade Django later, with the same `admin.py`. Versions of Django before 5.2 are supported
-as far as we can: [what that means, and what's missing there](#older-versions-of-django).
+as far as we can: [what that means, and what's missing there](older-django.md).
 
 ## Install
 
@@ -259,65 +259,5 @@ Once nobody uses Django's admin any more, you can delete what only it used: temp
 `django_pages = []`, and scripts for its HTML. Keep `"django.contrib.admin"` in
 `INSTALLED_APPS`.
 
-## Older versions of Django
-
-Backroom runs on Django 2.2 and newer. For versions before 5.2, and for Python 3.8 and 3.9,
-that's meant broadly:
-
-- All our tests run on each of them, except for what's missing below.
-- Django and Python no longer fix security problems in them, and we can't do that for them.
-  Use them on the way to a newer version, not as a place to stay.
-- A new feature may need a newer version. If keeping an old one would hold back the rest,
-  we'll drop it.
-
-What Django brought later is missing on the older ones:
-
-- Before 5.2, `Script` doesn't exist, so `class Media` takes plain paths. Pages with a
-  script of yours load in full.
-- Before 5.1, `list_display` can't name a field of a related object, as in
-  `"supplier__country"`, and users can't be added without a password.
-- Before 5.1 with SQLite, [who has a form open](live.md#sqlite) isn't shown.
-- Before 5.0, filters have no counts, and a few short texts that Django hadn't translated
-  yet are in English.
-- Before 4.2, there are no [instant updates](instant-updates.md). Pages ask every ten
-  seconds instead.
-- Before 3.2, `@admin.display` and `@admin.action` don't exist. Set
-  `short_description` and the like on the function, as Django's documentation for your
-  version says. Backroom reads both.
-- Before 3.0, an object's history names changed fields as in the code, such as
-  "unit_price", not by their label.
-
-[Packages](packages.md#on-an-older-django) are also tested on Django 4.2, 3.2 and 2.2, in
-older versions of their own. Maps are tested on 6.1 only.
-
-## Reusable apps
-
-One `admin.py` can serve both admins. Options such as `row_actions` and
-`conditional_fields` are plain attributes that Django's admin ignores. Filters from
-`backroom.filters` also work there through the address, but have no box to type in, so
-its sidebar only shows "All".
-
-Those filters have to be imported. If your app should also work where Backroom isn't
-used, ask first:
-
-```python
-from django.apps import apps
-
-if apps.is_installed("backroom"):
-    from backroom.filters import DateRangeFilter
-
-    created = ("created", DateRangeFilter)
-else:
-    created = "created"
-
-
-class TicketAdmin(admin.ModelAdmin):
-    list_filter = ["status", created]
-```
-
-The same goes for the app's tests: `site_urls()` raises
-{exc}`~django.core.exceptions.ImproperlyConfigured` where `"backroom"` isn't installed.
-
-`try: import` isn't enough, because it also succeeds where the package is installed but
-not in `INSTALLED_APPS`. For `row_actions`, use Django's `@admin.action`. Only
-`confirm` and `danger` need [Backroom's](actions.md).
+Is yours an app for other people's projects? One `admin.py` can
+[serve both admins](reusable-apps.md).

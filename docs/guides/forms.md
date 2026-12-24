@@ -220,6 +220,13 @@ you and a colleague have the same order open, and they save first:
 Rows of an inline work the same way, and the message names the row. Rows they added stay.
 If they deleted one that you had changed, it stays deleted, and you're told so first.
 
+A node in a tree of [django-treebeard](packages.md#lists-that-stay-with-django) that they moved
+stays where they put it, unless you move it too. Then it goes where you say, without a
+question.
+
+Boxes that your own form class adds, without a field of the model behind them, can't be compared:
+what you send counts.
+
 Two saves at almost the same instant can still overwrite each other, because nothing is locked
 between the check and the save.
 

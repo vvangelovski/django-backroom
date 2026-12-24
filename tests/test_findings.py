@@ -5,6 +5,7 @@ import html
 import json
 import re
 from decimal import Decimal
+from importlib import import_module
 from pathlib import Path
 from types import MethodType, SimpleNamespace
 from unittest import mock
@@ -24,6 +25,7 @@ from django.http import HttpResponse, QueryDict
 from django.templatetags.static import static
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
+from django.urls import path
 from django.utils import timezone
 from shop.admin import (
     OrderAdmin,
@@ -43,6 +45,7 @@ from backroom.filters import TextFilter
 
 from . import logged
 from .test_forms import PIXEL, patch_admin
+from .test_overrides import Urls
 from .test_views import AdminTestCase
 
 
@@ -254,6 +257,44 @@ class SkillTests(AdminTestCase):
         )
         self.assertEqual(date, time)
         self.assertIn(int(date), (-5 * 3600, -4 * 3600))
+
+    def test_now_is_the_servers_without_time_zones_too(self):
+        with self.settings(USE_TZ=False, TIME_ZONE="Asia/Tokyo"):
+            page = self.client.get("/admin/shop/product/add/")
+        self.assertIn('data-br-now-offset-value="32400"', page.text)
+        self.assertIn(">Asia/Tokyo</span>", page.text)
+
+    def test_filter_that_picks_a_choice_by_itself(self):
+        class Stock(admin.SimpleListFilter):
+            title, parameter_name = "stock", "stock"
+
+            def lookups(self, request, model_admin):
+                return [("gone", "Gone"), ("all", "Any")]
+
+            def queryset(self, request, queryset):
+                return queryset
+
+            def choices(self, changelist):
+                yield {"selected": self.value() is None, "display": "On sale"}
+                yield {"selected": self.value() == "gone", "display": "Gone"}
+
+        class Plain(admin.SimpleListFilter):
+            title, parameter_name = "plain", "plain"
+            lookups = Stock.lookups
+            queryset = Stock.queryset
+
+        patch_admin(self, ProductAdmin, list_filter=[Stock, Plain])
+        view = self.client.get("/admin/shop/product/").context_data["list"].filters
+        self.assertEqual([one.summary for one in view], ["On sale", ""])
+
+    def test_way_to_a_new_password(self):
+        self.client.logout()
+        self.assertNotContains(self.client.get("/admin/login/"), "Forgotten")
+        urls = import_module("config.urls").urlpatterns
+        reset = path("reset/", lambda request: None, name="admin_password_reset")
+        with self.settings(ROOT_URLCONF=Urls(reset, *urls)):
+            page = self.client.get("/admin/login/")
+        self.assertContains(page, '<a href="/reset/"')
 
     def test_missing_value_of_a_field_that_cannot_write_it(self):
         class ArrayField(models.CharField):

@@ -345,7 +345,10 @@ class ListPage:
         if not is_active and isinstance(spec, compat.SimpleListFilter):
             # One that picks a choice by itself narrows the list without a
             # parameter to show for it.
-            is_active = any(c.get("selected") for c in choices[1:])
+            # Its first choice is usually "All", which says nothing.
+            has_own = compat.is_overridden(type(spec), "choices")
+            first = [c for c in choices[:1] if has_own and c.get("display") != _("All")]
+            is_active = any(c.get("selected") for c in [*first, *choices[1:]])
             if is_active:
                 summary = names_of_selected(choices)
         return Filter(

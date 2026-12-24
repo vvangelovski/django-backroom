@@ -21,7 +21,7 @@ import os
 import re
 import sys
 import types
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from html.parser import HTMLParser
 from importlib import import_module
 from pathlib import Path
@@ -46,7 +46,7 @@ def main():
     reports = []
     # Among other things, this keeps emails from being sent.
     setup_test_environment(debug=settings.DEBUG)
-    with undone():
+    with undone(), unscoped():
         for site in sorted(all_sites, key=lambda site: site.name):
             try:
                 address = reverse(f"{site.name}:index")
@@ -120,6 +120,48 @@ def undone():
             block.__exit__(None, None, None)
 
 
+def unscoped():
+    """Lets this script look at objects where django-scopes guards them."""
+    try:
+        from django_scopes import scopes_disabled
+    except ImportError:
+        return nullcontext()
+    return scopes_disabled()
+
+
+def scoped():
+    """Turns that on again for a request, which has to choose its scope by itself."""
+    try:
+        from django_scopes import scope
+    except ImportError:
+        return nullcontext()
+    return scope()
+
+
+def keep_urlconf(get_response):
+    """Middleware, for projects whose own picks other addresses, as django-hosts does."""
+    from django.conf import settings
+
+    def middleware(request):
+        if getattr(request, "urlconf", None):
+            request.urlconf = settings.ROOT_URLCONF
+        return get_response(request)
+
+    return middleware
+
+
+def answering(urlconf):
+    from django.conf import settings
+    from django.test.utils import override_settings
+
+    # By a name of its own, as this file is __main__.
+    module = sys.modules.setdefault("compare_admins_middleware", types.ModuleType("m"))
+    module.keep_urlconf = keep_urlconf
+    name = "compare_admins_middleware.keep_urlconf"
+    middleware = [one for one in settings.MIDDLEWARE if one != name]
+    return override_settings(ROOT_URLCONF=urlconf, MIDDLEWARE=[*middleware, name])
+
+
 class Comparison:
     def __init__(self, site, address, options):
         self.site, self.address, self.options = site, address, options
@@ -132,8 +174,6 @@ class Comparison:
         self.different, self.broken, self.left = [], [], {}
 
     def run(self):
-        from django.test.utils import override_settings
-
         total = len(self.site._registry)
         print(f"\n{self.address} ({len(self.models)} of {total} models)")
         self.urlconfs = [self.urlconf("django"), self.urlconf("backroom")]
@@ -148,12 +188,16 @@ class Comparison:
                         continue
                 answers = []
                 for urlconf in self.urlconfs:
-                    with override_settings(ROOT_URLCONF=urlconf):
+                    with answering(urlconf):
                         visitor = Visitor(user)
                         if addresses is None:
                             self.check_the_way_in(visitor, urlconf)
                             addresses = list(self.addresses(visitor))
+                        kind = urlconf.rpartition("_")[2].capitalize()
+                        note = f"  … {len(addresses)} pages as {name}, {kind}'s"
+                        print(note, file=sys.stderr, flush=True)
                         answers.append([visitor.look(url) for url, _ in addresses])
+                self.check_whose(answers[1])
                 self.compare(name, addresses, *answers)
                 if self.options.save and name == "superuser":
                     self.save_unchanged(user, addresses)
@@ -210,6 +254,16 @@ class Comparison:
                 "hand."
             )
 
+    def check_whose(self, answers):
+        """Whether these are Backroom's, or this would compare Django with Django."""
+        opened = [one for one in answers if one["answer"].get("status") == 200]
+        if opened and all(one["is_djangos"] for one in opened):
+            sys.exit(
+                "  Not one page came from Backroom, so there's nothing to compare. "
+                "Something in the project\n  picks the addresses by itself, such as "
+                "middleware."
+            )
+
     def addresses(self, visitor):
         """What to look at, with whether it's one that lists filter or sort by."""
         yield self.address, "index"
@@ -258,14 +312,12 @@ class Comparison:
                 self.left.setdefault(page, url)
 
     def save_unchanged(self, user, addresses):
-        from django.test.utils import override_settings
-
         forms = [url for url, page in addresses if url.endswith("/change/")]
         forms = [url for url in forms if "/999999999/" not in url]
         for url in forms:
             results = []
             for urlconf in self.urlconfs:
-                with override_settings(ROOT_URLCONF=urlconf):
+                with answering(urlconf):
                     results.append(Visitor(user).save(url, self.site))
             who = "superuser, saving it unchanged"
             if results[0] == results[1]:
@@ -386,7 +438,7 @@ class Visitor:
 
     def get(self, url, data=None):
         self.error = None
-        with undone():
+        with undone(), scoped():
             try:
                 if data is None:
                     return self.client.get(url, secure=True)
@@ -423,7 +475,8 @@ class Visitor:
         before = stored(model, key)
         with undone():
             try:
-                response = self.client.post(url, data, secure=True)
+                with scoped():
+                    response = self.client.post(url, data, secure=True)
             except Exception as error:  # As above.
                 return {"error": f"{type(error).__name__}: {error}"}
             if response.status_code != 302:

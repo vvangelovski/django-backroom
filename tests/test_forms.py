@@ -466,6 +466,7 @@ class LinkAndButtonTests(AdminTestCase):
                     "/no/",
                     {"class": "br-button-danger-quiet", "target": "_blank"},
                 ),
+                ("Merge", f"/admin/shop/shipper/{shipper.pk}/merge/"),
             ],
             get_object_buttons=lambda *args: [("_print", "Save and print")],
             response_change=response_change,
@@ -475,7 +476,9 @@ class LinkAndButtonTests(AdminTestCase):
             link = '<a href="/prices.pdf" class="br-button">Price list</a>'
             self.assertContains(page, link, html=True)
             url = f"/admin/shop/shipper/{shipper.pk}/change/"
-            page = self.client.get(url)
+            page = self.client.get(f"{url}?_changelist_filters=q%3DPost")
+            merge = f"{shipper.pk}/merge/?_changelist_filters=q%3DPost"
+            self.assertContains(page, merge)
             self.assertContains(page, '<a href="/contract.pdf">Contract</a>', html=True)
             reject = '<a href="/no/" class="br-button-danger-quiet" target="_blank">Reject</a>'
             self.assertContains(page, reject, html=True)

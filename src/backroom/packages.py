@@ -512,6 +512,33 @@ def searched_field(spec, cl, request):
     return search, chosen
 
 
+# What django-treebeard's form adds to a node's fields: where it goes, and next to which.
+TREE_FIELDS = [
+    ("treebeard_position", "treebeard_ref_node"),
+    ("_position", "_ref_node_id"),
+]
+
+
+def tree_fields(form):
+    """Those in this form, or nothing if it isn't one for a tree."""
+    for names in TREE_FIELDS:
+        if all(name in form.fields for name in names):
+            return names
+    return ()
+
+
+def tree_place(form, is_sent=False):
+    """Where the node is now or, if the form was sent, where it said it should be."""
+    found = []
+    for name in tree_fields(form):
+        if is_sent:
+            value = form.data.get(form.add_prefix(name))
+        else:
+            value = form.fields[name].prepare_value(form.initial.get(name))
+        found.append("" if str(value) in ("None", "0") else str(value))
+    return "|".join(found)
+
+
 def is_autocomplete_filter(cls):
     return any(base.__module__ == "admin_auto_filters.filters" for base in cls.__mro__)
 

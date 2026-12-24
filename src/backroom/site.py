@@ -28,6 +28,7 @@ from django.http.response import HttpResponseBase
 from django.middleware.csrf import get_token
 from django.template.response import TemplateResponse
 from django.urls import (
+    NoReverseMatch,
     Resolver404,
     URLPattern,
     include,
@@ -65,6 +66,14 @@ def user_key(user):
 
 class BackroomLoginView(LoginView):
     template_name = "backroom/login.html"
+
+    def get_context_data(self, **kwargs):
+        try:
+            # The name that Django's admin looks for.
+            forgotten = reverse("admin_password_reset")
+        except NoReverseMatch:
+            forgotten = None
+        return super().get_context_data(password_reset_url=forgotten, **kwargs)
 
     def form_invalid(self, form):
         # Turbo only renders a failed form submission with an error status.

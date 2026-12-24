@@ -192,6 +192,10 @@ msgstr "נותקת מהמערכת"
 msgid "Log in again, then close this box and open it again."
 msgstr "יש להתחבר שוב, ואז לסגור את החלון הזה ולפתוח אותו מחדש."
 
+#: templates/backroom/login.html
+msgid "Forgotten your password?"
+msgstr "שכחת את הסיסמה?"
+
 #: site.py templates/backroom/base.html
 msgid "Log in in a new tab"
 msgstr "התחברות בלשונית חדשה"

@@ -39,6 +39,10 @@ class Value:
         return isinstance(self.content, SafeString)
 
     @property
+    def has_tags(self):
+        return self.is_html and "<" in self.content
+
+    @property
     def stays_on_line(self):
         """Whether it's too short to be worth breaking. A table can scroll sideways."""
         return (

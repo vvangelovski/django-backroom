@@ -16,7 +16,7 @@ from django.core.validators import EMPTY_VALUES
 from django.utils.crypto import constant_time_compare
 from django.utils.timezone import is_aware
 
-from . import changes, compat, older
+from . import changes, compat, older, packages
 
 # Names the hidden input. An underscore, like Django's own, to avoid field names.
 FIELD = "_opened"
@@ -157,9 +157,35 @@ def snapshot(user, form, formsets, admin):
     names = open_fields(form.base_fields, [form], admin)
     form.stored_key = form.instance.pk
     found = digests(user, form.instance, form.stored_key, names)
+    if packages.tree_fields(form):
+        found[TREE] = [place_digest(user, form)]
     for formset in formsets:
         found[f"{formset.prefix}-"] = snapshot_rows(user, formset)
     return found
+
+
+# Not a field of the model, so it's in a list to keep it apart from those.
+TREE = "_tree"
+
+
+def place_digest(user, form, is_sent=False):
+    place = packages.tree_place(form, is_sent)
+    return digest(user, type(form.instance), form.stored_key, TREE, place)
+
+
+def keep_place(user, form, opened, current):
+    """
+    Leave a node of a tree where someone else moved it, unless this user moves it too.
+    The form says where it was when it was opened, and saving would take it back there.
+    """
+    before = opened.get(TREE)
+    if before == current.get(TREE) or before != [place_digest(user, form, True)]:
+        return
+    for name in packages.tree_fields(form):
+        field = form.fields[name]
+        form.cleaned_data[name] = field.clean(field.prepare_value(form.initial[name]))
+        if name in form.changed_data:
+            form.changed_data.remove(name)
 
 
 def snapshot_rows(user, formset):
@@ -231,6 +257,7 @@ def settle(user, form, opened, current, ordering=None):
     includes those where both entered the same.
     """
     form.meanwhile = []
+    keep_place(user, form, opened, current)
     stale = [
         name
         for name, now in current.items()

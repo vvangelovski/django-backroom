@@ -865,6 +865,9 @@
     height: calc(var(--br-space) * 28);
     resize: vertical;
   }
+  textarea[rows]:not([rows="10"]) {
+    height: auto;
+  }
   :is(input, select, textarea):disabled {
     cursor: not-allowed;
     background-color: var(--br-panel);
@@ -949,6 +952,37 @@
     @supports (color: color-mix(in lab, red, red)) {
       border-color: color-mix(in oklab, var(--br-line), var(--br-control) 45%);
     }
+  }
+  :where(main button:not([class])) {
+    display: inline-flex;
+    min-height: calc(var(--br-space) * 9);
+    cursor: pointer;
+    align-items: center;
+    gap: calc(var(--br-space) * 1.5);
+    border-radius: var(--br-radius);
+    border-style: var(--tw-border-style);
+    border-width: 1px;
+    border-color: var(--br-control);
+    background-color: var(--br-surface);
+    padding-inline: calc(var(--br-space) * 3.5);
+    padding-block: var(--br-space);
+    font-size: 0.9375rem;
+    --tw-font-weight: var(--font-weight-medium);
+    font-weight: var(--font-weight-medium);
+    white-space: nowrap;
+    color: var(--br-text);
+    &:hover {
+      @media (hover: hover) {
+        background-color: var(--br-hover);
+      }
+    }
+  }
+  :where(.br-table td button:not([class])) {
+    min-height: calc(var(--br-space) * 7);
+    padding-inline: calc(var(--br-space) * 2.5);
+    padding-block: 0px;
+    font-size: var(--text-sm);
+    line-height: var(--tw-leading, var(--text-sm--line-height));
   }
   .br-button-primary {
     border-color: var(--br-brand);
@@ -2288,7 +2322,7 @@
     overflow-wrap: anywhere;
     white-space: pre-line;
   }
-  .br-value turbo-frame {
+  .br-value-html, .br-value turbo-frame {
     white-space: normal;
   }
   .br-field .br-value {

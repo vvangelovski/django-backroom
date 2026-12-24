@@ -422,6 +422,26 @@ class TreeAndSortingTests(PackageTestCase):
             self.assertContains(response, "/static/admin/")
             self.assertOurs(self.client.get(f"/admin/library/{name}/add/"))
 
+    def test_a_stale_form_leaves_a_moved_node_alone(self):
+        first = Topic.add_root(name="First")
+        Topic.add_root(name="Second")
+        node = Topic.add_root(name="Node")
+        url = f"/admin/library/topic/{node.pk}/change/"
+        form = self.client.get(url).context_data["form"]
+        data = {f.html_name: f.field.prepare_value(f.initial) or "" for f in form}
+        data["_opened"] = self.client.get(url).context_data["opened"]
+        Topic.objects.get(pk=node.pk).move(
+            Topic.objects.get(pk=first.pk), "first-child"
+        )
+        self.client.post(url, {**data, "name": "Renamed"})
+        node = Topic.objects.get(pk=node.pk)
+        self.assertEqual((node.name, node.get_parent()), ("Renamed", first))
+        # Moving it on purpose still works.
+        ref = next(name for name in data if name.endswith(("ref_node", "ref_node_id")))
+        self.client.post(url, {**data, "name": "Renamed", ref: first.pk})
+        names = [topic.name for topic in Topic.get_root_nodes()]
+        self.assertEqual(names, ["First", "Renamed", "Second"])
+
     def test_sortable_inline(self):
         record = Record.objects.create(name="Record")
         tracks = [

@@ -29,8 +29,9 @@ Without that setting, a model that took more than 0.7 seconds is left out for th
 hour, and gets a link to its own list instead. A search stops after a second and a half in the
 same way. That's a safety net: someone waited for it to notice.
 
-A model whose `search_fields` don't work, such as one with the bare name of a foreign key, is
-skipped. The reason is in the log named `backroom`.
+A model whose search fails is skipped, whether that's for the bare name of a foreign key in its
+`search_fields`, a database that's down or an error in your own code. The reason is in the log
+named `backroom`.
 
 ## Making records easy to find
 

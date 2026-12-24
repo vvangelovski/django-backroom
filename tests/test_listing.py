@@ -3,6 +3,7 @@ import html
 import re
 from unittest import mock
 
+from django.conf import settings
 from django.contrib import admin
 from django.contrib.admin.models import LogEntry
 from django.db import connection
@@ -13,7 +14,7 @@ from shop.admin import ProductAdmin, ShipperAdmin, SupplierAdmin
 from shop.models import Category, Customer, Order, Product, Shipper, Supplier
 
 from backroom import theme
-from backroom.conf import check_settings
+from backroom.conf import check_model_admins, check_settings
 
 from . import since
 from .test_views import AdminTestCase
@@ -123,6 +124,52 @@ class FilterTests(ListTestCase):
     def test_counts(self):
         response = self.client.get(URL + "?_facets=True")
         self.assertContains(response, "Published (1)")
+
+    def test_one_with_a_template_of_its_own(self):
+        # Its choices aren't links with a name, so only the template can show them.
+        class LetterFilter(admin.SimpleListFilter):
+            title = "letter"
+            parameter_name = "letter"
+            template = "letters.html"
+
+            def lookups(self, request, model_admin):
+                return [("R", "R")]
+
+            def queryset(self, request, queryset):
+                return queryset.filter(name__startswith=self.value() or "")
+
+            def choices(self, changelist):
+                yield {"value": self.value(), "name": self.parameter_name}
+
+        text = (
+            "{% for c in choices %}<form><b>{{ title }}, {{ spec.parameter_name }}</b>"
+            '<input name="{{ c.name }}" value="{{ c.value }}"></form>{% endfor %}'
+        )
+        with mock.patch.object(ProductAdmin, "list_filter", ["status", LetterFilter]):
+            (note,) = check_model_admins(None)
+        self.assertEqual(note.id, "backroom.I001")
+        self.assertIn("LetterFilter has a template of its own, letters.html", note.msg)
+        for source, is_shown in [(text, True), (" ", False)]:
+            engine = {
+                "BACKEND": "django.template.backends.django.DjangoTemplates",
+                "OPTIONS": {
+                    **settings.TEMPLATES[0]["OPTIONS"],
+                    "loaders": [
+                        (
+                            "django.template.loaders.locmem.Loader",
+                            {"letters.html": source},
+                        ),
+                        "django.template.loaders.app_directories.Loader",
+                    ],
+                },
+            }
+            with self.subTest(source), override_settings(TEMPLATES=[engine]):
+                with mock.patch.object(ProductAdmin, "list_filter", [LetterFilter]):
+                    self.assertEqual(self.names("?letter=R"), ["Rye loaf"])
+                    page = self.client.get(URL + "?letter=R")
+                shown = "<b>letter, letter</b>" + '<input name="letter" value="R">'
+                self.assertEqual(shown in page.text, is_shown)
+                self.assertEqual("Remove filter: letter" in page.text, is_shown)
 
     def test_our_filters_do_not_break_djangos_admin(self):
         response = self.client.get(

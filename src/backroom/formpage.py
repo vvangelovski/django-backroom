@@ -13,7 +13,7 @@ from django.utils.html import strip_tags
 from django.utils.safestring import mark_safe
 from django.utils.text import capfirst
 
-from . import compat, conditions, later, maps, packages
+from . import compat, conditions, later, maps, older, packages
 from .copies import SOURCE, CopiedFile
 from .display import Value, display_value
 from .widgets import check_names, replace_widgets
@@ -282,6 +282,7 @@ class Inline:
     opened_name: str = ""
     previous_url: str = ""
     next_url: str = ""
+    pages: list = field(default_factory=list)
     items: list = field(default_factory=list)
     blank: InlineItem | None = None
     kind: str = "inline"
@@ -402,16 +403,26 @@ def build_inline(view, inline, formset, obj, can_edit_parent):
     if can_sort and formset.is_bound:
         items.sort(key=lambda item: sent_position(item, ordering))
 
-    def page_url(step):
+    def page_url(number):
         query = request.GET.copy()
         query.pop(later.PARAMETER, None)
-        query[f"{formset.prefix}-page"] = formset.page.number + step
+        query[f"{formset.prefix}-page"] = number
         return f"?{query.urlencode()}"
 
     page = formset.page
     return Inline(
-        previous_url=page_url(-1) if page and page.has_previous() else "",
-        next_url=page_url(1) if page and page.has_next() else "",
+        previous_url=page_url(page.number - 1) if page and page.has_previous() else "",
+        next_url=page_url(page.number + 1) if page and page.has_next() else "",
+        pages=[
+            {
+                "label": number,
+                "url": page_url(number) if isinstance(number, int) else "",
+                "current": number == page.number,
+            }
+            for number in older.page_numbers(page.paginator, page.number)
+        ]
+        if page and page.has_other_pages()
+        else [],
         **about,
         frame_id=later.frame_id(formset.prefix),
         opened_name=f"{formset.prefix}-{later.OPENED}",

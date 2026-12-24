@@ -9,6 +9,7 @@ from urllib.parse import parse_qs
 
 from django import forms
 from django.core.exceptions import FieldDoesNotExist
+from django.template.loader import get_template
 from django.utils.functional import cached_property
 from django.utils.html import format_html_join
 from django.utils.http import escape_leading_slashes, urlencode
@@ -75,9 +76,25 @@ class Row:
     is_news: bool = False
 
 
+def draws_itself(spec, choices):
+    """
+    Whether only the filter's own template knows what to do with its choices. Links are
+    ours to show, also those that a package put into a dropdown with a script.
+    """
+    template = getattr(spec, "template", None)
+    if not template or template == compat.FieldListFilter.template:
+        return False
+    return not choices or any(
+        "query_string" not in c or "display" not in c for c in choices
+    )
+
+
 @dataclass
 class Filter:
-    """One filter button. ``kind`` picks the panel: choices, form or search."""
+    """
+    One filter button. ``kind`` picks the panel: choices, several, form, search, or own
+    for one that a template of the project's or a package's draws.
+    """
 
     title: Any
     kind: str
@@ -89,6 +106,7 @@ class Filter:
     hidden: list
     choices: list
     form: Any = None
+    html: str = ""
     search: dict | None = None
 
     @property
@@ -121,7 +139,8 @@ class ListPage:
             )
         if only_rows:
             return
-        self.filters = [self.make_filter(spec) for spec in changelist.filter_specs]
+        made = [self.make_filter(spec) for spec in changelist.filter_specs]
+        self.filters = [found for found in made if found.kind != "own" or found.html]
         self.dates = date_drilldown(changelist)
 
     # Search and state
@@ -286,7 +305,7 @@ class ListPage:
         params = spec.expected_parameters()
         is_active = any(any(cl.filter_params.get(name) or ()) for name in params)
         form = getattr(spec, "form", None)
-        choices, search = [], None
+        choices, search, html = [], None, ""
         if isinstance(spec, FormFilter):
             kind, summary = "form", spec.summary() if spec.values else ""
         elif isinstance(form, forms.BaseForm):
@@ -304,7 +323,12 @@ class ListPage:
                 kind = "several"
                 choices = [choice for choice in choices if "value" in choice]
             summary = names_of_selected(choices)
-            if getattr(spec, "searches", False):
+            if draws_itself(spec, choices):
+                kind = "own"
+                context = {"title": spec.title, "choices": choices, "spec": spec}
+                html = get_template(spec.template).render(context)
+                html = html if html.strip() else ""
+            elif getattr(spec, "searches", False):
                 kind = "search"
                 opts = spec.field.model._meta
                 search = {
@@ -331,6 +355,7 @@ class ListPage:
             choices=choices,
             form=form,
             search=search,
+            html=html,
         )
 
     def prepare_form(self, form):

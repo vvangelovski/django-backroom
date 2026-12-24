@@ -307,6 +307,7 @@ def check_model_admins(app_configs, **kwargs):
     seen = set()
     # Often a package's base class has the reason, for dozens of others.
     left_to_django = {}
+    own_filters = {}
     for site in registered_sites():
         if names := ignored_overrides(site):
             problems.append(
@@ -351,6 +352,8 @@ def check_model_admins(app_configs, **kwargs):
                         sources = tuple(source_of(cls, name) for name in names)
                         key = (page, tuple(names), sources)
                         left_to_django.setdefault(key, []).append(cls)
+            for found in filters_with_templates(model_admin):
+                own_filters.setdefault(found, cls)
             for admin in [cls, *model_admin.inlines]:
                 labels = getattr(admin, "status_labels", None) or {}
                 for name, kinds in labels.items():
@@ -412,6 +415,18 @@ def check_model_admins(app_configs, **kwargs):
                                 id="backroom.E007",
                             )
                         )
+    for found, cls in own_filters.items():
+        problems.append(
+            checks.Info(
+                f"The filter {found.__name__} has a template of its own, "
+                f"{found.template}.",
+                hint="Backroom only uses it if the filter's choices aren't ordinary "
+                "links. Otherwise it lists the links itself. Look at the filter, and "
+                "see if something is missing.",
+                obj=cls,
+                id="backroom.I001",
+            )
+        )
     for (page, names, sources), classes in left_to_django.items():
         pages, cls = f"The {page} page is", classes[0]
         if len(classes) > 1:
@@ -429,6 +444,22 @@ def check_model_admins(app_configs, **kwargs):
             )
         )
     return problems
+
+
+def filters_with_templates(model_admin):
+    from .compat import FieldListFilter
+
+    for item in getattr(model_admin, "list_filter", None) or ():
+        found = item[1] if isinstance(item, (list, tuple)) and len(item) > 1 else item
+        template = getattr(found, "template", None)
+        if (
+            isinstance(found, type)
+            and template
+            and template != FieldListFilter.template
+            # Its forms are drawn by us, and nothing is missing.
+            and not found.__module__.startswith("rangefilter.")
+        ):
+            yield found
 
 
 def source_of(cls, name):

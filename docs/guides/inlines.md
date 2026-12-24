@@ -50,7 +50,7 @@ class NoteInline(admin.StackedInline):
     per_page = 20
 ```
 
-This shows 20 rows at a time. Moving to another page of rows leaves the form, so people
+This shows 20 rows at a time, with the numbers of the other pages below them. Moving to another page of rows leaves the form, so people
 are asked to save first. It can't be combined with `ordering_field`, because a row can't
 be dragged to another page. "Save as new" copies the rows of every page.
 

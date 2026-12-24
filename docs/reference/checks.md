@@ -35,9 +35,6 @@ Run with `python manage.py check`, and by themselves with `runserver` and `migra
 `backroom.W007`
 : `detail_actions` is now called `object_actions`. The old name stops working in 0.1.0.
 
-If you know about one and it's fine, for example because you still serve Django's admin
-as well, add it to {setting}`SILENCED_SYSTEM_CHECKS`.
-
 ## Errors
 
 `backroom.E001`
@@ -66,3 +63,14 @@ as well, add it to {setting}`SILENCED_SYSTEM_CHECKS`.
 
 `backroom.E009`
 : `ENVIRONMENT` or `status_labels` has a colour that doesn't exist.
+
+## Notes
+
+`backroom.I001`
+: A filter has a template of its own. Backroom only uses it if the filter's choices aren't
+  ordinary links. [Guide](../guides/lists.md#filters)
+
+## Without the ones you know
+
+If you know about one and it's fine, for example because you still serve Django's admin
+as well, add it to {setting}`SILENCED_SYSTEM_CHECKS`.

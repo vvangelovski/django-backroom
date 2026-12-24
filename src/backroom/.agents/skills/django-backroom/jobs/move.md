@@ -16,7 +16,9 @@ Search the project for:
 - [ ] `django.jQuery`, `class Media`, and CSS that names Django admin's HTML. **See whether each
       script works today,** in a browser: if it never did, a new one changes what staff see. One
       that shows and hides fields can often become `conditional_fields`
-- [ ] `admin.site.urls`, `include()` of a package that brings the admin's addresses, and
+- [ ] `list_filter` classes with a `template` of their own. `check` names them as I001 later
+- [ ] `admin.site.urls` in every file, not only `urls.py`: a plugin registry that sets it again
+      would bring Django's admin back. Also `include()` of a package that brings the admin's addresses, and
       log-in routes or middleware that go by the admin's path
 - [ ] a content security policy, `X_FRAME_OPTIONS` and hashed static files: read
       `docs/guides/deploying.md` if there are any
@@ -31,7 +33,7 @@ Run the project's tests and keep the result.
 ## 2. Install
 
 1. Add `django-backroom` where the project lists its requirements, with its exact version.
-2. Add `"backroom"` to `INSTALLED_APPS`. Keep `"django.contrib.admin"`.
+2. Add `"backroom"` to the end of `INSTALLED_APPS`. Keep `"django.contrib.admin"`.
 3. Run `manage.py migrate`, then `manage.py check`. Each `backroom.` warning is something to
    decide on.
 

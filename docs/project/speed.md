@@ -22,8 +22,9 @@ lines, next to Django's admin on the same database:
 | Search box | | | 628 ms | 8 |
 
 Lists take about as long as in Django's admin, because both run the same queries, and the
-database does nearly all of the work. Differences of a tenth are chance. Look-ups are
-faster, because they don't count all the matches. The search box looks through four tables
+database does nearly all of the work. Differences of a tenth are chance. Look-ups with
+many matches are faster, because they don't count them. With few, they can be slower: with 200,000
+users and an e-mail address typed in full, 175 ms instead of 85. The search box looks through four tables
 one after the other. Django's admin has none.
 
 The shop has no indexes for any of this, on purpose. With one on the name, the first page

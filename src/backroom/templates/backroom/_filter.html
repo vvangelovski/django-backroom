@@ -2,7 +2,9 @@
   <details data-controller="br-popover" data-action="keydown.esc->br-popover#close click@window->br-popover#closeOutside toggle->br-popover#opened focusout->br-popover#left">
     <summary id="filter-button-{{ filter.params.0|slugify }}">{{ filter.title|capfirst }}{% if filter.summary %}: <strong class="max-w-64 truncate font-semibold">{{ filter.summary }}</strong>{% endif %}</summary>
     <div class="br-filter-panel">
-      {% if filter.kind == "choices" %}
+      {% if filter.kind == "own" %}
+      {{ filter.html }}
+      {% elif filter.kind == "choices" %}
       <div data-controller="br-narrow">
         {% if filter.is_long %}<input type="search" aria-label="{% translate 'Find a choice' %}" placeholder="{% translate 'Find a choice' %}" autocomplete="off" data-action="br-narrow#filter" class="mb-2">{% endif %}
         <ul>

@@ -1,6 +1,8 @@
 """Actions, the home page, the search box, and longer or odder inlines."""
 
 import json
+import re
+from html import unescape
 from unittest import mock
 
 from django import forms
@@ -161,6 +163,27 @@ class SearchTests(AdminTestCase):
         self.assertIn(("Products", "Mountain tea"), found)
         self.assertIn("Can't search shop.Order", logged.output[0])
 
+    def test_a_database_error_leaves_the_others(self):
+        def fail(queryset):
+            list(queryset.extra(where=["no_such_column = 1"]))
+
+        def raise_own(queryset):
+            raise LookupError("Pick a team first.")
+
+        def name(supplier):
+            raise LookupError
+
+        Supplier.objects.create(name="Mountain farm")
+        for broken in (fail, raise_own):
+            with self.subTest(broken.__name__), mock.patch.object(
+                OrderAdmin,
+                "get_search_results",
+                lambda self, request, queryset, term, broken=broken: broken(queryset),
+            ), self.assertLogs("backroom", "ERROR"):
+                self.assertIn(("Products", "Mountain tea"), self.search("mountain"))
+        with mock.patch.object(Supplier, "__str__", name), self.assertLogs("backroom"):
+            self.assertIn(("Products", "Mountain tea"), self.search("mountain"))
+
     def test_slow_ones_are_left_to_their_list(self):
         self.addCleanup(search.slow.clear)
         link = ("Products", "All products that match")
@@ -235,7 +258,8 @@ class PagedInlineTests(AdminTestCase):
     def test_edit_the_second_page(self):
         response = self.client.get(self.url)
         self.assertContains(response, "3 to 4 of 5")
-        self.assertContains(response, 'href="?lines-page=3"')
+        self.assertContains(response, 'href="?lines-page=3">3</a>')
+        self.assertContains(response, '<span aria-current="page">2</span>')
         inline = response.context["below"][-1]
         self.assertEqual([i.original for i in inline.items], self.lines[2:4])
         data = {
@@ -313,6 +337,33 @@ class ArrayTests(SimpleTestCase):
         form = self.make_form(data)
         self.assertEqual(form["names"].value(), ["a, b", 'say "c"'])
         self.assertEqual(list(form.errors), ["sizes"])
+
+    def test_a_default_is_no_change(self):
+        # Django compares a default that's worked out with a hidden box beside the field.
+        from django.contrib.postgres.forms import SimpleArrayField
+
+        class Form(forms.Form):
+            ips = SimpleArrayField(
+                forms.CharField(), required=False, show_hidden_initial=True
+            )
+
+        for start in ([], ["a, b", "[c]"]):
+            with self.subTest(start):
+                form = Form(initial={"ips": start})
+                replace_widgets(form)
+                hidden = re.search(r"<input[^>]*initial-ips[^>]*>", str(form["ips"]))[0]
+                value = re.search(r'value="([^"]*)"', hidden)
+                sent = QueryDict(mutable=True)
+                sent["initial-ips"] = unescape(value[1]) if value else ""
+                sent.setlist("ips", ["", *start])
+                again = Form(sent, initial={"ips": start})
+                replace_widgets(again)
+                self.assertTrue(again.is_valid(), again.errors)
+                self.assertFalse(again.has_changed())
+                sent.setlist("ips", ["", *start, "new"])
+                again = Form(sent, initial={"ips": start})
+                replace_widgets(again)
+                self.assertEqual(again.changed_data, ["ips"])
 
     def test_a_widget_of_the_project(self):
         from django.contrib.postgres.forms import SimpleArrayField

@@ -35,8 +35,20 @@ recipes, branding, templates, Turbo, upgrading, troubleshooting and packages. A 
 [compares Backroom with Django's admin](../guides/coding-agents.md#check-that-nothing-was-lost), page
 by page.
 
+Long inlines with `per_page` now have the numbers of their pages, and not only **Previous** and
+**Next**. A filter with a template of its own is drawn with it, unless its choices are ordinary links.
+[Check I001](../reference/checks.md#notes) names such filters.
+
 Fixed:
 
+- **Saving a form unchanged could store something.** If an inline had a PostgreSQL `ArrayField` with
+  a default such as `list` and an empty row at the end, each save added a row. The history said
+  that such a field had changed.
+- **A form with a field called `matches` couldn't be saved,** and with one called `method`,
+  `dataset`, `target` or `elements`, some of the protection against losing your work was off.
+- If the search failed for one model, for example because its database was down, the search box
+  found nothing at all.
+- With middleware that uses `request.session` after the view, live updates were a server error.
 - A slug lost Greek letters with an accent.
 - A field that depends on a group of choices stayed hidden if the group had only one.
 - On a map, a `MULTIPOINT` with brackets around each point was misread if the first number was 0.

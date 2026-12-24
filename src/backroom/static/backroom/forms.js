@@ -1,7 +1,7 @@
 // Behaviour of the form pages. Loaded after app.js.
 (() => {
   const { Controller } = window.Stimulus;
-  const { application, ComboboxController, remark } = window.Backroom;
+  const { application, ComboboxController, own, remark } = window.Backroom;
 
   function changed(element) {
     element.dispatchEvent(new Event("change", { bubbles: true }));
@@ -129,7 +129,7 @@
         useTyped(input);
         completeYear(input);
       }
-      const wrong = [...event.target.elements].find(
+      const wrong = [...own(event.target).elements].find(
         (input) =>
           input.validity?.badInput &&
           !input.disabled &&
@@ -999,7 +999,7 @@
 
     const leave = () => {
       const form = frame.contentDocument?.querySelector("[data-br-unsaved-dirty-value=true]");
-      if (form && !window.confirm(form.dataset.brUnsavedMessageValue)) return;
+      if (form && !window.confirm(form.getAttribute("data-br-unsaved-message-value"))) return;
       // Asked already, so the browser needn't.
       form?.setAttribute("data-br-unsaved-dirty-value", "false");
       dialog.close();

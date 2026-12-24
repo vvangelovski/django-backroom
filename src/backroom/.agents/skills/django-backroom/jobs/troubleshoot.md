@@ -38,6 +38,8 @@ Find the symptom, check the cause, then fix it. All of these came up in trials w
 | A script works after a reload, and not after a click | `DOMContentLoaded` runs once | A Stimulus controller. On a page of your own, also `<meta name="turbo-visit-control" content="reload">` in `head` |
 | A script doesn't see new inline rows | The blank row is in a `<template>`, not in the page | Listen for `formset:added` |
 | A script finds nothing | It looks for Django's HTML | `field-<name>` and `column-<name>` are the same. `.readonly` is `.br-value`. For others see `docs/guides/styling.md` |
+| A look-up button is missing, only the box for a number is there | A subclass of `ForeignKeyRawIdWidget`, which needs Django's script | The plain widget or `raw_id_fields` |
+| Look-ups on a page of your own don't work | `{{ media }}` of a `ModelAdmin` loads Django's scripts | `{% load backroom %}` and `{% form form %}` |
 | `Stimulus is not defined` | The script runs before ours | `defer` |
 | A colour is unreadable in the dark theme | It's named once | `light-dark(a, b)` |
 
@@ -50,6 +52,7 @@ Find the symptom, check the cause, then fix it. All of these came up in trials w
 | Ctrl K is slow | It searches all models with `search_fields`, also the biggest | `BACKROOM = {"SEARCH": ["shop.Order", …]}` |
 | Ctrl K leaves a model out | It has no `search_fields`, its search fails, or it was too slow | The log says which. Often a foreign key in `search_fields`: write `customer__name` |
 | Ctrl K doesn't find a record by its name | The name is a secret, or in `secret_fields` | For personal data, use `unrecorded_fields`, which only keeps values out of the history |
+| A filter lacks something it had | It has a template of its own, and its choices are links, so Backroom lists them itself | Offer it as another choice, or use a filter from `docs/guides/lists.md` |
 | A filter shows as a chip without a name | A package hid it with an empty `template` | Return `False` from its `has_output()` |
 | A box for a bare number instead of a search | Grappelli's `autocomplete_lookup_fields` | Django's `autocomplete_fields` |
 | A look-up shows too little | It's `str(obj)` | `get_lookup_label(self, obj)` on the other model's class |

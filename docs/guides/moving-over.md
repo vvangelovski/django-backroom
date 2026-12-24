@@ -13,18 +13,22 @@ as far as we can: [what that means, and what's missing there](#older-versions-of
    `pip install django-backroom`. In a list of requirements, name the exact version,
    `django-backroom==0.1.0b2`: it's a beta, and names can still change before
    0.1.0. The [changelog](../project/changelog.md) lists them.
-2. Add `"backroom"` to `INSTALLED_APPS`. Its place doesn't matter, unless you
-   [extend our templates](templates.md) from an app,
-   which then has to come first. Keep `"django.contrib.admin"`, which holds your
+2. Add `"backroom"` to `INSTALLED_APPS`. Its place only matters if
+   you [extend our templates](templates.md) from an app, which then has to come first, or if
+   something in your project counts on the order of the apps. Then put it last. Keep `"django.contrib.admin"`, which holds your
    registrations and the change log.
 3. Run `python manage.py check`. Warnings starting with `backroom.` name your
    customisations that need a look, such as [templates](#pages-with-templates-of-your-own).
 4. Run `python manage.py migrate`. There's one small table, for
    [who has what open](live.md). Until it's there, only that part is missing.
-5. When you deploy, run `python manage.py collectstatic` as usual. Without it,
+5. See what your history may repeat. From now on, Django's log also gets
+   [old and new values](forms.md#history). Fields with a telling name, such as `api_token`, are
+   left out. List others in [`secret_fields`](access.md#secrets), and names and texts that you
+   delete or redact later in [`unrecorded_fields`](access.md#personal-data-in-the-history).
+6. When you deploy, run `python manage.py collectstatic` as usual. Without it,
    projects with hashed static files get a server error on every page. You won't see
    that while `DEBUG` is on.
-6. If your site sends a content security policy, compare it with
+7. If your site sends a content security policy, compare it with
    [what Backroom needs](deploying.md#content-security-policy).
 
 ## Try it beside Django's admin
@@ -193,13 +197,22 @@ reached that way, least of all in an empty list. Give it a page of its own and
 [a link above the list](../reference/modeladmin.md#links-and-buttons), or, if it's a
 package's, a link to its page.
 
+## Code that touches the admin while it runs
+
+- **Something that sets `admin.site.urls` again,** such as a registry of plugins that rebuilds
+  the addresses. With its old line, the first change of a plugin brings Django's admin back,
+  and no check can see that. Search the whole project for `admin.site.urls`, and use
+  `site_urls(admin.site)` in each place. Models that are registered later appear by themselves.
+- **Your own admin pages.** Don't put `{{ media }}` of a `ModelAdmin` on one. It loads Django's
+  scripts, which get in the way of ours. Use `{% form form %}`, which
+  [brings what it needs](templates-and-scripts.md).
+- **A subclass of `ForeignKeyRawIdWidget`** is kept as it is, and its look-up button needs
+  Django's scripts. Use the plain widget, or `raw_id_fields`.
+
 ## What people will notice
 
 - Numbers can be typed with a comma or a point, and scrolling doesn't change them.
 - The history shows [old and new values](forms.md#history), not only which fields changed.
-  They're stored in Django's log from now on. If a field shouldn't be repeated there, list
-  it in [`secret_fields`](access.md#secrets), or
-  [`unrecorded_fields`](access.md#personal-data-in-the-history) for personal data.
 - If someone else saved an object while it was open, saving asks before undoing
   their change.
 - Before you take away your own access, the page asks you to confirm.
@@ -215,7 +228,8 @@ URLs, status codes and form data are as before, with these differences:
 - A form with a mistake answers 422, not 200.
 - The context of a form page has `form`, and no `adminform` or `inline_admin_formsets`.
   Test inlines by what the page says, as in
-  `assertContains(response, "Enter a number.", status_code=422)`.
+  `assertContains(response, "Enter a number.", status_code=422)`. There's no
+  `has_change_permission` either: look for the button that saves.
 - The address of an [object action](actions.md) is
   `reverse("admin:shop_order_action", args=["object", "refund", order.pk])`. It takes a POST.
 - A forged request for an action that isn't offered answers with a redirect and a message.

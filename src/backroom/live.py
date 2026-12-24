@@ -463,11 +463,37 @@ def home_changes(framework, request, note, sent):
 def leave_session_alone(request):
     """
     A page that's open isn't someone at work. With ``SESSION_SAVE_EVERY_REQUEST``, this
-    would keep them logged in for as long as it is. Django's middleware does nothing
-    for a request without a session.
+    would keep them logged in for as long as it is.
     """
     if hasattr(request, "session"):
-        del request.session
+        request.session = UnsavedSession(request.session)
+
+
+class UnsavedSession:
+    """
+    For the project's middleware, which may still use the session afterwards. Django's own
+    asks for these two first, and saves nothing if there's no answer.
+    """
+
+    def __init__(self, session):
+        self._session = session
+
+    def __getattr__(self, name):
+        if name in ("accessed", "modified", "_session"):
+            raise AttributeError(name)
+        return getattr(self._session, name)
+
+    def __contains__(self, key):
+        return key in self._session
+
+    def __getitem__(self, key):
+        return self._session[key]
+
+    def __setitem__(self, key, value):
+        self._session[key] = value
+
+    def __delitem__(self, key):
+        del self._session[key]
 
 
 def may_see(framework, request, label):

@@ -272,16 +272,34 @@ class ArrayInput(forms.Widget):
         values = data.getlist(name) if hasattr(data, "getlist") else data.get(name)
         if values is None or isinstance(values, str):
             values = [values or ""]
-        if len(values) == 1 and values[0].startswith("["):
+        if len(values) == 1:
             # The page's script sends all of them as one, because Django refuses a form
             # with more than a thousand values. Without the script, "" comes first.
-            try:
-                found = json.loads(values[0])
-            except ValueError:
-                found = None
-            if isinstance(found, list) and all(isinstance(v, str) for v in found):
-                values = found
+            values = read_array(values[0])
         return [value for value in values if value != ""]
+
+
+def read_array(text):
+    """The items in one value that has them all, or else that value as the only one."""
+    if text and text.startswith("["):
+        try:
+            found = json.loads(text)
+        except ValueError:
+            found = None
+        if isinstance(found, list) and all(isinstance(v, str) for v in found):
+            return found
+    return [text] if text else []
+
+
+class HiddenArrayInput(forms.HiddenInput):
+    """What an ``ArrayField`` started with, for a form that compares it when it's saved."""
+
+    def format_value(self, value):
+        # Empty rather than "[]", which a form would take for an item.
+        return json.dumps([str(item) for item in value]) if value else ""
+
+    def value_from_datadict(self, data, files, name):
+        return read_array(super().value_from_datadict(data, files, name))
 
 
 def split_array(field):
@@ -303,6 +321,7 @@ def split_array(field):
     field.widget = ArrayInput(make(item) if make else item)
     # The field joins its items into one string for display. Keep them apart.
     field.prepare_value = lambda value: value
+    field.hidden_widget = HiddenArrayInput
 
 
 def __getattr__(name):

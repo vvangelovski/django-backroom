@@ -2,9 +2,11 @@
 
 import json
 import logging
+from contextlib import nullcontext
 from time import monotonic
 
-from django.core.exceptions import FieldError, PermissionDenied, ValidationError
+from django.core.exceptions import PermissionDenied
+from django.db import connections, transaction
 from django.http import Http404, JsonResponse
 from django.utils.http import urlencode
 from django.utils.text import capfirst
@@ -80,30 +82,44 @@ class SearchView(View):
             if self.is_refused(model_admin):
                 continue
             try:
-                queryset, has_duplicates = model_admin.get_search_results(
-                    request, model_admin.get_queryset(request), term
-                )
-                if has_duplicates:
-                    queryset = queryset.distinct()
-                objects = list(queryset[: PER_MODEL + 1])
-            except (FieldError, TypeError, ValueError, ValidationError):
-                # Such as a foreign key in search_fields. Its own list fails as well, but
-                # the other models can still be searched.
-                logger.exception("Can't search %s. Look at search_fields.", opts.label)
+                shown, has_more = self.find(model_admin, term)
+            except Exception:
+                # Such as a foreign key in search_fields, or a database that's down. Its
+                # own list fails as well, but the other models can still be searched.
+                logger.exception("Can't search %s.", opts.label)
                 continue
-            if monotonic() - before > SLOW:
-                slow[opts.label_lower] = before
+            finally:
+                if monotonic() - before > SLOW:
+                    slow[opts.label_lower] = before
+            found += [self.result(text, url, group) for text, url in shown]
+            if has_more:
+                found.append(self.more(opts, term, group))
+        return found
+
+    def find(self, model_admin, term):
+        """The names and addresses of the first records, and whether there are more."""
+        request = self.request
+        queryset = model_admin.get_queryset(request)
+        connection = connections[queryset.db]
+        # A query that fails would spoil the rest of a transaction, such as the one that
+        # ATOMIC_REQUESTS opens.
+        is_inside = connection.in_atomic_block
+        with transaction.atomic(using=queryset.db) if is_inside else nullcontext():
+            queryset, has_duplicates = model_admin.get_search_results(
+                request, queryset, term
+            )
+            if has_duplicates:
+                queryset = queryset.distinct()
+            objects = list(queryset[: PER_MODEL + 1])
             shown = [
                 obj
                 for obj in objects[:PER_MODEL]
                 if not changes.tells_secret(obj, model_admin)
             ]
-            for obj in shown:
-                if url := self.framework.change_url(request, obj):
-                    found.append(self.result(obj, url, group))
-            if len(objects) > len(shown):
-                found.append(self.more(opts, term, group))
-        return found
+            links = [
+                (str(obj), self.framework.change_url(request, obj)) for obj in shown
+            ]
+        return [link for link in links if link[1]], len(objects) > len(shown)
 
     def is_refused(self, model_admin):
         """Whether the project keeps this user out of the list with a check of its own."""

@@ -1,6 +1,19 @@
 (() => {
   const { Application, Controller } = window.Stimulus;
 
+  // A field hides what its form has by the same name: with one called "method", form.method
+  // is that box. This gives access to what the form has itself.
+  function own(form) {
+    const { prototype } = HTMLFormElement;
+    if (!(form instanceof HTMLFormElement)) return form;
+    return new Proxy(form, {
+      get(_, name) {
+        const value = Reflect.get(prototype, name, form);
+        return typeof value === "function" ? value.bind(form) : value;
+      },
+    });
+  }
+
   // A message about something only the browser knows. Its words and markup are in
   // a template at the end of base.html, so they can be translated.
   function say(name, linkName, { value, url } = {}) {
@@ -91,7 +104,7 @@
 
   // A button that does something with one object, rather than saving a form.
   function isOneAction(form) {
-    return form.matches("[data-controller~=br-confirm]");
+    return own(form).matches("[data-controller~=br-confirm]");
   }
 
   // Something to do with the ticked rows of a list, whose boxes may have been edited.
@@ -112,9 +125,9 @@
         event.stopImmediatePropagation();
         return;
       }
-      if (form.dataset.turboFrame === "list") mayRedraw(event);
+      if (own(form).dataset.turboFrame === "list") mayRedraw(event);
       if (form === checkedForm || !document.getElementById("br-notice")) return;
-      if (form.method !== "post" || "unchecked" in form.dataset) return;
+      if (own(form).method !== "post" || "unchecked" in own(form).dataset) return;
       event.preventDefault();
       event.stopImmediatePropagation();
       if (isChecking) return;
@@ -128,7 +141,7 @@
       isChecking = true;
       submitter?.setAttribute("aria-busy", "true");
       // One at a time, so show that the others have to wait.
-      const others = [...form.elements].filter(
+      const others = [...own(form).elements].filter(
         (el) => el.type === "submit" && el !== submitter && !el.disabled,
       );
       for (const button of others) button.disabled = true;
@@ -149,12 +162,14 @@
   // The connection can still fail after that check, or for anything else. The server
   // may have saved the form before its answer got lost.
   document.addEventListener("turbo:fetch-request-error", ({ target }) => {
-    if (target.matches("form[method=post]")) {
-      if ("brUnsavedDirtyValue" in target.dataset) target.dataset.brUnsavedDirtyValue = true;
+    if (own(target).matches("form[method=post]")) {
+      if ("brUnsavedDirtyValue" in own(target).dataset) {
+        own(target).dataset.brUnsavedDirtyValue = true;
+      }
       say("unsure");
-    } else if (target.matches("turbo-frame:not(#list)")) {
+    } else if (own(target).matches("turbo-frame:not(#list)")) {
       say("part");
-    } else if (target.matches("turbo-frame, form")) {
+    } else if (own(target).matches("turbo-frame, form")) {
       say("stale");
     }
   });
@@ -163,11 +178,11 @@
   // file, is for the browser to load. Turbo would run its scripts right here.
   document.addEventListener("turbo:before-fetch-response", (event) => {
     const { response, isHTML } = event.detail.fetchResponse;
-    const isAnswer = event.target.matches("form[method=post]") && !response.redirected;
+    const isAnswer = own(event.target).matches("form[method=post]") && !response.redirected;
     if (!isHTML || isAnswer || response.headers.has("X-Backroom")) return;
     event.preventDefault();
     // A small part of a page that fails shouldn't take the rest with it.
-    if (event.target.matches("turbo-frame") && response.status >= 500) {
+    if (own(event.target).matches("turbo-frame") && response.status >= 500) {
       say("part");
       return;
     }
@@ -180,7 +195,7 @@
     const { target: form } = event;
     const { response } = event.detail.fetchResponse;
     const { status } = response;
-    if (!form.matches("form[method=post][data-controller~=br-unsaved]")) return;
+    if (!own(form).matches("form[method=post][data-controller~=br-unsaved]")) return;
     // It was saved, and it's the next page that can't be shown.
     if (response.redirected) return;
     if (status === 422 && response.headers.has("X-Backroom-Outdated")) {
@@ -192,7 +207,7 @@
     if (status < 400 || status === 422) return;
     if (!document.getElementById("br-notice")) return;
     event.preventDefault();
-    form.dataset.brUnsavedDirtyValue = true;
+    own(form).dataset.brUnsavedDirtyValue = true;
     tellFailure(response.clone());
   });
 
@@ -214,10 +229,10 @@
   // or a page of their own. If the browser sent these itself, a failure would replace
   // the page. The server answers a redirect with its address in a header.
   function isOurs(form, submitter) {
-    if (form.dataset.turbo !== "false" || form.method !== "post") return false;
-    if (!document.getElementById("br-notice") || form.target) return false;
+    if (own(form).dataset.turbo !== "false" || own(form).method !== "post") return false;
+    if (!document.getElementById("br-notice") || own(form).target) return false;
     if (isOneAction(form)) return true;
-    if (!form.matches("[data-controller~=br-unsaved]") || isBulkAction(form, submitter)) {
+    if (!own(form).matches("[data-controller~=br-unsaved]") || isBulkAction(form, submitter)) {
       return false;
     }
     // A button of the project's own, which may answer with anything.
@@ -234,7 +249,7 @@
   }
 
   async function send(form, submitter) {
-    const isDirty = "brUnsavedDirtyValue" in form.dataset;
+    const isDirty = "brUnsavedDirtyValue" in own(form).dataset;
     sending.add(form);
     submitter?.setAttribute("aria-busy", "true");
     let response, content;
@@ -246,7 +261,7 @@
       });
       content = await response.clone().blob();
     } catch {
-      if (isDirty) form.dataset.brUnsavedDirtyValue = true;
+      if (isDirty) own(form).dataset.brUnsavedDirtyValue = true;
       say(isOneAction(form) ? "unsureAction" : "unsure");
       return finish(form, submitter);
     }
@@ -263,7 +278,7 @@
       return;
     }
     if (status >= 400) {
-      if (isDirty) form.dataset.brUnsavedDirtyValue = true;
+      if (isDirty) own(form).dataset.brUnsavedDirtyValue = true;
       await tellFailure(response);
     } else if (content.size) {
       const disposition = headers.get("Content-Disposition") ?? "";
@@ -307,7 +322,7 @@
     const hidden = document.createElement("input");
     if (submitter?.name) {
       Object.assign(hidden, { type: "hidden", name: submitter.name, value: submitter.value });
-      form.append(hidden);
+      own(form).append(hidden);
     }
     form.setAttribute("action", addressOf(form, submitter));
     HTMLFormElement.prototype.submit.call(form);
@@ -356,7 +371,7 @@
   document.addEventListener("turbo:submit-start", ({ target, detail }) => {
     const { submitter } = detail.formSubmission;
     sentBy.set(target, submitter);
-    if (target.method === "post") sending.add(target);
+    if (own(target).method === "post") sending.add(target);
     // A search may be sent again while the last one is still running.
     else if (submitter) submitter.disabled = false;
   });
@@ -379,7 +394,7 @@
   }
   document.addEventListener("turbo:render", () => sendAgain(() => true));
   document.addEventListener("turbo:frame-render", () =>
-    sendAgain((form) => form.dataset.turboFrame || form.closest("turbo-frame")),
+    sendAgain((form) => own(form).dataset.turboFrame || own(form).closest("turbo-frame")),
   );
 
   // So that the server can tell when the page is of an older version. See turbo.py.
@@ -393,8 +408,8 @@
   function mayRedraw(event) {
     const form = unsavedForm();
     if (!form) return;
-    if (window.confirm(form.dataset.brUnsavedMessageValue)) {
-      form.dataset.brUnsavedDirtyValue = false;
+    if (window.confirm(own(form).dataset.brUnsavedMessageValue)) {
+      own(form).dataset.brUnsavedDirtyValue = false;
       return;
     }
     event.preventDefault();
@@ -638,7 +653,7 @@
         const chosen = this.choiceTargets.filter((choice) => choice.checked);
         this.joinedTarget.value = chosen.map((choice) => choice.value).join(",");
       }
-      const empty = [...this.element.elements].filter((el) => el.name && !el.value);
+      const empty = [...own(this.element).elements].filter((el) => el.name && !el.value);
       for (const input of empty) input.disabled = true;
       // The browser has read the form by the next tick.
       setTimeout(() => {
@@ -1018,7 +1033,7 @@
       this.isSent = true;
       document.cookie = `${DONE}=; max-age=0; path=/`;
       const started = Date.now();
-      const buttons = [...this.element.elements].filter((el) => el.type === "submit");
+      const buttons = [...own(this.element).elements].filter((el) => el.type === "submit");
       submitter?.setAttribute("aria-busy", "true");
       // Once the browser has read which button was pressed.
       setTimeout(() => {
@@ -1076,7 +1091,7 @@
   // Pages Turbo kept from earlier can hold edits that were abandoned, or a list
   // that was still loading. Fresh pages aren't changed by this.
   document.addEventListener("turbo:before-render", ({ detail: { newBody } }) => {
-    for (const form of newBody.querySelectorAll("form")) form.reset();
+    for (const form of newBody.querySelectorAll("form")) own(form).reset();
     for (const frame of newBody.querySelectorAll("turbo-frame[busy]")) {
       frame.removeAttribute("busy");
       frame.removeAttribute("aria-busy");
@@ -1105,6 +1120,6 @@
   application.register("br-confirm", ConfirmController);
 
   // Projects can register their own controllers on this application.
-  window.Backroom = { application, ComboboxController, remark };
+  window.Backroom = { application, ComboboxController, own, remark };
   returnToPlace();
 })();

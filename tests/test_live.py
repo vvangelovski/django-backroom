@@ -6,6 +6,7 @@ from datetime import timedelta
 from unittest import mock, skipIf
 
 import django
+from django.conf import settings
 from django.contrib import admin
 from django.contrib.auth.models import User
 from django.db import connection
@@ -299,6 +300,30 @@ class AccessTests(LiveTestCase):
             )
             self.assertEqual(response.status_code, status)
             self.assertNotIn("sessionid", response.cookies)
+
+    def test_middleware_that_reads_the_session_afterwards(self):
+        found = []
+
+        def middleware(get_response):
+            def answer(request):
+                response = get_response(request)
+                session = request.session
+                session["seen"] = 1
+                found.append(("seen" in session, session.get("seen"), session["seen"]))
+                return response
+
+            return answer
+
+        mine = self.open(self.address)
+        name = f"{__name__}.after_the_view"
+        after = [*settings.MIDDLEWARE, name]
+        later = override_settings(MIDDLEWARE=after, SESSION_SAVE_EVERY_REQUEST=True)
+        with mock.patch(name, middleware, create=True), later:
+            client = Client()
+            client.force_login(self.superuser)
+            self.ask(mine, client)
+        self.assertEqual(found, [(True, 1, 1)])
+        self.assertNotIn("seen", client.session)
 
     def test_messages_wait_for_a_page(self):
         mine = self.open(self.address)

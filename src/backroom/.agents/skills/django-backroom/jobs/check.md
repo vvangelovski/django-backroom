@@ -42,6 +42,7 @@ Then compare:
 - [ ] every template of the project's that W003 or W004 named: its links, buttons, warnings, totals
 - [ ] every installed package that has `templates/admin/` or an `admin.py`: what it adds to a
       list and to a form
+- [ ] every filter that I001 names: open it, and compare what it offers
 - [ ] each page from `get_urls()`: it opens, its form saves, and a mistake in it shows
 
 ```sh

@@ -563,7 +563,7 @@ class ShopTests(BrowserTestCase):
         self.saved()
         self.assertFalse(Tag.objects.filter(name="Vegan").exists())
 
-    # Problems that simulated shop staff ran into
+    # From trying out everyday work in the shop
 
     def test_skip_link_keeps_edits(self):
         self.open_product("Ajvar")

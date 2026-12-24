@@ -1074,7 +1074,7 @@ class StaffFindingsTests(AdminTestCase):
         self.assertContains(response, "Log in in a new tab", status_code=403)
         self.assertEqual(response.headers["X-Frame-Options"], "SAMEORIGIN")
 
-    """Problems that simulated shop staff ran into."""
+    """From trying out everyday work in the example shop."""
 
     def test_prices_with_a_comma(self):
         url = f"/admin/shop/product/{self.product.pk}/change/"

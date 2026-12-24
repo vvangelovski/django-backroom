@@ -1,4 +1,4 @@
-"""Smaller things that people ran into while they used the admin."""
+"""Smaller things that came up while trying the admin out."""
 
 import datetime
 import html
@@ -207,7 +207,7 @@ class ChartTests(SimpleTestCase):
 
 
 class SkillTests(AdminTestCase):
-    """What agents found who moved four projects with only the skill to go by."""
+    """From moving projects with only the coding agent skill to go by."""
 
     def test_time_zone_reaches_both_boxes(self):
         # New York's offset in winter is five hours, the server's may be anything.
@@ -249,7 +249,7 @@ class SkillTests(AdminTestCase):
 
 
 class LastRoundTests(AdminTestCase):
-    """What shop staff round five and developers' round six found."""
+    """From trying out the example shop and moving projects over."""
 
     def form_data(self, page):
         """What a browser would send back for a page nobody touched."""
@@ -401,7 +401,7 @@ class ButtonPermissionTests(TestCase):
 
 
 class MapProjectTests(AdminTestCase):
-    """What the developers of MapIt, Parkkihubi and mvj found."""
+    """From trying it in projects with many maps."""
 
     def test_values_kept_out_of_the_history(self):
         supplier = Supplier.objects.create(name="Acme", country="Spain")
@@ -449,7 +449,7 @@ class MapProjectTests(AdminTestCase):
 
 
 class LargeProjectTests(AdminTestCase):
-    """From moving Taiga, Read the Docs and CourtListener."""
+    """From trying it in projects with large tables."""
 
     def test_no_actions_on_every_page(self):
         for number in range(3):

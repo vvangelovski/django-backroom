@@ -47,8 +47,10 @@ already, put its path in `E2E_CHROMIUM`.
 
 The settings of these are in `pyproject.toml`, and Biome's in `biome.jsonc`.
 
-What coverage doesn't count, or shows as missed, is mostly for older versions of Django. Those
-have tests of their own, one environment for each version.
+GitHub measures the coverage after each push to `main` and sends it to
+[Codecov](https://app.codecov.io/gh/vvangelovski/django-backroom). What it doesn't count, or
+shows as missed, is mostly for older versions of Django. Those have tests of their own, one
+environment for each version.
 
 ## Security scans
 

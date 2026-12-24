@@ -9,3 +9,4 @@ node_modules/
 docs/_build/
 .coverage
 .coverage.*
+coverage.xml

@@ -86,7 +86,7 @@
     if (type === "Point") [coordinates] = coordinates;
     // Each point may have brackets of its own, or not.
     if (type === "MultiPoint")
-      coordinates = coordinates.map((p) => (p[0][0] ? p[0] : p));
+      coordinates = coordinates.map((p) => (Array.isArray(p[0]) ? p[0] : p));
     return { type, coordinates };
   }
 

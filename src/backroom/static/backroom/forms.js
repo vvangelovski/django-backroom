@@ -168,7 +168,9 @@
       const inputs = this.element.querySelectorAll(`[name="${CSS.escape(name)}"]`);
       const values = [];
       for (const input of inputs) {
-        if (input.type === "checkbox" && inputs.length === 1) {
+        // Several choices can be down to one, whose id still ends in its number.
+        const isAlone = inputs.length === 1 && !input.id.endsWith(`${name}_0`);
+        if (input.type === "checkbox" && isAlone) {
           values.push(String(input.checked));
         } else if (input.type === "checkbox" || input.type === "radio") {
           if (input.checked) values.push(input.value);
@@ -196,10 +198,16 @@
       .map((pair) => pair.split(":")),
   );
 
+  // Some letters with an accent have a spelling of their own, such as "ё". The others go by
+  // the letter without it.
+  function spell(letter) {
+    return LETTERS[letter] ?? LETTERS[letter.normalize("NFD")[0]] ?? letter;
+  }
+
   function slugify(text, max, unicode) {
     let slug = text.toLowerCase().normalize("NFC");
     if (!unicode) {
-      slug = [...slug].map((letter) => LETTERS[letter] ?? letter).join("");
+      slug = [...slug].map(spell).join("");
       // Takes accents off letters. Symbols such as ™ are dropped, as in Django.
       slug = slug.normalize("NFD").replace(/[^\w\s-]/g, "");
     }

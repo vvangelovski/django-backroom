@@ -6,6 +6,17 @@
 </p>
 
 <p align="center">
+  <a href="https://pypi.org/project/django-backroom/"><img alt="Version on PyPI" src="https://img.shields.io/pypi/v/django-backroom?include_prereleases&amp;label=PyPI"></a>
+  <a href="https://pypi.org/project/django-backroom/"><img alt="Python 3.8 or newer" src="https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Fvvangelovski%2Fdjango-backroom%2Fmain%2Fpyproject.toml&amp;label=Python"></a>
+  <a href="docs/guides/moving-over.md"><img alt="Django 2.2 to 6.1" src="https://img.shields.io/badge/Django-2.2_to_6.1-blue"></a>
+  <a href="https://github.com/vvangelovski/django-backroom/actions/workflows/ci.yml?query=branch%3Amain"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/vvangelovski/django-backroom/ci.yml?branch=main&amp;label=tests"></a>
+  <a href="https://github.com/vvangelovski/django-backroom/actions/workflows/security.yml?query=branch%3Amain"><img alt="CodeQL and other security scans" src="https://img.shields.io/github/actions/workflow/status/vvangelovski/django-backroom/security.yml?branch=main&amp;label=CodeQL%20and%20other%20scans"></a>
+  <a href="https://django-backroom.readthedocs.io/"><img alt="Documentation" src="https://img.shields.io/readthedocs/django-backroom?label=docs"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  <a href="https://docs.astral.sh/ruff/"><img alt="Checked with Ruff" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fastral-sh%2Fruff%2Fmain%2Fassets%2Fbadge%2Fv2.json"></a>
+</p>
+
+<p align="center">
   <a href="docs/guides/example-project.md">Try the example shop</a> ·
   <a href="docs/features.md">Compare with Django's admin</a> ·
   <a href="docs/guides/moving-over.md">Move your project</a> ·

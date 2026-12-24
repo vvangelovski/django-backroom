@@ -1,0 +1,15 @@
+<turbo-frame id="about">
+  <nav class="br-pages" aria-label="About the customer">
+    <a href="{% url 'admin:desk_about' order.pk 'orders' %}"{% if tab == "orders" %} aria-current="page"{% endif %}>Other orders</a>
+    <a href="{% url 'admin:desk_about' order.pk 'contact' %}"{% if tab == "contact" %} aria-current="page"{% endif %}>Contact</a>
+  </nav>
+  {% if tab == "contact" %}
+    <p>{{ order.customer.contact|default:"No contact person" }}, {{ order.customer.city }}</p>
+  {% else %}
+    <ul>
+      {% for other in order.customer.order_set.all|slice:":5" %}
+        <li><a href="{% url 'admin:desk_deskorder_change' other.pk %}" data-turbo-frame="_top">{{ other }}</a>, {{ other.ordered }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</turbo-frame>

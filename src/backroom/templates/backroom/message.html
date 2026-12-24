@@ -1,0 +1,2 @@
+{% extends "backroom/base.html" %}
+{% block content %}<h1 class="mb-4">{{ title }}</h1><p>{{ message }}</p>{% if link_url %}<p class="mt-4"><a class="br-button" href="{{ link_url }}" target="_blank">{{ link_label }}</a></p>{% endif %}{% endblock %}

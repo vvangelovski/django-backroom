@@ -1,0 +1,26 @@
+{% extends "backroom/base.html" %}{% load i18n tz %}
+{% block content %}
+<p class="mb-0.5"><a href="{{ back_url }}">{% translate "Back" context "backroom" %}</a></p>
+<h1 class="mb-5">{{ title }}</h1>
+{% block above %}{% endblock %}
+{% if page.object_list %}
+<div class="br-table-wrap" tabindex="0" role="region" aria-label="{{ title }}">
+  <table class="br-table">
+    <thead><tr><th scope="col">{% translate "When" context "backroom" %} ({% get_current_timezone as zone %}{{ zone }})</th><th scope="col">{% translate "Who" context "backroom" %}</th><th scope="col">{% translate "What" context "backroom" %}</th></tr></thead>
+    <tbody>
+      {% for entry in page %}
+      <tr><td class="whitespace-nowrap">{{ entry.action_time|date:"DATETIME_FORMAT" }}</td><td>{{ entry.user.get_username }}{% if entry.user.get_full_name %} ({{ entry.user.get_full_name }}){% endif %}</td><td>{{ entry.get_change_message|default:entry.get_action_flag_display }}{% if entry.values %}<ul class="mt-1 list-none ps-0 text-muted">{% for label, old, new in entry.values %}<li>{{ label }}: {% if old %}<del>{{ old }}</del>{% else %}<i>{% translate "empty" context "backroom" %}</i>{% endif %} <span aria-hidden="true">→</span><span class="sr-only">{% translate "became" context "backroom" %}</span> {% if new %}<ins class="text-ink no-underline">{{ new }}</ins>{% else %}<i>{% translate "empty" context "backroom" %}</i>{% endif %}</li>{% endfor %}</ul>{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if page.has_other_pages %}
+<nav class="mt-4 flex gap-4" aria-label="{% translate 'Pagination' context "backroom" %}">
+  {% if page.has_previous %}<a href="?p={{ page.previous_page_number }}">{% translate "Newer" context "backroom" %}</a>{% endif %}
+  {% if page.has_next %}<a href="?p={{ page.next_page_number }}">{% translate "Older" context "backroom" %}</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<p class="br-empty">{% translate "Nothing has been recorded. It was probably created outside this admin." %}</p>
+{% endif %}
+{% endblock %}

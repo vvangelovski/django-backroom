@@ -1,0 +1,9 @@
+{% load i18n static %}<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>{% translate "Saved" context "backroom" %}</title>
+  <script src="{% static 'backroom/popup.js' %}" data-response="{{ popup_response_data }}" defer></script>
+</head>
+<body><p>{% translate "Saved. You can close this window." %}</p></body>
+</html>

@@ -1,0 +1,34 @@
+{% extends "backroom/form.html" %}
+{% block head %}{{ block.super }}{% include "desk/_files.html" %}{% endblock %}
+
+{% block above %}
+  {% if original %}<p id="packed-count" role="status">{% include "desk/_count.html" with order=original %}</p>{% endif %}
+{% endblock %}
+
+{% block below %}
+  {% if original and not is_popup %}
+    <section class="br-section">
+      <h2>Packing</h2>
+      <table class="br-table">
+        <tbody>
+          {% for line in original.lines_to_pack %}{% include "desk/_line.html" with order=original %}{% endfor %}
+        </tbody>
+      </table>
+      {% if perms.desk.change_deskorder %}
+      <form method="post" action="{% url 'admin:desk_pack' original.pk %}">
+        {% csrf_token %}
+        <button class="br-button" name="nothing" value="1"
+          data-turbo-confirm="Take everything out of the box?">Start over</button>
+      </form>
+      {% endif %}
+    </section>
+    <section class="br-section">
+      <h2>Notes</h2>
+      <turbo-frame id="notes" src="{% url 'admin:desk_notes' original.pk %}">Loading…</turbo-frame>
+    </section>
+    <section class="br-section">
+      <h2>About the customer</h2>
+      <turbo-frame id="about" src="{% url 'admin:desk_about' original.pk 'orders' %}" loading="lazy">Loading…</turbo-frame>
+    </section>
+  {% endif %}
+{% endblock %}

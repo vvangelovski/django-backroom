@@ -1,0 +1,29 @@
+{% extends "backroom/base.html" %}
+{% block head %}{{ block.super }}{% include "desk/_files.html" %}{% endblock %}
+{% block content %}
+  <h1>{{ title }}</h1>
+  <turbo-frame id="board" data-controller="board">
+    <div class="desk-board">
+      {% for value, label, orders in columns %}
+        <section data-status="{{ value }}" data-action="dragover->board#allow drop->board#drop">
+          <h2>{{ label }}</h2>
+          {% for order in orders %}
+            <div class="desk-card" id="card-{{ order.pk }}" draggable="true" data-action="dragstart->board#drag">
+              <a href="{% url 'admin:desk_deskorder_change' order.pk %}" data-turbo-frame="_top" draggable="false">{{ order }}</a>
+              <p>{{ order.customer }}</p>
+              <form method="post" action="{% url 'admin:desk_move' order.pk %}">
+                {% csrf_token %}
+                <select name="status" aria-label="Move {{ order }} to"{% if moved == order.pk|stringformat:"d" %} autofocus{% endif %}>
+                  {% for value, label, orders in columns %}
+                    <option value="{{ value }}"{% if value == order.status %} selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+                <button class="br-button">Move</button>
+              </form>
+            </div>
+          {% endfor %}
+        </section>
+      {% endfor %}
+    </div>
+  </turbo-frame>
+{% endblock %}

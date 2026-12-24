@@ -1,0 +1,14 @@
+{
+  "private": true,
+  "description": "Builds the stylesheet and collects the icons. Only needed to change Backroom itself.",
+  "scripts": {
+    "build": "tailwindcss -i styles/backroom.css -o src/backroom/static/backroom/app.css",
+    "watch": "npm run build -- --watch",
+    "icons": "node styles/icons.mjs"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "lucide-static": "1.96.0",
+    "tailwindcss": "4.3.5"
+  }
+}

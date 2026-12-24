@@ -1,0 +1,13 @@
+{% extends "backroom/base.html" %}{% load i18n l10n backroom %}
+{% block content %}
+<p class="mb-0.5"><a href="{% model_url 'change' object.pk %}">{{ object }}</a></p>
+<h1>{{ title }}</h1>
+<h2 class="mt-6 mb-3">{% translate "Users" context "backroom" %}</h2>
+{% include "backroom/packages/_permissions.html" with holders=users_perms.items place="permissions_manage_user" label=_("Users") %}
+{% own_widgets user_form %}
+<form method="post" class="mt-4" novalidate data-turbo="false">{% csrf_token %}{% include "backroom/packages/_fields.html" with form=user_form %}<button class="br-button mt-3" name="submit_manage_user" value="1">{% translate "Choose permissions for this user" %}</button></form>
+<h2 class="mt-8 mb-3">{% translate "Groups" context "backroom" %}</h2>
+{% include "backroom/packages/_permissions.html" with holders=groups_perms.items place="permissions_manage_group" label=_("Groups") %}
+{% own_widgets group_form %}
+<form method="post" class="mt-4" novalidate data-turbo="false">{% csrf_token %}{% include "backroom/packages/_fields.html" with form=group_form %}<button class="br-button mt-3" name="submit_manage_group" value="1">{% translate "Choose permissions for this group" %}</button></form>
+{% endblock %}

@@ -1,0 +1,1486 @@
+/*
+ * Source for src/backroom/static/backroom/app.css. Run `npm run build` after
+ * changing this file or a template.
+ *
+ * The classes and variables listed in docs/guides/styling.md are public: projects
+ * can rely on them without running Tailwind. Other classes starting with "br-", and
+ * the utility classes in our templates, may change.
+ */
+@import "tailwindcss" source(none);
+@source "../src/backroom/templates";
+@source "../src/backroom/static/backroom/*.js";
+
+/*
+ * Public variables. Projects override these in plain CSS. theme.css sets
+ * --br-brand, --br-on-brand and --br-accent from BACKROOM["ACCENT"]; every
+ * neutral is mixed with the brand, so one colour tints the whole interface.
+ */
+@layer theme {
+  :root {
+    color-scheme: light dark;
+    --br-font: "Golos Text", system-ui, sans-serif;
+    --br-space: 0.25rem;
+    --br-radius: 6px;
+    --br-surface: light-dark(#fff, color-mix(in oklab, #202427 94%, var(--br-brand)));
+    --br-panel: light-dark(
+      color-mix(in oklab, #f1f2f3 96%, var(--br-brand)),
+      color-mix(in oklab, #15181a 94%, var(--br-brand))
+    );
+    --br-hover: light-dark(
+      color-mix(in oklab, #f8f8f9 97%, var(--br-brand)),
+      color-mix(in oklab, #202427 88%, var(--br-brand))
+    );
+    --br-chosen: light-dark(
+      color-mix(in oklab, #fff 88%, var(--br-brand)),
+      color-mix(in oklab, #202427 74%, var(--br-brand))
+    );
+    --br-text: light-dark(color-mix(in oklab, #191c1d 90%, var(--br-brand)), #e6eaeb);
+    --br-muted: light-dark(color-mix(in oklab, #545c60 90%, var(--br-brand)), #a3adb1);
+    --br-line: light-dark(
+      color-mix(in oklab, #e1e4e6 95%, var(--br-brand)),
+      color-mix(in oklab, #353b3f 90%, var(--br-brand))
+    );
+    --br-control: light-dark(#7b858a, #78848a);
+    --br-error: light-dark(#b3261e, #ff9c92);
+    --br-success: light-dark(#1b7a46, #7ed3a0);
+    --br-warning: light-dark(#a86a00, #f0bf62);
+    --br-info: light-dark(#2a6fb5, #8dbcf0);
+    --br-on-error: light-dark(#fff, #2a0d0a);
+    /* Charts. This order keeps neighbours apart for colour-blind readers. */
+    --br-series-1: light-dark(#257de0, #338ced);
+    --br-series-2: light-dark(#f47230, #e76624);
+    --br-series-3: light-dark(#00b894, #00a888);
+    --br-series-4: light-dark(#f2a600, #d28e05);
+    --br-series-5: light-dark(#ee7fac, #e24d8b);
+    --br-series-6: light-dark(#008a17, #0aac23);
+    --br-series-7: light-dark(#6a4ce2, #9887ef);
+    --br-series-8: light-dark(#ec4647, #eb6263);
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--br-font);
+  --spacing: var(--br-space);
+  --radius-md: var(--br-radius);
+  --color-brand: var(--br-brand);
+  --color-on-brand: var(--br-on-brand);
+  --color-accent: var(--br-accent);
+  --color-surface: var(--br-surface);
+  --color-panel: var(--br-panel);
+  --color-hover: var(--br-hover);
+  --color-chosen: var(--br-chosen);
+  --color-ink: var(--br-text);
+  --color-muted: var(--br-muted);
+  --color-line: var(--br-line);
+  --color-control: var(--br-control);
+  --color-error: var(--br-error);
+  --color-success: var(--br-success);
+  --color-warning: var(--br-warning);
+  --color-on-error: var(--br-on-error);
+}
+
+/* Django and custom widgets render bare elements, so these are styled directly. */
+@layer base {
+  [hidden] {
+    display: none !important;
+  }
+  body {
+    @apply bg-surface font-sans text-[0.9375rem]/normal text-ink;
+    accent-color: var(--br-accent);
+  }
+  a {
+    @apply text-accent underline underline-offset-3;
+    text-decoration-color: color-mix(in oklab, transparent, currentColor 45%);
+  }
+  a:hover {
+    text-decoration-color: currentColor;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+  h1 {
+    @apply text-2xl/tight font-semibold tracking-tight text-balance wrap-anywhere;
+  }
+  h1 + .br-table-wrap {
+    @apply mt-4;
+  }
+  main p {
+    @apply mb-4;
+  }
+  /* A project's own pages may have no classes at all. */
+  #main > h1 + * {
+    @apply mt-4;
+  }
+  #main > h2,
+  #main > form > h2 {
+    @apply mt-6 mb-3 text-lg/tight font-semibold;
+  }
+  :is(.br-field, .br-section, .br-table-wrap, ul, table) + .br-button {
+    @apply mt-4;
+  }
+  main ul {
+    @apply list-disc ps-5;
+  }
+  ::placeholder {
+    @apply text-muted opacity-100;
+  }
+  input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"]),
+  select,
+  textarea {
+    @apply min-h-9 w-full max-w-136 rounded-md border border-control bg-surface px-2.5 py-1 text-ink;
+  }
+  /* The browsers' own arrows all look different. */
+  select:not([multiple], [size]) {
+    @apply appearance-none pe-8;
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--br-muted) 50%),
+      linear-gradient(-45deg, transparent 50%, var(--br-muted) 50%);
+    background-position:
+      right 0.95rem center,
+      right 0.65rem center;
+    background-size: 0.3rem 0.3rem;
+    background-repeat: no-repeat;
+  }
+  [dir="rtl"] select:not([multiple], [size]) {
+    background-position:
+      left 0.65rem center,
+      left 0.95rem center;
+  }
+  textarea {
+    @apply h-28 resize-y;
+  }
+  :is(input, select, textarea):disabled {
+    @apply cursor-not-allowed bg-panel text-muted;
+  }
+  input:is([type="date"], [type="time"], [type="number"]) {
+    @apply w-auto;
+  }
+  input.br-number:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"]) {
+    @apply w-40;
+  }
+  /* Keeps the sticky buttons from covering the field in use. */
+  html:has(.br-actions, .br-selection-bar:not([hidden])) {
+    scroll-padding-bottom: 6rem;
+  }
+  /* Rows that swap places would make the page scroll along under the finger. */
+  html:has(.br-dragging) {
+    overflow-anchor: none;
+  }
+  input:is([type="checkbox"], [type="radio"]) {
+    @apply size-4.25 align-[-0.15rem] pointer-coarse:size-6;
+  }
+  input[type="file"]::file-selector-button {
+    @apply me-3 min-h-9 cursor-pointer rounded-md border border-control bg-surface px-3 text-sm font-medium text-ink;
+  }
+  .errorlist {
+    @apply my-1 list-none ps-0 text-error;
+  }
+}
+
+@layer components {
+  .br-button {
+    @apply inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md border bg-surface px-3.5 py-1 text-[0.9375rem] font-medium whitespace-nowrap text-ink no-underline shadow-xs hover:border-control hover:bg-hover;
+    border-color: color-mix(in oklab, var(--br-line), var(--br-control) 45%);
+  }
+  .br-button-primary {
+    @apply border-brand bg-brand text-on-brand hover:bg-brand hover:brightness-110;
+  }
+  .br-button-danger {
+    @apply border-error bg-error text-on-error hover:bg-error hover:brightness-110;
+  }
+  .br-button-delete {
+    @apply border-transparent text-error shadow-none hover:border-error;
+  }
+  .br-link-button {
+    @apply cursor-pointer text-accent underline underline-offset-3;
+    text-decoration-color: color-mix(in oklab, transparent, currentColor 45%);
+  }
+  .br-link-button:hover {
+    text-decoration-color: currentColor;
+  }
+  /* Back up to the list. */
+  .br-up {
+    @apply inline-flex min-h-6 items-center gap-1.5 text-muted no-underline hover:text-ink hover:underline;
+  }
+  .br-up::before {
+    @apply size-1.75 rotate-45 border-b-[1.5px] border-l-[1.5px] border-current content-[""] rtl:-rotate-135;
+  }
+  /* How many mistakes are behind a tab. */
+  .br-count {
+    @apply ms-1 inline-block min-w-5 rounded-full bg-error px-1.5 text-center text-xs/5 font-semibold text-on-error tabular-nums;
+  }
+  .br-message {
+    @apply mb-5 flex justify-between gap-4 rounded-md bg-hover px-3.5 py-2.5;
+  }
+  .br-message > .br-icon {
+    @apply mt-0.5 -me-1.5 size-5 text-muted;
+  }
+  .br-message > .br-icon + span {
+    @apply me-auto;
+  }
+  /* In colours of their own, because the brand's could be a red. */
+  .br-message-success {
+    background: color-mix(in oklab, var(--br-surface) 88%, var(--br-success));
+  }
+  .br-message-success > .br-icon {
+    @apply text-success;
+  }
+  .br-message-error,
+  .br-message-warning {
+    background: color-mix(in oklab, var(--br-surface) 86%, var(--br-error));
+    @apply border-s-4 border-error;
+  }
+  .br-message-warning {
+    background: color-mix(in oklab, var(--br-surface) 86%, var(--br-warning));
+    @apply border-warning;
+  }
+  .br-message-error > .br-icon {
+    @apply text-error;
+  }
+  .br-message-warning > .br-icon {
+    @apply text-warning;
+  }
+  .br-icon {
+    @apply size-4.25 shrink-0 fill-none stroke-current stroke-[1.75];
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .br-with-icon {
+    @apply inline-flex items-center gap-1.5;
+  }
+  /* After an action on a row further down. */
+  .br-message-floating {
+    @apply sticky top-3 z-30 shadow-xl;
+  }
+  /* What this user started, and how far it is. */
+  .br-jobs {
+    @apply mb-5 grid list-none gap-2 ps-0;
+  }
+  .br-job {
+    @apply flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md bg-hover px-3.5 py-2.5;
+  }
+  .br-job > p {
+    @apply mb-0 min-w-0 wrap-anywhere;
+  }
+  .br-job > .br-help {
+    @apply w-full;
+  }
+  .br-job > button {
+    @apply ms-auto;
+  }
+  .br-job > progress {
+    @apply ms-auto h-1.5 w-full appearance-none overflow-hidden rounded-full bg-line sm:w-56;
+    accent-color: var(--br-accent);
+  }
+  .br-job > progress::-webkit-progress-bar {
+    @apply bg-line;
+  }
+  .br-job > progress::-webkit-progress-value {
+    @apply rounded-full bg-accent;
+    transition: inline-size 0.6s;
+  }
+  .br-job > progress::-moz-progress-bar {
+    @apply rounded-full bg-accent;
+  }
+  .br-job > progress:indeterminate {
+    background: linear-gradient(90deg, transparent, var(--br-accent), transparent) 0 0 / 40% 100%
+      no-repeat var(--br-line);
+    animation: br-unknown 1.6s ease-in-out infinite alternate;
+  }
+  .br-job > progress:indeterminate::-webkit-progress-bar {
+    @apply bg-transparent;
+  }
+  .br-job > progress:indeterminate::-moz-progress-bar {
+    @apply bg-transparent;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .br-job > progress:indeterminate {
+      animation: none;
+    }
+  }
+  .br-job-done {
+    background: color-mix(in oklab, var(--br-surface) 88%, var(--br-success));
+  }
+  .br-job-done > .br-icon {
+    @apply text-success;
+  }
+  .br-job-failed {
+    background: color-mix(in oklab, var(--br-surface) 86%, var(--br-error));
+    @apply border-s-4 border-error;
+  }
+  .br-job-failed > .br-icon {
+    @apply text-error;
+  }
+  /* Large enough to hit with a finger. */
+  .br-job > p > a,
+  .br-message li > a,
+  .br-related-actions > a,
+  .br-map-tools .br-link-button {
+    @apply inline-block min-h-6;
+  }
+  .br-help {
+    @apply text-[0.8125rem]/relaxed text-muted;
+  }
+  .br-empty {
+    @apply border-y border-line px-4 py-14 text-center text-lg;
+  }
+
+  /* Sidebar */
+  .br-sidebar {
+    /* The colour is named again for a project that gives the sidebar another theme. */
+    @apply bg-panel text-ink md:sticky md:top-0 md:flex md:h-screen md:flex-col;
+  }
+  .br-sidebar nav a {
+    @apply relative flex items-center gap-2.5 rounded-md px-3 py-1.25 text-ink no-underline md:me-3;
+  }
+  .br-sidebar nav a > .br-icon,
+  .br-section li .br-icon,
+  .br-search > .br-icon {
+    @apply text-muted;
+  }
+  .br-sidebar nav a[aria-current] > .br-icon {
+    @apply text-accent;
+  }
+  .br-sidebar nav a:hover {
+    background: color-mix(in oklab, var(--br-panel), var(--br-text) 7%);
+  }
+  /* The page you're on is a tab in the binder: it runs into the page itself. */
+  .br-sidebar nav a[aria-current] {
+    @apply bg-surface font-semibold md:me-0 md:rounded-e-none;
+  }
+  .br-sidebar nav a[aria-current]::before {
+    @apply absolute inset-y-1.5 start-0 w-1 rounded-full bg-accent content-[""];
+  }
+  .br-find:not([type="hidden"]) {
+    @apply min-h-8! border-transparent! bg-transparent! hover:border-control! focus:border-control! focus:bg-surface!;
+  }
+  .br-account {
+    @apply border-t border-line px-4 pt-3 pb-4 text-sm md:px-5;
+  }
+  .br-account :is(a, .br-link-button) {
+    @apply text-muted hover:text-ink;
+  }
+
+  /* Filters */
+  .br-filter {
+    @apply relative flex items-center rounded-full border text-sm hover:border-control;
+    border-color: color-mix(in oklab, var(--br-line), var(--br-control) 30%);
+  }
+  .br-filter > details > summary {
+    @apply flex min-h-8 cursor-pointer list-none items-center gap-1 rounded-full px-3 whitespace-nowrap;
+  }
+  .br-filter > details > summary::-webkit-details-marker {
+    @apply hidden;
+  }
+  .br-filter > details > summary::after {
+    @apply ms-1 -mt-1 size-1.75 rotate-45 border-r-[1.5px] border-b-[1.5px] border-current content-[""];
+  }
+  .br-filter-active {
+    @apply border-accent bg-chosen hover:border-accent;
+  }
+  .br-dates {
+    @apply -mx-4 mb-2 flex items-baseline gap-x-1 overflow-x-auto px-4 py-1 text-sm whitespace-nowrap md:mx-0 md:flex-wrap md:px-0;
+  }
+  .br-dates > :first-child {
+    @apply me-1;
+  }
+  .br-dates > a {
+    @apply rounded-md px-2 py-0.75 no-underline hover:bg-chosen;
+  }
+  .br-filter-active > details > summary {
+    @apply pe-1;
+  }
+  .br-filter-panel {
+    @apply absolute start-0 top-full z-20 mt-1.5 w-max max-w-[min(20rem,85vw)] min-w-52 rounded-lg border border-line bg-surface p-2.5 shadow-xl;
+  }
+  /* On a phone, panels line up with the page rather than their button. */
+  @media (width < 48rem) {
+    .br-filter {
+      @apply static;
+    }
+    .br-filter-panel {
+      @apply inset-x-0 top-auto w-auto max-w-none;
+    }
+  }
+  .br-filter-panel ul {
+    @apply max-h-68 list-none overflow-y-auto ps-0;
+  }
+  .br-filter-panel :is(li > a, [role="option"]) {
+    @apply block cursor-pointer rounded-md px-2.5 py-1.25 text-ink no-underline hover:bg-hover aria-selected:bg-hover;
+  }
+  .br-filter-panel li > label {
+    @apply flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-1.25 hover:bg-hover;
+  }
+  .br-filter-panel li > a[aria-current] {
+    @apply bg-chosen font-medium;
+  }
+
+  /* Table: runs to the edges of the page rather than sitting in a box. */
+  .br-table-wrap {
+    container-type: inline-size;
+    @apply relative -mx-4 overflow-x-auto border-y border-line md:-mx-8;
+    /* A shadow on the side where there's more to scroll to. */
+    background:
+      linear-gradient(to right, var(--br-surface) 30%, transparent) left / 2.5rem 100%,
+      linear-gradient(to left, var(--br-surface) 30%, transparent) right / 2.5rem 100%,
+      linear-gradient(to right, rgb(0 0 0 / 0.22), transparent) left / 0.9rem 100%,
+      linear-gradient(to left, rgb(0 0 0 / 0.22), transparent) right / 0.9rem 100%;
+    background-repeat: no-repeat;
+    background-attachment: local, local, scroll, scroll;
+  }
+  turbo-frame[busy] .br-table-wrap {
+    @apply opacity-55 motion-safe:transition-opacity motion-safe:delay-100;
+  }
+  .br-table {
+    @apply w-full md:text-sm;
+  }
+  .br-table :is(th, td) {
+    @apply px-3 py-2.5 text-start align-top first:ps-4 last:pe-4 md:first:ps-8 md:last:pe-8;
+  }
+  .br-table th {
+    @apply py-2 text-[0.8125rem] font-medium whitespace-nowrap text-muted;
+  }
+  .br-table td {
+    /* Room for ordinary words, but not for a hundred letters without a space. */
+    @apply max-w-md border-t border-line break-words tabular-nums;
+  }
+  .br-short {
+    @apply whitespace-nowrap;
+  }
+  /* A button that stays in sight would cover the end of it. */
+  @media (width < 48rem) {
+    .br-table-wrap:has(.br-row-buttons) .br-short {
+      @apply whitespace-normal;
+    }
+  }
+  .br-table .br-amount {
+    @apply text-end whitespace-nowrap;
+  }
+  .br-table tbody tr {
+    @apply hover:bg-hover;
+  }
+  .br-table tbody tr:has(.br-check input:checked) {
+    @apply bg-chosen;
+  }
+  /* The buttons of a row stay in sight while a wide table scrolls beneath them. On a
+     phone they'd cover it, so they're below what the row is called. */
+  .br-name-buttons {
+    @apply mt-2.5 flex flex-wrap gap-x-2 gap-y-3 md:hidden;
+  }
+  .br-has-expand > .br-name-buttons {
+    @apply -ms-7.5;
+  }
+  @media (width < 48rem) {
+    .br-has-name .br-row-buttons {
+      @apply hidden;
+    }
+  }
+  @media (width >= 48rem) {
+    .br-row-buttons {
+      @apply sticky end-0;
+    }
+  }
+  tbody .br-row-buttons:not(:has(button + button)) {
+    @apply sticky end-0;
+  }
+  /* An edge to show that a value beside them may go on underneath. Cells of a table with
+     shared borders can't have a shadow. */
+  @media (width < 80rem) {
+    tbody .br-row-buttons::before {
+      @apply pointer-events-none absolute inset-y-0 end-full w-2.5 content-[""];
+      background: linear-gradient(
+        to left,
+        color-mix(in oklab, transparent, var(--br-text) 22%),
+        transparent
+      );
+    }
+    [dir="rtl"] tbody .br-row-buttons::before {
+      @apply -scale-x-100;
+    }
+  }
+  @media (width < 48rem) {
+    tbody .br-row-buttons:has(button + button)::before {
+      @apply hidden;
+    }
+  }
+  /* So does what a row is called, or its button could be pressed for the wrong one. */
+  .br-table .br-row-name {
+    @apply sticky start-0 z-1;
+    max-width: min(28rem, 35vw);
+  }
+  .br-table .br-row-name:has(.br-name-buttons) {
+    max-width: min(28rem, 48vw);
+  }
+  .br-table .br-name-buttons .br-link-button {
+    @apply whitespace-nowrap;
+  }
+  @media (width < 48rem) {
+    .br-table .br-row-name,
+    .br-table .br-row-name * {
+      white-space: normal;
+    }
+  }
+  .br-table .br-row-name,
+  .br-table .br-row-buttons {
+    background: var(--br-surface);
+  }
+  .br-table tbody tr:hover :is(.br-row-name, .br-row-buttons) {
+    background: var(--br-hover);
+  }
+  .br-table tr:has(.br-check input:checked) :is(.br-row-name, .br-row-buttons) {
+    background: var(--br-chosen);
+  }
+  .br-table-wrap:has(.br-row-buttons) {
+    scroll-padding-inline-end: 9rem;
+  }
+  .br-table .br-check {
+    @apply w-px pe-1;
+  }
+  .br-table td :is(input, select):not([type="checkbox"]) {
+    @apply min-w-28;
+  }
+  .br-table td :is(textarea, trix-editor) {
+    @apply min-w-64;
+  }
+  .br-table th > a {
+    @apply text-inherit no-underline hover:text-ink hover:underline;
+  }
+  .br-table th[aria-sort] > a {
+    @apply text-ink;
+  }
+  .br-table th[aria-sort] > a::after {
+    @apply ms-1.5 inline-block border-x-[0.27rem] border-b-[0.36rem] border-x-transparent border-b-current align-[0.12rem] content-[""];
+  }
+  .br-table th[aria-sort="descending"] > a::after {
+    @apply rotate-180;
+  }
+  .br-table td:has(> a) {
+    @apply min-w-28;
+  }
+  /* What a row is called, and what it belongs to. A link a project puts there itself, such
+     as "Impersonate", looks like any other link. */
+  .br-table td:not(.br-html) > a {
+    @apply text-ink decoration-transparent hover:text-accent hover:decoration-current;
+  }
+  .br-table .br-row-name > a,
+  .br-table-plain td > a {
+    @apply font-semibold;
+  }
+  tbody :is(.br-row-buttons, .br-name-buttons) .br-link-button {
+    @apply -my-1 min-h-7 rounded-md border bg-surface px-2.5 text-[0.8125rem] font-medium text-ink no-underline shadow-xs hover:border-control hover:bg-hover;
+    border-color: color-mix(in oklab, var(--br-line), var(--br-control) 45%);
+  }
+  tbody :is(.br-row-buttons, .br-name-buttons) .br-link-button.text-error {
+    @apply text-error;
+  }
+  /* What an import changes. The package writes its own colours into the page. */
+  .br-diff ins {
+    background: color-mix(in oklab, var(--br-surface) 82%, var(--br-accent)) !important;
+    @apply no-underline;
+  }
+  .br-diff del {
+    background: none !important;
+    @apply text-muted;
+  }
+  .br-bool {
+    @apply whitespace-nowrap;
+  }
+  .br-bool::before {
+    @apply me-2 inline-block size-2 rounded-full border-[1.5px] border-control content-[""];
+  }
+  .br-bool-yes::before {
+    @apply border-accent bg-accent;
+  }
+  .br-bool-no {
+    @apply text-muted;
+  }
+  tr:has(.br-check input:checked) .br-bool-no {
+    @apply text-ink;
+  }
+  /* One word about the state of something. The word says it, the colour helps to find it. */
+  .br-label {
+    --kind: var(--br-control);
+    @apply -my-0.5 inline-flex items-center gap-1.5 rounded-full px-2 text-[0.8125rem]/5.5 font-medium whitespace-nowrap text-ink;
+    background: color-mix(in oklab, transparent, var(--kind) 13%);
+  }
+  .br-label::before {
+    @apply size-1.75 rounded-full content-[""];
+    background: var(--kind);
+  }
+  .br-label-info {
+    --kind: var(--br-info);
+  }
+  .br-label-success {
+    --kind: var(--br-success);
+  }
+  .br-label-warning {
+    --kind: var(--br-warning);
+  }
+  .br-label-danger {
+    --kind: var(--br-error);
+  }
+  a > .br-label {
+    @apply underline underline-offset-3;
+  }
+  /* Which copy of the site this is. The line is there in pop-ups as well. */
+  .br-environment {
+    @apply me-auto md:mt-1.5 md:me-0;
+  }
+  body[data-environment]::before {
+    @apply pointer-events-none fixed inset-x-0 top-0 z-50 h-0.75 content-[""];
+    background: var(--br-warning);
+  }
+  body[data-environment="neutral"]::before {
+    background: var(--br-control);
+  }
+  body[data-environment="info"]::before {
+    background: var(--br-info);
+  }
+  body[data-environment="success"]::before {
+    background: var(--br-success);
+  }
+  body[data-environment="danger"]::before {
+    background: var(--br-error);
+  }
+  /* A row that's open. */
+  .br-table .br-has-expand {
+    @apply ps-9;
+  }
+  .br-expand {
+    @apply -my-1 -ms-7.5 me-1 inline-flex size-6.5 cursor-pointer items-center justify-center rounded-md align-middle text-muted hover:bg-chosen hover:text-ink;
+  }
+  .br-expand > .br-icon {
+    transition: rotate 0.15s;
+  }
+  [dir="rtl"] .br-expand > .br-icon {
+    rotate: 180deg;
+  }
+  .br-expand[aria-expanded="true"] > .br-icon {
+    rotate: 90deg;
+  }
+  .br-table > tbody > .br-details-row > td {
+    @apply bg-panel p-0 whitespace-normal;
+  }
+  /* As wide as what's in view, however wide the table is. */
+  .br-details-row > td > turbo-frame {
+    @apply sticky start-0 block min-h-16 px-4 pt-3.5 pb-4 md:ps-17 md:pe-8;
+    width: 100cqi;
+  }
+  .br-details {
+    @apply grid gap-4;
+  }
+  .br-details[data-news] {
+    animation: br-news 3s ease-out;
+  }
+  .br-details dl {
+    @apply m-0 flex flex-wrap gap-x-8 gap-y-3;
+  }
+  .br-details dt {
+    @apply text-[0.8125rem] text-muted;
+  }
+  .br-details dd {
+    @apply m-0 max-w-prose wrap-anywhere;
+  }
+  .br-selection-bar {
+    @apply sticky bottom-4 z-10 mx-auto mt-4 flex w-fit max-w-full flex-wrap items-center gap-x-4 gap-y-2.5 rounded-lg border border-control bg-surface px-3.5 py-2.5 shadow-xl;
+  }
+  /* What others did meanwhile. See live.js. Nothing may move because of these. */
+  .br-list-news {
+    @apply sticky top-12 z-20 flex h-0 justify-end;
+  }
+  .br-list-news a {
+    @apply flex h-9 -translate-y-full items-center gap-3 rounded-full border border-control bg-surface px-4 whitespace-nowrap text-ink no-underline shadow-xl hover:bg-hover;
+  }
+  .br-list-news strong {
+    @apply font-semibold text-accent;
+  }
+  .br-list-news span > span + span::before {
+    content: ", ";
+  }
+  /* Beside the way back, above the title. Further down the page it stays in view. */
+  .br-object-news {
+    @apply pointer-events-none sticky top-3 z-20 flex h-0 flex-col items-end gap-2;
+  }
+  .br-object-news p {
+    @apply pointer-events-auto mb-0 max-w-full shrink-0 -translate-y-1.5 truncate rounded-full border border-line bg-surface px-3.5 py-1 shadow-sm;
+  }
+  .br-object-news a {
+    @apply ms-2 font-semibold;
+  }
+  .br-object-news p::before {
+    @apply me-2 inline-block size-2 rounded-full bg-success content-[""];
+  }
+  .br-object-news p[data-changed]::before {
+    @apply bg-error;
+  }
+  tr[data-news] > td {
+    animation: br-news 3s ease-out;
+  }
+  .br-dashboard > [data-news] {
+    animation: br-news 3s ease-out;
+  }
+  tr[data-gone] > td {
+    @apply text-control;
+  }
+  tr[data-gone] > td:not(.br-check) > * {
+    @apply opacity-50;
+  }
+  form:has(> .br-actions) .br-selection-bar {
+    @apply bottom-22;
+  }
+  /* Zoomed in, there's no room for bars that stay in view. The one for ticked rows
+     keeps its place a little longer, or ticking one would seem to do nothing. */
+  @media (max-height: 30rem) {
+    .br-actions {
+      position: static !important;
+    }
+  }
+  @media (max-height: 20rem) {
+    .br-selection-bar {
+      @apply bottom-0 flex-nowrap overflow-x-auto py-1 whitespace-nowrap;
+    }
+  }
+  :is(.br-button, .br-link-button):disabled {
+    @apply cursor-default opacity-50;
+  }
+  :is(.br-button, .br-link-button)[aria-busy="true"] {
+    @apply cursor-progress opacity-60;
+  }
+  .br-selection-bar label {
+    @apply flex items-center gap-2;
+  }
+  .br-pages {
+    @apply flex flex-wrap gap-1;
+  }
+  .br-pages > * {
+    @apply min-w-8 rounded-md px-2 py-0.75 text-center no-underline;
+  }
+  .br-pages > a {
+    @apply hover:bg-hover;
+  }
+  .br-pages > [aria-current] {
+    @apply bg-chosen font-semibold text-ink;
+  }
+
+  /* Forms: section names on the side, fields beside them. */
+  .br-section {
+    @apply mt-5 min-w-0 border-t border-line pt-4 lg:grid lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-x-8;
+  }
+  .br-section:not(:has(> :is(legend, h2))) {
+    @apply lg:block;
+  }
+  .br-choices-row {
+    @apply flex flex-wrap gap-x-5;
+  }
+  .br-section > :is(legend, h2) {
+    @apply mb-2 text-base font-semibold lg:float-start lg:row-span-full lg:pt-1.5;
+  }
+  .br-section > :not(legend, h2) {
+    @apply lg:col-start-2;
+  }
+  .br-field {
+    @apply gap-x-4 gap-y-1 py-2 md:grid md:grid-cols-[11rem_minmax(0,1fr)];
+  }
+  .br-field > :is(label, span) {
+    @apply block pt-1.75 text-sm font-medium;
+  }
+  .br-field > div > input[type="checkbox"] {
+    @apply mt-2.5;
+  }
+  .br-field > div > div:has(input[type="radio"]) {
+    @apply pt-1.5;
+  }
+  label:has(> input[type="radio"]) {
+    @apply inline-flex min-h-6 items-center gap-1.5;
+  }
+  .br-money {
+    @apply flex items-center gap-2;
+  }
+  .br-money select {
+    @apply w-44 min-w-24;
+  }
+  .br-field-invalid :is(input, select, textarea, trix-editor) {
+    @apply border-error;
+  }
+  .br-required::after {
+    @apply ms-0.5 text-error content-["*"];
+  }
+  .br-problem {
+    @apply my-1 text-error;
+  }
+  .br-value {
+    @apply whitespace-pre-line wrap-anywhere;
+  }
+  /* The line breaks of a value count, but not those of a template. */
+  .br-value turbo-frame {
+    white-space: normal;
+  }
+  .br-field .br-value {
+    @apply pt-1.5;
+  }
+  /* Fields on one line of a fieldset sit next to each other. */
+  .br-field-group {
+    @apply flex flex-wrap gap-x-8;
+  }
+  .br-field-group > .br-field {
+    @apply block min-w-48 md:flex-1;
+  }
+  /* In line with the boxes above and below. */
+  .br-field-group:has(> .br-field + .br-field) {
+    @apply md:ps-[calc(11rem+var(--br-space)*4)];
+  }
+  .br-field-group > .br-field > :is(label, span) {
+    @apply pb-1;
+  }
+
+  .br-collapse {
+    @apply mt-6 border-t border-line pt-4;
+  }
+  .br-collapse > summary {
+    @apply w-fit cursor-pointer font-semibold;
+  }
+  .br-collapse > div {
+    @apply pt-3 lg:ps-[calc(11rem+var(--br-space)*8)];
+  }
+  .br-collapse > div:has(.br-inline) {
+    @apply lg:ps-0;
+  }
+
+  .br-tabs {
+    @apply mt-6;
+  }
+  .br-tab-list {
+    @apply -mx-4 flex overflow-x-auto border-b border-line px-4 md:-mx-8 md:px-8;
+  }
+  .br-tab-list > [role="tab"] {
+    @apply -mb-px cursor-pointer border-b-2 border-transparent px-3.5 py-2.5 font-medium whitespace-nowrap text-muted -outline-offset-2 first:-ms-3.5 hover:text-ink aria-selected:border-accent aria-selected:font-semibold aria-selected:text-ink;
+  }
+  .br-tab-list > [data-invalid] {
+    @apply text-error aria-selected:border-error aria-selected:text-error;
+  }
+  .br-tabs-ready .br-section {
+    @apply mt-2 block border-0 pt-2;
+  }
+  .br-tabs-ready :is(.br-section > legend, .br-inline-section > h2) {
+    @apply sr-only;
+  }
+  .br-tabs-ready .br-inline-section {
+    @apply mt-0 border-0 pt-4;
+  }
+
+  /* Inlines */
+  .br-inline-section {
+    @apply mt-6 border-t border-line pt-5;
+  }
+  .br-inline-section > h2 {
+    @apply mb-3 text-base font-semibold;
+  }
+  .br-later {
+    @apply block;
+  }
+  .br-later[busy] > p > a,
+  .br-later:not([busy]) > p > .br-loading {
+    @apply hidden;
+  }
+  .br-item {
+    @apply border-t border-line py-3 first-of-type:border-t-0;
+  }
+  .br-item-head {
+    @apply flex flex-wrap items-center gap-x-4 gap-y-1;
+  }
+  .br-row-actions > div {
+    @apply flex flex-wrap items-center justify-end gap-x-3.5 pt-1.75 whitespace-nowrap;
+  }
+  .br-inline .br-table .br-value {
+    @apply pt-1.5;
+  }
+  .br-inline .br-table tbody tr {
+    @apply hover:bg-transparent;
+  }
+  .br-inline .br-table .br-help {
+    @apply text-[0.8rem];
+  }
+  .br-map-field {
+    @apply max-w-3xl;
+  }
+  .br-map {
+    @apply relative isolate mb-2 overflow-hidden rounded-md border border-control;
+  }
+  /* Map tiles are light in both themes. */
+  .br-map {
+    color-scheme: light;
+  }
+  .br-map > div {
+    @apply h-80 bg-panel font-sans;
+  }
+  .br-map > div:focus-visible {
+    @apply outline-2 -outline-offset-2 outline-accent;
+  }
+  .br-map-drawing > div,
+  .br-map-drawing .leaflet-interactive {
+    @apply cursor-crosshair;
+  }
+  /* Where Enter puts a corner. */
+  .br-map-drawing:has(> div:focus-visible)::after {
+    @apply pointer-events-none absolute top-1/2 left-1/2 size-5 -translate-1/2 content-[""];
+    z-index: 1000;
+    background:
+      linear-gradient(#000, #000) center / 2px 100% no-repeat,
+      linear-gradient(#000, #000) center / 100% 2px no-repeat;
+  }
+  .br-map-tools {
+    @apply mb-1 flex flex-wrap items-center gap-x-4 gap-y-2;
+  }
+  .br-map-tools input {
+    @apply w-36;
+  }
+  .br-shape {
+    @apply stroke-brand;
+    stroke-width: 3;
+    fill-opacity: 0.2;
+  }
+  .br-shape:not([fill="none"]) {
+    @apply fill-brand;
+  }
+  .br-shape-chosen {
+    fill-opacity: 0.4;
+  }
+  .br-pin::before {
+    @apply absolute inset-x-0 top-0 size-[22px] border-2 border-white bg-brand content-[""];
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4);
+  }
+  .br-corner,
+  .br-between {
+    @apply -mt-1.75 -ml-1.75 size-3.5 rounded-full border-2 border-brand bg-white;
+  }
+  .br-between {
+    @apply -mt-1.25 -ml-1.25 size-2.5;
+  }
+  :is(.br-pin, .br-corner, .br-between):focus-visible {
+    @apply outline-3 outline-offset-2;
+    outline-color: #000;
+  }
+  .br-cell-label {
+    /* Copied along, it would add a line to each cell in a spreadsheet. */
+    @apply sr-only select-none;
+  }
+  .br-cell-help {
+    @apply hidden;
+  }
+  /* On a phone each row becomes a block, with its labels showing. */
+  @media (width < 48rem) {
+    .br-inline .br-table :is(table, tbody, tr, td) {
+      display: block;
+    }
+    .br-inline .br-table,
+    .br-inline .br-table tbody:not([hidden]) {
+      display: block;
+    }
+    .br-inline .br-table thead {
+      display: none;
+    }
+    .br-inline .br-table tr {
+      @apply flex flex-wrap items-start gap-x-3 px-4 py-2.5;
+    }
+    .br-inline .br-table tbody:not(:first-of-type) > tr {
+      @apply border-t border-line;
+    }
+    .br-inline .br-table td {
+      @apply max-w-none min-w-0 flex-[1_1_100%] border-0 p-0 py-1;
+    }
+    /* Beside its handle, which stays with the first line. */
+    .br-inline .br-table td.br-check {
+      @apply w-auto flex-none self-start pt-6.5;
+    }
+    .br-inline .br-table td.br-check + td {
+      @apply flex-[1_1_calc(100%-3rem)];
+    }
+    /* Numbers and dates share a line. */
+    .br-inline .br-table td:has(input:is([type="number"], [type="date"], [type="time"], .br-number)) {
+      @apply flex-[1_1_6rem];
+    }
+    .br-inline .br-table td input:is([type="number"], .br-number) {
+      @apply w-full! min-w-0;
+    }
+    .br-inline .br-table td.br-row-actions {
+      @apply flex-[1_0_auto] pt-6;
+    }
+    .br-inline .br-table td.br-row-actions > div {
+      @apply min-h-9 pt-0;
+    }
+    .br-inline .br-table .br-cell-label {
+      @apply not-sr-only block text-[0.8125rem] text-muted select-none;
+    }
+    .br-inline .br-table .br-cell-help {
+      @apply block;
+    }
+  }
+  .br-delete {
+    @apply inline-flex cursor-pointer items-center gap-1.5;
+  }
+  [data-inline-target="item"]:has(.br-delete input:checked) {
+    background: color-mix(in oklab, var(--br-surface) 90%, var(--br-error));
+  }
+  [data-inline-target="item"]:has(.br-delete input:checked) .br-value,
+  [data-inline-target="item"]:has(.br-delete input:checked) [data-field] {
+    @apply opacity-50;
+  }
+  .br-handle {
+    @apply h-9 w-6 pointer-coarse:w-9 cursor-grab touch-none rounded-md bg-[radial-gradient(circle,currentColor_1.5px,transparent_1.6px)] bg-size-[7px_7px] bg-center text-muted [background-clip:content-box] px-[5px] py-2 hover:text-ink active:cursor-grabbing;
+  }
+  .br-dragging {
+    @apply relative bg-chosen;
+  }
+
+  /* Widgets */
+  .br-with-button {
+    @apply inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-1;
+  }
+  .br-wide {
+    @apply flex;
+  }
+  .br-wide > input {
+    @apply min-w-0 flex-1;
+  }
+  .br-file img {
+    @apply max-h-32 max-w-[min(15rem,100%)] rounded-md border border-line object-contain;
+  }
+  .br-related {
+    @apply flex flex-wrap items-start gap-x-4 gap-y-1;
+  }
+  .br-related > div:first-child {
+    @apply max-w-full min-w-0 flex-[0_1_34rem];
+  }
+  .br-field-group .br-related > div:first-child {
+    @apply flex-[1_1_12rem];
+  }
+  .br-related-actions {
+    @apply flex gap-1 pt-1.25 max-md:-ms-2;
+  }
+  .br-related-actions > a,
+  .br-with-button > :is(a, .br-link-button) {
+    @apply rounded-md px-2 py-0.5 text-sm font-medium no-underline hover:bg-chosen;
+  }
+  .br-table .br-related {
+    @apply flex-nowrap;
+  }
+  .br-table .br-related > div:first-child {
+    @apply flex-auto;
+  }
+  /* In a table they'd repeat on every row, so they're icons, on the row you're at. */
+  .br-related-actions .br-icon {
+    @apply hidden;
+  }
+  .br-table .br-related-actions {
+    @apply gap-0 pt-1;
+  }
+  .br-table .br-related-actions > a {
+    @apply p-1.25 text-muted hover:text-ink;
+  }
+  .br-table .br-related-actions .br-icon {
+    @apply block;
+  }
+  .br-table .br-related-actions span {
+    @apply sr-only;
+  }
+  @media (hover: hover) {
+    .br-table .br-related-actions {
+      @apply opacity-0;
+    }
+    .br-table :is(tr, [data-inline-target="item"]):is(:hover, :focus-within) .br-related-actions {
+      @apply opacity-100;
+    }
+  }
+  .br-choose {
+    @apply max-w-136 min-w-40;
+  }
+  .br-choose input {
+    @apply pe-8;
+  }
+  .br-clear {
+    @apply absolute end-1 top-1/2 size-7 -translate-y-1/2 cursor-pointer rounded-md text-xl/none text-muted hover:bg-hover hover:text-ink;
+  }
+  .br-options {
+    @apply fixed m-0 max-w-[min(34rem,92vw)] rounded-lg border border-line bg-surface p-1.5 text-ink shadow-xl;
+  }
+  .br-options ul {
+    @apply max-h-68 list-none overflow-y-auto ps-0;
+  }
+  .br-options [role="option"] {
+    @apply cursor-pointer rounded-md px-2.5 py-1.25 hover:bg-hover aria-selected:bg-chosen;
+  }
+  .br-options p {
+    @apply m-0 px-2.5 py-1.25 text-muted;
+  }
+  .br-chips {
+    @apply mb-1.5 flex list-none flex-wrap gap-1.5 ps-0;
+  }
+  .br-chips li {
+    @apply flex items-center rounded-full bg-chosen py-0.5 ps-3 pe-1;
+  }
+  .br-chips button {
+    @apply ms-1 size-6 cursor-pointer rounded-full text-lg/none hover:bg-surface;
+  }
+  .br-picker {
+    @apply grid max-w-176 gap-4 sm:grid-cols-2;
+  }
+  .br-picker > div {
+    @apply flex min-w-0 flex-col items-start gap-1.5;
+  }
+  .br-picker p {
+    @apply mb-0 pt-1.5 font-medium;
+  }
+  .br-picker ul {
+    @apply w-full shrink-0 grow basis-52 list-none overflow-y-auto rounded-md border border-line p-1;
+  }
+  .br-picker li button {
+    @apply w-full cursor-pointer rounded-md px-2 py-1 text-start wrap-anywhere -outline-offset-2 hover:bg-hover;
+  }
+  .br-picker li button::before {
+    @apply me-2 text-muted content-["+"];
+  }
+  .br-picker [data-picker-target="chosen"] button::before {
+    @apply content-["×"];
+  }
+  .br-dialog {
+    @apply m-auto h-[min(46rem,92vh)] w-[min(56rem,94vw)] overflow-hidden rounded-lg border border-line bg-surface p-0 shadow-xl backdrop:bg-black/45;
+  }
+  .br-dialog[open] {
+    @apply flex flex-col;
+  }
+  .br-dialog iframe {
+    @apply w-full flex-1;
+  }
+  .br-dialog-bar {
+    @apply flex justify-end px-2 pt-1.5;
+  }
+  .br-dialog-close {
+    @apply size-9 cursor-pointer rounded-md text-2xl/none text-ink hover:bg-hover;
+  }
+  body[data-popup] main {
+    @apply pt-1!;
+  }
+
+  .br-array-item {
+    @apply mb-1.5 flex items-center gap-3;
+  }
+
+  /* Home page */
+  .br-dashboard {
+    @apply mt-5 grid grid-cols-2 gap-x-8 gap-y-7 lg:grid-cols-4;
+  }
+  .br-dashboard > * {
+    @apply col-span-2 min-w-0 border-t border-line pt-3.5 wrap-anywhere;
+  }
+  .br-dashboard > .br-part-small {
+    @apply col-span-1;
+  }
+  .br-dashboard > .br-part-full {
+    @apply lg:col-span-4;
+  }
+  .br-number-value {
+    @apply mb-0 text-[2.25rem]/tight font-semibold tracking-tight;
+  }
+  .br-number-value > a {
+    @apply text-ink decoration-2 underline-offset-6 hover:text-accent;
+    text-decoration-color: color-mix(in oklab, transparent, var(--br-accent) 55%);
+  }
+  .br-table-plain :is(th, td) {
+    @apply px-0 pe-4 first:ps-0 last:pe-0 md:first:ps-0 md:last:pe-0;
+  }
+  .br-chart {
+    @apply relative;
+  }
+  .br-chart svg {
+    @apply block overflow-visible;
+  }
+  .br-axis text {
+    /* Placed by their left end, whatever the page's direction. */
+    direction: ltr;
+    @apply fill-muted text-[0.75rem] tabular-nums;
+  }
+  .br-axis .br-name {
+    @apply fill-ink text-[0.8125rem];
+  }
+  .br-grid {
+    @apply stroke-line;
+  }
+  .br-baseline {
+    @apply stroke-control;
+  }
+  .br-crosshair {
+    @apply stroke-control;
+  }
+  .br-line {
+    @apply fill-none stroke-2 [stroke-linecap:round] [stroke-linejoin:round];
+  }
+  .br-dot {
+    @apply stroke-surface stroke-2;
+  }
+  .br-pointing .br-bar:not(.br-pointed) {
+    @apply opacity-55;
+  }
+  .br-legend {
+    @apply mb-2 flex list-none flex-wrap gap-x-4 ps-0 text-sm;
+  }
+  .br-key {
+    @apply me-1.5 inline-block size-2.5 rounded-xs;
+  }
+  .br-key-line {
+    @apply h-0.5 w-3.5 align-middle;
+  }
+  .br-tooltip {
+    @apply pointer-events-none absolute z-10 rounded-md border border-line bg-surface px-2.5 py-1.5 text-sm whitespace-nowrap shadow-xl;
+  }
+
+  .br-palette {
+    @apply mx-auto mt-[12vh] w-[min(38rem,94vw)] rounded-lg border border-line bg-surface p-2.5 text-ink shadow-xl backdrop:bg-black/45;
+  }
+  .br-palette ul {
+    @apply mt-2 max-h-[55vh] list-none overflow-y-auto ps-0;
+  }
+  .br-palette [role="option"] {
+    @apply cursor-pointer rounded-md px-2.5 py-1.25 hover:bg-hover aria-selected:bg-chosen;
+  }
+  .br-palette [role="option"][data-group] {
+    @apply mt-1 flex justify-between gap-4;
+  }
+  .br-palette [role="option"][data-group]::after {
+    content: attr(data-group);
+    @apply shrink-0 text-sm text-muted;
+  }
+  .br-palette p {
+    @apply m-0 px-2.5 pt-2.5 text-muted;
+  }
+
+  .br-actions {
+    @apply sticky bottom-0 z-10 -mx-4 mt-6 flex flex-wrap gap-2 border-t border-line bg-surface px-4 py-3 md:-mx-8 md:px-8;
+  }
+  /* On a phone the first row of buttons stays in view, and the rest wait at the end. */
+  @media (width < 30rem) {
+    .br-actions:has(> :nth-child(4)) {
+      @apply -bottom-12;
+    }
+  }
+}
+
+@keyframes br-unknown {
+  to {
+    background-position-x: 100%;
+  }
+}
+
+@keyframes br-news {
+  from {
+    background-color: color-mix(in oklab, var(--br-surface) 78%, var(--br-success));
+  }
+}
+
+/* Windows high contrast replaces every background, so say these things again. */
+@media (forced-colors: active) {
+  .br-label {
+    border: 1px solid;
+  }
+  .br-sidebar nav a[aria-current],
+  .br-tab-list [aria-selected="true"],
+  .br-pages > [aria-current],
+  .br-filter-panel li > a[aria-current],
+  [role="option"][aria-selected="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .br-bool-yes::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .br-handle,
+  .br-table th[aria-sort] > a::after {
+    forced-color-adjust: none;
+    color: CanvasText;
+  }
+  /* A chart keeps its own colours, on the background they were chosen for. */
+  .br-chart {
+    forced-color-adjust: none;
+    background: var(--br-surface);
+    color: var(--br-text);
+  }
+}
+
+/*
+ * Rich text. Trix's own stylesheet assumes a white page. It isn't in a layer, so
+ * these rules can't be either.
+ */
+.br-rich-text {
+  @apply max-w-176;
+}
+/* What Trix adds with a script, which a strict content policy blocks. */
+.br-rich-text :is(trix-editor, trix-toolbar) {
+  display: block;
+}
+.br-rich-text trix-toolbar {
+  white-space: nowrap;
+}
+.br-rich-text [data-trix-dialog]:not([data-trix-active]) {
+  display: none;
+}
+.br-rich-text trix-editor a[contenteditable="false"] {
+  cursor: text;
+}
+.br-rich-text trix-toolbar .trix-button-group {
+  @apply mb-1.5 rounded-md border-control;
+}
+.br-rich-text trix-toolbar .trix-button-group--file-tools {
+  @apply hidden;
+}
+.br-rich-text trix-toolbar .trix-button {
+  @apply border-0 bg-transparent hover:bg-hover;
+}
+.br-rich-text trix-toolbar .trix-button.trix-active {
+  @apply bg-chosen;
+}
+.br-rich-text trix-toolbar .trix-button:not(:first-child) {
+  @apply border-s border-line;
+}
+.br-rich-text trix-toolbar .trix-dialog {
+  @apply rounded-md border border-line bg-surface shadow-xl;
+}
+.br-rich-text trix-toolbar .trix-input--dialog {
+  @apply border-control bg-surface text-ink;
+}
+.br-rich-text trix-toolbar .trix-input--dialog:focus-visible {
+  @apply outline-2 outline-offset-1 outline-accent;
+}
+.br-rich-text trix-toolbar .trix-button--dialog {
+  @apply text-ink;
+}
+.br-rich-text trix-editor {
+  @apply min-h-36 rounded-md border border-control bg-surface px-3 py-2;
+}
+.br-rich-text trix-editor:focus {
+  @apply outline-2 outline-offset-2 outline-accent;
+}
+.br-rich-text trix-toolbar .trix-button:focus-visible {
+  @apply relative z-1 outline-2 outline-offset-2 outline-accent;
+}
+.br-rich-text trix-editor a {
+  @apply text-accent;
+}
+.br-rich-text trix-editor h1 {
+  @apply text-lg font-semibold;
+}
+.br-rich-text trix-editor blockquote {
+  @apply border-s-3 border-line ps-3;
+}
+.br-rich-text trix-editor ol {
+  @apply list-decimal ps-5;
+}
+:root[data-theme="dark"] .br-rich-text .trix-button--icon::before {
+  filter: invert(1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .br-rich-text .trix-button--icon::before {
+    filter: invert(1);
+  }
+}
+
+/* Leaflet's own styles aren't in a layer, so changes to them can't be either. */
+.leaflet-container a.leaflet-control-zoom-in,
+.leaflet-container a.leaflet-control-zoom-out,
+.leaflet-container .leaflet-control-attribution,
+.leaflet-container .leaflet-control-attribution a {
+  color: #222;
+}
+
+/* Turbo adds this as a style tag, which strict content policies block. */
+.turbo-progress-bar {
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: var(--br-accent);
+}
+
+/* On paper: what the page says, without what it's worked with. */
+@media print {
+  :root {
+    color-scheme: light !important;
+  }
+  .br-sidebar,
+  .br-actions,
+  .br-selection-bar,
+  .br-tab-list,
+  .br-related-actions,
+  .br-row-actions,
+  .br-row-buttons,
+  .br-check,
+  .br-expand,
+  .br-handle,
+  .br-message button,
+  .br-job > button,
+  .br-filter:not(.br-filter-active),
+  .br-filter-panel,
+  .br-filter > a,
+  turbo-frame > div:has(> .br-filter) > a,
+  form[role="search"]:has(input:placeholder-shown),
+  main nav:not(:has([data-list-target="total"])),
+  main nav[aria-label] > a,
+  main :is(.br-button, .br-link-button) {
+    display: none !important;
+  }
+  /* Every tab, one below the other. */
+  [role="tabpanel"][hidden] {
+    display: block !important;
+  }
+  body > div {
+    display: block !important;
+  }
+  main {
+    padding: 0 !important;
+  }
+  .br-table-wrap {
+    margin-inline: 0;
+    overflow: visible;
+    background: none;
+  }
+  .br-table {
+    font-size: 0.72rem;
+  }
+  .br-table :is(th, td) {
+    position: static !important;
+    max-width: none;
+    padding: 0.3rem 0.4rem !important;
+    white-space: normal !important;
+  }
+  .br-table td > a {
+    min-width: 0;
+  }
+  thead {
+    display: table-header-group;
+  }
+  tr,
+  .br-field {
+    break-inside: avoid;
+  }
+  /* Every tab, one after the other. */
+  [role="tabpanel"][hidden] {
+    display: block !important;
+  }
+  a {
+    text-decoration: none;
+  }
+}
+
+/* Labels that are only read aloud would be copied along with a table. */
+.sr-only {
+  user-select: none;
+}

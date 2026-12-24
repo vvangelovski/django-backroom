@@ -1,0 +1,13 @@
+{% load i18n %}<div class="br-item" role="group" id="{{ item.row_id }}" aria-label="{{ item.name|default:inline.verbose_name|striptags }}" data-inline-target="item"{% if item.original %} data-saved{% elif item.form.is_bound and item.form.has_changed %} data-touched{% endif %}>
+  <div class="br-item-head">
+    {% if inline.ordering_name %}{% include "backroom/_handle.html" %}{% endif %}
+    <strong class="me-auto font-medium wrap-anywhere">{% if item.original %}{{ item.name }}{% else %}{% blocktranslate with name=inline.verbose_name %}New {{ name }}{% endblocktranslate %}{% endif %}</strong>
+    {% include "backroom/_item_actions.html" %}
+  </div>
+  {{ item.form.non_field_errors }}
+  {% for field in item.hidden_fields %}{{ field }}{% endfor %}
+  {% for fieldset in item.fieldsets %}
+  {% if fieldset.collapsible and fieldset.label %}<details class="my-2"{% if fieldset.has_errors %} open{% endif %}><summary class="cursor-pointer font-medium">{{ fieldset.label }}</summary>{% include "backroom/_fieldset.html" %}</details>
+  {% else %}{% if fieldset.label %}<p class="mt-3 mb-1 font-medium">{{ fieldset.label }}</p>{% endif %}{% include "backroom/_fieldset.html" %}{% endif %}
+  {% endfor %}
+</div>

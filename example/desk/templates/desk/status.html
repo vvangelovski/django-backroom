@@ -1,0 +1,17 @@
+<turbo-frame id="status-{{ order.pk }}">
+  {% if is_editing or form.errors %}
+    <form method="post" action="{{ request.path }}">
+      {% csrf_token %}
+      <select name="status" aria-label="Status of {{ order }}" autofocus>
+        {% for value, label in form.fields.status.choices %}
+          <option value="{{ value }}"{% if value == form.status.value %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      {{ form.errors }}
+      <button class="br-button">Save</button>
+      <a href="{{ request.path }}">Cancel</a>
+    </form>
+  {% else %}
+    <a href="{{ request.path }}?edit=1">{{ order.get_status_display }}</a>
+  {% endif %}
+</turbo-frame>

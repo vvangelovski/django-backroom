@@ -1,0 +1,88 @@
+# Buttons for one object
+
+"Mark as shipped", "Refund", "Send the invoice": most work in an admin is a step like that.
+In Django's admin you'd tick a row, choose from a menu and press *Go*, or write templates and
+views for a button. Here a button is one method. It goes on the row, on the object's page or
+both, and it's only there when it makes sense.
+
+```python
+from backroom.actions import action
+
+
+class OrderAdmin(admin.ModelAdmin):
+    row_actions = ["mark_shipped"]  # In the list.
+    detail_actions = ["mark_shipped", "refund"]  # On the object's page.
+
+    @action(description="Mark as shipped", permissions=["ship"])
+    def mark_shipped(self, request, obj):
+        obj.status = "shipped"
+        obj.save()
+        self.log_change(request, obj, "Marked as shipped.")
+        self.message_user(request, f"{obj} is marked as shipped.")
+
+    @action(description="Refund", confirm="Refund this order?", danger=True)
+    def refund(self, request, obj): ...
+
+    def has_ship_permission(self, request, obj=None):
+        is_open = obj is None or obj.status == "open"
+        return is_open and self.has_change_permission(request, obj)
+```
+
+![Every open order in the list has a link to mark it as shipped](../_static/screenshots/row-actions.webp)
+
+An action is a method that takes the request and the object. Buttons send a POST
+request with a CSRF token, and the method runs in a transaction.
+
+## What happens next
+
+Return nothing, and the user comes back to the page they were on with your message at
+the top. Return a response to go somewhere else, such as a
+{class}`~django.http.HttpResponseRedirect` to the invoice or a
+{class}`~django.http.FileResponse` with a PDF. Text, JSON, a PDF or a picture is shown as
+it is, never as a page of the admin, and any other file is downloaded.
+
+If it takes longer than anyone should wait, [show how far it is](progress.md).
+
+To ask for more than a yes or no, return a
+{class}`~django.template.response.TemplateResponse` with a form that sends its answer
+to [an address of your own](templates-and-scripts.md#pages-of-your-own).
+
+## Who may use it
+
+Without `permissions`, an action needs the change permission. Otherwise each name is
+looked up like Django does for bulk actions: `"ship"` calls `has_ship_permission()`,
+and if there's no such method, checks the `ship` permission of the model.
+
+If the method has an `obj` argument, it gets the object, so it can also hide a button that makes
+no sense right now, such as shipping an order that has left already. `obj` is `None` when
+Backroom asks in general, before it looks at a single object. The same check runs again when
+the button is used.
+
+On a page, only one action runs at a time. The other buttons are greyed out until it's done, so
+a second click can't cancel the first or repeat it.
+
+If an action isn't possible any more, because a colleague got there first, the page
+reloads with a message that says so.
+
+## Options
+
+`description`
+: The label. The method's name without one.
+
+`permissions`
+: A list of names, as above.
+
+`confirm`
+: A question to ask first.
+
+`danger`
+: Makes the button red. For what's hard to undo.
+
+Django's own {func}`~django.contrib.admin.action` decorator works too, without the last
+two.
+
+## Writing the history
+
+Nothing is written to the object's history by itself, because only you know what
+happened. Call `self.log_change(request, obj, "What was done.")`. Changes made in a form
+are recorded by themselves, [with their old and new values](forms.md#history).

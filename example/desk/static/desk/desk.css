@@ -1,0 +1,38 @@
+.desk-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 1rem;
+}
+.desk-board h2 {
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+.desk-card {
+  border: 1px solid var(--br-line);
+  border-radius: var(--br-radius);
+  margin-bottom: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  cursor: grab;
+}
+.desk-card p {
+  margin-bottom: 0.5rem;
+}
+.desk-card form {
+  display: flex;
+  gap: 0.5rem;
+}
+.desk-peek {
+  background: var(--br-surface);
+  border: 1px solid var(--br-line);
+  border-radius: var(--br-radius);
+  color: var(--br-text);
+  margin: auto;
+  min-width: min(24rem, 90vw);
+  padding: 1.5rem;
+}
+.desk-peek::backdrop {
+  background: rgb(0 0 0 / 40%);
+}
+.desk-peek h2 {
+  font-weight: 700;
+}

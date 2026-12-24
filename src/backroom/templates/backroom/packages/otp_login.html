@@ -1,0 +1,26 @@
+{% extends "backroom/login.html" %}{% load i18n backroom %}
+{# The package checks the password again with the second step, so both are sent twice. #}
+{% block fields %}
+{% if form.get_user %}
+{% second_steps form.get_user as steps %}
+<div hidden>{{ form.username }}{{ form.password }}</div>
+<p>{% translate "Logging in as" context "backroom" %} <strong>{{ form.get_user.get_username }}</strong>. <a href="{{ request.get_full_path }}">{% translate "Someone else?" context "backroom" %}</a></p>
+{% if steps.exist %}
+{% if form.otp_token.value or form.otp_challenge.value or form.otp_device.value %}{{ form.non_field_errors }}{% else %}<p>{% translate "Enter the code from your device to finish." %}</p>{% endif %}
+<div class="mb-3"><label class="mb-1 block" for="{{ form.otp_device.id_for_label }}">{% translate "Device" context "backroom" %}</label>{{ form.otp_device }}{{ form.otp_device.errors }}</div>
+<div class="mb-3"><label class="mb-1 block" for="{{ form.otp_token.id_for_label }}">{% translate "Code" context "backroom" %}</label><input type="text" name="{{ form.otp_token.html_name }}" id="{{ form.otp_token.id_for_label }}" autocomplete="one-time-code" spellcheck="false" autofocus>{{ form.otp_token.errors }}</div>
+{% else %}<p class="br-message br-message-error" role="alert">{% translate "This site needs a second step to log in, and your account has none set up. Ask an administrator to add a device for you." %}</p>{% endif %}
+{% else %}
+{{ form.non_field_errors }}
+{% for field in form %}{% if field.is_hidden %}{{ field }}{% elif field.name|slice:":4" != "otp_" %}
+<div class="mb-3 [&>label]:mb-1 [&>label]:block">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+{% endif %}{% endfor %}
+{% endif %}
+{% endblock %}
+{% block buttons %}
+{% if not form.get_user %}<button class="br-button br-button-primary mt-2 w-full justify-center">{% translate "Continue" context "backroom" %}</button>
+{% else %}{% second_steps form.get_user as steps %}{% if steps.exist %}
+<button class="br-button br-button-primary mt-2 w-full justify-center">{% translate "Log in" %}</button>
+{% if steps.ask_first %}<button class="br-button mt-2 w-full justify-center" name="otp_challenge" value="1">{% translate "Send me a code" %}</button>{% endif %}
+{% endif %}{% endif %}
+{% endblock %}

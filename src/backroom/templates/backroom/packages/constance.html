@@ -1,0 +1,26 @@
+{% extends "backroom/base.html" %}{% load i18n backroom %}
+{% block head %}{{ block.super }}{% project_media form.media %}{% endblock %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+  <h1>{{ title }}</h1>
+  {% if has_history %}<a class="br-button" href="{% model_url 'history' %}">{% icon "history" %} {% translate "History" %}</a>{% endif %}
+</div>
+<form method="post" novalidate autocomplete="off"{% if form.is_multipart %} enctype="multipart/form-data"{% endif %} data-controller="unsaved" data-action="input->unsaved#changed change->unsaved#changed submit->unsaved#submitted beforeunload@window->unsaved#leaving turbo:before-visit@window->unsaved#visiting" data-unsaved-message-value="{% translate 'You have unsaved changes. Leave this page?' %}">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for field in form.hidden_fields %}{{ field.errors }}{{ field }}{% endfor %}
+  {% if fieldsets %}
+  {% for fieldset in fieldsets %}
+  {% if fieldset.collapse %}<details class="br-collapse"{% if fieldset.has_errors %} open{% endif %}>
+    <summary>{{ fieldset.title }}</summary>
+    <div>{% include "backroom/packages/_settings.html" with config_values=fieldset.config_values %}</div>
+  </details>
+  {% else %}<fieldset class="br-section">
+    <legend>{{ fieldset.title }}</legend>
+    {% include "backroom/packages/_settings.html" with config_values=fieldset.config_values %}
+  </fieldset>{% endif %}
+  {% endfor %}
+  {% else %}{% include "backroom/packages/_settings.html" %}{% endif %}
+  {% if can_save %}<div class="br-actions"><button class="br-button br-button-primary">{% translate "Save" %}</button></div>{% endif %}
+</form>
+{% endblock %}

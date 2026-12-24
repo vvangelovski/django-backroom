@@ -1,0 +1,25 @@
+{% extends "backroom/base.html" %}{% load i18n static %}
+{% block sidebar %}{% endblock %}
+{% block main_class %}flow-root min-h-screen bg-panel px-4 md:col-span-full{% endblock %}
+{% block content %}
+<div class="mx-auto mt-[12vh] max-w-96 rounded-lg border border-line bg-surface px-6 py-7 md:px-8 md:py-8">
+  {% if logo %}<img class="mb-6 max-h-12 max-w-full" src="{{ logo }}" alt="{{ site_header }}">{% endif %}
+  {% if environment %}<p class="mb-3"><span class="br-label br-label-{{ environment.kind }}">{{ environment.text }}</span></p>{% endif %}
+  <h1 class="mb-6">{% if logo %}{% translate "Log in" %}{% else %}{{ site_header }}{% endif %}</h1>
+  {% if user.is_authenticated and not has_permission %}
+  <p class="text-error">{% blocktranslate trimmed with username=user.get_username %}You are authenticated as {{ username }}, but are not authorized to access this page. Would you like to login to a different account?{% endblocktranslate %}</p>
+  {% endif %}
+  {% block above %}{% endblock %}
+  {# A full page load on login discards pages cached for a previous user. #}
+  <form method="post" data-turbo="false">
+    {% csrf_token %}
+    {% block fields %}{{ form.non_field_errors }}
+    {% for field in form %}{% if field.is_hidden %}{{ field }}{% else %}
+    <div class="mb-3 [&>label]:mb-1 [&>label]:block">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+    {% endif %}{% endfor %}{% endblock %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% block buttons %}<button class="br-button br-button-primary mt-2 w-full justify-center">{% translate "Log in" %}</button>{% endblock %}
+  </form>
+  {% block below %}{% endblock %}
+</div>
+{% endblock %}

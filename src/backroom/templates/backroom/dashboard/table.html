@@ -1,0 +1,6 @@
+{% load i18n %}{% include "backroom/dashboard/_heading.html" %}
+{% if part.rows %}<div class="overflow-x-auto"><table class="br-table br-table-plain">
+  <thead><tr>{% for header in part.headers %}<th scope="col">{{ header }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in part.cells %}<tr>{% for text, url in row %}<td>{% if url %}<a href="{{ url }}">{{ text }}</a>{% else %}{{ text }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<p class="text-muted">{% if part.empty %}{{ part.empty }}{% else %}{% translate "Nothing to show." %}{% endif %}</p>{% endif %}

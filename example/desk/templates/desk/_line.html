@@ -1,0 +1,18 @@
+<tr id="line-{{ line.pk }}">
+  <td>{{ line.product }}</td>
+  <td class="br-amount">{{ line.quantity }}</td>
+  <td>
+    {% if perms.desk.change_deskorder %}
+    <form method="post" action="{% url 'admin:desk_pack' order.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="line" value="{{ line.pk }}">
+      {% if line.packed %}
+        <span class="br-label br-label-success">Packed</span>
+        <button class="br-link-button" id="pack-{{ line.pk }}"{% if is_pressed %} autofocus{% endif %}>Take out</button>
+      {% else %}
+        <button class="br-button" id="pack-{{ line.pk }}" name="packed" value="1"{% if is_pressed %} autofocus{% endif %}>Pack</button>
+      {% endif %}
+    </form>
+    {% endif %}
+  </td>
+</tr>

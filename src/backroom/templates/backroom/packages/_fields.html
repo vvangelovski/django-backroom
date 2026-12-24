@@ -1,0 +1,12 @@
+{% load i18n %}{# The fields of a plain form, such as those of a package. #}
+{% for field in form.visible_fields %}{% if not field.field.is_selectable_field %}
+<div class="br-field{% if field.errors %} br-field-invalid{% endif %}">
+  {% if field.use_fieldset %}<span id="{{ field.auto_id }}_label"{% if field.field.required %} class="br-required"{% endif %}>{{ field.label }}</span>{% else %}<label for="{{ field.id_for_label }}"{% if field.field.required %} class="br-required"{% endif %}>{{ field.label }}</label>{% endif %}
+  <div{% if field.use_fieldset %} role="group" aria-labelledby="{{ field.auto_id }}_label"{% endif %}>
+    {% if field.field.widget.attrs.readonly and field.field.value %}<div class="br-value">{{ field.field.value }}</div>{{ field.as_hidden }}{% else %}{{ field }}{% endif %}
+    {{ field.errors }}
+    {% if field.help_text %}<div class="br-help" id="{{ field.auto_id }}_helptext">{{ field.help_text|safe }}</div>{% endif %}
+  </div>
+</div>
+{% endif %}{% endfor %}
+{% for field in form.hidden_fields %}{{ field }}{% endfor %}

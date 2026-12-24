@@ -1,0 +1,8 @@
+{% extends "backroom/list.html" %}
+{% block head %}{{ block.super }}{% include "desk/_files.html" %}{% endblock %}
+{% block below %}
+  <dialog class="desk-peek" aria-label="Quick look" data-controller="peek" data-action="turbo:frame-load->peek#show">
+    <turbo-frame id="peek" target="_top"></turbo-frame>
+    <form method="dialog"><button class="br-button">Close</button></form>
+  </dialog>
+{% endblock %}

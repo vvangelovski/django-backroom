@@ -1,0 +1,49 @@
+// Runs before the page is drawn, so a saved theme never flashes.
+(() => {
+  try {
+    const theme = localStorage.getItem("backroom-theme");
+    if (theme) document.documentElement.dataset.theme = theme;
+  } catch {
+    // Storage can be blocked. The system theme applies.
+  }
+})();
+
+// Lets a page refuse the browser's Back button. This has to be listening before
+// Turbo is, and Turbo loads next.
+addEventListener("popstate", (event) => {
+  const travel = new CustomEvent("backroom:travel", {
+    cancelable: true,
+    detail: event.state,
+  });
+  if (!dispatchEvent(travel)) event.stopImmediatePropagation();
+});
+
+// A row's button comes back to the list, where other rows have moved up. Someone tapping
+// on would hit one of those, so wait until they've stopped. This page may be on the
+// screen long before app.js is there.
+(() => {
+  const pause = 1000;
+  try {
+    const place = JSON.parse(sessionStorage.getItem("backroom-place"));
+    if (place?.address !== location.href) return;
+  } catch {
+    return;
+  }
+  let until = Infinity;
+  // From when the rows can be seen, however slowly they arrive.
+  addEventListener("DOMContentLoaded", () =>
+    requestAnimationFrame(() => {
+      until = Date.now() + pause;
+    }),
+  );
+  const ignore = (event) => {
+    if (Date.now() > until) {
+      removeEventListener("click", ignore, true);
+    } else if (event.detail && event.target.closest?.(".br-row-buttons")) {
+      if (until < Infinity) until = Date.now() + pause;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  };
+  addEventListener("click", ignore, true);
+})();

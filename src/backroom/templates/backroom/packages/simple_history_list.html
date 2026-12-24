@@ -1,0 +1,29 @@
+{% load i18n tz backroom %}
+<div class="br-table-wrap" tabindex="0" role="region" aria-label="{{ title }}">
+  <table class="br-table">
+    <thead><tr>
+      <th scope="col">{% translate "When" context "backroom" %} ({% get_current_timezone as zone %}{{ zone }})</th>
+      <th scope="col">{% translate "Who" context "backroom" %}</th>
+      <th scope="col">{% translate "What" context "backroom" %}</th>
+      {% for column in history_list_display %}<th scope="col">{{ column|cut:"_"|capfirst }}</th>{% endfor %}
+      <th scope="col">{% translate "Reason" context "backroom" %}</th>
+    </tr></thead>
+    <tbody>
+      {% for record in page_obj %}
+      <tr>
+        <td class="whitespace-nowrap"><a href="{% model_url 'simple_history' object.pk record.pk %}">{{ record.history_date|date:"DATETIME_FORMAT" }}</a></td>
+        <td>{% if record.history_user %}{% url admin_user_view record.history_user_id as user_url %}{% if user_url %}<a href="{{ user_url }}">{{ record.history_user }}</a>{% else %}{{ record.history_user }}{% endif %}{% endif %}</td>
+        <td>{{ record.get_history_type_display }}{% if record.history_delta_changes %}<ul class="mt-1 list-none ps-0 text-muted">{% for change in record.history_delta_changes %}<li>{{ change.field }}: <del>{{ change.old }}</del> <span aria-hidden="true">→</span><span class="sr-only">{% translate "became" context "backroom" %}</span> <ins class="text-ink no-underline">{{ change.new }}</ins></li>{% endfor %}</ul>{% endif %}</td>
+        {% for column in history_list_display %}<td>{{ record|attribute:column }}</td>{% endfor %}
+        <td>{{ record.history_change_reason|default_if_none:"" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if page_obj.has_other_pages %}
+<nav class="mt-4 flex gap-4" aria-label="{% translate 'Pagination' context "backroom" %}">
+  {% if page_obj.has_previous %}<a href="?{{ page_var }}={{ page_obj.previous_page_number }}">{% translate "Newer" context "backroom" %}</a>{% endif %}
+  {% if page_obj.has_next %}<a href="?{{ page_var }}={{ page_obj.next_page_number }}">{% translate "Older" context "backroom" %}</a>{% endif %}
+</nav>
+{% endif %}

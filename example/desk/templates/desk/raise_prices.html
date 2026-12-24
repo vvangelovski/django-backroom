@@ -1,0 +1,37 @@
+{% extends "backroom/base.html" %}
+{% block head %}{{ block.super }}{% include "desk/_files.html" %}{% endblock %}
+{% block content %}
+  <h1>{{ title }}</h1>
+  <form data-turbo-frame="preview" data-controller="autosend"
+    data-action="input->autosend#later change->autosend#later">
+    <div class="br-field">
+      <label for="id_percent">Raise by (%)</label>
+      <div><input type="number" step="0.1" name="percent" id="id_percent"></div>
+    </div>
+    <div class="br-field">
+      <label for="id_category">Category</label>
+      <div>{{ form.category }}</div>
+    </div>
+  </form>
+  <turbo-frame id="preview" target="_top">
+    {% if products %}
+      <table class="br-table">
+        <thead><tr><th scope="col">Product</th><th scope="col" class="br-amount">Now</th><th scope="col" class="br-amount">New</th></tr></thead>
+        <tbody>
+          {% for product in products %}
+            <tr><td>{{ product }}</td><td class="br-amount">{{ product.unit_price }}</td><td class="br-amount">{{ product.new_price }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="percent" value="{{ form.percent.value }}">
+        <input type="hidden" name="category" value="{{ form.category.value|default:'' }}">
+        <button class="br-button br-button-primary">Change {{ products|length }} prices</button>
+      </form>
+    {% else %}
+      {{ form.errors }}
+      <p>Type a number to see the new prices. Nothing is saved yet.</p>
+    {% endif %}
+  </turbo-frame>
+{% endblock %}

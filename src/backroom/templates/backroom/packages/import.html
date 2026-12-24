@@ -1,0 +1,66 @@
+{% extends "backroom/base.html" %}{% load i18n backroom %}
+{% block head %}{{ block.super }}<meta name="turbo-cache-control" content="no-cache">{% project_media form.media %}{% endblock %}
+{% block content %}
+<p class="mb-0.5"><a href="{% model_url 'changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a></p>
+<h1 class="mb-4">{{ title }}</h1>
+{% if confirm_form %}
+<p>{% translate "Nothing is stored yet. Check what will change, then confirm." %}</p>
+{% else %}
+{% own_widgets form %}
+<form method="post" enctype="multipart/form-data" novalidate data-turbo="false" data-controller="guess-format">
+  {% csrf_token %}
+  {% if form.errors %}<p class="br-message br-message-error" role="alert">{% translate "Please correct the errors below." %}</p>{% endif %}
+  {{ form.non_field_errors }}
+  {% include "backroom/packages/_columns.html" %}
+  {% include "backroom/packages/_fields.html" %}
+  <div class="br-actions"><button class="br-button br-button-primary">{% translate "Continue" context "backroom" %}</button></div>
+</form>
+{% endif %}
+
+{% if result.has_errors %}
+<div class="br-message br-message-error mt-6 block" role="alert">
+  <p>{% translate "Nothing was stored, because of these mistakes in the file:" %}</p>
+  <ul>
+    {% for error in result.base_errors %}<li>{{ error.error }}</li>{% endfor %}
+    {% for line, errors in result.row_errors %}{% for error in errors %}
+    <li>{% if "message" in import_error_display %}{% blocktranslate %}Row {{ line }}{% endblocktranslate %}: {{ error.error }}{% endif %}
+      {% if "row" in import_error_display %}<div>{{ error.row.values|join:", " }}</div>{% endif %}
+      {% if "traceback" in import_error_display %}<pre class="overflow-x-auto text-sm">{{ error.traceback }}</pre>{% endif %}</li>
+    {% endfor %}{% endfor %}
+  </ul>
+</div>
+{% elif result.has_validation_errors %}
+<div class="br-message br-message-error mt-6 block" role="alert">{% translate "Nothing was stored. Correct these rows in the file, then choose it again." %}</div>
+<div class="br-table-wrap" tabindex="0" role="region" aria-label="{% translate 'Rows with mistakes' %}">
+  <table class="br-table">
+    <thead><tr><th scope="col">{% translate "Row" context "backroom" %}</th><th scope="col">{% translate "Mistakes" context "backroom" %}</th>{% for name in result.diff_headers %}<th scope="col">{{ name }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for row in result.invalid_rows %}
+      <tr><td>{{ row.number }}</td>
+        <td><ul class="mb-0 list-none ps-0 text-error">{% for name, errors in row.field_specific_errors.items %}{% for error in errors %}<li>{{ name }}: {{ error }}</li>{% endfor %}{% endfor %}{% for error in row.non_field_specific_errors %}<li>{{ error }}</li>{% endfor %}</ul></td>
+        {% for value in row.values %}<td>{{ value|default_if_none:"" }}</td>{% endfor %}</tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% elif result %}
+<div class="br-table-wrap" tabindex="0" role="region" aria-label="{% translate 'What will change' %}">
+  <table class="br-table br-diff">
+    <thead><tr><th scope="col">{% translate "Change" %}</th>{% for name in result.diff_headers %}<th scope="col">{{ name }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for row in result.valid_rows %}
+      <tr{% if row.import_type == "skip" %} class="text-muted"{% endif %}><td class="whitespace-nowrap">{% if row.import_type == "new" %}{% translate "New" context "backroom" %}{% elif row.import_type == "skip" %}{% translate "Unchanged" context "backroom" %}{% elif row.import_type == "delete" %}<span class="text-error">{% translate "Delete" %}</span>{% else %}{% translate "Update" context "backroom" %}{% endif %}</td>{% for value in row.diff %}<td>{{ value }}</td>{% endfor %}</tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% if confirm_form %}
+<form method="post" action="{% model_url 'process_import' %}" data-turbo="false">
+  {% csrf_token %}
+  {% own_widgets confirm_form %}{% include "backroom/packages/_fields.html" with form=confirm_form %}
+  <div class="br-actions"><button class="br-button br-button-primary" name="confirm" value="1">{% translate "Confirm import" %}</button><a class="br-button" href="{% model_url 'import' %}">{% translate "Choose another file" %}</a></div>
+</form>
+{% endif %}
+{% endblock %}

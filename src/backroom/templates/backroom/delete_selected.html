@@ -1,0 +1,33 @@
+{% extends "backroom/base.html" %}{% load i18n l10n %}
+{% block content %}
+<h1 class="mb-4">{{ title }}</h1>
+{% block above %}{% endblock %}
+{% if perms_lacking %}
+<p>{% blocktranslate %}Deleting the selected {{ objects_name }} would result in deleting related objects, but your account doesn't have permission to delete the following types of objects:{% endblocktranslate %}</p>
+<ul class="mb-4">{% for name in perms_lacking %}<li>{{ name }}</li>{% endfor %}</ul>
+<p><a class="br-button" href="{{ request.get_full_path }}">{% translate "Go back" %}</a></p>
+{% elif protected %}
+<p>{% blocktranslate %}Deleting the selected {{ objects_name }} would require deleting the following protected related objects:{% endblocktranslate %}</p>
+<ul class="my-4 wrap-anywhere">{{ protected|unordered_list }}</ul>
+<p><a class="br-button" href="{{ request.get_full_path }}">{% translate "Go back" %}</a></p>
+{% else %}
+<p>{% blocktranslate %}Are you sure you want to delete the selected {{ objects_name }}? This can’t be undone.{% endblocktranslate %}</p>
+<ul class="mb-4">{% for obj in queryset|slice:":10" %}<li>{{ obj }}</li>{% endfor %}{% if queryset|length > 10 %}<li>…</li>{% endif %}</ul>
+<p class="mb-1">{% translate "In total:" %}</p>
+<ul class="mb-4">{% for name, count in model_count %}<li>{{ name|capfirst }}: {{ count }}</li>{% endfor %}</ul>
+{% include "backroom/_emptied.html" %}
+{% include "backroom/_accounts.html" %}
+<details class="my-4 wrap-anywhere"><summary>{% translate "Show every object" %}</summary>{% for objects in deletable_objects %}<ul>{{ objects|unordered_list }}</ul>{% endfor %}</details>
+<form method="post" data-turbo="false">
+  {% csrf_token %}
+  {% for obj in queryset %}<input type="hidden" name="{{ action_checkbox_name }}" value="{{ obj.pk|unlocalize }}">{% endfor %}
+  <input type="hidden" name="action" value="delete_selected">
+  <input type="hidden" name="post" value="yes">
+  {% if deletes_self %}<label class="flex items-center gap-2"><input type="checkbox" name="_lockout" value="1" required> {% translate "Delete my own account anyway" %}</label>{% endif %}
+  <div class="br-actions">
+    <button class="br-button br-button-danger">{% translate "Yes, I’m sure" %}</button>
+    <a class="br-button" href="{{ request.get_full_path }}">{% translate "No, take me back" %}</a>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

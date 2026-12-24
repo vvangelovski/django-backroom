@@ -1,0 +1,20 @@
+{% extends "backroom/base.html" %}{% load i18n tz %}
+{% block content %}
+<p class="mb-0.5"><a href="{{ back_url }}">{% translate "Back" context "backroom" %}</a></p>
+<h1 class="mb-3">{{ title }}</h1>
+{% if action_list %}
+<p>{% translate "Choose a version to look at it, or to bring it back." %}</p>
+<div class="br-table-wrap" tabindex="0" role="region" aria-label="{{ title }}">
+  <table class="br-table">
+    <thead><tr><th scope="col">{% translate "When" context "backroom" %} ({% get_current_timezone as zone %}{{ zone }})</th><th scope="col">{% translate "Who" context "backroom" %}</th><th scope="col">{% translate "What" context "backroom" %}</th></tr></thead>
+    <tbody>
+      {% for action in action_list %}
+      <tr><td class="whitespace-nowrap"><a href="{{ action.url }}">{{ action.revision.date_created|date:"DATETIME_FORMAT" }}</a></td><td>{% if action.revision.user %}{{ action.revision.user.get_username }}{% if action.revision.user.get_full_name %} ({{ action.revision.user.get_full_name }}){% endif %}{% endif %}</td><td>{{ action.revision.get_comment|linebreaksbr }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="br-empty">{% translate "Nothing has been recorded. It was probably created outside this admin." %}</p>
+{% endif %}
+{% endblock %}

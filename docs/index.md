@@ -1,0 +1,140 @@
+# Backroom
+
+A modern Django admin built on [Turbo](https://turbo.hotwired.dev) and
+[Stimulus](https://stimulus.hotwired.dev).
+
+![The home page of the example shop, with figures, charts and a table](_static/screenshots/home.webp)
+
+Keep your `admin.py`. Backroom reads the same
+{class}`~django.contrib.admin.ModelAdmin` classes as Django's admin and shows them
+with its own pages, widgets and scripts. It uses no Django admin templates, no Django
+admin JavaScript and no jQuery, so there's little that an upgrade of Django
+can break. [How it works](project/how-it-works.md) explains why.
+
+This is the whole switch:
+
+```python
+urlpatterns = [
+    path("admin/", site_urls(admin.site)),  # was: admin.site.urls
+]
+```
+
+:::{admonition} In development
+Backroom isn't released yet, so `pip install django-backroom` doesn't work. Install it
+[from a clone of the repository](guides/moving-over.md#install) until then. What these pages
+describe is built, unless they say otherwise.
+:::
+
+Everything in the pictures comes from the example shop in the repository.
+
+## Where to start
+
+- **What do I get?** [What it has over Django's admin](features.md), side by side.
+- **Want to see it first?** [Run the example project](guides/example-project.md). It takes a few
+  minutes.
+- **New to it?** The [tutorial](tutorial.md) builds a small admin from nothing.
+- **Have a project already?** [Moving over](guides/moving-over.md) has the steps, and
+  what doesn't carry over. A coding agent can do it with [the skill](guides/coding-agents.md)
+  that's in the package.
+- **Looking something up?** [Settings](reference/settings.md) and
+  [`ModelAdmin` options](reference/modeladmin.md) list everything.
+
+## Words we use
+
+These pages use a few words in the same way throughout:
+
+**The list, the form**
+: The two pages of a model. Django's code calls them the *change list*, and the *add* and
+  *change* forms.
+
+**An inline**
+: The rows of a related model in a form, such as the lines of an order.
+
+**A look-up**
+: A box in a form that searches for a related object as you type.
+
+**The search box**
+: What Ctrl K opens. It searches the whole admin. The one above a list only searches that list.
+
+**A row or detail action**
+: A button for one object, in the list or on its form. *Bulk actions* are Django's own, for all
+  ticked rows.
+
+**Left to Django**
+: A page that Django's admin still draws, in its own look, because you replaced its template.
+
+```{toctree}
+:hidden:
+:caption: Start here
+
+features
+guides/example-project
+tutorial
+guides/moving-over
+guides/coding-agents
+```
+
+```{toctree}
+:hidden:
+:caption: Pages of the admin
+
+guides/lists
+guides/forms
+guides/inlines
+guides/actions
+guides/home-page
+guides/search
+guides/maps
+```
+
+```{toctree}
+:hidden:
+:caption: Live updates
+
+guides/live
+guides/instant-updates
+guides/progress
+```
+
+```{toctree}
+:hidden:
+:caption: Make it yours
+
+guides/look
+guides/styling
+guides/templates
+guides/templates-and-scripts
+guides/turbo
+```
+
+```{toctree}
+:hidden:
+:caption: Running it
+
+guides/deploying
+guides/access
+guides/packages
+guides/using-it
+```
+
+```{toctree}
+:hidden:
+:caption: Reference
+
+reference/settings
+reference/modeladmin
+reference/adminsite
+reference/widgets
+reference/python
+reference/checks
+```
+
+```{toctree}
+:hidden:
+:caption: Project
+
+project/how-it-works
+project/speed
+project/contributing
+project/plan
+```

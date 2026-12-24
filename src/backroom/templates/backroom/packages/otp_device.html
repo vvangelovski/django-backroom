@@ -1,0 +1,8 @@
+{% extends "backroom/base.html" %}{% load i18n backroom %}
+{% block content %}
+<p class="mb-0.5"><a class="br-up" href="{% model_url 'change' device.pk %}">{% translate "Back" context "backroom" %}</a></p>
+<h1 class="mb-4">{{ title }}</h1>
+<p>{% translate "Scan this with an app for codes, or type the address into it. Whoever sees it can make the same codes." %}</p>
+<img class="mb-4 bg-white" width="240" height="240" src="{% model_url 'qrcode' device.pk %}" alt="{% translate 'QR code' context "backroom" %}">
+<p class="wrap-anywhere"><code>{{ device.config_url }}</code></p>
+{% endblock %}

@@ -1,0 +1,280 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "django-backroom"
+version = "0.0.1"
+description = "A modern Django admin built on Turbo and Stimulus"
+readme = "README.md"
+requires-python = ">=3.8"
+license = "MIT"
+license-files = [
+  "LICENSE",
+  "src/backroom/icons.LICENSE",
+  "src/backroom/static/backroom/fonts/OFL.txt",
+  "src/backroom/static/backroom/vendor/*.LICENSE",
+]
+authors = [{ name = "Vasil Vangelovski" }]
+dependencies = ["Django>=2.2"]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Framework :: Django",
+  "Framework :: Django :: 2.2",
+  "Framework :: Django :: 3.0",
+  "Framework :: Django :: 3.1",
+  "Framework :: Django :: 3.2",
+  "Framework :: Django :: 4.0",
+  "Framework :: Django :: 4.1",
+  "Framework :: Django :: 4.2",
+  "Framework :: Django :: 5.0",
+  "Framework :: Django :: 5.1",
+  "Framework :: Django :: 5.2",
+  "Framework :: Django :: 6.0",
+  "Framework :: Django :: 6.1",
+]
+
+[dependency-groups]
+test = ["Pillow", "psycopg[binary]", "redis"]
+e2e = ["Pillow", "playwright"]
+packages = [
+  { include-group = "e2e" },
+  "django-admin-rangefilter",
+  "django-admin-sortable2",
+  "django-allauth[mfa,socialaccount]",
+  "django-axes",
+  "django-celery-results",
+  "django-constance",
+  "django-countries",
+  "django-guardian",
+  "django-hijack",
+  "django-impersonate",
+  "django-import-export",
+  "django-modeltranslation",
+  "django-money",
+  "django-mptt",
+  "django-oauth-toolkit",
+  "django-ordered-model",
+  "django-otp[qrcode]",
+  "django-phonenumber-field[phonenumberslite]",
+  "django-reversion",
+  "django-simple-history",
+  "django-solo",
+  "django-taggit",
+  "django-treebeard",
+  "django-waffle",
+  "djangorestframework",
+  "djangorestframework-api-key",
+]
+lint = ["ruff"]
+coverage = ["coverage", { include-group = "test" }, { include-group = "packages" }]
+docs = ["furo", "myst-parser>=5", "sphinx>=9", "sphinx-copybutton"]
+
+[tool.ruff]
+target-version = "py38"
+
+[tool.ruff.lint]
+select = [
+  "E", "W", "F",  # style and mistakes
+  "I",            # import order
+  "UP",           # current Python syntax
+  "B",            # likely bugs
+  "DJ",           # Django
+  "S",            # security
+  "SIM", "C4",    # simpler code
+  "PTH",          # pathlib
+  "RUF",
+]
+ignore = [
+  "E501",    # the formatter handles line length
+  "RUF001",  # typographic quotes in text are deliberate
+  "RUF012",  # Django's class attributes are lists by convention
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S"]
+"tests_gis/**" = ["S"]
+"tests_packages/**" = ["S"]
+"example*/**" = ["S105", "S311"]
+# Django has to be set up before models can be imported.
+"benchmarks/**" = ["E402"]
+
+[tool.coverage.run]
+source_pkgs = ["backroom"]
+branch = true
+parallel = true
+# The browser tests serve pages from a thread, and Playwright runs in a greenlet.
+concurrency = ["thread", "greenlet"]
+
+[tool.coverage.paths]
+source = ["src/backroom", "*/site-packages/backroom"]
+
+[tool.coverage.report]
+# A little under what it is, so that it can't slip far without anyone noticing.
+fail_under = 92
+show_missing = true
+skip_covered = true
+skip_empty = true
+exclude_also = [
+  # For older versions of Django, which have jobs of their own.
+  "if django.VERSION < ",
+  "except ImportError:",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/backroom"]
+
+# The skill for coding agents points to these.
+[tool.hatch.build.targets.wheel.force-include]
+"docs/guides" = "backroom/.agents/skills/django-backroom/docs/guides"
+"docs/reference" = "backroom/.agents/skills/django-backroom/docs/reference"
+"docs/project/contributing.md" = "backroom/.agents/skills/django-backroom/docs/project/contributing.md"
+"docs/project/speed.md" = "backroom/.agents/skills/django-backroom/docs/project/speed.md"
+"docs/tutorial.md" = "backroom/.agents/skills/django-backroom/docs/tutorial.md"
+
+[tool.tox]
+env_list = ["lint", "python38", "python39", "python310", "django22", "django30", "django31", "django32", "django40", "django41", "django42", "django50", "django51", "django52", "django60", "django61", "djangomain", "e2e", "gis", "packages", "packages22", "packages32", "packages42", "packages52", "packages60", "docs"]
+
+[tool.tox.env_run_base]
+set_env = { PYTHONWARNINGS = "default" }
+dependency_groups = ["test"]
+commands = [["python", "manage.py", "test", "tests", "--exclude-tag", "e2e"]]
+
+# The oldest Pythons. Newer versions of Django need a newer one.
+[tool.tox.env.python38]
+base_python = ["3.8"]
+deps = ["Django~=4.2.0", "psycopg2-binary"]
+[tool.tox.env.python39]
+base_python = ["3.9"]
+deps = ["Django~=4.2.0", "psycopg2-binary"]
+[tool.tox.env.python310]
+base_python = ["3.10"]
+deps = ["Django~=5.2.0"]
+# Django itself no longer supports these. The first ones need psycopg2 to look at arrays.
+[tool.tox.env.django22]
+base_python = ["3.8"]
+deps = ["Django~=2.2.0", "psycopg2-binary<2.9"]
+[tool.tox.env.django30]
+base_python = ["3.8"]
+deps = ["Django~=3.0.0", "psycopg2-binary<2.9"]
+[tool.tox.env.django31]
+base_python = ["3.8"]
+deps = ["Django~=3.1.0", "psycopg2-binary"]
+[tool.tox.env.django32]
+base_python = ["3.10"]
+deps = ["Django~=3.2.0", "psycopg2-binary"]
+[tool.tox.env.django40]
+base_python = ["3.10"]
+deps = ["Django~=4.0.0", "psycopg2-binary"]
+[tool.tox.env.django41]
+base_python = ["3.10"]
+deps = ["Django~=4.1.0", "psycopg2-binary"]
+[tool.tox.env.django42]
+base_python = ["3.10"]
+deps = ["Django~=4.2.0", "psycopg2-binary"]
+[tool.tox.env.django50]
+base_python = ["3.10"]
+deps = ["Django~=5.0.0", "psycopg2-binary"]
+[tool.tox.env.django51]
+base_python = ["3.10"]
+deps = ["Django~=5.1.0", "psycopg2-binary"]
+[tool.tox.env.django52]
+deps = ["Django~=5.2.0"]
+[tool.tox.env.django60]
+deps = ["Django~=6.0.0"]
+[tool.tox.env.django61]
+deps = ["Django~=6.1.0"]
+[tool.tox.env.djangomain]
+deps = ["https://github.com/django/django/archive/main.tar.gz"]
+[tool.tox.env.e2e]
+deps = ["Django~=6.1.0"]
+dependency_groups = ["e2e"]
+pass_env = ["PLAYWRIGHT_BROWSERS_PATH", "E2E_*"]
+commands = [["python", "manage.py", "test", "tests", "--tag", "e2e"]]
+# What the tests miss, on one version of Django: everything in the environments below, in
+# one go. It needs what "postgres" and "gis" do.
+[tool.tox.env.coverage]
+deps = ["Django~=6.1.0"]
+dependency_groups = ["coverage"]
+pass_env = ["PLAYWRIGHT_BROWSERS_PATH", "E2E_*", "PG*", "REDIS_URL"]
+commands = [
+  ["coverage", "erase"],
+  ["coverage", "run", "manage.py", "test", "tests"],
+  ["coverage", "run", "example_gis/manage.py", "test", "tests_gis"],
+  ["coverage", "run", "tests_packages/manage.py", "test", "tests_packages"],
+  ["coverage", "combine"],
+  ["coverage", "report"],
+]
+# Instant updates. Needs a PostgreSQL to connect to, by way of the PG* variables, and a
+# Redis at REDIS_URL.
+[tool.tox.env.postgres]
+deps = ["Django~=6.1.0"]
+pass_env = ["PG*", "REDIS_URL"]
+commands = [["python", "manage.py", "test", "tests.test_stream", "tests.test_live"]]
+# Needs GDAL, GEOS and SpatiaLite. See example_gis/README.md.
+[tool.tox.env.gis]
+deps = ["Django~=6.1.0"]
+dependency_groups = ["e2e"]
+pass_env = ["PLAYWRIGHT_BROWSERS_PATH", "E2E_*"]
+commands = [["python", "example_gis/manage.py", "test", "tests_gis"]]
+# The packages that Backroom has pages for.
+[tool.tox.env.packages]
+deps = ["Django~=6.1.0"]
+dependency_groups = ["packages"]
+pass_env = ["PLAYWRIGHT_BROWSERS_PATH", "E2E_*"]
+commands = [["python", "tests_packages/manage.py", "test", "tests_packages"]]
+# Older versions of Django need older ones of the packages. PIP_CONSTRAINT, since tox
+# installs a group after deps, and would replace Django with a newer one.
+[tool.tox.env.packages22]
+base_python = ["3.8"]
+deps = ["Django", "django-celery-beat", "django-constance[database]"]
+set_env = { PYTHONWARNINGS = "default", PIP_CONSTRAINT = "{tox_root}/tests_packages/versions22.txt", DJANGO = "2.2" }
+dependency_groups = ["packages"]
+pass_env = ["PLAYWRIGHT_BROWSERS_PATH", "E2E_*"]
+commands = [["python", "tests_packages/manage.py", "test", "tests_packages"]]
+[tool.tox.env.packages32]
+base_python = ["3.10"]
+deps = ["Django", "django-celery-beat"]
+set_env = { PYTHONWARNINGS = "default", PIP_CONSTRAINT = "{tox_root}/tests_packages/versions32.txt", DJANGO = "3.2" }
+dependency_groups = ["packages"]
+pass_env = ["PLAYWRIGHT_BROWSERS_PATH", "E2E_*"]
+commands = [["python", "tests_packages/manage.py", "test", "tests_packages"]]
+[tool.tox.env.packages42]
+base_python = ["3.10"]
+deps = ["Django", "django-celery-beat"]
+set_env = { PYTHONWARNINGS = "default", PIP_CONSTRAINT = "{tox_root}/tests_packages/versions42.txt", DJANGO = "4.2" }
+dependency_groups = ["packages"]
+pass_env = ["PLAYWRIGHT_BROWSERS_PATH", "E2E_*"]
+commands = [["python", "tests_packages/manage.py", "test", "tests_packages"]]
+# The oldest version that Django itself still supports.
+[tool.tox.env.packages52]
+deps = ["Django~=5.2.0", "django-celery-beat"]
+dependency_groups = ["packages"]
+pass_env = ["PLAYWRIGHT_BROWSERS_PATH", "E2E_*"]
+commands = [["python", "tests_packages/manage.py", "test", "tests_packages"]]
+# For packages that don't support the newest version of Django yet.
+[tool.tox.env.packages60]
+deps = ["Django~=6.0.0", "django-celery-beat"]
+dependency_groups = ["packages"]
+pass_env = ["PLAYWRIGHT_BROWSERS_PATH", "E2E_*"]
+commands = [["python", "tests_packages/manage.py", "test", "tests_packages"]]
+# Retakes the pictures in the documentation.
+[tool.tox.env.screenshots]
+deps = ["Django~=6.1.0"]
+dependency_groups = ["packages"]
+pass_env = ["PLAYWRIGHT_BROWSERS_PATH", "E2E_*"]
+commands = [
+  ["python", "manage.py", "test", "tests.e2e.screenshots"],
+  ["python", "manage.py", "test", "tests.e2e.animations"],
+  ["python", "example_gis/manage.py", "test", "tests_gis.screenshots"],
+  ["python", "tests_packages/manage.py", "test", "tests_packages.screenshots"],
+]
+[tool.tox.env.lint]
+skip_install = true
+dependency_groups = ["lint"]
+commands = [["ruff", "check", "."], ["ruff", "format", "--check", "."]]
+[tool.tox.env.docs]
+skip_install = true
+dependency_groups = ["docs"]
+# -n reports links that lead nowhere, and -W makes them errors.
+commands = [["sphinx-build", "-nWE", "--keep-going", "-b", "dirhtml", "docs", "docs/_build"]]

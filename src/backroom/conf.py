@@ -1,0 +1,428 @@
+"""
+Optional settings, all under one name::
+
+    BACKROOM = {
+        "ACCENT": "#0b6157",
+        "LOGO": "shop/logo.svg",
+        "STYLES": ["shop/admin.css"],
+        "SIDEBAR": [
+            {
+                "title": "Catalogue",
+                "items": [
+                    "shop.Product",
+                    {"label": "Price list", "url": "/prices/"},
+                ],
+            },
+        ],
+    }
+"""
+
+import re
+
+from django.apps import apps
+from django.conf import settings
+from django.core import checks
+from django.templatetags.static import static
+from django.utils.module_loading import import_string
+
+from . import icons
+
+TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+ATTRIBUTION = (
+    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> '
+    "contributors"
+)
+
+# What a label can say about a value. The colours are in the stylesheet.
+LABELS = ("neutral", "info", "success", "warning", "danger")
+
+DEFAULTS = {
+    # Brand colour, as #rrggbb. The whole palette is derived from it.
+    "ACCENT": "#0b6157",
+    # Static file path or URL. The site header text is used without one.
+    "LOGO": None,
+    # Which copy of the site this is, such as "Staging", shown at the top of each page.
+    # ("Production", "danger") also picks one of the colours for labels.
+    "ENVIRONMENT": None,
+    # Static paths of your own stylesheets, loaded after ours.
+    "STYLES": [],
+    # Sections of model labels and links. All models, by app, without one.
+    "SIDEBAR": None,
+    # An icon for a model or an app, by label: {"shop.Order": "receipt"}. A guess
+    # without one.
+    "ICONS": {},
+    # Dotted path to a function that returns the parts of the home page.
+    "HOME": None,
+    # Models the search box covers, as labels. All with search_fields, without one.
+    "SEARCH": None,
+    # Maps for GeoDjango: "tiles" is the address of a tile server and
+    # "attribution" its credit, as HTML. "center" is [latitude, longitude] and
+    # "zoom" where an empty map starts, and "max_zoom" the closest there is.
+    "MAP": {},
+    # Seconds between looks at whether what HOME returns has changed. None turns it off.
+    "HOME_REFRESH": 30,
+    # Who else has an object open, and what changed in a list. "poll" asks the
+    # server every few seconds. "stream" also hears about changes at once, from a
+    # second process. False turns it off. See live.py and hints.py.
+    "LIVE": "poll",
+    # For "stream": the database, in DATABASES, to listen on. It has to be the same one
+    # as "default", but not through a connection pooler.
+    "LIVE_DATABASE": "default",
+    # For "stream": the address of a Redis server, such as "redis://localhost:6379". Used
+    # instead of PostgreSQL to tell the second process, so that any database will do.
+    "LIVE_REDIS": None,
+}
+
+
+def get(name):
+    return getattr(settings, "BACKROOM", {}).get(name, DEFAULTS[name])
+
+
+def environment():
+    """The text and the kind of label."""
+    value = get("ENVIRONMENT")
+    if not value:
+        return None
+    text, kind = (value, "warning") if isinstance(value, str) else value
+    return {"text": text, "kind": kind}
+
+
+def address(path):
+    """A static file's address. Full addresses, and those from the root, stay."""
+    if not path or re.match(r"(https?:)?/", str(path)):
+        return path
+    return static(path)
+
+
+def add_icons(app_list, model_admins):
+    """To what ``AdminSite.get_app_list()`` returned, which a project can override."""
+    for app in app_list:
+        for item in app["models"]:
+            if model := item.get("model"):
+                item["icon"] = icons.for_model(
+                    model, model_admins.get(model), get("ICONS")
+                )
+    return app_list
+
+
+def sidebar(request, app_list):
+    """Resolve the sidebar for this user; ``app_list`` is already filtered."""
+    sections = _sections(request, app_list)
+    for section in sections:
+        for item in section["items"]:
+            item["is_current"] = request.path.startswith(str(item["url"])) and (
+                item["url"] != "/"
+            )
+    return sections
+
+
+def _sections(request, app_list):
+    if get("SIDEBAR") is None:
+        return [
+            {
+                "title": app["name"],
+                "items": [
+                    {
+                        "label": item["name"],
+                        "url": item["admin_url"],
+                        "icon": item.get("icon"),
+                    }
+                    for item in app["models"]
+                    if item["admin_url"]
+                ],
+            }
+            for app in app_list
+        ]
+
+    models = {
+        item["model"]._meta.label_lower: item
+        for app in app_list
+        for item in app["models"]
+        if item["admin_url"]
+    }
+    sections = []
+    for section in get("SIDEBAR"):
+        items = []
+        for item in section["items"]:
+            if isinstance(item, str):
+                if model := models.get(item.lower()):
+                    items.append(
+                        {
+                            "label": model["name"],
+                            "url": model["admin_url"],
+                            "icon": model.get("icon"),
+                        }
+                    )
+            elif _allowed(item, request):
+                # These may lead outside this interface, so load them in full.
+                items.append(
+                    {
+                        "label": item["label"],
+                        "url": item["url"],
+                        "icon": item.get("icon", "link"),
+                        "outside": True,
+                    }
+                )
+        if items:
+            sections.append({"title": section.get("title", ""), "items": items})
+    return sections
+
+
+def _allowed(item, request):
+    """``permission`` is a permission name, or a function taking the request."""
+    permission = item.get("permission")
+    if permission is None:
+        return True
+    if isinstance(permission, str):
+        if ":" not in permission:
+            return request.user.has_perm(permission)
+        permission = import_string(permission.replace(":", "."))
+    return permission(request)
+
+
+def check_settings(app_configs, **kwargs):
+    config = getattr(settings, "BACKROOM", {})
+    problems = [
+        checks.Warning(
+            f"BACKROOM has an unknown setting: {name!r}.",
+            hint=f"Known settings are {', '.join(DEFAULTS)}.",
+            id="backroom.W001",
+        )
+        for name in config
+        if name not in DEFAULTS
+    ]
+    if not re.fullmatch(r"#[0-9a-fA-F]{6}", str(get("ACCENT"))):
+        problems.append(
+            checks.Error(
+                "BACKROOM['ACCENT'] must be a colour written as #rrggbb.",
+                id="backroom.E001",
+            )
+        )
+    value = get("ENVIRONMENT")
+    is_pair = isinstance(value, (list, tuple)) and len(value) == 2
+    if value and not isinstance(value, str) and not (is_pair and value[1] in LABELS):
+        problems.append(unknown_label("BACKROOM['ENVIRONMENT']", value))
+    links = [
+        item
+        for section in get("SIDEBAR") or []
+        for item in section.get("items", [])
+        if not isinstance(item, str)
+    ]
+    chosen = [*get("ICONS").values(), *(item.get("icon", "link") for item in links)]
+    problems += [unknown_icon("BACKROOM", icon) for icon in chosen if icon_is_bad(icon)]
+    for section in get("SIDEBAR") or []:
+        for item in section.get("items", []):
+            if isinstance(item, str):
+                try:
+                    apps.get_model(item)
+                except (LookupError, ValueError):
+                    problems.append(
+                        checks.Error(
+                            f"BACKROOM['SIDEBAR'] names {item!r}, "
+                            "which is not an installed model.",
+                            hint="Write models as 'app_label.ModelName'.",
+                            id="backroom.E002",
+                        )
+                    )
+            elif not {"label", "url"} <= item.keys():
+                problems.append(
+                    checks.Error(
+                        "A link in BACKROOM['SIDEBAR'] needs 'label' and 'url'.",
+                        id="backroom.E003",
+                    )
+                )
+    return problems
+
+
+def unknown_label(place, value, obj=None):
+    return checks.Error(
+        f"{place} has a colour that Backroom doesn't know: {value!r}.",
+        hint=f"Choose from {', '.join(LABELS)}.",
+        obj=obj,
+        id="backroom.E009",
+    )
+
+
+def icon_is_bad(icon):
+    return isinstance(icon, str) and not icons.is_known(icon)
+
+
+def unknown_icon(place, icon, obj=None):
+    return checks.Warning(
+        f"{place} names an icon that Backroom doesn't have: {icon!r}.",
+        hint=(
+            "Paste the shapes between <svg> and </svg> of an icon from lucide.dev "
+            f"instead, or choose from: {', '.join(icons.shipped())}."
+        ),
+        obj=obj,
+        id="backroom.W005",
+    )
+
+
+NO_TEMPLATES = (
+    "Backroom's pages have their own templates. For extra buttons and content, see "
+    "row_actions, detail_actions and BACKROOM['HOME'], or extend Backroom's templates."
+)
+
+
+DJANGO_PAGE = (
+    "Set django_pages = [] on the class to use Backroom's page without it, or add to "
+    "that page with a template of your own, backroom/<app>/<model>/%s.html. See "
+    "row_actions, detail_actions and BACKROOM['HOME'] for what can replace it. To "
+    "keep Django's page and hide this message, list it: django_pages = ['%s']."
+)
+
+
+def check_templates(app_configs, **kwargs):
+    """Point out replaced admin templates, which Backroom's pages don't use."""
+    from .compat import ignored_templates, model_admins, registered_sites
+
+    models = {model for site in registered_sites() for model, _ in model_admins(site)}
+    names = ignored_templates(sorted(models, key=lambda model: model._meta.label))
+    if not names:
+        return []
+    return [
+        checks.Warning(
+            f"Backroom doesn't use these admin templates: {', '.join(names)}.",
+            hint=NO_TEMPLATES,
+            id="backroom.W003",
+        )
+    ]
+
+
+def check_model_admins(app_configs, **kwargs):
+    """Point out customisations that Backroom can't use, or that are mistyped."""
+    from .compat import (
+        CUSTOM_PAGES,
+        SITE_TEMPLATES,
+        django_page_reasons,
+        has_template,
+        ignored_overrides,
+        model_admins,
+        registered_sites,
+    )
+
+    problems = []
+    seen = set()
+    # Often a package's base class has the reason, for dozens of others.
+    left_to_django = {}
+    for site in registered_sites():
+        if names := ignored_overrides(site):
+            problems.append(
+                checks.Warning(
+                    f"Backroom doesn't use {', '.join(names)}.",
+                    hint=NO_TEMPLATES,
+                    obj=type(site),
+                    id="backroom.W002",
+                )
+            )
+        for name in SITE_TEMPLATES:
+            if has_template(site, name):
+                problems.append(
+                    checks.Warning(
+                        f"The page that {name} is for is Django's own, because "
+                        "Backroom's can't use that template.",
+                        hint=f"To use Backroom's page, remove {name} from the class. If "
+                        f"it's a package's, set {name} = None on a subclass.",
+                        obj=type(site),
+                        id="backroom.W004",
+                    )
+                )
+        for _model, model_admin in model_admins(site):
+            cls = type(model_admin)
+            if cls in seen:
+                continue
+            seen.add(cls)
+            if names := ignored_overrides(model_admin):
+                problems.append(
+                    checks.Warning(
+                        f"Backroom doesn't use {', '.join(names)}.",
+                        hint=NO_TEMPLATES,
+                        obj=cls,
+                        id="backroom.W002",
+                    )
+                )
+            if icon_is_bad(icon := getattr(model_admin, "icon", None)):
+                problems.append(unknown_icon(cls.__name__, icon, cls))
+            if getattr(model_admin, "django_pages", None) is None:
+                for page in CUSTOM_PAGES:
+                    if names := django_page_reasons(model_admin, page):
+                        sources = tuple(source_of(cls, name) for name in names)
+                        key = (page, tuple(names), sources)
+                        left_to_django.setdefault(key, []).append(cls)
+            for admin in [cls, *model_admin.inlines]:
+                labels = getattr(admin, "status_labels", None) or {}
+                for name, kinds in labels.items():
+                    if callable(kinds):
+                        continue
+                    for kind in kinds.values():
+                        if kind not in LABELS and kind is not None:
+                            place = f"status_labels for {name!r}"
+                            problems.append(unknown_label(place, kind, admin))
+                rules = getattr(admin, "conditional_fields", None) or {}
+                if not isinstance(rules, dict) or not all(
+                    isinstance(rule, dict) for rule in rules.values()
+                ):
+                    problems.append(
+                        checks.Error(
+                            "conditional_fields must map a field to a dictionary "
+                            "of the values other fields need.",
+                            hint='For example {"reason": {"status": "rejected"}}.',
+                            obj=admin,
+                            id="backroom.E004",
+                        )
+                    )
+                ordering = getattr(admin, "ordering_field", None)
+                if ordering and admin.fields and ordering not in admin.fields:
+                    problems.append(
+                        checks.Error(
+                            f"ordering_field is {ordering!r}, which isn't in fields.",
+                            hint="Add it to fields. It won't be shown.",
+                            obj=admin,
+                            id="backroom.E005",
+                        )
+                    )
+                if ordering and getattr(admin, "per_page", None):
+                    problems.append(
+                        checks.Error(
+                            "ordering_field and per_page can't be combined, because "
+                            "rows can't be dragged to another page.",
+                            obj=admin,
+                            id="backroom.E006",
+                        )
+                    )
+                for name in [
+                    *(getattr(admin, "row_actions", None) or []),
+                    *(getattr(admin, "detail_actions", None) or []),
+                ]:
+                    if not callable(getattr(admin, name, None)):
+                        problems.append(
+                            checks.Error(
+                                f"There is no method named {name!r} for this action.",
+                                obj=admin,
+                                id="backroom.E007",
+                            )
+                        )
+    for (page, names, sources), classes in left_to_django.items():
+        pages, cls = f"The {page} page is", classes[0]
+        if len(classes) > 1:
+            some = ", ".join(cls.__name__ for cls in classes[:3])
+            more = f" and {len(classes) - 3} more" if len(classes) > 3 else ""
+            pages = f"The {page} pages of {some}{more} are"
+            cls = next(filter(None, sources), cls)
+        problems.append(
+            checks.Warning(
+                f"{pages} Django's own, because Backroom's can't show "
+                f"{', '.join(names)}.",
+                hint=DJANGO_PAGE % (page, page),
+                obj=cls,
+                id="backroom.W004",
+            )
+        )
+    return problems
+
+
+def source_of(cls, name):
+    """The class that sets this attribute, or None if ``name`` is a template's."""
+    name = name.rstrip("()")
+    return next((base for base in cls.__mro__ if name in vars(base)), None)

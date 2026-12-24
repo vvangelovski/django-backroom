@@ -1,0 +1,11 @@
+__pycache__/
+*.egg-info/
+.tox/
+.venv/
+dist/
+db.sqlite3
+example/media/
+node_modules/
+docs/_build/
+.coverage
+.coverage.*

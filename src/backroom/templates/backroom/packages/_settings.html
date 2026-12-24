@@ -1,0 +1,15 @@
+{% load i18n static %}{% for item in config_values %}{% with field=item.form_field %}
+<div class="br-field{% if field.errors %} br-field-invalid{% endif %}" id="{{ item.name|slugify }}" data-controller="default">
+  {% if field.use_fieldset %}<span id="{{ field.auto_id }}_label">{{ item.name }}</span>{% else %}<label for="{{ field.id_for_label }}">{{ item.name }}</label>{% endif %}
+  <div{% if field.use_fieldset %} role="group" aria-labelledby="{{ field.auto_id }}_label"{% endif %}>
+    {% if item.is_file and item.value %}<p>{% translate "Current file" context "backroom" %}: <a href="{% get_media_prefix %}{{ item.value }}" target="_blank" rel="noopener">{{ item.value }}</a></p>{% endif %}
+    <div data-default-target="field">{{ field }}</div>
+    {{ field.errors }}
+    {% if item.help_text %}<div class="br-help">{{ item.help_text|linebreaksbr }}</div>{% endif %}
+    {% if not item.is_file %}<div class="br-help flex flex-wrap gap-x-4">
+      <span>{% translate "Default" context "backroom" %}: {% if item.is_checkbox %}{{ item.raw_default|yesno }}{% else %}{% firstof item.default "–" %}{% endif %}</span>
+      {% if can_save %}<button type="button" class="br-link-button" data-action="default#restore" aria-label="{% translate 'Reset to default' context "backroom" %}: {{ item.name }}">{% translate "Reset to default" context "backroom" %}</button>{% endif %}
+    </div>{% if can_save %}<template data-default-target="template">{{ item.default_field }}</template>{% endif %}{% endif %}
+  </div>
+</div>
+{% endwith %}{% endfor %}

@@ -1,0 +1,6 @@
+{% load i18n %}{% if deletes_self %}<p class="br-message br-message-error" role="alert">{% translate "This is the account you’re using. Deleting it logs you out for good." %}</p>{% endif %}
+{% if erased_changes %}<p>{% blocktranslate count total=erased_changes trimmed %}
+  This also erases {{ total }} entry from the history of what they changed.
+{% plural %}
+  This also erases {{ total }} entries from the history of what they changed.
+{% endblocktranslate %}{% if has_active %} {% translate "To keep it, don’t delete the account but untick “Active” on it. They can’t log in then." %}{% endif %}</p>{% endif %}

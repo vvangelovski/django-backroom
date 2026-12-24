@@ -1,0 +1,3 @@
+<h2 class="br-help">{{ part.label }}</h2>
+<p class="br-number-value">{% if part.url %}<a href="{{ part.url }}">{{ part.value }}</a>{% else %}{{ part.value }}{% endif %}</p>
+{% if part.note %}<p class="br-help mb-0">{{ part.note }}</p>{% endif %}

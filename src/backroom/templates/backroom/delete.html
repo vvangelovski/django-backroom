@@ -1,0 +1,31 @@
+{% extends "backroom/base.html" %}{% load i18n %}
+{% block content %}
+<h1 class="mb-4">{{ title }}: <span class="text-muted">{{ object }}</span></h1>
+{% block above %}{% endblock %}
+{% if perms_lacking %}
+<p>{% blocktranslate with name=object %}Deleting “{{ name }}” would also delete related objects, and your account can’t delete these types:{% endblocktranslate %}</p>
+<ul class="mb-4">{% for name in perms_lacking %}<li>{{ name }}</li>{% endfor %}</ul>
+<p><a class="br-button" href="{{ back_url }}">{% translate "Go back" %}</a></p>
+{% elif protected %}
+<p>{% blocktranslate with name=object %}“{{ name }}” can’t be deleted while these still use it:{% endblocktranslate %}</p>
+<ul class="my-4 wrap-anywhere">{{ protected|unordered_list }}</ul>
+<p><a class="br-button" href="{{ back_url }}">{% translate "Go back" %}</a></p>
+{% else %}
+<p>{% blocktranslate with name=object %}Delete “{{ name }}” and everything that belongs to it? This can’t be undone.{% endblocktranslate %}</p>
+<ul class="mb-4">{% for name, count in model_count %}<li>{{ name|capfirst }}: {{ count }}</li>{% endfor %}</ul>
+{% include "backroom/_emptied.html" %}
+{% include "backroom/_accounts.html" %}
+<details class="my-4 wrap-anywhere"><summary>{% translate "Show every object" %}</summary>{% for objects in deletable_objects %}<ul>{{ objects|unordered_list }}</ul>{% endfor %}</details>
+<form method="post" data-turbo="false">
+  {% csrf_token %}
+  <input type="hidden" name="post" value="yes">
+  {% if is_popup %}<input type="hidden" name="_popup" value="1">{% endif %}
+  {% if to_field %}<input type="hidden" name="_to_field" value="{{ to_field }}">{% endif %}
+  {% if deletes_self %}<label class="flex items-center gap-2"><input type="checkbox" name="_lockout" value="1" required> {% translate "Delete my own account anyway" %}</label>{% endif %}
+  <div class="br-actions">
+    <button class="br-button br-button-danger">{% translate "Yes, delete" %}</button>
+    {% if not is_popup %}<a class="br-button" href="{{ back_url }}">{% translate "No, go back" %}</a>{% endif %}
+  </div>
+</form>
+{% endif %}
+{% endblock %}

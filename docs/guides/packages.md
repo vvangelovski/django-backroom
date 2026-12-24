@@ -1,0 +1,355 @@
+# Packages that extend the admin
+
+Some packages add pages, buttons or fields to Django's admin. Backroom has pages of its own
+for the most common ones, and the rest mostly work as they are. You change nothing.
+
+## Works with
+
+Each of these is tested with Backroom as the only admin, on Django 5.2 to 6.1 with the
+version named here. The last column says where the package itself supports less than that.
+[On an older Django](#on-an-older-django), an older version of the package does it.
+
+| Package | Tested | Django and Python |
+| --- | --- | --- |
+| [django-admin-rangefilter](#other-packages) | 0.15 | |
+| [django-admin-sortable2](#pages-that-backroom-replaces) | 2.4 | Lists stay with Django |
+| [django-allauth](#django-allauth) | 65.23 | |
+| [django-axes](#django-axes) | 9.1 | |
+| [django-celery-beat](#django-celery-beat) | 2.9 | **Not Django 6.1 yet** |
+| [django-celery-results](#fields-tokens-and-the-rest) | 2.6 | 6.0 and 6.1 work in our tests, but aren't in its own list yet |
+| [django-constance](#django-constance) | 4.5 | |
+| [django-countries](#fields-tokens-and-the-rest) | 9.1 | |
+| [django-guardian](#pages-that-backroom-replaces) | 3.5 | 6.1 works in our tests, but isn't in its own list yet |
+| [django-hijack](#django-hijack) | 3.7 | Version 3.8 needs Python 3.14, so older Pythons get 3.7 |
+| [django-impersonate](#django-impersonate) | 1.9 | |
+| [django-import-export](#pages-that-backroom-replaces) | 4.4 | 6.0 and 6.1 work in our tests, but aren't in its own list yet |
+| [django-modeltranslation](#django-modeltranslation) | 0.20 | |
+| [django-money](#django-money) | 3.6 | 6.0 and 6.1 work in our tests, but aren't in its own list yet |
+| [django-mptt](#lists-that-stay-with-django) | 0.25 | Lists stay with Django |
+| [django-oauth-toolkit](#django-oauth-toolkit) | 3.4 | 6.1 works in our tests, but isn't in its own list yet |
+| [django-ordered-model](#fields-tokens-and-the-rest) | 3.7 | Doesn't say which it supports. All work in our tests |
+| [django-otp](#django-otp) | 1.8 | |
+| [django-phonenumber-field](#fields-tokens-and-the-rest) | 9.1 | |
+| [Django REST framework](#fields-tokens-and-the-rest)'s tokens | 3.18 | |
+| [django-reversion](#pages-that-backroom-replaces) | 6.5 | Python 3.11 or later |
+| [django-simple-history](#pages-that-backroom-replaces) | 3.13 | 6.1 works in our tests, but isn't in its own list yet |
+| [django-solo](#django-solo) | 2.8 | Python 3.11 or later |
+| [django-taggit](#django-taggit) | 7.0 | |
+| [django-treebeard](#lists-that-stay-with-django) | 7.0 | Lists stay with Django |
+| [django-waffle](#django-waffle) | 6.0 | Python 3.11 or later |
+| [djangorestframework-api-key](#fields-tokens-and-the-rest) | 3.1 | 6.0 and 6.1 work in our tests, but aren't in its own list yet |
+
+[django-nested-inline](#other-packages) is the one we know of that keeps Django's form.
+
+If a package breaks on your version of Django, look in the package's own issues first. Backroom
+only adds the pages, and the package does the work behind them.
+
+### On an older Django
+
+All of them are also tested on Django 4.2, 3.2 and 2.2, each with an older version that
+supports it. Name that version when you install it, because `pip` sometimes picks a newer
+one that installs and then fails. The versions we tested:
+
+| Package | Django 4.2 | Django 3.2 | Django 2.2 |
+| --- | --- | --- | --- |
+| django-admin-rangefilter | 0.15.0 | 0.15.0 | 0.15.0 |
+| django-admin-sortable2 | 2.4 | 1.0.4 | 1.0.4 |
+| django-allauth | 65.19.7 | 0.63.6 | 0.54.0 |
+| django-axes | 8.3.1 | 7.0.2 | 5.27.0 |
+| django-celery-beat | 2.9.0 | 2.9.0 | 2.2.1 |
+| django-celery-results | 2.6.0 | 2.6.0 | 2.4.0 |
+| django-constance | 4.5.0 | 3.1.0 | 2.9.1 |
+| django-countries | 9.1.0 | 9.1.0 | 8.2.0 |
+| django-guardian | 3.5.4 | 3.5.4 | 2.4.0 |
+| django-hijack | 3.7.9 | 3.4.5 | 3.1.6 |
+| django-impersonate | 1.9.5 | 1.9.5 | 1.9.5 |
+| django-import-export | 4.4.8 | 3.3.9 | 2.7.1 |
+| django-modeltranslation | 0.19.17 | 0.18.11 | 0.18.2 |
+| django-money | 3.6.2 | 3.5.4 | 3.5.4 |
+| django-mptt | 0.25.0 | 0.19.1 | 0.14.0 |
+| django-oauth-toolkit | 3.4.2 | 2.4.0 | 2.3.0 |
+| django-ordered-model | 3.7.4 | 3.7.4 | 3.7.4 |
+| django-otp | 1.7.6 | 1.5.4 | 1.1.6 |
+| django-phonenumber-field | 8.5.0 | 8.0.0 | 6.3.0 |
+| django-reversion | 6.4.0 | 5.0.12 | 5.0.2 |
+| django-simple-history | 3.12.0 | 3.6.0 | 3.0.0 |
+| django-solo | 2.5.1 | 2.3.0 | 2.0.0 |
+| django-taggit | 6.1.0 | 4.0.0 | 2.1.0 |
+| django-treebeard | 4.8.0 | 4.7.1 | 4.5.1 |
+| django-waffle | 5.0.0 | 4.2.0 | 2.7.0 |
+| djangorestframework | 3.17.2 | 3.15.1 | 3.13.1 |
+| djangorestframework-api-key | 3.1.0 | 3.1.0 | 3.1.0 |
+
+Backroom's pages can't do more than the package behind them. With these older versions:
+
+- **django-constance** before 4.4 keeps no history of the settings. Before version 4, once
+  someone who may only look has opened the settings, they're locked for everyone until the
+  server restarts. That's a mistake in the package, in Django's admin too.
+- **django-import-export** before 4 exports from the list at once, with the kind of file
+  chosen next to the action. The export page has no choice of columns.
+- **django-simple-history** before 3.7 lists who changed something and when, but not what.
+  In version 3.0, you need the permission to change an object to see its history.
+- **django-celery-beat** 2.2 names crontabs as numbers, not in words.
+- **django-oauth-toolkit** before 3 shows whole tokens, and has no action to revoke them.
+- **django-taggit** before 5 can't merge tags.
+
+## Pages that Backroom replaces
+
+| Package | In Backroom |
+| --- | --- |
+| [django-import-export](https://django-import-export.readthedocs.io/) | **Import** and **Export** above the list, the export action, and **Save and export** on the form. An import shows what will change before anything is stored |
+| [django-simple-history](https://django-simple-history.readthedocs.io/) | **History** lists what changed from version to version. Open one to look at it or bring it back |
+| [django-reversion](https://django-reversion.readthedocs.io/) | **History** in the same way, and **Recover deleted** above the list, unless the class has a list template of its own. [Actions](actions.md) are recorded too |
+| [django-guardian](https://django-guardian.readthedocs.io/) | **Object permissions** above the form |
+| [django-admin-sortable2](https://django-admin-sortable2.readthedocs.io/) | Rows of inlines can be dragged. [Lists stay with Django](#lists-that-stay-with-django) |
+
+![An import that changes one book and adds two, waiting to be confirmed](../_static/screenshots/import.webp)
+
+They can be combined on one class, as their own documentation describes.
+
+### django-allauth
+
+The pages of [django-allauth](https://docs.allauth.org/) work as they are, with its action to
+mark addresses as verified. Two of its fields hold secrets under ordinary names, so tell
+Backroom to keep them out of the history with
+[`secret_fields`](access.md#secrets):
+
+```python
+# In an admin.py of yours
+from allauth.mfa.admin import AuthenticatorAdmin
+from allauth.socialaccount.admin import SocialAppAdmin
+
+AuthenticatorAdmin.secret_fields = ["data"]
+SocialAppAdmin.secret_fields = ["settings"]
+```
+
+### django-axes
+
+[django-axes](https://django-axes.readthedocs.io/) locks people out of our log-in page as it
+does with Django's. Delete someone's attempts in the list to let them in again.
+
+### django-celery-beat
+
+[django-celery-beat](https://django-celery-beat.readthedocs.io/)'s tasks and schedules have
+ordinary Backroom pages, with its actions to enable, disable and run tasks. The list of
+crontabs says in words when each one runs, such as "At 04:00 AM UTC (0 4 * * *)", where
+the package's own page has a script for that.
+
+It holds Django back at 6.0. `pip` refuses to install the two together on 6.1.
+
+### django-constance
+
+[django-constance](https://django-constance.readthedocs.io/)'s settings are one form, with
+your groups, a box that fits each kind of value, and **Reset to default**. **History**
+shows who changed which setting. `CONSTANCE_ADDITIONAL_FIELDS` and a `change_list_form` of
+your own work. If you put your own `admin/constance/change_list.html` in a templates
+folder, it isn't used: extend `backroom/packages/constance.html` instead.
+
+### django-hijack
+
+[django-hijack](https://django-hijack.readthedocs.io/)'s **Impersonate** is a column in the
+list of users, and in any list whose class uses `HijackUserAdminMixin`. Its notice, with the
+button to stop, appears on Backroom's pages too. That notice has a script inside its HTML,
+so with a strict Content Security Policy **Hide warning** does nothing. **Stop
+impersonating** still works.
+
+### django-impersonate
+
+[django-impersonate](https://pypi.org/project/django-impersonate/) needs nothing from us. The
+column of `UserAdminImpersonateMixin`, with `open_new_window` too, and the log with its
+filters work as they are.
+
+While you impersonate someone, the admin stays yours, because the package leaves out
+addresses that start with `admin/`. If yours is somewhere else, say so:
+
+```python
+IMPERSONATE = {"URI_EXCLUSIONS": [r"^backroom/"]}
+```
+
+By default, everyone with `is_staff` can impersonate others. `"REQUIRE_SUPERUSER": True` in the
+same setting changes that.
+
+Without the right `URI_EXCLUSIONS`, you'd work in the admin as the other person, under their name,
+and nothing on the page would tell you so.
+
+### django-modeltranslation
+
+With `TabbedTranslationAdmin` of
+[django-modeltranslation](https://django-modeltranslation.readthedocs.io/), the form has one
+tab for each language, with all of that language's fields. Fields that aren't translated
+stay above them. The package's own tabs are one set for each field, and load jQuery from
+another domain. Ours don't.
+
+`TranslationAdmin` shows the languages below each other, as in Django's admin. So do inlines
+of either. Languages written from right to left are typed that way.
+
+### django-money
+
+A `MoneyField` of [django-money](https://django-money.readthedocs.io/) is a number and a
+currency next to each other, in forms, inlines and `list_editable`. Amounts line up in
+lists, and "12,50" is read like "12.50". Filter by currency with `price_currency` in
+`list_filter`. Set `CURRENCIES` in your settings, because the box otherwise lists every
+currency in the world.
+
+### django-oauth-toolkit
+
+[django-oauth-toolkit](https://django-oauth-toolkit.readthedocs.io/)'s applications, tokens
+and grants work as they are, with its action to revoke tokens. Versions before 3
+don't hide the code of a grant. Set `secret_fields = ["code"]` on that class, as for
+[django-allauth](#django-allauth).
+
+### django-otp
+
+[django-otp](https://django-otp-official.readthedocs.io/)'s `OTPAdminSite` works with
+Backroom, and is as strict as with Django's admin:
+
+```python
+from django_otp.admin import OTPAdminSite
+
+admin.site.__class__ = OTPAdminSite
+urlpatterns = [path("admin/", site_urls(admin.site))]
+```
+
+People give their password first, and then a code. Someone whose account has no device is
+told to ask for one. The log-in page has a button to send a code if a device needs one, such
+as `otp_email`. Devices have ordinary pages, with the QR code of an authenticator app.
+
+Our tests open every address of an admin like this with a password only, and none answers.
+A site class of your own that checks `request.user.is_verified()` in `has_permission()` is
+as safe. For the log-in page with a code, its `login_form` has to be the package's, or
+inherit from it.
+
+Give yourself a device before you turn this on, for example with
+`python manage.py addstatictoken`. Without one, nobody can log in to add the first.
+
+### django-solo
+
+The one object of a `SingletonModelAdmin` of
+[django-solo](https://github.com/lazybird/django-solo) opens straight from the menu, without
+a list in between. It has its history, and no buttons to add or delete.
+
+### django-taggit
+
+Tags of [django-taggit](https://django-taggit.readthedocs.io/) are typed with commas between
+them, and work in `list_filter`. Its action to merge tags works too. The page where you type
+the new name is the package's own, so it keeps Django's look.
+
+### django-two-factor-auth
+
+[django-two-factor-auth](https://django-two-factor-auth.readthedocs.io/) sends people from
+the admin's log-in page to its own, and Backroom does too. As with Django's admin, that's
+only the way in. To require a second step from everyone, use the package's
+`AdminSiteOTPRequired` as your site's class.
+
+### django-waffle
+
+[django-waffle](https://waffle.readthedocs.io/)'s flags, switches and samples have ordinary
+pages, with the package's actions to turn them on and off. People on a flag are chosen from a
+list, and named.
+
+### Fields, tokens and the rest
+
+These work as they are:
+
+- [django-celery-results](https://django-celery-results.readthedocs.io/): the results of
+  tasks and groups.
+- [django-countries](https://github.com/SmileyChris/django-countries): one country or several,
+  in forms, lists and filters.
+- [django-ordered-model](https://github.com/django-ordered-model/django-ordered-model): the
+  arrows that move something up or down, in lists and inlines.
+- [django-phonenumber-field](https://django-phonenumber-field.readthedocs.io/): in one box, or
+  in two with the country's code apart.
+- [Django REST framework](https://www.django-rest-framework.org/)'s tokens. Their addresses
+  name the user, so the token itself isn't in them.
+- [djangorestframework-api-key](https://florimondmanca.github.io/djangorestframework-api-key/):
+  a new key is shown once, and revoking it works.
+
+## Templates of your own
+
+If you replaced one of a package's templates by naming yours on the class, such as
+`import_template_name`, `object_history_template` or `obj_perms_manage_template`, yours is
+used. A change to a package's template by its path, such as
+`templates/reversion/shop/order/revision_form.html`, isn't. Extend one of
+[ours](templates.md) instead. They're in
+`backroom/packages/`.
+
+## Lists that stay with Django
+
+A list that people reorder by dragging is drawn by the package's own scripts, which need
+Django's page. So that nobody loses the dragging, these lists stay Django's, and
+everything else on the model is Backroom's:
+
+- `SortableAdminMixin` of django-admin-sortable2
+- `TreeAdmin` of [django-treebeard](https://django-treebeard.readthedocs.io/)
+- `MPTTModelAdmin` and `DraggableMPTTAdmin` of
+  [django-mptt](https://django-mptt.readthedocs.io/)
+
+Set `django_pages = []` on the class for a plain Backroom list, without the dragging. For
+the draggable tree of django-mptt, give it a `list_display` too, because its usual columns
+are drawn by the script. [More about this choice](moving-over.md#pages-with-templates-of-your-own)
+
+An inline of django-admin-sortable2 that counts down, with `ordering = ["-place"]`, shows its
+rows in the right order, but they can't be dragged. Count up, or use
+[`ordering_field`](inlines.md#rows-that-can-be-dragged).
+
+## Other packages
+
+Except for django-admin-rangefilter, these aren't part of our own tests. We tried them once, in
+real projects.
+
+[django-admin-rangefilter](https://github.com/silentsokolov/django-admin-rangefilter)'s
+filters for dates, times and numbers work, with our own boxes. So you can keep them, or use
+[ours](lists.md).
+
+[django-nested-inline](https://github.com/s-block/django-nested-inline)'s forms stay
+Django's, because inlines inside inlines need its template and scripts. To move such a form,
+give the middle model a page of its own with ordinary inlines, and link the two.
+
+[django-polymorphic](https://django-polymorphic.readthedocs.io/)'s inlines of mixed types
+keep Django's form. To move such a form, use one ordinary inline for each type. Its lists and
+the pages of each type only lose the package's breadcrumbs, so set `django_pages = []` there.
+
+[django-grappelli](https://django-grappelli.readthedocs.io/)'s templates aren't used.
+**Turn `autocomplete_lookup_fields` into Django's `autocomplete_fields`,** or people get a
+box for a bare number. `related_label()` and `autocomplete_search_fields()` have no effect:
+the label is the object's `str()` unless you write
+[`get_lookup_label()`](../reference/modeladmin.md#lookups), and the search is the other
+class's `search_fields`. `GRAPPELLI_ADMIN_TITLE` isn't read either: set `site_header` on your
+admin site.
+
+[django-handleref](https://github.com/20c/django-handleref) draws the history and its
+versions with templates of its own. Keep those pages by naming `"history"` in
+[`django_pages`](moving-over.md#pages-with-templates-of-your-own), and give them our frame
+by letting your copies of its templates
+[extend `backroom/base.html`](templates-and-scripts.md).
+
+[django-sitetree](https://django-sitetree.readthedocs.io/) draws its tree with its own
+template, so that form stays Django's.
+
+[django-admin-interface](https://github.com/fabiocaccamo/django-admin-interface) only
+affects pages that are left to Django.
+
+A package's site class may name a template of its own for the log-in page, as
+django-helusers does. To have ours, set it to `None` on a subclass. If the package's page
+had a button for another way to log in, add that button yourself.
+
+### Those that need a few lines of yours
+
+- [dj-stripe](https://dj-stripe.dev/)'s templates add a link to Stripe, which
+  `get_object_links()` can do, and *Sync all*, which needs
+  [a link above the list](moving-over.md#look-at-your-bulk-actions). Its pages stay Django's
+  until you set `django_pages = []` on its base class.
+- [django-pghistory](https://django-pghistory.readthedocs.io/)'s *Events* links come from
+  templates that aren't used. Add them with `get_object_links()`.
+- [django-admin-cursor-paginator](https://pypi.org/project/django-admin-cursor-paginator/)'s
+  lists stay Django's, because pages without numbers need its template.
+
+### If yours isn't on this page
+
+Most packages need nothing: a widget, a filter, a field, or a page that they add through
+`get_urls()` works as it does [in your own code](moving-over.md#what-carries-over). If a
+package brings a template for one of Django's pages, that page is
+[left to Django](moving-over.md#pages-with-templates-of-your-own), and check W004 says so.
+
+What such a template adds is often a link or a button. You can add those yourself with
+[three methods](../reference/modeladmin.md#links-and-buttons).

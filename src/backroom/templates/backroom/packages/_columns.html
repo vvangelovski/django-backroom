@@ -1,0 +1,5 @@
+{% load i18n %}{# Which columns a file has. Before django-import-export 3, just "fields". #}
+{% if fields_list or fields %}<div class="br-field">
+  <span>{% translate "Columns" context "backroom" %}</span>
+  <div class="br-value">{% for name, columns in fields_list %}{% if fields_list|length > 1 %}<strong class="font-medium">{{ name }}:</strong> {% endif %}{{ columns|join:", " }}{% if not forloop.last %}<br>{% endif %}{% empty %}{{ fields|join:", " }}{% endfor %}</div>
+</div>{% endif %}

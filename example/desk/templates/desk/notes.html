@@ -1,0 +1,21 @@
+<turbo-frame id="notes">
+  <ul>
+    {% for note in order.notes.all %}
+      <li>{{ note.text }} <span class="br-help">{{ note.author }}, {{ note.created }}</span></li>
+    {% empty %}
+      <li>No notes yet.</li>
+    {% endfor %}
+  </ul>
+  {% if can_add %}
+    <form method="post" action="{{ request.path }}" data-controller="counter">
+      {% csrf_token %}
+      <label for="note-text">New note</label>
+      <input id="note-text" name="text" maxlength="200" required
+        value="{{ form.text.value|default:'' }}"
+        data-counter-target="input" data-action="counter#count">
+      {{ form.text.errors }}
+      <span class="br-help" data-counter-target="left"></span>
+      <button class="br-button">Add note</button>
+    </form>
+  {% endif %}
+</turbo-frame>

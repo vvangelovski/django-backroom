@@ -1,0 +1,20 @@
+{% load i18n static %}<div class="br-map-field" data-controller="map" data-map-type-value="{{ geom_type }}" data-map-options-value="{{ map_options }}" data-map-script-value="{% static 'backroom/vendor/leaflet.js' %}" data-map-styles-value="{% static 'backroom/vendor/leaflet.css' %}"{% if is_read_only %} data-map-locked-value="true"{% endif %}>
+  <div class="br-map" data-map-target="map" hidden></div>
+  {% if not is_read_only %}<div class="br-map-tools" data-map-target="tools" hidden>
+    {% if is_point %}<label>{% translate "Latitude" context "backroom" %} <input type="text" inputmode="text" autocomplete="off" data-unsaved-ignore data-map-target="latitude" data-action="change->map#place"></label>
+    <label>{% translate "Longitude" context "backroom" %} <input type="text" inputmode="text" autocomplete="off" data-unsaved-ignore data-map-target="longitude" data-action="change->map#place"></label>
+    {% else %}<button type="button" class="br-button" data-map-target="add" data-kind="Point" data-action="map#draw" hidden>{% translate "Add a point" %}</button>
+    <button type="button" class="br-button" data-map-target="add" data-kind="LineString" data-action="map#draw" hidden>{% translate "Draw a line" %}</button>
+    <button type="button" class="br-button" data-map-target="add" data-kind="Polygon" data-action="map#draw" hidden>{% translate "Draw an area" %}</button>
+    <button type="button" class="br-button" data-map-target="finish" data-action="map#finish" hidden>{% translate "Finish" context "backroom" %}</button>
+    <button type="button" class="br-button" data-map-target="cancel" data-action="map#cancel" hidden>{% translate "Cancel" context "backroom" %}</button>
+    {% endif %}<button type="button" class="br-link-button" data-map-target="remove" data-action="map#remove" hidden>{% translate "Remove" %}</button>
+  </div>
+  <p class="br-help" role="status" data-map-target="status" data-corner="{% translate 'Corner %s' %}" data-between="{% translate 'Add a corner after %s' %}" data-point="{% translate 'Click the map to place the point. With the keyboard, move the map with the arrow keys and press Enter.' %}" data-placed="{% translate 'Drag the pin to move it.' %}" data-choose="{% translate 'Click a shape to change it.' %}" data-shape="{% translate 'Shape %s' %}" data-drawing="{% translate 'Click the map to add corners, then Finish. With the keyboard, move the map with the arrow keys and press Enter for each corner.' %}" data-detailed="{% translate 'This shape has too many corners to show them all. Zoom in to move them.' %}" data-selected="{% translate 'Drag a corner to move it, or a small dot to add one. Delete removes a corner.' %}"></p>
+  <p class="br-problem" role="alert" data-map-target="problem" hidden>{% translate "Enter a latitude from -90 to 90 and a longitude from -180 to 180." %}</p>
+  <p class="br-problem" role="alert" data-map-target="unfinished" hidden>{% translate "This shape isn’t finished. Press Finish to keep it, or Cancel." %}</p>
+  {% endif %}<details class="br-help" data-map-target="text" open><summary class="cursor-pointer">{% translate "As text" %}</summary>
+    <textarea{% if widget.name %} name="{{ widget.name }}"{% endif %}{% include "django/forms/widgets/attrs.html" %} aria-label="{% translate 'As text' %}" data-map-target="source" data-action="change->map#read">
+{% if widget.value %}{{ widget.value }}{% endif %}</textarea>
+  </details>
+</div>

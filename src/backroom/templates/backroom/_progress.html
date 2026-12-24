@@ -1,0 +1,11 @@
+{% load i18n l10n backroom %}<li id="progress-{{ item.key }}" class="br-job br-job-{{ item.state }}">
+  {% if item.is_running %}
+  <p><strong>{{ item.label }}</strong> {% if item.total %}<span class="text-muted">{% blocktranslate with done=item.done|localize total=item.total|localize %}{{ done }} of {{ total }}{% endblocktranslate %}</span>{% elif item.done %}<span class="text-muted">{{ item.done|localize }}</span>{% endif %}</p>
+  <progress aria-label="{{ item.label }}"{% if item.total %} value="{{ item.done|unlocalize }}" max="{{ item.total|unlocalize }}"{% endif %}></progress>
+  {% if item.is_silent %}<p class="br-help">{% blocktranslate with time=item.updated_at|time %}No news since {{ time }}. It may have stopped.{% endblocktranslate %}</p>{% elif item.message %}<p class="br-help">{{ item.message }}</p>{% endif %}
+  {% else %}
+  {% if item.state == "failed" %}{% icon "circle-alert" %}{% else %}{% icon "circle-check" %}{% endif %}
+  <p role="status"><strong>{{ item.label }}</strong> {% if item.message %}{{ item.message }}{% elif item.state == "failed" %}{% translate "This went wrong and stopped." %}{% else %}{% translate "Done." %}{% endif %}{% if item.url %} <a href="{{ item.url }}" data-turbo="false">{% translate "Open" context "backroom" %}</a>{% endif %}</p>
+  {% endif %}
+  {% if item.is_silent or not item.is_running %}<button type="button" class="cursor-pointer px-1 text-xl/none" data-action="live#close" data-key="{{ item.key }}" aria-label="{% translate 'Close' %}">&times;</button>{% endif %}
+</li>

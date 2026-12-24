@@ -1,0 +1,8 @@
+{% for line in lines %}
+  <turbo-stream action="replace" target="line-{{ line.pk }}">
+    <template>{% include "desk/_line.html" %}</template>
+  </turbo-stream>
+{% endfor %}
+<turbo-stream action="update" target="packed-count">
+  <template>{% include "desk/_count.html" %}</template>
+</turbo-stream>

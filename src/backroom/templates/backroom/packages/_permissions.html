@@ -1,0 +1,8 @@
+{% load i18n backroom %}{% if holders %}
+<div class="br-table-wrap" tabindex="0" role="region" aria-label="{{ label }}">
+  <table class="br-table">
+    <thead><tr><th scope="col">{% translate "Name" context "backroom" %}</th><th scope="col">{% translate "Permissions" %}</th></tr></thead>
+    <tbody>{% for holder, codenames in holders %}<tr><td><a href="{% model_url place object.pk holder.pk %}">{{ holder }}</a></td><td>{% for perm in model_perms %}{% if perm.codename in codenames %}<div>{{ perm.name }}</div>{% endif %}{% endfor %}</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% else %}<p class="text-muted">{% translate "None yet." %}</p>{% endif %}

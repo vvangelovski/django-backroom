@@ -1,0 +1,8 @@
+<turbo-frame id="courier">
+  {% if place %}{{ place }}{% else %}The courier didn’t answer. <a href="{{ request.path }}">Try again</a>{% endif %}
+  <p class="br-help">
+    {{ order.tracking_number }}
+    <button type="button" class="br-link-button" data-controller="copy"
+      data-copy-text-value="{{ order.tracking_number }}" data-action="copy#copy">Copy</button>
+  </p>
+</turbo-frame>

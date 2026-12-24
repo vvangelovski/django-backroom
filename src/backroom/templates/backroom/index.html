@@ -1,0 +1,36 @@
+{% extends "backroom/base.html" %}{% load i18n backroom %}
+{% block content %}
+<h1>{{ title }}</h1>
+{% block dashboard %}{% if parts %}
+<div class="br-dashboard"{% if live %} data-controller="live" data-live-url-value="{% url 'admin:live' %}" data-live-note-value="{{ live.note }}" data-live-after-value="{{ live.after }}"{% endif %}>
+  {% for part in parts %}{% home_part part forloop.counter0 as drawn %}<section class="br-part-{{ part.width|default:'half' }}" id="part-{{ drawn.index }}" data-mark="{{ drawn.mark }}">{{ drawn.html }}</section>{% endfor %}
+</div>
+{% endif %}{% endblock %}
+{% block models %}
+{% for app in sections %}
+<section class="br-section">
+  <h2><a href="{{ app.app_url }}">{{ app.name }}</a></h2>
+  <ul class="list-none ps-0">
+    {% for item in app.models %}
+    <li class="flex min-h-10.5 items-center justify-between">
+      <span class="flex items-center gap-2.5">{% if item.icon %}{% icon item.icon %}{% endif %}{% if item.admin_url %}<a href="{{ item.admin_url }}">{{ item.name }}</a>{% else %}<span>{{ item.name }}</span>{% endif %}</span>
+      {% if item.add_url %}<a class="br-button" href="{{ item.add_url }}" aria-label="{% translate 'Add' %} {{ item.name }}">{% translate "Add" %}</a>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% empty %}
+<p>{% translate "You don’t have permission to view or edit anything." %}</p>
+{% endfor %}
+{% endblock %}
+{% block recent %}{% if recent or log_url %}
+<section class="br-section">
+  <div class="flex flex-wrap items-baseline justify-between gap-x-4"><h2>{% translate "Your recent changes" %}</h2>{% if log_url %}<a href="{{ log_url }}">{% translate "Everyone’s changes" %}</a>{% endif %}</div>
+  <ul class="list-none ps-0">
+    {% for entry, url in recent %}
+    <li class="py-1.5 wrap-anywhere">{% if url %}<a href="{{ url }}"><bdi>{{ entry.object_repr }}</bdi></a>{% else %}<bdi>{{ entry.object_repr }}</bdi>{% endif %} <span class="text-muted">{{ entry.content_type.name|default:"" }}, {{ entry.get_action_flag_display|lower }}, {{ entry.action_time|timesince }}</span></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}{% endblock %}
+{% endblock %}

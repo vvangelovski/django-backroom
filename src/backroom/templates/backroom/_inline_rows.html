@@ -1,0 +1,4 @@
+<turbo-frame id="{{ section.frame_id }}" target="_top">
+  {% if opened %}<input type="hidden" name="{{ section.opened_name }}" value="{{ opened }}">{% endif %}
+  {% include "backroom/_inline.html" with inline=section %}
+</turbo-frame>

@@ -1,0 +1,2 @@
+{% for item in items %}<turbo-stream action="replace" method="morph" target="progress-{{ item.key }}"><template>{% include "backroom/_progress.html" %}</template></turbo-stream>
+{% endfor %}

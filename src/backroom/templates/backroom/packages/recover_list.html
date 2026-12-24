@@ -1,0 +1,17 @@
+{% extends "backroom/base.html" %}{% load i18n l10n tz backroom %}
+{% block content %}
+<p class="mb-0.5"><a href="{% model_url 'changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a></p>
+<h1 class="mb-5">{{ title }}</h1>
+{% if deleted %}
+<div class="br-table-wrap" tabindex="0" role="region" aria-label="{{ title }}">
+  <table class="br-table">
+    <thead><tr><th scope="col">{{ opts.verbose_name|capfirst }}</th><th scope="col">{% translate "Last saved" %} ({% get_current_timezone as zone %}{{ zone }})</th></tr></thead>
+    <tbody>
+      {% for version in deleted %}<tr><td><a href="{% model_url 'recover' version.pk %}">{{ version.object_repr }}</a></td><td class="whitespace-nowrap">{{ version.revision.date_created|date:"DATETIME_FORMAT" }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="br-empty">{% translate "There’s nothing to recover." %}</p>
+{% endif %}
+{% endblock %}

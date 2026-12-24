@@ -1,0 +1,162 @@
+"""As each package's documentation has it."""
+
+from adminsortable2.admin import (
+    SortableAdminBase,
+    SortableAdminMixin,
+    SortableInlineAdminMixin,
+)
+from django.contrib import admin
+from guardian.admin import GuardedModelAdmin
+from import_export import resources
+from import_export.admin import ImportExportActionModelAdmin, ImportExportMixin
+from modeltranslation.admin import TabbedTranslationAdmin
+from mptt.admin import DraggableMPTTAdmin
+from ordered_model.admin import (
+    OrderedInlineModelAdminMixin,
+    OrderedModelAdmin,
+    OrderedTabularInline,
+)
+from rangefilter.filters import (
+    DateRangeFilter,
+    DateTimeRangeFilter,
+    NumericRangeFilter,
+)
+from reversion.admin import VersionAdmin
+from simple_history.admin import SimpleHistoryAdmin
+from solo.admin import SingletonModelAdmin
+from treebeard.admin import TreeAdmin
+from treebeard.forms import movenodeform_factory
+
+from .models import (
+    Article,
+    Book,
+    Branch,
+    Comment,
+    Desk,
+    Everything,
+    Folder,
+    Invoice,
+    InvoiceLine,
+    Leaflet,
+    Opening,
+    Record,
+    Shelf,
+    Step,
+    Topic,
+    Track,
+)
+
+
+class BookResource(resources.ModelResource):
+    class Meta:
+        model = Book
+
+
+class PriceList(resources.ModelResource):
+    class Meta:
+        model = Book
+        name = "Price list"
+        fields = ["id", "name", "price"]
+
+
+@admin.register(Book)
+class BookAdmin(ImportExportActionModelAdmin):
+    resource_classes = [BookResource, PriceList]
+    list_filter = [
+        ("published", DateRangeFilter),
+        ("price", NumericRangeFilter),
+        ("created", DateTimeRangeFilter),
+    ]
+
+
+class TrackInline(SortableInlineAdminMixin, admin.TabularInline):
+    model = Track
+    extra = 0
+
+
+@admin.register(Record)
+class RecordAdmin(SortableAdminBase, SimpleHistoryAdmin):
+    inlines = [TrackInline]
+    history_list_display = ["price"]
+
+
+class CommentInline(admin.TabularInline):
+    model = Comment
+    extra = 1
+
+
+@admin.register(Article)
+class ArticleAdmin(VersionAdmin):
+    inlines = [CommentInline]
+    row_actions = ["make_free"]
+
+    def make_free(self, request, obj):
+        obj.price = 0
+        obj.save()
+
+
+@admin.register(Folder)
+class FolderAdmin(GuardedModelAdmin):
+    pass
+
+
+@admin.register(Everything)
+class EverythingAdmin(ImportExportMixin, GuardedModelAdmin, SimpleHistoryAdmin):
+    pass
+
+
+@admin.register(Track)
+class TrackAdmin(SortableAdminMixin, admin.ModelAdmin):
+    list_display = ["title", "record"]
+
+
+@admin.register(Shelf)
+class ShelfAdmin(DraggableMPTTAdmin):
+    pass
+
+
+@admin.register(Topic)
+class TopicAdmin(TreeAdmin):
+    form = movenodeform_factory(Topic)
+
+
+class InvoiceLineInline(admin.TabularInline):
+    model = InvoiceLine
+
+
+@admin.register(Invoice)
+class InvoiceAdmin(admin.ModelAdmin):
+    list_display = ["number", "total", "paid"]
+    list_editable = ["paid"]
+    list_filter = ["total_currency"]
+    inlines = [InvoiceLineInline]
+
+
+@admin.register(Leaflet)
+class LeafletAdmin(TabbedTranslationAdmin):
+    list_display = ["title", "copies"]
+
+
+class DeskInline(OrderedTabularInline):
+    model = Desk
+    fields = ["label", "move_up_down_links"]
+    readonly_fields = ["move_up_down_links"]
+    ordering = ["order"]
+    extra = 0
+
+
+@admin.register(Branch)
+class BranchAdmin(OrderedInlineModelAdminMixin, admin.ModelAdmin):
+    list_display = ["name", "country", "phone"]
+    list_filter = ["country", "tags"]
+    inlines = [DeskInline]
+
+
+@admin.register(Step)
+class StepAdmin(OrderedModelAdmin):
+    list_display = ["title", "move_up_down_links"]
+
+
+@admin.register(Opening)
+class OpeningAdmin(SingletonModelAdmin):
+    pass

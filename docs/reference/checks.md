@@ -1,0 +1,65 @@
+# System checks
+
+Run with `python manage.py check`, and by themselves with `runserver` and `migrate`.
+
+## Warnings
+
+`backroom.W001`
+: `BACKROOM` has a setting with an unknown name.
+
+`backroom.W002`
+: A `ModelAdmin` or `AdminSite` sets a template that has no effect, such as
+  `popup_response_template` or `logout_template`.
+
+`backroom.W003`
+: Your project or a package has its own version of one of Django's templates for the whole
+  admin, such as `admin/base_site.html`. Backroom doesn't use it, so read it for warnings and
+  buttons that people would miss. If it comes from a package, its name follows.
+  [What to use instead](../guides/templates.md#without-a-template)
+
+`backroom.W004`
+: A page is Django's own, because of a template or method of yours that Backroom's page
+  can't show. The message names it.
+  [How to move the page over](../guides/moving-over.md#pages-with-templates-of-your-own)
+
+`backroom.W005`
+: `ICONS`, a link in `SIDEBAR` or `icon` on a `ModelAdmin` names an icon that Backroom
+  doesn't have. The hint lists the ones it does.
+  [How to use another](../guides/look.md#icons)
+
+`backroom.W006`
+: `LIVE` is `"stream"`, but something it needs is missing. That's either PostgreSQL as the default
+  database with psycopg 3, or `LIVE_REDIS` with the package `redis`, and Django 4.2 or newer.
+  Pages ask every ten seconds instead. [Guide](../guides/instant-updates.md)
+
+If you know about one and it's fine, for example because you still serve Django's admin
+as well, add it to {setting}`SILENCED_SYSTEM_CHECKS`.
+
+## Errors
+
+`backroom.E001`
+: `ACCENT` isn't a colour written as `#rrggbb`.
+
+`backroom.E002`
+: `SIDEBAR` names a model that isn't installed.
+
+`backroom.E003`
+: A link in `SIDEBAR` has no `label` or no `url`.
+
+`backroom.E004`
+: `conditional_fields` isn't a dictionary of dictionaries.
+
+`backroom.E005`
+: An inline's `ordering_field` isn't in its `fields`.
+
+`backroom.E006`
+: An inline has both `ordering_field` and `per_page`.
+
+`backroom.E007`
+: `row_actions` or `detail_actions` names a method that doesn't exist.
+
+`backroom.E008`
+: `LIVE` isn't `"poll"`, `"stream"` or `False`.
+
+`backroom.E009`
+: `ENVIRONMENT` or `status_labels` has a colour that doesn't exist.

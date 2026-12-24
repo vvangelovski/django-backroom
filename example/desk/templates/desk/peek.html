@@ -1,0 +1,7 @@
+<turbo-frame id="peek">
+  <h2>{{ order }}</h2>
+  <p>{{ order.customer }}, {{ order.get_status_display }}, ordered on {{ order.ordered }}</p>
+  <ul>
+    {% for line in order.lines.all %}<li>{{ line.quantity }} × {{ line.product }}</li>{% endfor %}
+  </ul>
+</turbo-frame>

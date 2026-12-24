@@ -1,0 +1,4 @@
+{# What {% form %} draws. #}
+{% if form.non_field_errors %}<div class="br-message br-message-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+{% for field in form.hidden_fields %}{% if field.errors %}<div class="br-message br-message-error" role="alert"><div>{{ field.label }}: {{ field.errors }}</div></div>{% endif %}{% endfor %}
+{% include "backroom/packages/_fields.html" %}

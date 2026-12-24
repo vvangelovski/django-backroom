@@ -1,0 +1,10 @@
+{% extends "backroom/base.html" %}{% load i18n backroom %}
+{% block content %}
+<p class="mb-0.5"><a href="{% model_url 'change' object.pk %}">{% translate "Back" context "backroom" %}</a></p>
+<h1 class="mb-5">{{ title }}</h1>
+{% if page_obj.object_list %}
+{% include object_history_list_template %}
+{% else %}
+<p class="br-empty">{% translate "Nothing has been recorded. It was probably created outside this admin." %}</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,517 @@
+"""Smaller things that people ran into while they used the admin."""
+
+import datetime
+import html
+import json
+import re
+from decimal import Decimal
+from types import SimpleNamespace
+from unittest import mock
+
+from django import forms
+from django.contrib import admin
+from django.contrib.admin.models import LogEntry
+from django.contrib.auth.models import Permission, User
+from django.contrib.contenttypes.models import ContentType
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.paginator import Page
+from django.db import models
+from django.http import QueryDict
+from django.test import SimpleTestCase, TestCase
+from django.utils import timezone
+from shop.admin import (
+    OrderAdmin,
+    OrderLineInline,
+    ProductAdmin,
+    ShipperAdmin,
+    SupplierAdmin,
+)
+from shop.models import Customer, Order, Product, Shipper, Supplier
+
+from backroom import changes, compat, conflicts, copies, turbo
+from backroom.actions import is_allowed
+from backroom.conf import check_model_admins
+from backroom.dashboard import Chart
+from backroom.display import display_found
+from backroom.filters import TextFilter
+
+from . import logged
+from .test_forms import PIXEL, patch_admin
+from .test_views import AdminTestCase
+
+
+class SaveTests(AdminTestCase):
+    def setUp(self):
+        super().setUp()
+        customer = Customer.objects.create(company="Bistro Lumen")
+        self.order = Order.objects.create(customer=customer)
+        self.url = f"/admin/shop/order/{self.order.pk}/change/"
+
+    def add_lines(self, count):
+        for number in range(count):
+            product = Product.objects.create(
+                name=f"Jar {number}", category=self.category, unit_price=1
+            )
+            self.order.lines.create(
+                product=product, unit_price=number + 1, quantity=1, position=number
+            )
+
+    def data(self, lines=(), **changes):
+        data = {
+            "customer": self.order.customer_id,
+            "status": "open",
+            "ordered": self.order.ordered,
+            "initial-ordered": self.order.ordered,
+            "lines-TOTAL_FORMS": len(lines),
+            "lines-INITIAL_FORMS": len(lines),
+        }
+        for number, line in enumerate(lines):
+            for name in [
+                "id",
+                "order_id",
+                "product_id",
+                "unit_price",
+                "quantity",
+                "position",
+            ]:
+                key = f"lines-{number}-{name.replace('_id', '')}"
+                data[key] = getattr(line, name)
+        return {**data, **changes}
+
+    def test_history_leaves_out_what_the_model_undid(self):
+        self.add_lines(1)
+        patch_admin(self, OrderAdmin, conditional_fields={})
+        later = "2036-12-20"
+        data = self.data(self.order.lines.all(), shipped=later, required=later)
+        self.assertRedirects(self.client.post(self.url, data), "/admin/shop/order/")
+        self.order.refresh_from_db()
+        self.assertIsNone(self.order.shipped)
+        [entry] = json.loads(LogEntry.objects.latest("pk").change_message)
+        self.assertEqual(entry["changed"]["fields"], [logged("Required")])
+
+    def test_copy_has_the_rows_of_every_page(self):
+        self.add_lines(5)
+        patch_admin(self, OrderLineInline, per_page=2)
+        patch_admin(self, OrderAdmin, save_as=True)
+        url = f"{self.url}?lines-page=2"
+        data = self.data(self.order.lines.all()[2:4], _saveasnew="1")
+        data["lines-0-unit_price"] = "99"
+        response = self.client.post(url, data)
+        self.assertEqual(response.status_code, 302)
+        copy = Order.objects.exclude(pk=self.order.pk).get()
+        prices = sorted(copy.lines.values_list("unit_price", flat=True))
+        self.assertEqual(prices, [Decimal(n) for n in (1, 2, 4, 5, 99)])
+        self.assertEqual(self.order.lines.count(), 5)
+
+    def test_redirect_for_a_script(self):
+        self.add_lines(1)
+        data = self.data(self.order.lines.all(), required="2036-12-20")
+        headers = {"X-Backroom-Form": "1"}
+        response = self.client.post(self.url, data, headers=headers)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["X-Backroom-Location"], "/admin/shop/order/")
+        page = self.client.get("/admin/shop/order/")
+        self.assertContains(page, "changed successfully")
+
+
+class UpgradeTests(AdminTestCase):
+    def test_message_waits_for_the_page_with_the_new_files(self):
+        version = self.client.get("/admin/").context["backroom_version"]
+        self.client.post(
+            f"/admin/shop/product/{self.product.pk}/change/",
+            self.product_data(name="New"),
+        )
+        url = "/admin/shop/product/"
+        turbo = {"X-Turbo-Request-Id": "1"}
+        for theirs in ["older", version]:
+            with self.subTest(theirs):
+                headers = {**turbo, "X-Backroom-Version": theirs}
+                page = self.client.get(url, headers=headers)
+                self.assertContains(page, "changed successfully")
+        self.assertNotContains(self.client.get(url), "changed successfully")
+
+    def test_address_of_logging_out(self):
+        self.assertEqual(self.client.get("/admin/logout/").status_code, 405)
+        self.client.logout()
+        self.assertRedirects(
+            self.client.get("/admin/logout/"), "/admin/", target_status_code=302
+        )
+
+
+class LogTests(AdminTestCase):
+    url = "/admin/admin/logentry/"
+
+    def setUp(self):
+        super().setUp()
+        self.client.post(
+            f"/admin/shop/product/{self.product.pk}/delete/", {"post": "yes"}
+        )
+
+    def test_who_deleted_something(self):
+        self.assertContains(self.client.get("/admin/"), f'href="{self.url}"')
+        page = self.client.get(self.url)
+        self.assertContains(page, str(self.product))
+        self.assertContains(page, "Deletion")
+        entry = LogEntry.objects.get()
+        page = self.client.get(f"{self.url}{entry.pk}/change/")
+        self.assertContains(page, str(self.product))
+        self.assertNotContains(page, 'name="_save"')
+        self.assertEqual(self.client.get(f"{self.url}add/").status_code, 403)
+
+    def test_needs_the_permission(self):
+        self.login_with("view_product")
+        self.assertNotContains(self.client.get("/admin/"), self.url)
+        self.assertEqual(self.client.get(self.url).status_code, 403)
+        permission = ContentType.objects.get_for_model(LogEntry).permission_set.get(
+            codename="view_logentry"
+        )
+        self.client.get("/admin/").wsgi_request.user.user_permissions.add(permission)
+        self.assertEqual(self.client.get(self.url).status_code, 200)
+
+
+class LookupTests(AdminTestCase):
+    def test_text_filter_reads_text_and_not_its_markup(self):
+        patch_admin(self, ProductAdmin, list_filter=[("description", TextFilter)])
+        Product.objects.update(description="<div>Salt &amp; <em>pepper</em></div>")
+        for term, count in [
+            ("salt & ", 1),
+            ("pepper", 1),
+            ("div", 0),
+            ("em>", 0),
+            ("(", 0),
+        ]:
+            page = self.client.get(
+                "/admin/shop/product/", {"description__icontains": term}
+            )
+            with self.subTest(term):
+                self.assertEqual(page.context["list"].changelist.result_count, count)
+
+    def test_exact_name_comes_first(self):
+        for name in [*(f"A{n:02} olives" for n in range(30)), "Olives"]:
+            Product.objects.create(name=name, category=self.category, unit_price=1)
+        query = {
+            "app_label": "shop",
+            "model_name": "orderline",
+            "field_name": "product",
+        }
+        url = "/admin/autocomplete/"
+        answer = self.client.get(url, {**query, "term": "olives"}).json()
+        self.assertEqual(answer["results"][0]["text"], "Olives")
+        self.assertEqual(answer["results"][1]["text"], "A00 olives")
+        self.assertTrue(answer["pagination"]["more"])
+
+
+class ChartTests(SimpleTestCase):
+    def test_no_series(self):
+        Chart("Sales", labels=["May"], series={})
+
+
+class SkillTests(AdminTestCase):
+    """What agents found who moved four projects with only the skill to go by."""
+
+    def test_time_zone_reaches_both_boxes(self):
+        # New York's offset in winter is five hours, the server's may be anything.
+        with self.settings(TIME_ZONE="America/New_York"), timezone.override(None):
+            page = self.client.get("/admin/shop/product/add/")
+        date, time = re.findall(
+            r'data-now-offset-value="(-?\d+)"[^>]*><input[^>]*offer_ends_', page.text
+        )
+        self.assertEqual(date, time)
+        self.assertIn(int(date), (-5 * 3600, -4 * 3600))
+
+    def test_missing_value_of_a_field_that_cannot_write_it(self):
+        class ArrayField(models.CharField):
+            def value_to_string(self, obj):
+                return ",".join(self.value_from_object(obj))
+
+        field = ArrayField(name="codes")
+        field.set_attributes_from_name("codes")
+        obj = SimpleNamespace(
+            codes=None, _meta=SimpleNamespace(many_to_many=[], concrete_fields=[field])
+        )
+        self.assertEqual(conflicts.stored(obj, {"codes"}), {"codes": ""})
+        obj.codes = ["a"]
+        self.assertEqual(conflicts.stored(obj, {"codes"}), {"codes": "a"})
+
+    def test_page_that_a_package_builds_itself(self):
+        class Nested(admin.ModelAdmin):
+            def change_view(self, request, object_id):
+                return self.render_change_form(request, {})
+
+        class Calls(admin.ModelAdmin):
+            def change_view(self, request, object_id):
+                response = super().change_view(request, object_id)
+                return response or self.render_change_form(request, {})
+
+        for cls, names in [(Nested, ["change_view()"]), (Calls, [])]:
+            found = compat.django_page_reasons(cls(Product, admin.site), "form")
+            self.assertEqual(found, names)
+
+
+class LastRoundTests(AdminTestCase):
+    """What shop staff round five and developers' round six found."""
+
+    def form_data(self, page):
+        """What a browser would send back for a page nobody touched."""
+        form = page.context["form"]
+        opened = re.search(r'name="_opened" value="([^"]*)"', page.text)[1]
+        data = {"_opened": html.unescape(opened)}
+        for bound in form:
+            value = bound.value()
+            widget = bound.field.widget
+            if isinstance(value, (list, tuple)):
+                data[bound.html_name] = value
+            elif hasattr(widget, "widgets"):
+                parts = widget.decompress(value)
+                for name, part, inner in zip(
+                    [f"_{index}" for index in range(len(parts))], parts, widget.widgets
+                ):
+                    data[bound.html_name + name] = inner.format_value(part) or ""
+            elif value not in (None, False) and not hasattr(value, "storage"):
+                data[bound.html_name] = value
+        return data
+
+    def test_untouched_values_that_a_form_sends_differently(self):
+        moment = timezone.now().replace(microsecond=123456)
+        User.objects.create_user("ann", email="ann@example.com", last_login=moment)
+        user = User.objects.get(username="ann")
+        url = f"/admin/auth/user/{user.pk}/change/"
+        data = self.form_data(self.client.get(url))
+        later = moment.replace(microsecond=5) + datetime.timedelta(minutes=3)
+        User.objects.filter(pk=user.pk).update(last_login=later)
+        response = self.client.post(url, {**data, "first_name": "Ann"})
+        self.assertEqual(response.status_code, 302)
+        user.refresh_from_db()
+        self.assertEqual((user.first_name, user.last_login), ("Ann", later))
+
+    def test_text_that_a_form_sends_differently(self):
+        text = models.TextField(name="notes")
+        text.set_attributes_from_name("notes")
+        meta = SimpleNamespace(many_to_many=[], concrete_fields=[text])
+        found = {
+            conflicts.stored(SimpleNamespace(notes=value, _meta=meta), {"notes"})[
+                "notes"
+            ]
+            for value in ["a\nb", "a\r\nb", " a\nb\n"]
+        }
+        self.assertEqual(found, {"a\nb"})
+
+    def test_both_entered_the_same(self):
+        url = f"/admin/shop/product/{self.product.pk}/change/"
+        data = self.form_data(self.client.get(url))
+        Product.objects.update(units_in_stock=84)
+        response = self.client.post(url, {**data, "units_in_stock": 84}, follow=True)
+        self.assertContains(response, "Units in stock: 84")
+
+    def test_file_that_was_lost_twice(self):
+        picture = SimpleUploadedFile("pears.png", PIXEL, "image/png")
+        data = {"name": "", "image": picture}
+        page = self.client.post("/admin/shop/product/add/", data)
+        lost = re.search(r'name="(image-_lost)" value="([^"]*)"', page.text)
+        page = self.client.post("/admin/shop/product/add/", {lost[1]: lost[2]})
+        self.assertContains(page, "Choose “pears.png” again", status_code=422)
+
+    def test_blank_rows_after_a_row_is_gone(self):
+        data = QueryDict(mutable=True)
+        data.update({"r-TOTAL_FORMS": "3", "r-INITIAL_FORMS": "2", "r-0-id": "1"})
+        data.update({"r-1-id": "2", "r-2-day": "x", "initial-r-2-day": "x"})
+        kept = conflicts.without_rows(data, "r", [0])
+        self.assertEqual(kept["initial-r-1-day"], "x")
+        self.assertEqual(kept["r-0-id"], "2")
+        self.assertNotIn("r-2-day", kept)
+
+    def test_keys_of_the_rows_on_the_page(self):
+        data = {"r-INITIAL_FORMS": "3", "r-0-id": "4", "r-2-id": "6"}
+        self.assertEqual(copies.shown_keys(data, "r", Product), "4,6")
+        self.assertEqual(copies.shown_keys({"r-_shown": "1,2"}, "r", Product), "1,2")
+
+    def test_refused_form_after_an_upgrade(self):
+        url = "/admin/shop/product/add/"
+        old = self.client.post(url, {}, headers={"X-Backroom-Version": "old"})
+        self.assertIn("X-Backroom-Outdated", old.headers)
+        with self.settings(BACKROOM={"ACCENT": "#123456"}):
+            changed = turbo.version()
+        self.assertNotEqual(changed, turbo.version())
+        new = self.client.post(url, {}, headers={"X-Backroom-Version": turbo.version()})
+        self.assertNotIn("X-Backroom-Outdated", new.headers)
+
+    def test_list_edits_after_a_row_was_deleted(self):
+        first, gone = [Shipper.objects.create(name=n, phone="1") for n in "AB"]
+        data = {"form-TOTAL_FORMS": 2, "form-INITIAL_FORMS": 2, "_save": 1}
+        for index, row in enumerate([gone, first]):
+            data.update({f"form-{index}-id": row.pk, f"form-{index}-phone": "2"})
+        page = self.client.get("/admin/shop/shipper/")
+        # What the page knew about each row has the row's old number.
+        pattern = r'name="form-(\d+)-(id|_opened)" value="([^"]*)"'
+        sent = {(n, name): v for n, name, v in re.findall(pattern, page.text)}
+        for index, row in enumerate([gone, first]):
+            (number,) = [n for (n, _name), v in sent.items() if v == str(row.pk)]
+            opened = html.unescape(sent[number, "_opened"])
+            data[f"form-{index}-_opened"] = opened
+        gone.delete()
+        page = self.client.post("/admin/shop/shipper/", data, follow=True)
+        self.assertContains(page, "Shipper 1: deleted, so what you typed there")
+        first.refresh_from_db()
+        self.assertEqual(first.phone, "2")
+
+    def test_staff_cannot_make_themselves_superusers(self):
+        clerk = User.objects.create_user("clerk", password="pw", is_staff=True)
+        wanted = Permission.objects.filter(codename__in=["view_user", "change_user"])
+        clerk.user_permissions.set(wanted)
+        self.client.force_login(clerk)
+        url = f"/admin/auth/user/{clerk.pk}/change/"
+        data = self.form_data(self.client.get(url))
+        self.client.post(url, {**data, "is_superuser": "on"})
+        clerk.refresh_from_db()
+        self.assertFalse(clerk.is_superuser)
+        owner = User.objects.filter(is_superuser=True).first()
+        response = self.client.post(f"/admin/auth/user/{owner.pk}/change/", data)
+        self.assertEqual(response.status_code, 403)
+
+
+class PackageFieldTests(SimpleTestCase):
+    """What fields of django-countries and django-taggit showed."""
+
+    def test_several_choices_in_the_history(self):
+        field = forms.MultipleChoiceField(choices=[("de", "Germany"), ("fr", "France")])
+        self.assertEqual(changes.as_text(field, ["fr", "de"]), "France, Germany")
+
+    def test_a_field_that_is_like_many_to_many(self):
+        field = mock.Mock(many_to_many=True, spec=["many_to_many"])
+        value = mock.Mock(**{"all.return_value": ["red", "blue"]})
+        model_admin = mock.Mock(**{"get_empty_value_display.return_value": "-"})
+        shown = display_found("tags", None, model_admin, False, field, None, value)
+        self.assertEqual(shown.content, "red, blue")
+
+
+class ButtonPermissionTests(TestCase):
+    def test_a_permission_without_a_method_of_its_own(self):
+        request = mock.Mock(user=User.objects.create_user("ann"))
+        function = mock.Mock(allowed_permissions=["refund"])
+        model_admin = OrderAdmin(Order, admin.site)
+        with mock.patch.object(OrderAdmin, "has_refund_permission", None):
+            self.assertFalse(is_allowed(model_admin, request, function, None))
+            order = ContentType.objects.get_for_model(Order)
+            permission, _ = Permission.objects.get_or_create(
+                codename="refund_order", content_type=order
+            )
+            request.user.user_permissions.add(permission)
+            request.user = User.objects.get(username="ann")
+            self.assertTrue(is_allowed(model_admin, request, function, None))
+
+
+class MapProjectTests(AdminTestCase):
+    """What the developers of MapIt, Parkkihubi and mvj found."""
+
+    def test_values_kept_out_of_the_history(self):
+        supplier = Supplier.objects.create(name="Acme", country="Spain")
+        url = f"/admin/shop/supplier/{supplier.pk}/"
+        for names in ((), ("country",)):
+            patch_admin(self, SupplierAdmin, unrecorded_fields=names)
+            country = "France" if names else "Italy"
+            self.client.post(url + "change/", {"name": "Acme", "country": country})
+            supplier.refresh_from_db()
+            self.assertEqual(supplier.country, country)
+            message = LogEntry.objects.latest("pk").change_message
+            self.assertIn("ountry", message)
+            self.assertEqual("Italy" in message, not names)
+        # Not even what was stored before.
+        self.assertNotContains(self.client.get(url + "history/"), "Italy")
+
+    def test_a_change_at_the_end_of_a_long_text(self):
+        text = "word " * 60
+        old, new = changes.around_change(text + "red bikes", text + "blue bikes")
+        self.assertEqual(old[-9:], "red bikes")
+        self.assertEqual(new[-10:], "blue bikes")
+        self.assertTrue(old.startswith("…word"))
+        self.assertLessEqual(max(len(old), len(new)), changes.LONGEST)
+        # Without a space to begin at.
+        old, new = changes.around_change("x" * 300 + "a", "x" * 300 + "b")
+        self.assertEqual((old[-1], new[-1]), ("a", "b"))
+        self.assertEqual(changes.around_change("a", "b"), ("a", "b"))
+
+    def test_the_link_of_a_row_that_can_only_be_viewed(self):
+        class ProductInline(admin.TabularInline):
+            model = Product
+            fields = ["name"]
+            show_change_link = True
+
+        patch_admin(self, SupplierAdmin, inlines=[ProductInline])
+        supplier = Supplier.objects.create(name="Acme")
+        Product.objects.update(supplier=supplier)
+        link = f'<a href="/admin/shop/product/{self.product.pk}/change/">%s</a>'
+        url = f"/admin/shop/supplier/{supplier.pk}/change/"
+        self.assertContains(self.client.get(url), link % "Edit")
+        with mock.patch.object(
+            ProductAdmin, "has_change_permission", lambda *args: False
+        ):
+            self.assertContains(self.client.get(url), link % "View")
+
+
+class LargeProjectTests(AdminTestCase):
+    """From moving Taiga, Read the Docs and CourtListener."""
+
+    def test_no_actions_on_every_page(self):
+        for number in range(3):
+            Shipper.objects.create(name=f"S{number}")
+        url = "/admin/shop/shipper/"
+        values = {"list_per_page": 2, "actions": ["delete_selected"]}
+        with mock.patch.multiple(ShipperAdmin, create=True, **values):
+            self.assertContains(self.client.get(url), "selection#selectAcross")
+            with mock.patch.object(
+                ShipperAdmin, "actions_selection_counter", False, create=True
+            ):
+                page = self.client.get(url)
+        self.assertContains(page, "br-selection-bar")
+        self.assertNotContains(page, "selection#selectAcross")
+
+    def test_a_paginator_with_only_what_django_asks_for(self):
+        class Plain:
+            def __init__(self, objects, per_page, *args, **kwargs):
+                self.objects, self.per_page = objects, per_page
+                self.count = objects.count()
+                self.num_pages = -(-self.count // per_page)
+
+            def page(self, number):
+                start = (number - 1) * self.per_page
+                return Page(self.objects[start : start + self.per_page], number, self)
+
+        for number in range(5):
+            Shipper.objects.create(name=f"S{number}")
+        with mock.patch.multiple(
+            ShipperAdmin, create=True, paginator=Plain, list_per_page=2
+        ):
+            page = self.client.get("/admin/shop/shipper/?p=2")
+        self.assertContains(page, 'id="page-next"')
+
+    def test_live_updates_of_a_proxy(self):
+        class Special(Shipper):
+            class Meta:
+                proxy = True
+                app_label = "shop"
+
+        shipper = Shipper.objects.create(name="S")
+        special = Special.objects.get(pk=shipper.pk)
+        with mock.patch.object(ShipperAdmin, "get_object", return_value=special):
+            page = self.client.get(f"/admin/shop/shipper/{shipper.pk}/change/")
+            note = re.search('data-live-note-value="([^"]+)', page.text)[1]
+            response = self.client.post(
+                "/admin/live/",
+                json.dumps({"note": note}),
+                content_type="application/json",
+                HTTP_X_BACKROOM_LIVE="1",
+            )
+        self.assertEqual(response.status_code, 200)
+
+    def test_one_warning_for_one_cause(self):
+        class Base(admin.ModelAdmin):
+            change_form_template = "theirs.html"
+
+        sites = [admin.AdminSite()]
+        for model in (Shipper, Order, Product, Customer):
+            sites[0].register(model, type(f"{model.__name__}Admin", (Base,), {}))
+        with mock.patch.object(compat, "registered_sites", return_value=sites):
+            (problem,) = check_model_admins(None)
+        self.assertEqual(problem.obj, Base)
+        self.assertIn("OrderAdmin", problem.msg)
+        self.assertIn("and 1 more are Django's own", problem.msg)

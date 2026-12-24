@@ -1,0 +1,102 @@
+# Working on Backroom
+
+## Get started
+
+[Run the example project](../guides/example-project.md) first. With `pip install -e .`, a change
+to Backroom's code shows up there when you reload the page.
+
+The tests and the documentation run with [tox](https://tox.wiki), which makes an environment for
+each. Use version 4.22 or newer:
+
+```sh
+pip install "tox>=4.22"
+tox -e django61,lint,docs
+```
+
+Those three are a good check before a commit, and need nothing else. On each push, CI also runs
+the oldest Django, the browser tests, and the packages on Django 5.2. All versions run once a
+week. Before a release, start *All versions* under *Actions* on GitHub, or run
+`git push -f origin HEAD:full-tests`.
+
+For one test while you work, there's no need for tox:
+
+```sh
+python manage.py test tests.test_forms --exclude-tag e2e
+```
+
+## Tests
+
+| Command | What it does |
+| --- | --- |
+| `tox` | Everything, except what says "not part of `tox`" below. It needs all versions of Python from 3.8 on |
+| `tox -e django61` | The Python tests on one version of Django |
+| `tests_upgrade/journey.sh` | One shop and one database through every version of Django, in a browser. Not part of `tox` |
+| `tox -e e2e` | The example shop in a real browser, with Playwright |
+| `tox -e gis` | Maps. Needs [GeoDjango's system libraries](../guides/example-project.md#the-example-with-maps) |
+| `tox -e postgres` | [Instant updates](../guides/instant-updates.md). Needs a PostgreSQL, named by variables such as `PGHOST`, and a Redis at `REDIS_URL`. Not part of `tox` |
+| `tox -e packages` | The [packages](../guides/packages.md) that Backroom has pages for. `packages22` to `packages60` do so on older versions of Django |
+| `tox -e screenshots` | Retakes the pictures in these pages, also the moving ones. Not part of `tox` |
+| `tox -e coverage` | Which lines no test runs, with all of the above on one version of Django. Fails under 92%. Not part of `tox`, because it needs PostgreSQL, Redis and GeoDjango's libraries |
+| `tox -e lint` | [Ruff](https://docs.astral.sh/ruff/). To fix: `ruff check --fix . && ruff format .` |
+| `tox -e docs` | Builds these pages. A broken link is an error |
+
+Before the first browser test, run
+`tox -e e2e --notest && .tox/e2e/bin/playwright install chromium`. To use a Chromium you have
+already, put its path in `E2E_CHROMIUM`.
+
+The settings of all of these are in `pyproject.toml`.
+
+What coverage doesn't count, or shows as missed, is mostly for older versions of Django. Those
+have tests of their own, one environment for each version.
+
+## Security scans
+
+The workflow `security.yml` runs once a week and on pull requests. It looks for secrets in the
+history, mistakes in the workflows, and known holes in Django, in what builds the stylesheet and
+in the scripts in `static/backroom/vendor`. For those it reads the versions in the README beside
+them, so change them there when you update one. On a public repository, GitHub's CodeQL reads the
+code as well.
+
+Actions in the workflows are named by commit, with the version in a comment. Dependabot suggests
+newer ones once a month.
+
+## Other packages
+
+A third-party package gets code of its own only if many projects use it **and** it breaks
+without. Otherwise, write down in [](../guides/packages.md) how to make it work with the
+ordinary options. Both kinds have a test in `tests_packages`, so that we notice when a new
+release changes something.
+
+## Styles
+
+The source is `styles/backroom.css`, written with [Tailwind](https://tailwindcss.com).
+After changing it, or the classes in a template, run `npm ci` once and then
+`npm run build`, and commit the result. CI fails if the built file is out of date.
+
+## Translations
+
+`src/backroom/locale` has a file for each language. It leaves out what Django translates
+itself. To add a language, or after changing text in templates or code, install gettext,
+then:
+
+```console
+$ cd src/backroom
+$ python -m django makemessages --locale de --no-wrap --add-location file
+$ python -m django compilemessages
+```
+
+Fill in the empty ones in `django.po` before the second command, and commit both files.
+Skip strings that Django has; a test lists any that neither has.
+
+Single words have the context `"backroom"`: `{% translate "Open" context "backroom" %}`.
+Without it, our word for a link would replace a project's word for a status.
+
+## Documentation
+
+These pages are Markdown, built with [Sphinx](https://www.sphinx-doc.org) and
+[MyST](https://myst-parser.readthedocs.io). A change people will notice comes with its
+documentation. To link to Django's:
+
+```markdown
+{attr}`~django.contrib.admin.ModelAdmin.list_filter`
+```

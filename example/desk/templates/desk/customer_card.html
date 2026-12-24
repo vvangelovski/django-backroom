@@ -1,0 +1,8 @@
+<turbo-frame id="customer-card">
+  {% if customer %}
+    {{ customer.city }}, {{ customer.country }}.
+    {{ customer.order_set.count }} orders so far.
+  {% else %}
+    Choose a customer first.
+  {% endif %}
+</turbo-frame>

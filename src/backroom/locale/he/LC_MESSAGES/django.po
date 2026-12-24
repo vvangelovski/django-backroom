@@ -1,0 +1,1098 @@
+# Translations of django-backroom.
+# Strings that Django itself translates are left out.
+msgid ""
+msgstr ""
+"Project-Id-Version: django-backroom 0.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-23 16:52+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: django-backroom\n"
+"Language-Team: he\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 && n % 1 == 0) ? 0 : (n == 2 && n % 1 == 0) ? 1: 2;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: compat.py
+msgid "After you’ve created a user, you’ll be able to edit more user options."
+msgstr "אחרי יצירת המשתמש אפשר יהיה לערוך הגדרות נוספות."
+
+#: filters.py
+msgctxt "backroom"
+msgid "Contains"
+msgstr "מכיל"
+
+#: filters.py
+msgid "This is before the start of the range."
+msgstr "זה לפני תחילת הטווח."
+
+#: filters.py
+#, python-format
+msgid "up to %s"
+msgstr "עד %s"
+
+#: filters.py
+#, python-format
+msgid "from %s"
+msgstr "מ־%s"
+
+#: filters.py
+msgctxt "backroom"
+msgid "From"
+msgstr "מ־"
+
+#: filters.py
+msgctxt "backroom"
+msgid "To"
+msgstr "עד"
+
+#: formview.py
+msgid "Nothing has changed yet. Save to bring this version back."
+msgstr "עדיין לא השתנה דבר. יש לשמור כדי לשחזר את הגרסה הזאת."
+
+#: formview.py
+#, python-format
+msgid "%s (choose the file again)"
+msgstr "%s (יש לבחור את הקובץ שוב)"
+
+#: packages.py
+msgctxt "backroom"
+msgid "Import"
+msgstr "ייבוא"
+
+#: packages.py templates/backroom/packages/export.html
+msgctxt "backroom"
+msgid "Export"
+msgstr "ייצוא"
+
+#: packages.py
+msgid "Save and export"
+msgstr "שמירה וייצוא"
+
+#: packages.py
+#, python-format
+msgid "Export selected %(verbose_name_plural)s"
+msgstr "ייצוא %(verbose_name_plural)s שנבחרו"
+
+#: packages.py
+msgctxt "backroom"
+msgid "Revert"
+msgstr "שחזור"
+
+#: packages.py
+msgid "Change history"
+msgstr "היסטוריית שינויים"
+
+#: packages.py
+msgid "Recover deleted"
+msgstr "שחזור פריטים שנמחקו"
+
+#: packages.py templates/backroom/packages/permissions_edit.html
+msgid "Object permissions"
+msgstr "הרשאות לאובייקט"
+
+#: search.py
+#, python-format
+msgid "All %(name)s that match"
+msgstr "כל ה%(name)s המתאימים"
+
+#: site.py
+msgid "You don’t have permission for this"
+msgstr "אין לך הרשאה לזה"
+
+#: site.py
+msgid "Your account isn’t allowed to open this page or do this."
+msgstr "החשבון שלך אינו מורשה לפתוח את הדף הזה או לבצע את הפעולה."
+
+#: site.py
+msgid "You were logged out"
+msgstr "נותקת מהמערכת"
+
+#: site.py
+msgid "Log in again, then close this box and open it again."
+msgstr "יש להתחבר שוב, ואז לסגור את החלון הזה ולפתוח אותו מחדש."
+
+#: site.py templates/backroom/base.html
+msgid "Log in in a new tab"
+msgstr "התחברות בלשונית חדשה"
+
+#: site.py
+msgid "You were logged out, so nothing was saved. Do it again."
+msgstr "נותקת מהמערכת ולכן דבר לא נשמר. יש לבצע זאת שוב."
+
+#: site.py
+msgid "You’re logged in"
+msgstr "התחברת"
+
+#: site.py
+msgid "Close this tab and carry on where you were."
+msgstr "אפשר לסגור את הלשונית הזאת ולהמשיך מאותו מקום."
+
+#: templates/backroom/_accounts.html
+msgid "This is the account you’re using. Deleting it logs you out for good."
+msgstr "זה החשבון שבשימושך כעת. מחיקתו תנתק אותך לצמיתות."
+
+#: templates/backroom/_accounts.html
+#, python-format
+msgid "This also erases %(total)s entry from the history of what they changed."
+msgid_plural "This also erases %(total)s entries from the history of what they changed."
+msgstr[0] "הפעולה מוחקת גם רשומה %(total)s מהיסטוריית השינויים של החשבון."
+msgstr[1] "הפעולה מוחקת גם %(total)s רשומות מהיסטוריית השינויים של החשבון."
+msgstr[2] "הפעולה מוחקת גם %(total)s רשומות מהיסטוריית השינויים של החשבון."
+
+#: templates/backroom/_accounts.html
+msgid "To keep it, don’t delete the account but untick “Active” on it. They can’t log in then."
+msgstr "כדי לשמור אותה, אין למחוק את החשבון אלא לבטל בו את הסימון „פעיל”. כך אי אפשר יהיה להתחבר אליו."
+
+#: templates/backroom/_emptied.html
+msgid "These are kept, but will no longer be linked to it:"
+msgstr "אלה יישמרו, אך לא יהיו מקושרים אליו עוד:"
+
+#: templates/backroom/_emptied.html
+#, python-format
+msgid "%(count)s %(name)s, which will have no %(field)s"
+msgstr "%(count)s %(name)s, שיישארו ללא %(field)s"
+
+#: templates/backroom/_field.html templates/backroom/_inline_row.html
+#, python-format
+msgid "“%(name)s” is copied along."
+msgstr "„%(name)s” מועתק יחד."
+
+#: templates/backroom/_field.html templates/backroom/_inline_row.html
+#, python-format
+msgid "Choose “%(name)s” again. Files aren’t kept when something else needs correcting."
+msgstr "יש לבחור שוב את „%(name)s”. קבצים אינם נשמרים כשצריך לתקן משהו אחר."
+
+#: templates/backroom/_filter.html
+msgid "Find a choice"
+msgstr "חיפוש אפשרות"
+
+#: templates/backroom/_filter.html
+msgctxt "backroom"
+msgid "Apply"
+msgstr "החלה"
+
+#: templates/backroom/_filter.html templates/backroom/base.html
+#: templates/backroom/widgets/autocomplete.html
+msgid "No results found"
+msgstr "לא נמצאו תוצאות"
+
+#: templates/backroom/_filter.html templates/backroom/base.html
+#: templates/backroom/widgets/autocomplete.html
+msgid "The search failed. Try again."
+msgstr "החיפוש נכשל. יש לנסות שוב."
+
+#: templates/backroom/_filter.html templates/backroom/widgets/autocomplete.html
+msgid "Your account can’t look these up."
+msgstr "החשבון שלך אינו מורשה לחפש כאן."
+
+#: templates/backroom/_filter.html
+msgid "Remove filter"
+msgstr "הסרת המסנן"
+
+#: templates/backroom/_handle.html
+msgid "Drag to reorder"
+msgstr "גרירה לשינוי הסדר"
+
+#: templates/backroom/_handle.html
+msgid "Move. Use the up and down arrow keys."
+msgstr "הזזה. יש להשתמש במקשי החצים למעלה ולמטה."
+
+#: templates/backroom/_inline.html templates/backroom/list.html
+msgctxt "backroom"
+msgid "Actions"
+msgstr "פעולות"
+
+#: templates/backroom/_inline.html
+#: templates/backroom/packages/_permissions.html
+msgid "None yet."
+msgstr "עדיין אין."
+
+#: templates/backroom/_inline.html
+#, python-format
+msgid "Your account can’t remove %(name)s."
+msgstr "החשבון שלך אינו מורשה להסיר %(name)s."
+
+#: templates/backroom/_inline.html
+#, python-format
+msgid "%(first)s to %(last)s of %(total)s"
+msgstr "%(first)s עד %(last)s מתוך %(total)s"
+
+#: templates/backroom/_inline.html templates/backroom/list.html
+msgctxt "backroom"
+msgid "Previous"
+msgstr "הקודם"
+
+#: templates/backroom/_inline.html templates/backroom/list.html
+msgctxt "backroom"
+msgid "Next"
+msgstr "הבא"
+
+#: templates/backroom/_inline.html
+#, python-format
+msgid "Moved to position %%s"
+msgstr "הועבר למקום %%s"
+
+#: templates/backroom/_inline.html
+#, python-format
+msgid "Removed %%s"
+msgstr "%%s הוסר"
+
+#: templates/backroom/_inline_item.html
+#, python-format
+msgid "New %(name)s"
+msgstr "חדש: %(name)s"
+
+#: templates/backroom/_item_actions.html
+#: templates/backroom/widgets/related.html
+msgctxt "backroom"
+msgid "Edit"
+msgstr "עריכה"
+
+#: templates/backroom/base.html
+msgctxt "backroom"
+msgid "Menu"
+msgstr "תפריט"
+
+#: templates/backroom/base.html
+msgid "Find a page"
+msgstr "חיפוש דף"
+
+#: templates/backroom/base.html
+msgctxt "backroom"
+msgid "Main"
+msgstr "ראשי"
+
+#: templates/backroom/base.html
+msgid "No page matches."
+msgstr "אין דף מתאים."
+
+#: templates/backroom/base.html
+msgctxt "backroom"
+msgid "Theme"
+msgstr "ערכת צבעים"
+
+#: templates/backroom/base.html
+msgctxt "backroom"
+msgid "System"
+msgstr "מערכת"
+
+#: templates/backroom/base.html
+msgctxt "backroom"
+msgid "Light"
+msgstr "בהיר"
+
+#: templates/backroom/base.html
+msgctxt "backroom"
+msgid "Dark"
+msgstr "כהה"
+
+#: templates/backroom/base.html
+msgid "There’s no connection, so nothing was saved. What you typed is still here. Try again in a moment."
+msgstr "אין חיבור ולכן דבר לא נשמר. מה שהקלדת עדיין כאן. יש לנסות שוב בעוד רגע."
+
+#: templates/backroom/base.html
+msgid "You were logged out, so nothing was saved. What you typed is still here. Log in again in another tab, then try again."
+msgstr "נותקת מהמערכת ולכן דבר לא נשמר. מה שהקלדת עדיין כאן. יש להתחבר שוב בלשונית אחרת ואז לנסות שוב."
+
+#: templates/backroom/base.html
+msgid "The connection broke while this was being sent, so it may or may not have been saved. What you typed is still here. Look at the stored version in another tab before you save again."
+msgstr "החיבור נותק בזמן השליחה, וייתכן שהנתונים נשמרו וייתכן שלא. מה שהקלדת עדיין כאן. כדאי לבדוק את הגרסה השמורה בלשונית אחרת לפני שמירה נוספת."
+
+#: templates/backroom/base.html
+msgid "You have changes that aren’t saved. This button would throw them away. Go on without them?"
+msgstr "יש שינויים שלא נשמרו. הכפתור הזה יבטל אותם. להמשיך בלעדיהם?"
+
+#: templates/backroom/base.html
+#, python-format
+msgid "The server ran into a problem (error %%s), so this probably wasn’t saved. What you typed is still here. Try again, or look at the stored version in another tab first."
+msgstr "אירעה תקלה בשרת (שגיאה %%s), ולכן הנתונים כנראה לא נשמרו. מה שהקלדת עדיין כאן. אפשר לנסות שוב, או לבדוק קודם את הגרסה השמורה בלשונית אחרת."
+
+#: templates/backroom/base.html
+#, python-format
+msgid "The server refused this (error %%s), so it wasn’t saved. What you typed is still here."
+msgstr "השרת סירב לבקשה (שגיאה %%s), ולכן היא לא נשמרה. מה שהקלדת עדיין כאן."
+
+#: templates/backroom/base.html
+msgid "Show its answer"
+msgstr "הצגת התשובה"
+
+#: templates/backroom/base.html
+msgid "You were logged out. Log in again in another tab, then search again."
+msgstr "נותקת מהמערכת. יש להתחבר שוב בלשונית אחרת ואז לחפש שוב."
+
+#: templates/backroom/base.html
+msgid "This page can’t be shown here."
+msgstr "אי אפשר להציג את הדף הזה כאן."
+
+#: templates/backroom/base.html
+#, python-format
+msgid "No more than %%s characters fit here. The rest was left out."
+msgstr "אפשר להזין כאן עד %%s תווים. השאר הושמט."
+
+#: templates/backroom/base.html
+msgid "Pictures and files can’t be added here."
+msgstr "אי אפשר להוסיף כאן תמונות וקבצים."
+
+#: templates/backroom/base.html
+msgid "A part of this page couldn’t be loaded. What you typed is still here."
+msgstr "לא ניתן היה לטעון חלק מהדף. מה שהקלדת עדיין כאן."
+
+#: templates/backroom/base.html
+msgid "There’s no connection, so this list is still the old one."
+msgstr "אין חיבור, ולכן זו עדיין הרשימה הישנה."
+
+#: templates/backroom/base.html
+msgid "Search pages and records"
+msgstr "חיפוש דפים ורשומות"
+
+#: templates/backroom/base.html
+msgctxt "backroom"
+msgid "Results"
+msgstr "תוצאות"
+
+#: templates/backroom/dashboard/chart.html
+msgid "Show the numbers"
+msgstr "הצגת המספרים"
+
+#: templates/backroom/dashboard/table.html
+msgid "Nothing to show."
+msgstr "אין מה להציג."
+
+#: templates/backroom/delete.html
+#, python-format
+msgid "Deleting “%(name)s” would also delete related objects, and your account can’t delete these types:"
+msgstr "מחיקת „%(name)s” תמחק גם אובייקטים קשורים, והחשבון שלך אינו מורשה למחוק את הסוגים האלה:"
+
+#: templates/backroom/delete.html templates/backroom/delete_selected.html
+msgid "Go back"
+msgstr "חזרה"
+
+#: templates/backroom/delete.html
+#, python-format
+msgid "“%(name)s” can’t be deleted while these still use it:"
+msgstr "אי אפשר למחוק את „%(name)s” כל עוד אלה משתמשים בו:"
+
+#: templates/backroom/delete.html
+#, python-format
+msgid "Delete “%(name)s” and everything that belongs to it? This can’t be undone."
+msgstr "למחוק את „%(name)s” ואת כל מה ששייך לו? אי אפשר לבטל את הפעולה."
+
+#: templates/backroom/delete.html templates/backroom/delete_selected.html
+msgid "Show every object"
+msgstr "הצגת כל האובייקטים"
+
+#: templates/backroom/delete.html templates/backroom/delete_selected.html
+msgid "Delete my own account anyway"
+msgstr "למחוק את החשבון שלי בכל זאת"
+
+#: templates/backroom/delete.html
+msgid "Yes, delete"
+msgstr "כן, למחוק"
+
+#: templates/backroom/delete.html
+msgid "No, go back"
+msgstr "לא, לחזור"
+
+#: templates/backroom/delete_selected.html
+#, python-format
+msgid "Are you sure you want to delete the selected %(objects_name)s? This can’t be undone."
+msgstr "למחוק את ה%(objects_name)s שנבחרו? אי אפשר לבטל את הפעולה."
+
+#: templates/backroom/delete_selected.html
+msgid "In total:"
+msgstr "בסך הכול:"
+
+#: templates/backroom/form.html templates/backroom/list.html
+msgid "You have unsaved changes. Leave this page?"
+msgstr "יש שינויים שלא נשמרו. לעזוב את הדף?"
+
+#: templates/backroom/form.html
+msgid "Nothing was saved yet. Please correct:"
+msgstr "עדיין דבר לא נשמר. יש לתקן:"
+
+#: templates/backroom/form.html templates/backroom/list.html
+#: templates/backroom/packages/export.html
+#: templates/backroom/packages/import.html templates/backroom/password.html
+msgid "Please correct the errors below."
+msgstr "יש לתקן את השגיאות שלהלן."
+
+#: templates/backroom/form.html
+msgid "Someone changed this while you had it open, so nothing was saved yet. Stored now:"
+msgstr "מישהו שינה את זה בזמן שהיה פתוח אצלך, ולכן עדיין דבר לא נשמר. הערך השמור כעת:"
+
+#: templates/backroom/form.html
+msgid "Save again to replace that with what’s below, or"
+msgstr "אפשר לשמור שוב כדי להחליף אותו במה שלמטה, או"
+
+#: templates/backroom/form.html
+msgid "open the stored version"
+msgstr "לפתוח את הגרסה השמורה"
+
+#: templates/backroom/form.html
+msgid "This removes your own access. You may not be able to undo it yourself."
+msgstr "הפעולה מסירה את הגישה שלך. ייתכן שלא תהיה לך אפשרות לבטל אותה."
+
+#: templates/backroom/form.html
+msgid "Remove my access anyway"
+msgstr "להסיר את הגישה שלי בכל זאת"
+
+#: templates/backroom/form.html
+#, python-format
+msgid "%(total)s mistake"
+msgid_plural "%(total)s mistakes"
+msgstr[0] "טעות %(total)s"
+msgstr[1] "%(total)s טעויות"
+msgstr[2] "%(total)s טעויות"
+
+#: templates/backroom/form.html
+msgid "(has errors)"
+msgstr "(יש שגיאות)"
+
+#: templates/backroom/history.html
+#: templates/backroom/packages/reversion_history.html
+#: templates/backroom/packages/simple_history.html
+msgctxt "backroom"
+msgid "Back"
+msgstr "חזרה"
+
+#: templates/backroom/history.html
+#: templates/backroom/packages/reversion_history.html
+#: templates/backroom/packages/simple_history_list.html
+msgctxt "backroom"
+msgid "When"
+msgstr "מתי"
+
+#: templates/backroom/history.html
+#: templates/backroom/packages/reversion_history.html
+#: templates/backroom/packages/simple_history_list.html
+msgctxt "backroom"
+msgid "Who"
+msgstr "מי"
+
+#: templates/backroom/history.html
+#: templates/backroom/packages/reversion_history.html
+#: templates/backroom/packages/simple_history_list.html
+msgctxt "backroom"
+msgid "What"
+msgstr "מה"
+
+#: templates/backroom/history.html
+msgctxt "backroom"
+msgid "empty"
+msgstr "ריק"
+
+#: templates/backroom/history.html
+#: templates/backroom/packages/simple_history_list.html
+msgctxt "backroom"
+msgid "became"
+msgstr "השתנה ל־"
+
+#: templates/backroom/history.html templates/backroom/list.html
+#: templates/backroom/packages/simple_history_list.html
+msgctxt "backroom"
+msgid "Pagination"
+msgstr "דפדוף"
+
+#: templates/backroom/history.html
+#: templates/backroom/packages/simple_history_list.html
+msgctxt "backroom"
+msgid "Newer"
+msgstr "חדשים יותר"
+
+#: templates/backroom/history.html
+#: templates/backroom/packages/simple_history_list.html
+msgctxt "backroom"
+msgid "Older"
+msgstr "ישנים יותר"
+
+#: templates/backroom/history.html
+#: templates/backroom/packages/reversion_history.html
+#: templates/backroom/packages/simple_history.html
+msgid "Nothing has been recorded. It was probably created outside this admin."
+msgstr "דבר לא תועד. כנראה הפריט נוצר מחוץ לממשק הניהול הזה."
+
+#: templates/backroom/index.html
+msgid "Your recent changes"
+msgstr "השינויים האחרונים שלך"
+
+#: templates/backroom/list.html
+msgid "Clear all"
+msgstr "ניקוי הכול"
+
+#: templates/backroom/list.html
+#, python-format
+msgid "%%s selected on this page"
+msgstr "%%s נבחרו בדף הזה"
+
+#: templates/backroom/list.html
+#, python-format
+msgid "%%s selected"
+msgstr "%%s נבחרו"
+
+#: templates/backroom/list.html
+#, python-format
+msgid "All %%s selected"
+msgstr "כל %%s נבחרו"
+
+#: templates/backroom/list.html
+msgid "All selected"
+msgstr "הכול נבחר"
+
+#: templates/backroom/list.html
+msgid "Select all on this page"
+msgstr "בחירת הכול בדף הזה"
+
+#: templates/backroom/list.html
+msgctxt "backroom"
+msgid "Select"
+msgstr "בחירה"
+
+#: templates/backroom/list.html
+#, python-format
+msgid "Select all %(total)s"
+msgstr "בחירת כל %(total)s"
+
+#: templates/backroom/list.html
+msgid "Select all"
+msgstr "בחירת הכול"
+
+#: templates/backroom/list.html
+msgctxt "backroom"
+msgid "Run"
+msgstr "ביצוע"
+
+#: templates/backroom/list.html
+msgid "Save changes"
+msgstr "שמירת השינויים"
+
+#: templates/backroom/list.html
+#, python-format
+msgid "No %(name)s match this search."
+msgstr "אין %(name)s שמתאימים לחיפוש הזה."
+
+#: templates/backroom/list.html
+#, python-format
+msgid "There are no %(name)s yet."
+msgstr "עדיין אין %(name)s."
+
+#: templates/backroom/list.html
+msgid "The list has changed."
+msgstr "הרשימה השתנתה."
+
+#: templates/backroom/packages/_columns.html
+#: templates/backroom/packages/export.html
+msgctxt "backroom"
+msgid "Columns"
+msgstr "עמודות"
+
+#: templates/backroom/packages/_permissions.html
+msgctxt "backroom"
+msgid "Name"
+msgstr "שם"
+
+#: templates/backroom/packages/export.html
+#, python-format
+msgid "%(total)s selected object."
+msgid_plural "%(total)s selected objects."
+msgstr[0] "אובייקט %(total)s נבחר."
+msgstr[1] "%(total)s אובייקטים נבחרו."
+msgstr[2] "%(total)s אובייקטים נבחרו."
+
+#: templates/backroom/packages/import.html
+msgid "Nothing is stored yet. Check what will change, then confirm."
+msgstr "עדיין דבר לא נשמר. יש לבדוק מה ישתנה ואז לאשר."
+
+#: templates/backroom/packages/import.html
+msgctxt "backroom"
+msgid "Continue"
+msgstr "המשך"
+
+#: templates/backroom/packages/import.html
+msgid "Nothing was stored, because of these mistakes in the file:"
+msgstr "דבר לא נשמר בגלל השגיאות האלה בקובץ:"
+
+#: templates/backroom/packages/import.html
+#, python-format
+msgid "Row %(line)s"
+msgstr "שורה %(line)s"
+
+#: templates/backroom/packages/import.html
+msgid "Nothing was stored. Correct these rows in the file, then choose it again."
+msgstr "דבר לא נשמר. יש לתקן את השורות האלה בקובץ ואז לבחור אותו שוב."
+
+#: templates/backroom/packages/import.html
+msgid "Rows with mistakes"
+msgstr "שורות עם שגיאות"
+
+#: templates/backroom/packages/import.html
+msgctxt "backroom"
+msgid "Row"
+msgstr "שורה"
+
+#: templates/backroom/packages/import.html
+msgctxt "backroom"
+msgid "Mistakes"
+msgstr "שגיאות"
+
+#: templates/backroom/packages/import.html
+msgid "What will change"
+msgstr "מה ישתנה"
+
+#: templates/backroom/packages/import.html
+msgctxt "backroom"
+msgid "New"
+msgstr "חדש"
+
+#: templates/backroom/packages/import.html
+msgctxt "backroom"
+msgid "Unchanged"
+msgstr "ללא שינוי"
+
+#: templates/backroom/packages/import.html
+msgctxt "backroom"
+msgid "Update"
+msgstr "עדכון"
+
+#: templates/backroom/packages/import.html
+msgid "Confirm import"
+msgstr "אישור הייבוא"
+
+#: templates/backroom/packages/import.html
+msgid "Choose another file"
+msgstr "בחירת קובץ אחר"
+
+#: templates/backroom/packages/permissions.html
+msgctxt "backroom"
+msgid "Users"
+msgstr "משתמשים"
+
+#: templates/backroom/packages/permissions.html
+msgid "Users"
+msgstr "משתמשים"
+
+#: templates/backroom/packages/permissions.html
+msgid "Choose permissions for this user"
+msgstr "בחירת הרשאות למשתמש הזה"
+
+#: templates/backroom/packages/permissions.html
+msgctxt "backroom"
+msgid "Groups"
+msgstr "קבוצות"
+
+#: templates/backroom/packages/permissions.html
+msgid "Groups"
+msgstr "קבוצות"
+
+#: templates/backroom/packages/permissions.html
+msgid "Choose permissions for this group"
+msgstr "בחירת הרשאות לקבוצה הזאת"
+
+#: templates/backroom/packages/recover_list.html
+msgid "Last saved"
+msgstr "נשמר לאחרונה"
+
+#: templates/backroom/packages/recover_list.html
+msgid "There’s nothing to recover."
+msgstr "אין מה לשחזר."
+
+#: templates/backroom/packages/reversion_history.html
+msgid "Choose a version to look at it, or to bring it back."
+msgstr "אפשר לבחור גרסה כדי לעיין בה או לשחזר אותה."
+
+#: templates/backroom/packages/simple_history_list.html
+msgctxt "backroom"
+msgid "Reason"
+msgstr "סיבה"
+
+#: templates/backroom/password.html
+msgid "This is your own account. Without a password you can’t log in again, unless there’s another way to log in."
+msgstr "זה החשבון שלך. בלי סיסמה אי אפשר יהיה להתחבר שוב, אלא אם יש דרך אחרת להתחבר."
+
+#: templates/backroom/password.html
+msgid "Save password"
+msgstr "שמירת הסיסמה"
+
+#: templates/backroom/password.html
+msgid "Disable password-based authentication"
+msgstr "השבתת התחברות באמצעות סיסמה"
+
+#: templates/backroom/popup_response.html
+msgctxt "backroom"
+msgid "Saved"
+msgstr "נשמר"
+
+#: templates/backroom/popup_response.html
+msgid "Saved. You can close this window."
+msgstr "נשמר. אפשר לסגור את החלון."
+
+#: templates/backroom/widgets/array.html
+msgid "Add another"
+msgstr "הוספת עוד"
+
+#: templates/backroom/widgets/autocomplete.html
+msgid "Choose one from the list, or clear the box."
+msgstr "יש לבחור מהרשימה או לרוקן את השדה."
+
+#: templates/backroom/widgets/file.html
+msgid "Preview of the new image"
+msgstr "תצוגה מקדימה של התמונה החדשה"
+
+#: templates/backroom/widgets/map.html
+msgctxt "backroom"
+msgid "Latitude"
+msgstr "קו רוחב"
+
+#: templates/backroom/widgets/map.html
+msgctxt "backroom"
+msgid "Longitude"
+msgstr "קו אורך"
+
+#: templates/backroom/widgets/map.html
+msgid "Add a point"
+msgstr "הוספת נקודה"
+
+#: templates/backroom/widgets/map.html
+msgid "Draw a line"
+msgstr "ציור קו"
+
+#: templates/backroom/widgets/map.html
+msgid "Draw an area"
+msgstr "ציור שטח"
+
+#: templates/backroom/widgets/map.html
+msgctxt "backroom"
+msgid "Finish"
+msgstr "סיום"
+
+#: templates/backroom/widgets/map.html
+msgctxt "backroom"
+msgid "Cancel"
+msgstr "ביטול"
+
+#: templates/backroom/widgets/map.html
+#, python-format
+msgid "Corner %%s"
+msgstr "פינה %%s"
+
+#: templates/backroom/widgets/map.html
+#, python-format
+msgid "Add a corner after %%s"
+msgstr "הוספת פינה אחרי %%s"
+
+#: templates/backroom/widgets/map.html
+msgid "Click the map to place the point. With the keyboard, move the map with the arrow keys and press Enter."
+msgstr "יש ללחוץ על המפה כדי למקם את הנקודה. במקלדת, מזיזים את המפה עם מקשי החצים ולוחצים על Enter."
+
+#: templates/backroom/widgets/map.html
+msgid "Click the map to add corners, then Finish. With the keyboard, move the map with the arrow keys and press Enter for each corner."
+msgstr "יש ללחוץ על המפה כדי להוסיף פינות, ואז על „סיום”. במקלדת, מזיזים את המפה עם מקשי החצים ולוחצים על Enter לכל פינה."
+
+#: templates/backroom/widgets/map.html
+msgid "Drag the pin to move it."
+msgstr "גרירת הסמן מזיזה אותו."
+
+#: templates/backroom/widgets/map.html
+msgid "Click a shape to change it."
+msgstr "לחיצה על צורה מאפשרת לשנות אותה."
+
+#: templates/backroom/widgets/map.html
+msgid "Shape %%s"
+msgstr "צורה %%s"
+
+#: templates/backroom/widgets/map.html
+msgid "Drag a corner to move it, or a small dot to add one. Delete removes a corner."
+msgstr "גרירת פינה מזיזה אותה, וגרירת נקודה קטנה מוסיפה פינה. המקש Delete מסיר פינה."
+
+#: templates/backroom/widgets/map.html
+msgid "Enter a latitude from -90 to 90 and a longitude from -180 to 180."
+msgstr "יש להזין קו רוחב בין ‎-90 ל־90 וקו אורך בין ‎-180 ל־180."
+
+#: templates/backroom/widgets/map.html
+msgid "As text"
+msgstr "כטקסט"
+
+#: templates/backroom/widgets/now.html
+msgctxt "backroom"
+msgid "Now"
+msgstr "עכשיו"
+
+#: templates/backroom/widgets/picker.html
+msgctxt "backroom"
+msgid "Available"
+msgstr "זמינים"
+
+#: templates/backroom/widgets/picker.html
+msgid "Add all shown"
+msgstr "הוספת כל המוצגים"
+
+#: templates/backroom/widgets/picker.html
+msgctxt "backroom"
+msgid "Chosen"
+msgstr "נבחרו"
+
+#: templates/backroom/widgets/picker.html
+msgid "Remove all"
+msgstr "הסרת הכול"
+
+#: templates/backroom/widgets/raw_id.html
+msgid "Look up"
+msgstr "חיפוש"
+
+#: templates/backroom/widgets/related.html
+#, python-format
+msgid "Edit selected %(model)s"
+msgstr "עריכת הבחירה: %(model)s"
+
+#: templates/backroom/widgets/rich_text.html
+msgctxt "backroom"
+msgid "Formatting"
+msgstr "עיצוב"
+
+#: templates/backroom/widgets/url.html
+msgctxt "backroom"
+msgid "Open"
+msgstr "פתיחה"
+
+#: views.py
+#, python-format
+msgid "and %s more"
+msgstr "ועוד %s"
+
+#: views.py
+msgid "That page doesn’t exist any more."
+msgstr "הדף הזה כבר אינו קיים."
+
+#: views.py
+msgid "The filters in that address don’t work, so everything is shown."
+msgstr "המסננים שבכתובת אינם תקינים, ולכן הכול מוצג."
+
+#: views.py
+#, python-format
+msgid "Someone changed this to “%s” while you had it open. Save again to replace that."
+msgstr "מישהו שינה את זה ל„%s” בזמן שהיה פתוח אצלך. יש לשמור שוב כדי להחליף."
+
+#: views.py
+#, python-format
+msgid "Delete %(name)s"
+msgstr "מחיקת %(name)s"
+
+#: views.py
+#, python-format
+msgid "“%(action)s” isn’t possible for %(object)s any more."
+msgstr "„%(action)s” כבר אינה אפשרית עבור %(object)s."
+
+#: views.py
+#, python-format
+msgid "%s was changed since you opened this page, so nothing was done. Look at it, then try again."
+msgstr "%s השתנה מאז פתיחת הדף, ולכן דבר לא בוצע. יש לבדוק ואז לנסות שוב."
+
+#: widgets.py
+msgctxt "backroom"
+msgid "Date"
+msgstr "תאריך"
+
+#: widgets.py
+msgid "Enter a whole number, with only digits in it, such as 1250."
+msgstr "יש להזין מספר שלם, בספרות בלבד, כגון 1250."
+
+#: widgets.py
+msgid "Enter a number such as 1250.50, with one point or comma in it."
+msgstr "יש להזין מספר כגון 1250.50, עם נקודה או פסיק אחד בלבד."
+
+#: widgets.py
+msgctxt "backroom"
+msgid "Item"
+msgstr "פריט"
+
+msgid "Nothing was saved, because your account can’t change this any more:"
+msgstr "דבר לא נשמר, כי החשבון שלך כבר לא יכול לשנות את זה:"
+
+msgid "The rest of what you typed is still here. Save again to go on without it."
+msgstr "שאר מה שהקלדת עדיין כאן. אפשר לשמור שוב כדי להמשיך בלי זה."
+
+msgid "deleted, so what you typed there is left out"
+msgstr "נמחק, ולכן מה שהקלדת שם הושמט"
+
+msgid "in another order"
+msgstr "בסדר אחר"
+
+msgid "Everyone’s changes"
+msgstr "השינויים של כולם"
+
+#, python-format
+msgid "Someone else is logged in here now, as %%s. Nothing was saved. What you typed is still here. Log in as yourself in another tab, then try again."
+msgstr "מישהו אחר מחובר כאן עכשיו, בשם %%s. דבר לא נשמר. מה שהקלדת עדיין כאן. יש להתחבר בחשבון שלך בלשונית אחרת ולנסות שוב."
+
+msgid "The connection broke before the answer came, so this may or may not have been done. Load the page again to see."
+msgstr "החיבור נותק לפני שהגיעה התשובה, ולכן ייתכן שזה בוצע וייתכן שלא. יש לטעון את הדף מחדש כדי לראות."
+
+#, python-format
+msgid "This couldn’t be read as a date: %%s"
+msgstr "לא ניתן היה לקרוא את זה כתאריך: %%s"
+
+msgid "That’s more than one value, and only one fits here. Nothing was pasted."
+msgstr "יש כאן יותר מערך אחד, ורק אחד נכנס כאן. דבר לא הודבק."
+
+msgid "This shape has too many corners to show them all. Zoom in to move them."
+msgstr "לצורה הזאת יש יותר מדי פינות מכדי להציג את כולן. יש להתקרב כדי להזיז אותן."
+
+msgid "This shape isn’t finished. Press Finish to keep it, or Cancel."
+msgstr "הצורה הזאת לא הושלמה. יש ללחוץ על „סיום” כדי לשמור אותה, או על „ביטול”."
+
+msgid "Someone else changed this while you had it open. Stored now:"
+msgstr "מישהו אחר שינה את זה בזמן שזה היה פתוח אצלך. שמור עכשיו:"
+
+msgid "object"
+msgstr "אובייקט"
+
+msgctxt "backroom"
+msgid "Amount"
+msgstr "סכום"
+
+msgctxt "backroom"
+msgid "Currency"
+msgstr "מטבע"
+
+msgctxt "backroom"
+msgid "Impersonate"
+msgstr "התחזות"
+
+#, python-format
+msgid "Impersonate %(name)s"
+msgstr "התחזות אל %(name)s"
+
+msgctxt "backroom"
+msgid "Current file"
+msgstr "קובץ נוכחי"
+
+msgctxt "backroom"
+msgid "Default"
+msgstr "ברירת מחדל"
+
+msgctxt "backroom"
+msgid "Reset to default"
+msgstr "איפוס לברירת המחדל"
+
+msgid "Nothing has been changed yet."
+msgstr "עדיין לא בוצעו שינויים."
+
+msgctxt "backroom"
+msgid "Logging in as"
+msgstr "כניסה בתור"
+
+msgctxt "backroom"
+msgid "Someone else?"
+msgstr "מישהו אחר?"
+
+msgid "Enter the code from your device to finish."
+msgstr "כדי לסיים, יש להזין את הקוד מהמכשיר."
+
+msgctxt "backroom"
+msgid "Device"
+msgstr "מכשיר"
+
+msgctxt "backroom"
+msgid "Code"
+msgstr "קוד"
+
+msgid "This site needs a second step to log in, and your account has none set up. Ask an administrator to add a device for you."
+msgstr "הכניסה לאתר דורשת שלב שני, ולחשבון שלך לא הוגדר שלב כזה. יש לבקש ממנהל המערכת להוסיף עבורך מכשיר."
+
+msgid "Send me a code"
+msgstr "שליחת קוד"
+
+msgid "Scan this with an app for codes, or type the address into it. Whoever sees it can make the same codes."
+msgstr "יש לסרוק את זה באפליקציית קודים, או להקליד בה את הכתובת. מי שרואה אותה יכול ליצור את אותם קודים."
+
+msgctxt "backroom"
+msgid "QR code"
+msgstr "קוד QR"
+
+#: templates/backroom/live
+#, python-format
+msgid "%(new)s new"
+msgstr "%(new)s חדשים"
+
+#: templates/backroom/live
+#, python-format
+msgid "%(waiting)s changed"
+msgstr "%(waiting)s השתנו"
+
+#: templates/backroom/live
+#, python-format
+msgid "%(count)s gone"
+msgstr "%(count)s כבר לא כאן"
+
+#: templates/backroom/live
+msgctxt "backroom"
+msgid "Show"
+msgstr "הצגה"
+
+#: templates/backroom/live
+#, python-format
+msgid "%(changed_by)s changed this"
+msgstr "בוצע כאן שינוי על ידי %(changed_by)s"
+
+#: templates/backroom/live
+msgid "This was changed"
+msgstr "בוצע כאן שינוי"
+
+#: templates/backroom/live
+msgid "This was deleted"
+msgstr "הפריט נמחק"
+
+#: templates/backroom/live
+#, python-format
+msgid "%(editing)s is editing this"
+msgid_plural "%(editing)s are editing this"
+msgstr[0] "%(editing)s עורך/ת את זה כעת"
+msgstr[1] "%(editing)s עורכים את זה כעת"
+msgstr[2] "%(editing)s עורכים את זה כעת"
+
+#: templates/backroom/live
+#, python-format
+msgid "%(looking)s has this open"
+msgid_plural "%(looking)s have this open"
+msgstr[0] "הדף פתוח גם אצל %(looking)s"
+msgstr[1] "הדף פתוח גם אצל %(looking)s"
+msgstr[2] "הדף פתוח גם אצל %(looking)s"
+
+#: templates/backroom/live_object.html
+msgid "Open the stored version"
+msgstr "לפתוח את הגרסה השמורה"
+
+#: templates/backroom/base.html
+msgid "Started by you"
+msgstr "מה שהתחלת"
+
+#: templates/backroom/_progress.html
+#, python-format
+msgid "%(done)s of %(total)s"
+msgstr "%(done)s מתוך %(total)s"
+
+#: templates/backroom/_progress.html
+#, python-format
+msgid "No news since %(time)s. It may have stopped."
+msgstr "אין חדש מאז %(time)s. ייתכן שזה נעצר."
+
+#: templates/backroom/_progress.html
+msgid "This went wrong and stopped."
+msgstr "משהו השתבש והפעולה נעצרה."
+
+#: templates/backroom/_progress.html
+msgid "Done."
+msgstr "הסתיים."
+
+#: templates/backroom/_row.html
+#, python-format
+msgid "Details of %(object)s"
+msgstr "פרטים על %(object)s"
+
+msgid "Loading…"
+msgstr "בטעינה…"
+
+#, python-format
+msgid "Show %(name)s"
+msgstr "הצגת %(name)s"

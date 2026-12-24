@@ -1,0 +1,2 @@
+{% load i18n %}{% if emptied %}<p class="mb-1">{% translate "These are kept, but will no longer be linked to it:" %}</p>
+<ul class="mb-4">{% for count, name, field in emptied %}<li>{% blocktranslate %}{{ count }} {{ name }}, which will have no {{ field }}{% endblocktranslate %}</li>{% endfor %}</ul>{% endif %}

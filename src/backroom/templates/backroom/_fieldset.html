@@ -1,0 +1,3 @@
+{% if fieldset.description %}<div class="br-help mb-2">{{ fieldset.description|safe }}</div>{% endif %}
+{% for line in fieldset.lines %}{% if line|length > 1 %}<div class="br-field-group">{% for row in line %}{% include "backroom/_field.html" %}{% endfor %}</div>{% else %}{% for row in line %}{% include "backroom/_field.html" %}{% endfor %}{% endif %}
+{% endfor %}

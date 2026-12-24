@@ -1,0 +1,1 @@
+{% for action in row.actions %}<button class="br-link-button{% if action.danger %} text-error{% endif %}" form="object-action" formaction="{{ action.url }}"{% if action.confirm %} data-confirm="{{ action.confirm }}"{% endif %}>{{ action.label }}</button>{% endfor %}

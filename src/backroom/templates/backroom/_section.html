@@ -1,0 +1,13 @@
+{% if section.collapsible and section.label and not section.in_tab %}<details class="br-collapse"{% if section.has_errors %} open{% endif %}>
+  <summary>{{ section.label|capfirst }}{% if section.kind == "inline" %} <span class="font-normal text-muted">{% firstof section.formset.closed_count section.formset.page.paginator.count section.formset.initial_form_count %}</span>{% endif %}</summary>
+  <div>{% if section.kind == "inline" %}{% if section.closed_name %}{% include "backroom/_inline_later.html" %}{% else %}{% include "backroom/_inline.html" with inline=section %}{% endif %}{% else %}{% include "backroom/_fieldset.html" with fieldset=section %}{% endif %}</div>
+</details>
+{% elif section.kind == "inline" %}<section class="br-inline-section" aria-label="{{ section.label|striptags }}">
+  <h2>{{ section.label }}</h2>
+  {% if section.closed_name %}{% include "backroom/_inline_later.html" %}{% else %}{% include "backroom/_inline.html" with inline=section %}{% endif %}
+</section>
+{% else %}<fieldset class="br-section">
+  {% if section.label %}<legend>{{ section.label }}</legend>{% endif %}
+  {% include "backroom/_fieldset.html" with fieldset=section %}
+</fieldset>
+{% endif %}

@@ -1,0 +1,305 @@
+"""
+Notice when someone else saved an object while its form was open.
+
+The form carries a short digest of each value as it was when the page was made.
+If a stored value is different by the time the form comes back, it stays, unless the
+user changed the same field. Then they are asked first.
+"""
+
+import json
+import re
+from datetime import datetime, time, timezone
+from time import time as clock
+
+from django.core.validators import EMPTY_VALUES
+from django.utils.crypto import constant_time_compare
+from django.utils.timezone import is_aware
+
+from . import changes, compat, older
+
+# Names the hidden input. An underscore, like Django's own, to avoid field names.
+FIELD = "_opened"
+
+
+def digest(user, model, key, name, value):
+    """
+    Says whether a value is still the same, and nothing else. It differs for each
+    user, object and field, so nobody can store a guess somewhere and compare.
+    """
+    text = json.dumps(
+        [str(user.pk), model._meta.label, str(key), name, value], default=str
+    )
+    return older.digest("backroom.conflicts", text)[:16]
+
+
+def as_sent(field, obj):
+    """
+    A stored value as text. A form can't send everything back just as it's stored. What
+    it leaves off mustn't look like a change: parts of a second, the time zone, blanks
+    around text, the kind of line breaks.
+    """
+    value = field.value_from_object(obj)
+    # Not every field can write out a missing value, such as ArrayField.
+    if value in EMPTY_VALUES:
+        return ""
+    if isinstance(value, datetime) and is_aware(value):
+        value = value.astimezone(timezone.utc)
+    if isinstance(value, (datetime, time)):
+        return value.isoformat(timespec="seconds")
+    text = str(field.value_to_string(obj))
+    return text.replace("\r\n", "\n").replace("\r", "\n").strip()
+
+
+def stored(obj, names):
+    """``{name: text}`` for the stored values of these fields, as a form sends them."""
+    values = {}
+    for field in obj._meta.many_to_many:
+        if field.name in names:
+            keys = sorted(str(related.pk) for related in getattr(obj, field.name).all())
+            values[field.name] = ",".join(keys)
+    for field in obj._meta.concrete_fields:
+        if field.name in names:
+            values[field.name] = as_sent(field, obj)
+    return values
+
+
+def fingerprint(user, obj, names):
+    """
+    One digest for an object in a list, and when it was made. That's for changes
+    these fields don't tell about, such as to the lines of an order.
+    """
+    names = set(names) - obj.get_deferred_fields()
+    concrete = {field.name for field in obj._meta.concrete_fields}
+    values = stored(obj, names & concrete)
+    return f"{digest(user, type(obj), obj.pk, '', values)}.{int(clock() * 1000)}"
+
+
+def is_outdated(seen, user, obj, names):
+    """Whether an object changed since ``fingerprint()`` was made."""
+    seen, _dot, moment = seen.partition(".")
+    now = fingerprint(user, obj, names).partition(".")[0]
+    if not constant_time_compare(seen, now) or not moment.isdecimal():
+        return True
+    return compat.was_changed_after(obj, int(moment[:15]) / 1000)
+
+
+def digests(user, obj, key, names):
+    return {
+        name: digest(user, type(obj), key, name, value)
+        for name, value in stored(obj, names).items()
+    }
+
+
+def fields_of(user, form, admin):
+    """A digest for each field of a row that's edited in the list."""
+    names = open_fields(form.fields, [form], admin)
+    form.stored_key = form.instance.pk
+    return digests(user, form.instance, form.stored_key, names)
+
+
+def open_fields(base_fields, forms, admin):
+    """
+    Names of the fields whose values the user may see. A form's ``__init__()`` can
+    make a field secret, so this looks at the forms and not only at their class.
+    """
+    return {
+        name
+        for name, field in base_fields.items()
+        if not any(
+            changes.is_secret(name, form.fields.get(name, field), admin)
+            for form in forms
+        )
+    }
+
+
+def snapshot(user, form, formsets, admin):
+    """
+    Digests of what the database holds now: ``{field: digest}``, and for the rows of
+    an inline ``{"lines-": {key: digests}}``. Call it before a form is validated,
+    because that puts the submitted values on the object.
+    """
+    names = open_fields(form.base_fields, [form], admin)
+    form.stored_key = form.instance.pk
+    found = digests(user, form.instance, form.stored_key, names)
+    for formset in formsets:
+        found[f"{formset.prefix}-"] = snapshot_rows(user, formset)
+    return found
+
+
+def snapshot_rows(user, formset):
+    names = row_fields(formset)
+    return {
+        str(row.pk): pack(digests(user, row, row.pk, names), names)
+        for row in formset.get_queryset()
+    }
+
+
+def row_fields(formset):
+    names = open_fields(formset.form.base_fields, formset.forms, formset.inline)
+    # What makes it a row of this object can't be changed.
+    fixed = {
+        formset.model._meta.pk.name,
+        getattr(formset, "fk", formset.model._meta.pk).name,
+    }
+    return sorted(names - fixed)
+
+
+# An order can have hundreds of lines, so each value of a row gets fewer characters.
+SHORT = 8
+
+
+def pack(values, names):
+    return "".join(values[name][:SHORT] for name in names if name in values)
+
+
+def unpack(text, names, model):
+    """The reverse, or nothing if the row had other fields then."""
+    names = [name for name in names if has_field(model, name)]
+    if not isinstance(text, str) or len(text) != SHORT * len(names):
+        return {}
+    return {name: text[i * SHORT : (i + 1) * SHORT] for i, name in enumerate(names)}
+
+
+def has_field(model, name):
+    fields = [*model._meta.concrete_fields, *model._meta.many_to_many]
+    return any(field.name == name for field in fields)
+
+
+def read(data, name=FIELD):
+    """What the submitted form carried, or None for a form without it."""
+    try:
+        opened = json.loads(data.get(name, ""))
+    except ValueError:
+        return None
+    return opened if isinstance(opened, dict) else None
+
+
+def sent_digests(user, form, names):
+    """Digests of what was submitted, once the form has been validated."""
+    found = digests(user, form.instance, form.stored_key, names)
+    for field in form.instance._meta.many_to_many:
+        if field.name in names and field.name in form.cleaned_data:
+            keys = sorted(str(item.pk) for item in form.cleaned_data[field.name])
+            model = type(form.instance)
+            found[field.name] = digest(
+                user, model, form.stored_key, field.name, ",".join(keys)
+            )
+    return found
+
+
+def settle(user, form, opened, current, ordering=None):
+    """
+    Compare a valid form with what its user saw and with what's stored now. Where
+    only someone else changed a field, their value stays. Returns the names of the
+    fields that both changed. ``form.meanwhile`` gets the names of the others, which
+    includes those where both entered the same.
+    """
+    form.meanwhile = []
+    stale = [
+        name
+        for name, now in current.items()
+        if isinstance(now, str) and opened.get(name, now) != now and name != ordering
+    ]
+    if not stale:
+        return []
+    sent = sent_digests(user, form, stale)
+    both = []
+    theirs = type(form.instance)._base_manager.get(pk=form.stored_key)
+    for name in stale:
+        now = sent[name][: len(current[name])]
+        if now == opened[name]:
+            keep(form, name, theirs)
+            form.meanwhile.append(name)
+        elif now == current[name]:
+            form.meanwhile.append(name)
+        else:
+            both.append(name)
+    return both
+
+
+def keep(form, name, theirs):
+    """Save, and show, someone else's value for a field this user didn't touch."""
+    field = theirs._meta.get_field(name)
+    if field.many_to_many:
+        value = form.cleaned_data[name] = list(getattr(theirs, name).all())
+    else:
+        setattr(form.instance, field.attname, getattr(theirs, field.attname))
+        value = field.value_from_object(theirs)
+        form.cleaned_data[name] = getattr(form.instance, name)
+    if name in form.changed_data:
+        form.changed_data.remove(name)
+    if name in form.fields:
+        form.fields[name].bound_data = lambda data, initial: value
+
+
+def settle_rows(user, formset, opened, current, ordering=None):
+    """
+    The same for an inline: ``(form, names)`` for each row that both changed. The
+    places of the rows, in the field ``ordering``, only make sense together.
+    """
+    names = row_fields(formset)
+    both = settle_order(user, formset, opened, current, ordering) if ordering else []
+    for form in formset.initial_forms:
+        key = str(form.instance.pk)
+        before = unpack(opened.get(key), names, formset.model)
+        now = unpack(current.get(key), names, formset.model)
+        if not before or not now or before == now:
+            continue
+        form.stored_key = form.instance.pk
+        if form in formset.deleted_forms:
+            both.append((form, [name for name in now if before[name] != now[name]]))
+        elif found := settle(user, form, before, now, ordering):
+            both.append((form, found))
+    return both
+
+
+def settle_order(user, formset, opened, current, ordering):
+    """Whoever moved rows keeps their order. If both did, the user is asked."""
+    names = row_fields(formset)
+    mine, theirs = [], []
+    for form in formset.initial_forms:
+        key = str(form.instance.pk)
+        before = unpack(opened.get(key), names, formset.model).get(ordering)
+        now = unpack(current.get(key), names, formset.model).get(ordering)
+        if form in formset.deleted_forms or not before or not now:
+            continue
+        form.stored_key = form.instance.pk
+        if not sent_digests(user, form, [ordering])[ordering].startswith(before):
+            mine.append(form)
+        if before != now:
+            theirs.append(form)
+    if mine and theirs:
+        return [(form, [ordering]) for form in theirs]
+    for form in theirs:
+        stored_row = formset.model._base_manager.get(pk=form.stored_key)
+        keep(form, ordering, stored_row)
+    return []
+
+
+def is_untouched(user, form, opened, names):
+    """Whether a row that's gone was sent just as its user had found it."""
+    form.stored_key = form.instance.pk
+    before = unpack(opened, names, type(form.instance))
+    if not before or not form.is_valid():
+        return False
+    sent = sent_digests(user, form, names)
+    return all(sent[name].startswith(value) for name, value in before.items())
+
+
+def without_rows(data, prefix, gone):
+    """The submitted data of a formset, as if these rows had never been in it."""
+    kept = data.copy()
+    # Django repeats the first value of some fields under a name with "initial-".
+    pattern = re.compile(rf"(initial-)?{re.escape(prefix)}-(\d+)-(.+)", re.DOTALL)
+    for key in data:
+        if match := pattern.fullmatch(key):
+            del kept[key]
+    for key in data:
+        if (match := pattern.fullmatch(key)) and int(match[2]) not in gone:
+            index = int(match[2]) - sum(row < int(match[2]) for row in gone)
+            name = f"{match[1] or ''}{prefix}-{index}-{match[3]}"
+            kept.setlist(name, data.getlist(key))
+    for name in ("TOTAL_FORMS", "INITIAL_FORMS"):
+        if count := kept.get(f"{prefix}-{name}"):
+            kept[f"{prefix}-{name}"] = str(int(count) - len(gone))
+    return kept

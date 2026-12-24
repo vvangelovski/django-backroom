@@ -1,0 +1,2 @@
+{% for part in parts %}<turbo-stream action="part" target="part-{{ part.index }}" data-mark="{{ part.mark }}"><template>{{ part.html }}</template></turbo-stream>
+{% endfor %}

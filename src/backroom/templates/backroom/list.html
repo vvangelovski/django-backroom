@@ -1,0 +1,100 @@
+{% extends "backroom/base.html" %}{% load i18n l10n backroom %}
+{% block head %}{{ block.super }}{% if needs_load %}<meta name="turbo-visit-control" content="reload">{% endif %}{{ form_media }}{% endblock %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+  <h1>{{ title }}</h1>
+  <div class="flex flex-wrap items-center gap-2.5">{% block links %}
+    {% for label, url, attributes in links %}<a href="{{ url }}"{{ attributes }}>{{ label }}</a>{% endfor %}
+    {% if add_url %}<a class="br-button br-button-primary" href="{{ add_url }}">{% icon "plus" %} {% blocktranslate with name=opts.verbose_name %}Add {{ name }}{% endblocktranslate %}</a>{% endif %}
+  {% endblock %}</div>
+</div>
+<p class="sr-only" role="status" id="list-status"></p>
+{# Search, filter, sort and page links replace only this frame. Everything else leaves it. #}
+<turbo-frame id="list" class="block" target="_top" data-controller="list">
+  {% block above %}{% endblock %}
+  <div class="relative mb-4 flex flex-wrap items-center gap-2">
+    {% if list.changelist.search_fields %}
+    <form class="me-2 flex w-full md:w-80" role="search" data-controller="query" data-action="submit->query#clean" data-turbo-frame="list" data-turbo-action="advance">
+      {% for name, value in list.search_hidden %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+      <input type="search" id="list-search" class="min-w-0 rounded-e-none" name="q" value="{{ list.changelist.query }}" aria-label="{% translate 'Search' %} {{ title }}" placeholder="{% translate 'Search' %}"{% if list.changelist.search_help_text %} aria-describedby="list-search-help"{% endif %}>
+      <button class="br-button rounded-s-none border-s-0">{% translate "Search" %}</button>
+    </form>
+    {% endif %}
+    {% for filter in list.filters %}{% include "backroom/_filter.html" %}{% endfor %}
+    {% if list.facets_url %}<a class="ms-1.5 whitespace-nowrap" id="list-counts" href="{{ list.facets_url }}" data-turbo-frame="list" data-turbo-action="advance">{% if list.changelist.add_facets %}{% translate "Hide counts" %}{% else %}{% translate "Show counts" %}{% endif %}</a>{% endif %}
+    {% if list.is_narrowed %}<a class="ms-1.5 whitespace-nowrap" href="{{ list.reset_url }}" data-turbo-frame="list" data-turbo-action="advance">{% translate "Clear all" %}</a>{% endif %}
+  </div>
+  {% if list.changelist.search_help_text %}<p class="br-help" id="list-search-help">{{ list.changelist.search_help_text }}</p>{% endif %}
+  {% if list.dates %}
+  <nav class="br-dates" aria-label="{{ list.dates.label }}">
+    <span class="text-muted">{{ list.dates.label }}</span>
+    {% for step in list.dates.trail %}<a href="{{ step.url }}" data-turbo-frame="list" data-turbo-action="advance">{{ step.label }}</a><span aria-hidden="true">/</span>{% endfor %}
+    {% if list.dates.current %}<strong>{{ list.dates.current }}</strong>{% endif %}
+    {% for choice in list.dates.choices %}<a href="{{ choice.url }}" data-turbo-frame="list" data-turbo-action="advance">{{ choice.label }}</a>{% endfor %}
+  </nav>
+  {% endif %}
+  {% if formset and formset.total_error_count %}<p class="br-message br-message-error" role="alert">{% translate "Please correct the errors below." %}</p>{{ formset.non_form_errors }}{% endif %}
+
+  {% for title, label, errors in list.filter_errors %}<div class="br-message br-message-error" role="alert"><span>{{ title|capfirst }}, {{ label }}: {{ errors.0 }}</span></div>{% endfor %}
+  {% if live %}{# Has no height, so what appears here moves nothing. See live.js. #}
+  <div class="br-list-news" role="status" id="list-news" data-controller="live" data-turbo="true" data-live-url-value="{% url 'admin:live' %}" data-live-note-value="{{ live.note }}"{% if live.topic %} data-live-stream-value="{% url 'admin:live_stream' %}?topic={{ live.topic|urlencode }}"{% endif %}></div>{% endif %}
+  {% if list.has_actions %}<form method="post" id="object-action" data-turbo="false" data-controller="confirm" data-action="submit->confirm#ask">{% csrf_token %}</form>{% endif %}
+  {% if list.rows %}
+  {# Actions may answer with a file or a confirmation page, which Turbo can't show, so the form opts out and the links inside opt back in. #}
+  <form method="post" novalidate data-turbo="false"{% if formset.is_multipart %} enctype="multipart/form-data"{% endif %} data-controller="selection{% if formset %} unsaved{% endif %}" data-selection-label-value="{% if list.pages %}{% translate '%s selected on this page' %}{% else %}{% translate '%s selected' %}{% endif %}" data-selection-across-label-value="{% if shows_count %}{% translate 'All %s selected' %}{% else %}{% translate 'All selected' %}{% endif %}" data-selection-total-value="{{ list.changelist.result_count }}"{% if formset %} data-action="input->unsaved#changed change->unsaved#changed submit->unsaved#submitted beforeunload@window->unsaved#leaving turbo:before-visit@window->unsaved#visiting" data-unsaved-message-value="{% translate 'You have unsaved changes. Leave this page?' %}"{% endif %}>
+    {% csrf_token %}
+    {# Enter in a text box presses the first button in the form. Without this, that would be Run. #}
+    {% if formset %}<button class="sr-only" name="_save" value="1" tabindex="-1" aria-hidden="true"></button>{{ formset.management_form }}{% endif %}
+    <div class="br-table-wrap{% if list.name_column is not None %} br-has-name{% endif %}" data-turbo="true" tabindex="0" role="region" aria-label="{{ title }}">
+      <table class="br-table" id="result_list">
+        <thead>
+          <tr>
+            {% if action_form %}<th class="br-check"><input type="checkbox" aria-label="{% translate 'Select all on this page' %}" data-unsaved-ignore data-selection-target="all" data-action="selection#toggleAll"></th>{% endif %}
+            {% for header in list.headers %}
+            <th scope="col" class="{% if forloop.first and list.rows.0.details_url %}br-has-expand {% endif %}column-{{ header.name }}{% if header.is_name %} br-row-name{% elif header.is_number %} br-amount{% endif %}"{% if header.direction %} aria-sort="{{ header.direction }}ending"{% endif %}>{% if header.sort_url %}<a id="sort-{{ forloop.counter }}" href="{{ header.sort_url }}" data-turbo-frame="list" data-turbo-action="advance">{{ header.label|capfirst }}</a>{% else %}{{ header.label|capfirst }}{% endif %}</th>
+            {% endfor %}
+            {% if list.has_actions %}<th class="br-row-buttons"><span class="sr-only">{% translate "Actions" context "backroom" %}</span></th>{% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in list.rows %}
+          {% include "backroom/_row.html" %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if action_form %}
+    <div class="br-selection-bar" data-selection-target="bar" data-action="change->selection#ready">
+      <span data-selection-target="count" role="status"></span>
+      {% if list.pages and list.selects_across %}<button type="button" class="br-link-button" data-selection-target="across" data-action="selection#selectAcross" hidden>{% if shows_count %}{% blocktranslate with total=list.changelist.result_count %}Select all {{ total }}{% endblocktranslate %}{% else %}{% translate "Select all" %}{% endif %}</button>{% endif %}
+      {% for field in action_form.hidden_fields %}{% if field.name != "select_across" %}{{ field }}{% endif %}{% endfor %}
+      <input type="hidden" name="select_across" value="0" data-selection-target="acrossInput">
+      {% for field in action_form.visible_fields %}<label>{{ field.label|cut:":" }} {{ field }}</label>{% endfor %}
+      <button class="br-button br-button-primary" data-selection-target="run" name="index" value="0">{% translate "Run" context "backroom" %}</button>
+      <button type="button" class="br-link-button" data-action="selection#clear" data-selection-target="clear" hidden>{% translate "Clear selection" %}</button>
+    </div>
+    {% endif %}
+    {% if formset %}<div class="br-actions"><button class="br-button br-button-primary" name="_save" value="1">{% translate "Save changes" %}</button></div>{% endif %}
+  </form>
+  {% elif list.hides_objects %}
+  <div class="br-empty"><p>{% blocktranslate with name=opts.verbose_name_plural %}No {{ name }} match this search.{% endblocktranslate %}</p>{% if list.is_narrowed %}<a class="br-button" href="{{ list.reset_url }}" data-turbo-frame="list" data-turbo-action="advance">{% translate "Clear all" %}</a>{% endif %}</div>
+  {% else %}
+  <div class="br-empty"><p>{% blocktranslate with name=opts.verbose_name_plural %}There are no {{ name }} yet.{% endblocktranslate %}</p>{% if add_url %}<a class="br-button" href="{{ add_url }}">{% icon "plus" %} {% blocktranslate with name=opts.verbose_name %}Add {{ name }}{% endblocktranslate %}</a>{% endif %}</div>
+  {% endif %}
+
+  <nav class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-muted" aria-label="{% translate 'Pagination' context "backroom" %}">
+    {# Also read out by screen readers after a search or a new page. #}
+    {% if not shows_count %}<span class="sr-only" data-list-target="total">{% translate "The list has changed." %}</span>
+    {% else %}<span data-list-target="total">{{ list.changelist.result_count }} {% if list.changelist.result_count == 1 %}{{ opts.verbose_name }}{% else %}{{ opts.verbose_name_plural }}{% endif %}</span>{% endif %}
+    {% if list.pages %}
+    <span class="br-pages">
+      {% if list.previous_url %}<a id="page-previous" rel="prev" href="{{ list.previous_url }}" data-turbo-frame="list" data-turbo-action="advance">{% translate "Previous" context "backroom" %}</a>{% endif %}
+      {% for page in list.pages %}{% if page.current %}<span aria-current="page">{{ page.label }}</span>{% elif page.url %}<a href="{{ page.url }}" data-turbo-frame="list" data-turbo-action="advance">{{ page.label }}</a>{% else %}<span class="text-muted">{{ page.label }}</span>{% endif %}{% endfor %}
+      {% if list.next_url %}<a id="page-next" rel="next" href="{{ list.next_url }}" data-turbo-frame="list" data-turbo-action="advance">{% translate "Next" context "backroom" %}</a>{% endif %}
+    </span>
+    {% endif %}
+    {% if list.show_all_url %}<a href="{{ list.show_all_url }}" data-turbo-frame="list" data-turbo-action="advance">{% translate "Show all" %}</a>{% endif %}
+  </nav>
+  <div class="mt-3 empty:hidden">{% block below %}{% endblock %}</div>
+</turbo-frame>
+{% endblock %}

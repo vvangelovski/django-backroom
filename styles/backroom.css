@@ -884,6 +884,13 @@
   .br-later {
     @apply block;
   }
+  /* Until the script has hidden the other tabs, what's in them can be on the screen for a
+     moment, and the browser would fetch it. */
+  @media (scripting: enabled) {
+    .br-tabs:not(.br-tabs-ready) .br-later {
+      @apply hidden;
+    }
+  }
   .br-later[busy] > p > a,
   .br-later:not([busy]) > p > .br-loading {
     @apply hidden;

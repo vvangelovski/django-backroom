@@ -136,3 +136,14 @@ class LaterTests(BrowserTestCase):
             "aria-selected", "true"
         )
         self.expect(page.locator("[name$='-0-name']")).to_have_value("Jam")
+
+    def test_tab_waits_for_its_script(self):
+        # On a slow connection, the browser may draw the page before it has our scripts.
+        page = self.page
+
+        def answer_late(route):
+            page.wait_for_timeout(500)
+            route.continue_()
+
+        page.route("**/backroom/forms*.js", answer_late)
+        self.test_tab()

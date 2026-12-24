@@ -2398,6 +2398,11 @@
   .br-later {
     display: block;
   }
+  @media (scripting: enabled) {
+    .br-tabs:not(.br-tabs-ready) .br-later {
+      display: none;
+    }
+  }
   .br-later[busy] > p > a, .br-later:not([busy]) > p > .br-loading {
     display: none;
   }

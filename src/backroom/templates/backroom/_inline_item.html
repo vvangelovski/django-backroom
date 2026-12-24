@@ -7,7 +7,7 @@
   {{ item.form.non_field_errors }}
   {% for field in item.hidden_fields %}{{ field }}{% endfor %}
   {% for fieldset in item.fieldsets %}
-  {% if fieldset.collapsible and fieldset.label %}<details class="my-2"{% if fieldset.has_errors %} open{% endif %}><summary class="cursor-pointer font-medium">{{ fieldset.label }}</summary>{% include "backroom/_fieldset.html" %}</details>
-  {% else %}{% if fieldset.label %}<p class="mt-3 mb-1 font-medium">{{ fieldset.label }}</p>{% endif %}{% include "backroom/_fieldset.html" %}{% endif %}
+  {% if fieldset.collapsible and fieldset.label %}<details class="my-2{% if fieldset.classes %} {{ fieldset.classes }}{% endif %}"{% if fieldset.has_errors %} open{% endif %}><summary class="cursor-pointer font-medium">{{ fieldset.label }}</summary>{% include "backroom/_fieldset.html" %}</details>
+  {% else %}{% if fieldset.label %}<p class="mt-3 mb-1 font-medium">{{ fieldset.label }}</p>{% endif %}{% if fieldset.classes %}<div class="{{ fieldset.classes }}">{% include "backroom/_fieldset.html" %}</div>{% else %}{% include "backroom/_fieldset.html" %}{% endif %}{% endif %}
   {% endfor %}
 </div>

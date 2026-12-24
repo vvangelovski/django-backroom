@@ -1,10 +1,14 @@
 """As each package's documentation has it."""
 
+import django
+from admin_auto_filters.filters import AutocompleteFilter
 from adminsortable2.admin import (
     SortableAdminBase,
     SortableAdminMixin,
     SortableInlineAdminMixin,
 )
+from dal import autocomplete, forward
+from django import forms
 from django.contrib import admin
 from guardian.admin import GuardedModelAdmin
 from import_export import resources
@@ -39,6 +43,7 @@ from .models import (
     InvoiceLine,
     Leaflet,
     Opening,
+    Parcel,
     Record,
     Shelf,
     Step,
@@ -149,6 +154,7 @@ class DeskInline(OrderedTabularInline):
 class BranchAdmin(OrderedInlineModelAdminMixin, admin.ModelAdmin):
     list_display = ["name", "country", "phone"]
     list_filter = ["country", "tags"]
+    search_fields = ["name"]
     inlines = [DeskInline]
 
 
@@ -160,3 +166,28 @@ class StepAdmin(OrderedModelAdmin):
 @admin.register(Opening)
 class OpeningAdmin(SingletonModelAdmin):
     pass
+
+
+class ParcelForm(forms.ModelForm):
+    class Meta:
+        model = Parcel
+        fields = "__all__"  # noqa: DJ007
+        widgets = {
+            "branch": autocomplete.ModelSelect2(
+                "branches", forward=["name", forward.Const("shop", "from")]
+            ),
+            "also_to": autocomplete.ModelSelect2Multiple("branches"),
+            "tags": autocomplete.TaggitSelect2("tags"),
+        }
+
+
+class BranchFilter(AutocompleteFilter):
+    title = "branch"
+    field_name = "branch"
+
+
+@admin.register(Parcel)
+class ParcelAdmin(admin.ModelAdmin):
+    form = ParcelForm
+    # Version 0.7.1 of the package fails on Django 6.1.
+    list_filter = [BranchFilter] if django.VERSION < (6, 1) else []

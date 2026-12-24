@@ -1,4 +1,4 @@
-{% load i18n %}<div class="br-inline" data-controller="br-inline" data-br-inline-prefix-value="{{ inline.formset.prefix }}" data-br-inline-ordering-value="{{ inline.ordering_name }}" data-action="input->br-inline#touched change->br-inline#touched focusin->br-inline#label keydown->br-inline#tab keydown->br-inline#enter">
+{% load i18n %}<div class="br-inline" id="{{ inline.formset.prefix }}-group" data-controller="br-inline" data-br-inline-prefix-value="{{ inline.formset.prefix }}" data-br-inline-ordering-value="{{ inline.ordering_name }}" data-action="input->br-inline#touched change->br-inline#touched focusin->br-inline#label keydown->br-inline#tab keydown->br-inline#enter">
   {{ inline.formset.management_form }}{% if inline.formset.shown %}<input type="hidden" name="{{ inline.formset.prefix }}-_shown" value="{{ inline.formset.shown }}">{% endif %}
   {{ inline.formset.non_form_errors }}
   {% if inline.is_table and inline.headers %}

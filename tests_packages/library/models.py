@@ -149,3 +149,14 @@ class Opening(SingletonModel):  # django-solo
 
     def __str__(self):
         return "Opening hours"
+
+
+# django-autocomplete-light, django-admin-autocomplete-filter
+class Parcel(models.Model):
+    name = models.CharField(max_length=50)
+    branch = models.ForeignKey(Branch, models.CASCADE)
+    also_to = models.ManyToManyField(Branch, blank=True, related_name="+")
+    tags = TaggableManager(blank=True)
+
+    def __str__(self):
+        return self.name

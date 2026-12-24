@@ -15,7 +15,7 @@ from django.utils.html import format_html_join
 from django.utils.http import escape_leading_slashes, urlencode
 from django.utils.translation import gettext as _
 
-from . import actions, compat, details, older
+from . import actions, compat, details, older, packages
 from .display import Value, display_value
 from .drilldown import date_drilldown
 from .filters import FormFilter
@@ -323,7 +323,11 @@ class ListPage:
                 kind = "several"
                 choices = [choice for choice in choices if "value" in choice]
             summary = names_of_selected(choices)
-            if draws_itself(spec, choices):
+            if searched := packages.searched_field(spec, cl, self.view.request):
+                kind = "search"
+                search, chosen = searched
+                summary, choices = names_of_selected(chosen), choices + chosen
+            elif draws_itself(spec, choices):
                 kind = "own"
                 context = {"title": spec.title, "choices": choices, "spec": spec}
                 html = get_template(spec.template).render(context)

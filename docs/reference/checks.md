@@ -35,6 +35,10 @@ Run with `python manage.py check`, and by themselves with `runserver` and `migra
 `backroom.W007`
 : `detail_actions` is now called `object_actions`. The old name stops working in 0.1.0.
 
+`backroom.W008`
+: A form has a box whose scripts need the jQuery of Django's admin, which Backroom's pages don't
+  load. The boxes of [django-autocomplete-light](../guides/packages.md#boxes-that-search) are fine.
+
 ## Errors
 
 `backroom.E001`

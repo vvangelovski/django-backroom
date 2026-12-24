@@ -16,7 +16,9 @@ light and the dark theme. A colour that's too pale or too dark to read is adjust
 links, and used as it is where it's a background.
 
 `LOGO` is a static file, or a full address. Without one, the sidebar shows
-{attr}`~django.contrib.admin.AdminSite.site_header`.
+{attr}`~django.contrib.admin.AdminSite.site_header`. With one, that text is what screen readers
+say for the picture. To show both, use a picture with
+the name in it.
 
 ![The home page in the dark theme](../_static/screenshots/home-dark.webp)
 

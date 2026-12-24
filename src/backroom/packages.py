@@ -16,6 +16,7 @@ from urllib.parse import urlencode
 
 from django import forms
 from django.apps import apps
+from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.shortcuts import render
 from django.template.loader import render_to_string
@@ -208,8 +209,14 @@ class SimpleHistoryPages(PackagePages):
 
 
 class ReversionPages(PackagePages):
-    revision_form_template = "backroom/form.html"
-    recover_form_template = "backroom/form.html"
+    @property
+    def revision_form_template(self):
+        # As for the form itself. A project can have one for an app or a model.
+        from .compat import template_names
+
+        return template_names("form.html", self.opts)
+
+    recover_form_template = revision_form_template
     recover_list_template = f"{FOLDER}recover_list.html"
     object_history_template = f"{FOLDER}reversion_history.html"
 
@@ -474,6 +481,39 @@ def scripts_we_replace():
     return {path for m in media for path in m.js} | {
         path for css in styles for paths in css.values() for path in paths
     }
+
+
+def searched_field(spec, cl, request):
+    """
+    What a filter of django-admin-autocomplete-filter looks up, for our search box, with
+    the choice that's made. Its own box needs Django's scripts. None for other filters.
+    """
+    if not is_autocomplete_filter(type(spec)):
+        return None
+    model = spec.rel_model or cl.model
+    search = {
+        "name": spec.parameter_name,
+        "app_label": model._meta.app_label,
+        "model_name": model._meta.model_name,
+        "field_name": spec.field_name,
+        "url": spec.get_autocomplete_url(request, cl.model_admin),
+    }
+    chosen = []
+    if value := spec.value():
+        found = spec.get_queryset_for_field(model, spec.field_name)
+        field = spec.get_form_field()(queryset=found, required=False)
+        try:
+            label = field.label_from_instance(found.get(pk=value))
+        except (found.model.DoesNotExist, TypeError, ValueError, ValidationError):
+            label = value
+        chosen.append(
+            {"selected": True, "query_string": cl.get_query_string(), "display": label}
+        )
+    return search, chosen
+
+
+def is_autocomplete_filter(cls):
+    return any(base.__module__ == "admin_auto_filters.filters" for base in cls.__mro__)
 
 
 def ordering_field(inline):

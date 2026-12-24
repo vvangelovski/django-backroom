@@ -223,7 +223,8 @@ admin, make a second, small one for them:
 - It leaves out Tailwind's reset, `preflight.css`, because ours is there already. Your
   site's usual file has it, so don't load that one here: it would undo parts of our look.
 - The prefix keeps your classes apart from the ones we use.
-- Put the result in `STYLES`.
+- Put the result in `STYLES`. It comes after our styles, but a form's own `Media`, as some
+  packages have, comes after it. A more exact selector wins there.
 - Colours can follow the admin's theme: `tw:text-(--br-muted)`.
 
 ## When something doesn't change

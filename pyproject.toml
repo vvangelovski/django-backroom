@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "django-backroom"
-version = "0.1.0b3"
+version = "0.1.0b4"
 description = "A modern Django admin built on Turbo and Stimulus"
 dynamic = ["readme"]
 requires-python = ">=3.8"
@@ -46,9 +46,11 @@ test = ["Pillow", "psycopg[binary]", "redis"]
 e2e = ["Pillow", "playwright"]
 packages = [
   { include-group = "e2e" },
+  "django-admin-autocomplete-filter",
   "django-admin-rangefilter",
   "django-admin-sortable2",
   "django-allauth[mfa,socialaccount]",
+  "django-autocomplete-light",
   "django-axes",
   "django-celery-results",
   "django-constance",

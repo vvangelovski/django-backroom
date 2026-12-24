@@ -113,6 +113,7 @@ class Fieldset:
     collapsible: bool
     in_tab: bool
     lines: list
+    classes: str = ""
     kind: str = "fieldset"
 
     @property
@@ -154,6 +155,8 @@ class RowBuilder:
             collapsible="collapse" in classes,
             in_tab="tab" in classes,
             lines=lines,
+            # Those that Django has a meaning for are taken care of.
+            classes=" ".join(c for c in classes if c not in ("collapse", "tab")),
         )
 
     @staticmethod

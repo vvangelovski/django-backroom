@@ -228,7 +228,8 @@ class BackroomSite:
             ):
                 view = serve(pattern.callback)
                 asked[pattern.name.replace(f"{name}_", "", 1)] = pattern.callback
-            elif page is None:
+            elif page in (None, "autocomplete"):
+                # Our boxes ask one address for the whole site. Packages may ask this one.
                 urls += self.adopt([pattern], opts=opts)
                 continue
             else:
@@ -333,7 +334,8 @@ class BackroomSite:
 
         def inner(request, *args, **kwargs):
             request.current_app = self.name
-            response = mark(view(request, *args, **kwargs))
+            # A package's page may answer a form of ours, whose script needs to know.
+            response = mark(tell_location(request, view(request, *args, **kwargs)))
             if (
                 isinstance(response, TemplateResponse)
                 and not response.is_rendered

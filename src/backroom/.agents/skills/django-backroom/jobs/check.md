@@ -20,7 +20,7 @@ python "$SKILL/scripts/compare_admins.py" --save  # also saves objects unchanged
 ```
 
 - `--save` runs the project's `save()` and signals. First read whether they call other services.
-- Three thousand pages take a minute or two. To repeat a part, name models at the end, such as
+- A thousand answers take one or two minutes. To repeat a part, name models at the end, such as
   `shop.Order`. It then looks at nothing else.
 - Pages from `get_urls()`, imports and exports aren't opened. They're in part 2.
 

@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.1.0b4
+
+2026-12-24. **The history no longer keeps old and new values,** unless you ask for it with
+[`HISTORY_VALUES`](../reference/settings.md#history-values). It only says which fields changed, as
+Django's does. Before, a secret in a field with an ordinary name could end up in it. If you used an
+earlier version, [take the stored values out](../guides/access.md#values-that-are-in-the-log-already), or
+set `BACKROOM = {"HISTORY_VALUES": True}` to go on as before.
+
+If you turn it on, it leaves out more: secrets inside JSON, fields that only the form has, and
+encrypted model fields.
+
+[django-autocomplete-light](../guides/packages.md#boxes-that-search) and django-admin-autocomplete-filter
+now work, with our search boxes instead of their own. Check
+[W008](../reference/checks.md#warnings) names other boxes whose scripts need the jQuery of Django's
+admin.
+
+`SIDEBAR` can be [the path of a function](../reference/settings.md#sidebar). There's
+[a guide for admins with a lot of jQuery](../guides/jquery.md).
+
+Fixed:
+
+- After saving a form on a page of a package or of your own, such as one that brings back a deleted
+  object with django-reversion, the next page was written into the open one. Scripts with a
+  top-level `const` or `let` then failed.
+- Those pages of django-reversion now use a `form.html` for the app or the model.
+- `classes` of a fieldset are in the page again, also in inlines.
+- A list for several choices was only four lines high.
+- With `HISTORY_VALUES`, tags were shown as in the code.
+- `compare_admins.py --save` failed for models with django-taggit's tags. It also takes a superuser
+  who is allowed into the admin now, and says what it can't see.
+
 ## 0.1.0b3
 
 2026-12-24. Some names have changed, so that they can stay the same from 0.1.0 on. If you used

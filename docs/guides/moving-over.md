@@ -11,7 +11,7 @@ as far as we can: [what that means, and what's missing there](#older-versions-of
 
 1. Install the package `django-backroom`, however your project does that. With pip, it's
    `pip install django-backroom`. In a list of requirements, name the exact version,
-   `django-backroom==0.1.0b3`: it's a beta, and names can still change before
+   `django-backroom==0.1.0b4`: it's a beta, and names can still change before
    0.1.0. The [changelog](../project/changelog.md) lists them.
 2. Add `"backroom"` to `INSTALLED_APPS`. Its place only matters if
    you [extend our templates](templates.md) from an app, which then has to come first, or if
@@ -21,11 +21,9 @@ as far as we can: [what that means, and what's missing there](#older-versions-of
    customisations that need a look, such as [templates](#pages-with-templates-of-your-own).
 4. Run `python manage.py migrate`. There's one small table, for
    [who has what open](live.md). Until it's there, only that part is missing.
-5. See what your history may repeat. From now on, Django's log also gets
-   [old and new values](forms.md#history). Fields with a telling name, such as `api_token`, are
-   left out. List others in [`secret_fields`](access.md#secrets), and names and texts that you
-   delete or redact later in [`unrecorded_fields`](access.md#personal-data-in-the-history). Or keep
-   no values at all, with [`HISTORY_VALUES`](../reference/settings.md#history-values).
+5. List secrets with an ordinary name, such as a JSON field with passwords in it, in
+   [`secret_fields`](access.md#secrets). When two people change the same thing, Backroom shows one of
+   them the other's value.
 6. When you deploy, run `python manage.py collectstatic` as usual. Without it,
    projects with hashed static files get a server error on every page. You won't see
    that while `DEBUG` is on.
@@ -132,10 +130,10 @@ Move a page over by replacing what the template adds, often with
 [write one for our page](templates.md#if-you-had-templates-for-djangos-admin):
 `backroom/shop/order/form.html` instead of `admin/shop/order/change_form.html`. As soon as
 it's there, the old template no longer counts, and the page is ours. Django's templates for
-the whole app stop counting for all its models with `backroom/shop/form.html`. A method in
-the table above still counts, because it can do more than a template shows.
+the whole app stop counting for all its models with `backroom/shop/form.html`. An option such as
+`change_form_template`, or a method in the table above, still counts, because it can do more than a template shows.
 
-If you replaced the additions with something else, such as a button, or still have such a
+If you replaced the additions with something else, such as a button, or still have such an option or a
 method, Backroom can't know that you're done. Say so with `django_pages`, which lists the pages
 to leave to Django:
 
@@ -166,7 +164,7 @@ package's class, set it to `None` on a subclass.
 | Templates for the log-out page, and for closing a pop-up (check W002). `registration/logged_out.html` isn't used either | Nothing. Logging out leads to the log-in page |
 | Views called by class, `admin.ModelAdmin.change_view(self, ...)` | `super().change_view(...)`. The first leads to Django's page |
 | `save_on_top` | The buttons are always in sight, at the bottom of the window |
-| Scripts that need `django.jQuery` or Django's admin HTML | A [script of your own](templates-and-scripts.md#scripts) |
+| Scripts that need `django.jQuery` or Django's admin HTML | [](jquery.md) |
 | Scripts that look for the blank inline row, `__prefix__`, in the page | It's in a `<template>`. Listen to [`formset:added`](templates-and-scripts.md#scripts) instead |
 
 Pages outside the admin aren't changed. If your site uses `django.contrib.auth.urls`,
@@ -214,7 +212,6 @@ package's, a link to its page.
 ## What people will notice
 
 - Numbers can be typed with a comma or a point, and scrolling doesn't change them.
-- The history shows [old and new values](forms.md#history), not only which fields changed.
 - If someone else saved an object while it was open, saving asks before undoing
   their change.
 - Before you take away your own access, the page asks you to confirm.

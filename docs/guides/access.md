@@ -122,10 +122,10 @@ everywhere. A check around a view is for a page as a whole.
 
 ## Secrets
 
-Some values can be set but shouldn't be read again, such as an API key. Backroom shows
-old and new values in two places where Django's admin doesn't: in the
-[history](forms.md#history), and when
-[two people change the same thing](forms.md#when-two-people-edit-the-same-object). So that no
+Some values can be set but shouldn't be read again, such as an API key. Backroom can show
+values in two places where Django's admin doesn't: when
+[two people change the same thing](forms.md#when-two-people-edit-the-same-object), and in the
+[history](forms.md#history), if you turn that on. So that no
 secret turns up there, it leaves out fields
 
 - that use {class}`~django.forms.PasswordInput`, or a widget of yours that doesn't show
@@ -138,8 +138,15 @@ secret turns up there, it leaves out fields
   not `passenger`,
 - that you list in `secret_fields`.
 
-A password inside an address, as in `imap://anna:password@example.com`, is left out too, whatever the field
-is called. This is how you name a field:
+The history also leaves out, whatever the field is called:
+
+- a password inside an address, as in `imap://anna:password@example.com`,
+- in JSON, what has one of these names as its key,
+- fields that only the form has, and not the model, because your code may encrypt them before
+  they're stored,
+- model fields with `Encrypted` in the name of their class.
+
+It can't recognise a secret in an ordinary text field called `payload` or `endpoint`. Name those:
 
 ```python
 class WebhookAdmin(admin.ModelAdmin):
@@ -155,7 +162,8 @@ see that list.
 
 ### Personal data in the history
 
-The history keeps old values in Django's log for as long as the log is kept. If your project
+With [`HISTORY_VALUES`](../reference/settings.md#history-values), the history keeps old values in
+Django's log for as long as the log is kept. If your project
 deletes or anonymizes names, phone numbers or number plates after a while, that code doesn't
 reach the log. List such fields:
 
@@ -169,10 +177,25 @@ The history then says that the field changed, without the values. Unlike with
 changes. Values that were stored before you listed a field aren't shown any more, but they're
 still in the log.
 
-To keep no old and new values at all, for any model:
+### Values that are in the log already
+
+Up to version 0.1.0b3, old and new values were kept unless you turned that off. While
+`HISTORY_VALUES` is off, nobody sees them, but they're still in the table `django_admin_log`. This takes them out, and leaves the
+names of the fields. Run it once, in `python manage.py shell`:
 
 ```python
-BACKROOM = {"HISTORY_VALUES": False}
+import json
+from django.contrib.admin.models import LogEntry
+
+for entry in LogEntry.objects.filter(change_message__contains='"values"').iterator():
+    try:
+        message = json.loads(entry.change_message)
+        for part in message:
+            part.get("changed", {}).pop("values", None)
+    except (AttributeError, TypeError, ValueError):
+        continue  # Not one of ours.
+    entry.change_message = json.dumps(message)
+    entry.save(update_fields=["change_message"])
 ```
 
 Django's own part of the log has the name of each object, so think of that if your

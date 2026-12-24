@@ -12,8 +12,10 @@ version named here. The last column says where the package itself supports less 
 | Package | Tested | Django and Python |
 | --- | --- | --- |
 | [django-admin-rangefilter](#other-packages) | 0.15 | |
+| [django-admin-autocomplete-filter](#boxes-that-search) | 0.7 | **Not Django 6.1 yet** |
 | [django-admin-sortable2](#pages-that-backroom-replaces) | 2.4 | Lists stay with Django |
 | [django-allauth](#django-allauth) | 65.23 | |
+| [django-autocomplete-light](#boxes-that-search) | 5.0 | 6.1 works in our tests, but isn't in its own list yet |
 | [django-axes](#django-axes) | 9.1 | |
 | [django-celery-beat](#django-celery-beat) | 2.9 | **Not Django 6.1 yet** |
 | [django-celery-results](#fields-tokens-and-the-rest) | 2.6 | 6.0 and 6.1 work in our tests, but aren't in its own list yet |
@@ -53,8 +55,10 @@ one that installs and then fails. The versions we tested:
 | Package | Django 4.2 | Django 3.2 | Django 2.2 |
 | --- | --- | --- | --- |
 | django-admin-rangefilter | 0.15.0 | 0.15.0 | 0.15.0 |
+| django-admin-autocomplete-filter | 0.7.1 | 0.7.1 | 0.6.1 |
 | django-admin-sortable2 | 2.4 | 1.0.4 | 1.0.4 |
 | django-allauth | 65.19.7 | 0.63.6 | 0.54.0 |
+| django-autocomplete-light | 3.12.1 | 3.12.1 | 3.9.1 |
 | django-axes | 8.3.1 | 7.0.2 | 5.27.0 |
 | django-celery-beat | 2.9.0 | 2.9.0 | 2.2.1 |
 | django-celery-results | 2.6.0 | 2.6.0 | 2.4.0 |
@@ -106,6 +110,22 @@ Backroom's pages can't do more than the package behind them. With these older ve
 ![An import that changes one book and adds two, waiting to be confirmed](../_static/screenshots/import.webp)
 
 They can be combined on one class, as their own documentation describes.
+
+### Boxes that search
+
+[django-autocomplete-light](https://django-autocomplete-light.readthedocs.io/)'s widgets for Select2 and
+[django-admin-autocomplete-filter](https://pypi.org/project/django-admin-autocomplete-filter/)'s filter
+borrow the jQuery and Select2 of Django's admin. Backroom shows its own search box instead, and asks the
+same view of yours. You change nothing. These work:
+
+- `ModelSelect2`, `ModelSelect2Multiple`, `ListSelect2`, `TagSelect2` and `TaggitSelect2`,
+- values of other fields with `forward`, except for `forward.JavaScript`,
+- a new object from what was typed, with `create_field`,
+- groups. Results with HTML in them are shown as text.
+
+A widget of yours stays as it is if it has its own template, `Media` or `autocomplete_function`. Then its
+scripts don't find jQuery, and [check W008](../reference/checks.md#warnings) names it. See
+[](jquery.md).
 
 ### django-allauth
 

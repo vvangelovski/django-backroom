@@ -678,10 +678,21 @@
   }
   window.Backroom.afterPress = afterPress;
 
+  // As django-autocomplete-light reads the fields of a form.
+  function sentValue(fields) {
+    const [field] = fields;
+    if (field.type === "select-multiple") return [...field.selectedOptions].map((o) => o.value);
+    if (field.type === "radio") return fields.find((one) => one.checked)?.value ?? "";
+    if (field.type !== "checkbox") return field.value;
+    if (fields.length === 1 && !field.hasAttribute("value")) return field.checked;
+    return fields.filter((one) => one.checked).map((one) => one.value);
+  }
+
   // Autocomplete for one or several objects, over a hidden <select>.
   class ChooseController extends ComboboxController {
     static targets = ["select", "chips", "clear", "panel", "problem"];
-    static values = { remove: String };
+    // The source is for the boxes of django-autocomplete-light. See light.py.
+    static values = { remove: String, source: Object };
 
     connect() {
       this.form = this.element.closest("form");
@@ -762,6 +773,11 @@
     type() {
       this.typed = true;
       this.isSaving = false;
+      const { value } = this.inputTarget;
+      if (this.sourceValue.tags && value.includes(",")) {
+        this.addTags(value.split(","));
+        return;
+      }
       super.type();
     }
 
@@ -845,7 +861,103 @@
       if (isSaving && !this.isTyping) this.form.requestSubmit(this.submitter);
     }
 
+    addTags(texts) {
+      this.stop();
+      const taken = new Set(this.chosen.map((option) => option.value));
+      for (const text of new Set(texts.map((one) => one.trim()))) {
+        if (text && !taken.has(text)) {
+          this.selectTarget.append(new Option(text, text, true, true));
+        }
+      }
+      this.close();
+      this.render();
+      changed(this.selectTarget);
+    }
+
+    address(page) {
+      if (!this.hasSourceValue) return super.address(page);
+      const url = new URL(this.urlValue, document.baseURI);
+      const query = { q: this.term, page, forward: JSON.stringify(this.forwarded()) };
+      for (const [name, value] of Object.entries(query)) url.searchParams.set(name, value);
+      return url;
+    }
+
+    async load(page) {
+      if (this.urlValue) return super.load(page);
+      this.show([]); // Tags that aren't looked up anywhere.
+      return true;
+    }
+
+    // Values that the package's view gets to narrow its answers.
+    forwarded() {
+      const values = {};
+      const own = this.selectTarget;
+      for (const { type, src, dst, val } of this.sourceValue.forward ?? []) {
+        if (type === "const") values[dst] = val;
+        else if (type === "self") values[dst ?? "self"] = sentValue([own]);
+        else {
+          const found = this.neighbours(src);
+          if (found.length) values[dst ?? src] = sentValue(found);
+        }
+      }
+      return values;
+    }
+
+    // In the same row of an inline, or else in the form around it.
+    neighbours(name) {
+      const parts = this.selectTarget.name.split("-").slice(0, -1);
+      for (; ; parts.pop()) {
+        const full = [...parts, name].join("-");
+        const found = this.form?.querySelectorAll(`[name="${CSS.escape(full)}"]`) ?? [];
+        if (found.length || !parts.length) return [...found];
+      }
+    }
+
+    understand(results) {
+      const { html, tags } = this.sourceValue;
+      const plain = (text) =>
+        html ? new DOMParser().parseFromString(text, "text/html").body.textContent : text;
+      const found = results
+        .flatMap((result) => result.children ?? [result])
+        .map(({ id, text, selected_text: label, create_id: isNew }) => ({
+          id: tags ? plain(text) : id,
+          text: plain(text),
+          label: plain(label ?? text),
+          isNew,
+        }));
+      const typed = this.term.trim();
+      const isKnown = found.some(({ text }) => text.toLowerCase() === typed.toLowerCase());
+      if (tags && typed && !isKnown) found.push({ id: typed, text: typed });
+      return found;
+    }
+
+    // The package's view makes a new object of what was typed.
+    async create(item) {
+      const body = new FormData();
+      body.set("text", item.dataset.value);
+      body.set("forward", JSON.stringify(this.forwarded()));
+      const token = this.form?.querySelector("[name=csrfmiddlewaretoken]")?.value;
+      let answer;
+      try {
+        const response = await fetch(this.urlValue, {
+          method: "POST",
+          body,
+          headers: { "X-CSRFToken": token },
+        });
+        answer = await response.json();
+      } catch {
+        answer = { error: this.failedValue };
+      }
+      if ("error" in answer) {
+        this.statusTarget.textContent = answer.error;
+        this.statusTarget.hidden = false;
+      } else {
+        this.pick(new Option(answer.text, answer.id, true, true));
+      }
+    }
+
     show(results, append) {
+      if (this.hasSourceValue) results = this.understand(results);
       if (this.isMultiple) {
         const taken = new Set(this.chosen.map((option) => option.value));
         results = results.filter(({ id }) => !taken.has(String(id)));
@@ -892,7 +1004,12 @@
 
     choose(item) {
       this.stop();
-      const option = new Option(item.textContent, item.dataset.value, true, true);
+      const { label, value, isNew } = item.dataset;
+      if (isNew !== undefined) this.create(item);
+      else this.pick(new Option(label ?? item.textContent, value, true, true));
+    }
+
+    pick(option) {
       if (this.isMultiple) {
         this.selectTarget.append(option);
         this.inputTarget.value = "";

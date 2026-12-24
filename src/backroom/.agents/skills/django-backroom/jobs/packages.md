@@ -6,7 +6,7 @@ Take one package at a time. Search `docs/guides/packages.md` for its name instea
 
 | Which | What to do |
 | --- | --- |
-| **Nothing to do:** admin-rangefilter, axes, celery-beat, celery-results, countries, guardian, hijack, import-export, ordered-model, phonenumber-field, REST framework's tokens and API keys, reversion, simple-history, solo, taggit, waffle | Leave its classes and settings alone. Don't import or register anything of Backroom's |
+| **Nothing to do:** admin-autocomplete-filter, admin-rangefilter, autocomplete-light, axes, celery-beat, celery-results, countries, guardian, hijack, import-export, ordered-model, phonenumber-field, REST framework's tokens and API keys, reversion, simple-history, solo, taggit, waffle | Leave its classes and settings alone. Don't import or register anything of Backroom's |
 | **One setting to think of:** allauth, constance, impersonate, modeltranslation, money, oauth-toolkit, otp | Read its section. It's about secrets, languages, currencies or who gets in |
 | **Tried once, fine as they are:** auditlog, error-report-2, flags, mailbox, q2. admin-inline-paginator too, but `per_page` replaces it | Nothing |
 | **A button or tabs to add back:** loginas, parler | Copy the few lines from its section |

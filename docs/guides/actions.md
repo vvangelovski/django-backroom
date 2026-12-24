@@ -94,4 +94,4 @@ self.client.post(address)
 
 Nothing is written to the object's history by itself, because only you know what
 happened. Call `self.log_change(request, obj, "What was done.")`. Changes made in a form
-are recorded by themselves, [with their old and new values](forms.md#history).
+are recorded by themselves, as [on the form](forms.md#history).

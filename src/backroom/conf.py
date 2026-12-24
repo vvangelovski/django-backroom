@@ -61,7 +61,7 @@ DEFAULTS = {
     "MAP": {},
     # Whether the history keeps the old and new values of what changed, and not only the
     # names of the fields, as Django's does.
-    "HISTORY_VALUES": True,
+    "HISTORY_VALUES": False,
     # Seconds between looks at whether what HOME returns has changed. None turns it off.
     "HOME_REFRESH": 30,
     # Who else has an object open, and what changed in a list. "poll" asks the
@@ -120,7 +120,10 @@ def sidebar(request, app_list):
 
 
 def _sections(request, app_list):
-    if get("SIDEBAR") is None:
+    chosen = get("SIDEBAR")
+    if isinstance(chosen, str):
+        chosen = import_string(chosen)(request)
+    if chosen is None:
         return [
             {
                 "title": app["name"],
@@ -144,7 +147,7 @@ def _sections(request, app_list):
         if item["admin_url"]
     }
     sections = []
-    for section in get("SIDEBAR"):
+    for section in chosen:
         items = []
         for item in section["items"]:
             if isinstance(item, str):
@@ -205,15 +208,19 @@ def check_settings(app_configs, **kwargs):
     is_pair = isinstance(value, (list, tuple)) and len(value) == 2
     if value and not isinstance(value, str) and not (is_pair and value[1] in LABELS):
         problems.append(unknown_label("BACKROOM['ENVIRONMENT']", value))
+    # What a function returns isn't known before there's a request.
+    sidebar_setting = get("SIDEBAR") or []
+    if isinstance(sidebar_setting, str):
+        sidebar_setting = []
     links = [
         item
-        for section in get("SIDEBAR") or []
+        for section in sidebar_setting
         for item in section.get("items", [])
         if not isinstance(item, str)
     ]
     chosen = [*get("ICONS").values(), *(item.get("icon", "link") for item in links)]
     problems += [unknown_icon("BACKROOM", icon) for icon in chosen if icon_is_bad(icon)]
-    for section in get("SIDEBAR") or []:
+    for section in sidebar_setting:
         for item in section.get("items", []):
             if isinstance(item, str):
                 try:
@@ -261,6 +268,8 @@ def unknown_icon(place, icon, obj=None):
         id="backroom.W005",
     )
 
+
+DJANGOS_JQUERY = ("admin/js/vendor/", "admin/js/jquery.init.js")
 
 NO_TEMPLATES = (
     "Backroom's pages have their own templates. For extra buttons and content, see "
@@ -355,6 +364,17 @@ def check_model_admins(app_configs, **kwargs):
                         sources = tuple(source_of(cls, name) for name in names)
                         key = (page, tuple(names), sources)
                         left_to_django.setdefault(key, []).append(cls)
+            for name in boxes_without_jquery(model_admin):
+                problems.append(
+                    checks.Warning(
+                        f"The box {name} won't work, because its scripts need the "
+                        "jQuery of Django's admin.",
+                        hint="Use another widget for it, such as autocomplete_fields. "
+                        "Or keep Django's page, with django_pages = ['form'].",
+                        obj=cls,
+                        id="backroom.W008",
+                    )
+                )
             for found in filters_with_templates(model_admin):
                 own_filters.setdefault(found, cls)
             for admin in [cls, *model_admin.inlines]:
@@ -451,6 +471,7 @@ def check_model_admins(app_configs, **kwargs):
 
 def filters_with_templates(model_admin):
     from .compat import FieldListFilter
+    from .packages import is_autocomplete_filter
 
     for item in getattr(model_admin, "list_filter", None) or ():
         found = item[1] if isinstance(item, (list, tuple)) and len(item) > 1 else item
@@ -461,8 +482,40 @@ def filters_with_templates(model_admin):
             and template != FieldListFilter.template
             # Its forms are drawn by us, and nothing is missing.
             and not found.__module__.startswith("rangefilter.")
+            and not is_autocomplete_filter(found)
         ):
             yield found
+
+
+def needs_djangos_jquery(media):
+    return any(
+        str(getattr(asset, "_path", asset)).startswith(DJANGOS_JQUERY)
+        for asset in media._js
+    )
+
+
+def boxes_without_jquery(model_admin):
+    """Names of boxes whose scripts borrow the jQuery of Django's admin."""
+    from . import light
+    from .widgets import replacement_for
+
+    widgets = {}
+    for admin in [model_admin, *model_admin.inlines]:
+        for name, field in getattr(admin.form, "base_fields", {}).items():
+            widgets[f"{admin.form.__name__}.{name}"] = field.widget
+        for options in (admin.formfield_overrides or {}).values():
+            widget = options.get("widget")
+            if widget is not None:
+                widget = widget() if isinstance(widget, type) else widget
+                widgets[f"{type(widget).__name__} in formfield_overrides"] = widget
+    for name, widget in widgets.items():
+        widget = getattr(widget, "widget", widget)
+        if type(widget).__module__.startswith(("django.", "backroom.")):
+            continue
+        if replacement_for(widget) or light.make_for(widget):
+            continue
+        if needs_djangos_jquery(widget.media):
+            yield name
 
 
 def source_of(cls, name):

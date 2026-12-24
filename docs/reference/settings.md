@@ -48,6 +48,10 @@ A list of sections. Each has a `title` and `items`. An item is a model written a
 : A permission such as `"shop.view_product"`, or a function that takes the request,
   written as `"path.to.module:function"`. Optional.
 
+Instead of the list, `SIDEBAR` can be the path of a function that takes the request and returns
+one, such as `"shop.menu.sidebar"`. That's for apps that add to the menu when Django starts, or
+for a menu that differs by user. `None` from it means every model by app.
+
 See [](../guides/look.md#sidebar).
 
 ## `ICONS`
@@ -82,11 +86,12 @@ How often, in seconds, an open home page checks whether what `HOME` returns
 
 ## `HISTORY_VALUES`
 
-Default: `True`
+Default: `False`
 
-Whether the history keeps [old and new values](../guides/forms.md#history). With `False`, it only
-says which fields changed, as Django's does, and values that were stored before aren't shown any more.
-To leave out single fields, see [](../guides/access.md#personal-data-in-the-history).
+Whether the history keeps [old and new values](../guides/forms.md#history). Without it, it only
+says which fields changed, as Django's does, and values that were stored before aren't shown.
+Before you turn it on, see which [secrets](../guides/access.md#secrets) and which
+[personal data](../guides/access.md#personal-data-in-the-history) it would copy.
 
 ## `SEARCH`
 

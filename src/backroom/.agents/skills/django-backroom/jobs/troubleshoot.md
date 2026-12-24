@@ -34,10 +34,13 @@ Find the symptom, check the cause, then fix it. All of these came up in trials w
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| `django is not defined`, `$ is not a function` | There's no `django.jQuery` | Rewrite the few lines, or load a jQuery of the project's |
+| `django is not defined`, `$ is not a function` | There's no `django.jQuery` | `docs/guides/jquery.md`: rewrite the few lines, or bring a jQuery along |
 | A script works after a reload, and not after a click | `DOMContentLoaded` runs once | A Stimulus controller. On a page of your own, also `<meta name="turbo-visit-control" content="reload">` in `head` |
 | A script doesn't see new inline rows | The blank row is in a `<template>`, not in the page | Listen for `formset:added` |
-| A script finds nothing | It looks for Django's HTML | `field-<name>` and `column-<name>` are the same. `.readonly` is `.br-value`. For others see `docs/guides/styling.md` |
+| A script finds nothing | It looks for Django's HTML | `field-<name>` and `column-<name>` are the same. `.readonly` is `.br-value`. For others see `docs/guides/jquery.md` |
+| `$("#id_x").val()` is a name, not a number | `#id_x` is the box of a look-up. The value is in the hidden `<select>` | `[name="x"]` |
+| Check W008 | A box borrows Django's jQuery | `docs/guides/jquery.md` |
+| A package's CSS wins over `STYLES` | `Media` comes later | A more exact selector |
 | A look-up button is missing, only the box for a number is there | A subclass of `ForeignKeyRawIdWidget` with a template, `Media` or `get_context()` of its own, which needs Django's script | The plain widget or `raw_id_fields` |
 | Look-ups on a page of your own don't work | `{{ media }}` of a `ModelAdmin` loads Django's scripts | `{% load backroom %}` and `{% form form %}` |
 | `Stimulus is not defined` | The script runs before ours | `defer` |
@@ -64,7 +67,7 @@ Find the symptom, check the cause, then fix it. All of these came up in trials w
 | A password is enough, though there's a second step | The step was tied to the address, and Backroom has another | Protect the new one as well. Better, put the check in the site's `has_permission()` |
 | Another way to log in is gone, such as single sign-on | A package's `login_template`, set to `None` | Add the button in `login.html`: `jobs/templates.md` |
 | Someone who may only view runs a bulk action | It names no permission, as in Django | `@admin.action(permissions=["change"])`. Report it, since Django's admin has it too |
-| A secret shows in the history | Its field has an ordinary name | `secret_fields`. What was stored before stays in Django's log |
+| A secret shows in the history | `HISTORY_VALUES` is on, its field has an ordinary name | `secret_fields`. Take out what was stored before: `docs/guides/access.md` |
 
 ## Tests that fail after the move
 

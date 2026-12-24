@@ -147,6 +147,10 @@
     background-size: 0.3rem 0.3rem;
     background-repeat: no-repeat;
   }
+  /* Four of 200 choices would be hard to find one's way in. */
+  select[multiple]:not([size], [hidden]) {
+    @apply min-h-40;
+  }
   [dir="rtl"] select:not([multiple], [size]) {
     background-position:
       left 0.65rem center,

@@ -10,7 +10,7 @@ can show what matters now, and it looks after what people typed:
   undoing the other's work.
 - [A save that can't get through](#a-save-that-cant-get-through) keeps what was typed, also
   after a login ran out.
-- [The history](#history) says what each value was before.
+- [The history](#history) can say what each value was before.
 
 The last three need no setting. Forms follow {attr}`~django.contrib.admin.ModelAdmin.fields`,
 {attr}`~django.contrib.admin.ModelAdmin.fieldsets`,
@@ -160,18 +160,27 @@ the other alone.
 
 ## History
 
-Django's history says "Changed Unit price." Ours also says what it was and what it became, so
-you can tell who set a wrong price and put the old one back:
+The history says "Changed Unit price.", as Django's does. It can also say what it was and what it
+became, so you can tell who set a wrong price and put the old one back:
 
 > Changed Unit price.
 > Unit price: ~~4.50~~ → 5.20
 
 ![A product's history, with old and new values](../_static/screenshots/history.webp)
 
+That's off until you turn it on, because it keeps a copy of what people type:
+
+```python
+BACKROOM = {"HISTORY_VALUES": True}
+```
+
+First see which fields hold [secrets](access.md#secrets) or
+[personal data](access.md#personal-data-in-the-history). Backroom leaves out a secret if it can tell
+by the name, and it can't always.
+
 The values are kept with Django's own log entry. People only see them for fields they may
-see on the form. [Secrets](access.md#secrets) are left out, shapes on a
-[map](maps.md) too, and long texts are cut short.
-Changes from before you installed Backroom only have the names of the fields, as in
+see on the form. Shapes on a [map](maps.md) are left out, and long texts are cut short.
+Changes from before you turned it on only have the names of the fields, as in
 Django.
 
 ## A save that can't get through

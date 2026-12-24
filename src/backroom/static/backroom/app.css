@@ -855,6 +855,9 @@
     background-size: 0.3rem 0.3rem;
     background-repeat: no-repeat;
   }
+  select[multiple]:not([size], [hidden]) {
+    min-height: calc(var(--br-space) * 40);
+  }
   [dir="rtl"] select:not([multiple], [size]) {
     background-position: left 0.65rem center, left 0.95rem center;
   }

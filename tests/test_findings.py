@@ -5,6 +5,7 @@ import html
 import json
 import re
 from decimal import Decimal
+from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
@@ -31,7 +32,7 @@ from shop.models import Customer, Order, Product, Shipper, Supplier
 
 from backroom import changes, compat, conflicts, copies, turbo
 from backroom.actions import is_allowed
-from backroom.conf import check_model_admins
+from backroom.conf import check_model_admins, check_settings
 from backroom.dashboard import Chart
 from backroom.display import display_found
 from backroom.filters import TextFilter
@@ -431,6 +432,11 @@ class ButtonPermissionTests(TestCase):
             self.assertTrue(is_allowed(model_admin, request, function, None))
 
 
+def sidebar_for(request):
+    link = {"label": "Reports", "url": "/reports/"}
+    return [{"title": f"For {request.user.username}", "items": [link]}]
+
+
 class MapProjectTests(AdminTestCase):
     """From trying it in projects with many maps."""
 
@@ -462,6 +468,93 @@ class MapProjectTests(AdminTestCase):
         message = LogEntry.objects.latest("pk").change_message
         self.assertIn("ountry", message)
         self.assertNotIn("France", message)
+
+    @override_settings(BACKROOM={})
+    def test_values_only_if_asked_for(self):
+        supplier = Supplier.objects.create(name="Acme", country="Spain")
+        url = f"/admin/shop/supplier/{supplier.pk}/change/"
+        self.client.post(url, {"name": "Acme", "country": "Italy"})
+        message = LogEntry.objects.latest("pk").change_message
+        self.assertIn("ountry", message)
+        self.assertNotIn("Italy", message)
+        self.assertNotIn(changes.KEY, message)
+
+    def test_taking_out_stored_values_as_in_the_guide(self):
+        supplier = Supplier.objects.create(name="Acme", country="Spain")
+        url = f"/admin/shop/supplier/{supplier.pk}/"
+        self.client.post(url + "change/", {"name": "Acme", "country": "Italy"})
+        entry = LogEntry.objects.latest("pk")
+        self.assertIn("Italy", entry.change_message)
+        said = entry.get_change_message()
+        LogEntry.objects.create(
+            user=entry.user, action_flag=2, change_message='My "values" changed.'
+        )
+        guide = Path(__file__).parents[1].joinpath("docs/guides/access.md").read_text()
+        code = re.search(r"```python\n(import json\n.*?)```", guide, re.S)[1]
+        exec(code, {})
+        entry = LogEntry.objects.get(pk=entry.pk)
+        self.assertNotIn("Italy", entry.change_message)
+        self.assertEqual(entry.get_change_message(), said)
+        page = self.client.get(url + "history/")
+        self.assertContains(page, "ountry.")
+
+    def test_secrets_inside_json(self):
+        for value, shown in [
+            ({"user": "anna", "password": "pw"}, '{"user": "anna", "password": "…"}'),
+            ('[{"api_key": "k", "n": 1}]', '[{"api_key": "…", "n": 1}]'),
+            ('{"token": ""}', '{"token": ""}'),
+            ("{not json", "{not json"),
+            ("password", "password"),
+        ]:
+            self.assertEqual(changes.without_secrets(value), shown)
+
+    def test_fields_that_are_not_stored_as_typed(self):
+        class EncryptedCharField(models.CharField):
+            pass
+
+        supplier = Supplier(name="Acme")
+        self.assertTrue(changes.is_stored_openly(supplier, "name"))
+        self.assertFalse(changes.is_stored_openly(supplier, "only_in_the_form"))
+        with mock.patch.object(
+            type(supplier)._meta, "get_field", return_value=EncryptedCharField()
+        ):
+            self.assertFalse(changes.is_stored_openly(supplier, "name"))
+
+    def test_a_sidebar_from_a_function(self):
+        with override_settings(BACKROOM={"SIDEBAR": f"{__name__}.sidebar_for"}):
+            self.assertEqual(check_settings(None), [])
+            page = self.client.get("/admin/")
+        self.assertContains(page, "For root")
+        self.assertContains(page, "/reports/")
+
+    def test_classes_of_a_fieldset(self):
+        with mock.patch.object(
+            SupplierAdmin,
+            "fieldsets",
+            [(None, {"fields": ["name", "country"], "classes": ["wide", "mine"]})],
+        ):
+            page = self.client.get("/admin/shop/supplier/add/")
+        self.assertRegex(page.content.decode(), r'class="[^"]*\bmine\b')
+
+    def test_the_id_of_an_inline(self):
+        page = self.client.get("/admin/shop/order/add/")
+        self.assertContains(page, 'id="lines-group"')
+
+    def test_boxes_that_need_the_jquery_of_the_admin(self):
+        class Box(forms.TextInput):
+            class Media:
+                js = ["admin/js/jquery.init.js", "box.js"]
+
+        class BoxForm(forms.ModelForm):
+            class Meta:
+                model = Supplier
+                fields = ["name"]
+                widgets = {"name": Box}
+
+        patch_admin(self, SupplierAdmin, form=BoxForm)
+        found = [p for p in check_model_admins(None) if p.id == "backroom.W008"]
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("name", found[0].msg)
 
     def test_a_long_help_text_over_a_column(self):
         order = Order.objects.create(customer=Customer.objects.create(company="Ada"))

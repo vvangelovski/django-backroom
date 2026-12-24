@@ -257,7 +257,7 @@ document.addEventListener("change", async ({ target }) => {
 `price/<int:pk>/` is [an address of the `OrderAdmin`'s own](#pages-of-your-own). The
 example shop has the whole of it.
 
-There's no `django.jQuery`. If a script of yours needs jQuery, load a copy yourself.
+There's no `django.jQuery`. If scripts of yours need it, see [](jquery.md).
 
 Links aren't fetched in advance when the mouse rests on them, because some projects have
 links that change data.

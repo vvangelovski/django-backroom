@@ -10,11 +10,13 @@ Search the project for:
 - [ ] `templates/admin/`, and `*_template =` on admin classes. **Read the ones directly in
       `templates/admin/`:** they're dropped without a fallback, with any warning or button in them
 - [ ] secrets, such as API tokens: models named by one, and fields without a telling name.
-      Also personal data that the project deletes or anonymizes later.
-      If there's much of it, `HISTORY_VALUES`: `docs/reference/settings.md`
+      Look for JSON fields, encrypted fields, and form fields that the model doesn't have:
+      `grep -rnE "JSONField|Encrypted|PasswordInput|encrypt\(" --include='*.py' .`
+      Put them in `secret_fields`. **Leave `HISTORY_VALUES` off** unless the user asks for old and new
+      values in the history. Then personal data that the project deletes later belongs in `unrecorded_fields`
 - [ ] what adds a second step to logging in
 - [ ] `get_urls`, `changelist_view`, `change_view` and `each_context` overrides
-- [ ] `django.jQuery`, `class Media`, and CSS that names Django admin's HTML. **See whether each
+- [ ] `django.jQuery`, `class Media` (more than a few lines: `docs/guides/jquery.md`), and CSS that names Django admin's HTML. **See whether each
       script works today,** in a browser: if it never did, a new one changes what staff see. One
       that shows and hides fields can often become `conditional_fields`
 - [ ] `list_filter` classes with a `template` of their own. `check` names them as I001 later

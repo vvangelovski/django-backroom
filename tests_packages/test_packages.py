@@ -6,6 +6,7 @@ from importlib import import_module
 from importlib.metadata import version as version_of
 from unittest import mock, skipIf, skipUnless
 
+import django
 from constance import config
 from constance.admin import ConstanceForm
 from django.apps import apps
@@ -20,16 +21,18 @@ from django_otp.plugins.otp_static.models import StaticDevice
 from django_otp.plugins.otp_totp.models import TOTPDevice
 from djmoney.money import Money
 from guardian.shortcuts import assign_perm, get_perms
-from library.admin import ArticleAdmin, BookAdmin, FolderAdmin
+from library.admin import ArticleAdmin, BookAdmin, FolderAdmin, ParcelAdmin
 from library.models import (
     Article,
     Book,
+    Branch,
     Comment,
     Everything,
     Folder,
     Invoice,
     Leaflet,
     Opening,
+    Parcel,
     Record,
     Shelf,
     Topic,
@@ -315,7 +318,10 @@ class ReversionTests(PackageTestCase):
         response = self.client.get(address)
         self.assertOurs(response)
         self.assertFalse(Article.objects.exists())
-        self.assertEqual(self.client.post(address, self.data).status_code, 302)
+        response = self.client.post(
+            address, self.data, headers={"X-Backroom-Form": "1"}
+        )
+        self.assertIn("X-Backroom-Location", response)
         self.assertEqual(Article.objects.get().name, "Second")
 
     def test_a_list_of_the_projects_own_has_no_link_to_recover(self):
@@ -878,7 +884,87 @@ class OtpTests(PackageTestCase):
         self.assertContains(page, "otpauth://totp/")
 
 
+class SearchBoxTests(PackageTestCase):
+    """django-autocomplete-light and django-admin-autocomplete-filter."""
+
+    def setUp(self):
+        super().setUp()
+        self.quay = Branch.objects.create(name="Quay")
+        self.parcel = Parcel.objects.create(name="Tea", branch=self.quay)
+        self.parcel.tags.add("dry", "fragile goods")
+        self.url = f"/admin/library/parcel/{self.parcel.pk}/change/"
+
+    def test_no_scripts_of_the_packages(self):
+        for url in ["/admin/library/parcel/", self.url]:
+            page = self.client.get(url)
+            self.assertOurs(page)
+            for name in ["autocomplete_light/", "jquery", "autocomplete-filter/"]:
+                self.assertNotContains(page, name)
+
+    def test_save(self):
+        page = self.client.get(self.url).text
+        self.assertIn(f'<option value="{self.quay.pk}" selected>Quay</option>', page)
+        self.assertIn('<option value="fragile goods" selected>', page)
+        data = {"name": "Tea", "branch": self.quay.pk, "tags": ["dry", "two words"]}
+        self.assertEqual(self.client.post(self.url, data).status_code, 302)
+        self.assertEqual({*self.parcel.tags.names()}, {"dry", "two words"})
+        data = {"name": "Tea", "branch": "", "tags": ["one, two"]}
+        page = self.client.post(self.url, data)
+        self.assertContains(page, "This field is required", status_code=422)
+
+    def test_tags_in_the_history(self):
+        data = {"name": "Tea", "branch": self.quay.pk, "tags": ["dry"]}
+        self.client.post(self.url, data)
+        page = self.client.get(self.url.replace("change", "history"))
+        self.assertContains(page, "dry, fragile goods")
+        self.assertNotContains(page, "Tag:")
+
+    @skipIf(django.VERSION >= (6, 1), "The package fails there, in Django's admin too.")
+    def test_filter(self):
+        Parcel.objects.create(name="Rope", branch=Branch.objects.create(name="Loft"))
+        url = "/admin/library/parcel/"
+        self.assertContains(self.client.get(url), "field_name=branch")
+        page = self.client.get(f"{url}?branch__pk__exact={self.quay.pk}")
+        self.assertContains(page, "Tea")
+        self.assertNotContains(page, "Rope")
+        self.assertContains(page, "Quay</strong>")
+
+    def test_check(self):
+        found = [p for p in check_model_admins(None) if p.obj is ParcelAdmin]
+        self.assertEqual(found, [])
+
+
 class BrowserTests(BrowserTestCase):
+    def test_boxes_that_search(self):
+        for name in ["Loft", "Quay"]:
+            Branch.objects.create(name=name)
+        page = self.page
+        page.goto("/admin/library/parcel/add/")
+        page.get_by_label("Name").fill("Heavy")
+        branch = page.get_by_role("combobox", name="Branch")
+        branch.click()
+        self.expect(page.locator("li[role=option]")).to_have_text(["Quay"])
+        branch.fill("Mole")
+        page.get_by_role("option", name="Mole").click()
+        self.expect(branch).to_have_value("Mole")
+        others = page.get_by_role("combobox", name="Also to")
+        others.fill("Lo")
+        page.get_by_role("option", name="Loft").click()
+        page.get_by_role("combobox", name="Tags").press_sequentially("new, two words,")
+        page.get_by_role("combobox", name="Tags").press_sequentially("last")
+        page.get_by_role("button", name="Save", exact=True).click()
+        self.expect(page.get_by_text("added successfully")).to_be_visible()
+        parcel = Parcel.objects.get()
+        self.assertEqual(parcel.branch.name, "Mole")
+        self.assertEqual([one.name for one in parcel.also_to.all()], ["Loft"])
+        self.assertEqual({*parcel.tags.names()}, {"new", "two words", "last"})
+        if django.VERSION >= (6, 1):
+            return  # See test_filter().
+        page.locator("summary", has_text="Branch").click()
+        page.get_by_role("combobox", name="Search Branch").fill("Qua")
+        page.get_by_role("option", name="Quay").click()
+        self.expect(page.get_by_role("link", name="Heavy")).to_have_count(0)
+
     def test_typing_takes_the_tick_for_nothing_away(self):
         page = self.page
         page.goto("/admin/library/leaflet/add/")

@@ -105,6 +105,7 @@ guides/look
 guides/styling
 guides/templates
 guides/templates-and-scripts
+guides/jquery
 guides/turbo
 ```
 

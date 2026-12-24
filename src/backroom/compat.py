@@ -616,7 +616,13 @@ def third_party_media(media):
         # Our pages do what the scripts of these packages do.
         return (
             not path_of(asset).startswith(
-                ("admin/", "import_export/", "adminsortable2/", "hijack/")
+                (
+                    "admin/",
+                    "import_export/",
+                    "adminsortable2/",
+                    "hijack/",
+                    "django-admin-autocomplete-filter/",
+                )
             )
             and path_of(asset) not in packages.scripts_we_replace()
         )
@@ -824,8 +830,8 @@ def is_wrapped_by(pattern, wrappers):
 def model_urls(model_admin):
     """
     What ``ModelAdmin.get_urls()`` returns, in order, as ``(page, pattern)``. The
-    page is "change", for example, "short" for the address from before Django 1.9,
-    or None for a pattern of the project's own.
+    page is "change", for example, "autocomplete" before Django 3.2, "short" for the
+    address from before Django 1.9, or None for a pattern of the project's own.
     """
     opts = model_admin.opts
     prefix = f"{opts.app_label}_{opts.model_name}_"
@@ -834,9 +840,7 @@ def model_urls(model_admin):
         page = None
         if is_wrapped_by(pattern, MODEL_WRAPPERS):
             page = (pattern.name or "short").replace(prefix, "", 1)
-        # Before Django 3.2, each model had one. Ours is for the whole site.
-        if page != "autocomplete":
-            found.append((page, pattern))
+        found.append((page, pattern))
     return found
 
 

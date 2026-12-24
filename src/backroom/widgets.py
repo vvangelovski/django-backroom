@@ -23,7 +23,7 @@ from django.utils.http import urlencode
 from django.utils.translation import gettext, pgettext, pgettext_lazy
 from django.utils.translation import gettext_lazy as _
 
-from . import compat, maps
+from . import compat, light, maps
 from .compat import admin_widgets
 
 __all__ = [
@@ -848,7 +848,11 @@ def replace_widgets(form, admin=None, subclasses=False):
         wrapper = None
         if isinstance(old, admin_widgets.RelatedFieldWidgetWrapper):
             wrapper, old = old, old.widget
-        make = replacement_for(old, subclasses) or maps.make_for(old)
+        make = (
+            replacement_for(old, subclasses)
+            or maps.make_for(old)
+            or light.make_for(old)
+        )
         if make is None and isinstance(old, forms.MultiWidget):
             adapt_parts(old)
         if make is None and wrapper is None and name not in rich_text:

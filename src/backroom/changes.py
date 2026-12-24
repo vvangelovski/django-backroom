@@ -5,12 +5,14 @@ Django's change log names the fields that changed. We add the values to the same
 JSON message, under a key Django's own history page passes over.
 """
 
+import json
 import re
 from datetime import datetime
 from uuid import UUID
 
 from django import forms
-from django.core.exceptions import ValidationError
+from django.core.exceptions import FieldDoesNotExist, ValidationError
+from django.db.models import QuerySet
 from django.utils import timezone
 from django.utils.formats import localize
 from django.utils.html import strip_tags
@@ -54,10 +56,18 @@ def full_text(form_field, value):
         return _("Yes") if value else _("No")
     if isinstance(value, datetime) and timezone.is_aware(value):
         value = timezone.localtime(value)
+    if isinstance(value, (list, tuple, set, QuerySet)) and not is_json(form_field):
+        # Tags, for example.
+        return ", ".join(sorted(str(item) for item in value))
     if isinstance(form_field.widget, forms.Textarea):
         value = strip_tags(str(value))
     # The password in an address such as imap://user:password@example.com.
     return LOGIN.sub(r"\1…@", str(localize(value)))
+
+
+def is_json(form_field):
+    # Newer than the oldest Django we support.
+    return any(cls.__name__ == "JSONField" for cls in type(form_field).__mro__)
 
 
 def around_change(old, new):
@@ -146,6 +156,45 @@ def leave_out_undone(form):
             form.changed_data.remove(name)
 
 
+def is_stored_openly(obj, name):
+    """
+    Whether the database has the value as it's typed. A field that only the form has may
+    be encrypted on its way there, and some packages have fields that do that.
+    """
+    try:
+        field = obj._meta.get_field(name)
+    except FieldDoesNotExist:
+        return False
+    return not any("encrypt" in cls.__name__.lower() for cls in type(field).__mro__)
+
+
+def without_secrets(value):
+    """JSON without what its keys call a password, a token and so on."""
+    data = value
+    if isinstance(value, str) and value.lstrip()[:1] in ("{", "["):
+        try:
+            data = json.loads(value)
+        except ValueError:
+            return value
+    if not isinstance(data, (dict, list)):
+        return value
+    masked = mask(data)
+    if masked == data:
+        return value
+    return json.dumps(masked, ensure_ascii=False, default=str)
+
+
+def mask(data):
+    if isinstance(data, dict):
+        return {
+            key: "…" if value and SECRET.search(str(key)) else mask(value)
+            for key, value in data.items()
+        }
+    if isinstance(data, list):
+        return [mask(value) for value in data]
+    return data
+
+
 def of_form(form, admin):
     """``[name, label, old, new]`` for each field that changed."""
     found = []
@@ -157,8 +206,15 @@ def of_form(form, admin):
             continue
         if isinstance(form_field.widget, MapInput):
             continue  # Coordinates tell nobody what changed.
-        old = full_text(form_field, form.get_initial_for_field(form_field, name))
-        new = full_text(form_field, form.cleaned_data[name])
+        if not is_stored_openly(form.instance, name):
+            continue
+        old, new = (
+            full_text(form_field, without_secrets(value))
+            for value in (
+                form.get_initial_for_field(form_field, name),
+                form.cleaned_data[name],
+            )
+        )
         if old != new:
             label = str(form[name].label or name)
             found.append([name, label, *around_change(old, new)])

@@ -167,9 +167,14 @@ class Comparison:
         from django.contrib.auth import get_user_model
 
         users = get_user_model()._default_manager
-        user = users.filter(is_superuser=True, is_active=True).order_by("pk").first()
+        found = users.filter(is_superuser=True, is_active=True).order_by("pk")
+        # One made by a script may not be allowed into the admin.
+        user = next((user for user in found if getattr(user, "is_staff", True)), None)
         if user is None:
-            sys.exit("There's no superuser. Create one first.")
+            sys.exit(
+                "There's no active superuser with is_staff, whom the admin would let in. "
+                "Create one first."
+            )
         return user
 
     def people(self, superuser):
@@ -258,6 +263,11 @@ class Comparison:
     def report(self):
         total = self.same + len(self.different)
         print(f"  The same answer: {self.same} of {total}")
+        print(
+            "  It compares statuses, rows, counts and actions. It can't see boxes whose "
+            "script fails, filters that\n  offer less, missing buttons or secrets in the "
+            "history. For those, see parts 2 to 4 of jobs/check.md."
+        )
         for who, url, old, new in self.different:
             print(f"  DIFFERENT for {who}: {url}")
             for name in sorted({*old, *new}, key=str):
@@ -389,6 +399,10 @@ def stored(model, key):
         found = model._base_manager.filter(pk=key)
         add_rows(values, model._meta.label, found)
         for field in model._meta.many_to_many:
+            if not hasattr(field, "m2m_field_name"):  # The tags of django-taggit.
+                tags = [tag for obj in found for tag in field.value_from_object(obj)]
+                values[field.name] = sorted(map(str, tags))
+                continue
             rows = field.remote_field.through._base_manager.filter(
                 **{field.m2m_field_name(): key}
             )

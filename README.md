@@ -47,7 +47,7 @@ its own. This is one `OrderAdmin`, in both:
 | --- | --- |
 | ![A list of orders in Django's admin](docs/_static/screenshots/compare-django.webp) | ![The same list in Backroom, with coloured labels and a button on each open order](docs/_static/screenshots/compare-backroom.webp) |
 
-> **This is a beta, 0.1.0b3.** Everything described here is built. Names of settings, template
+> **This is a beta, 0.1.0b4.** Everything described here is built. Names of settings, template
 > blocks and CSS classes can still change before 0.1.0. It runs on Django 2.2 to 6.1 and Python
 > 3.8 or newer.
 
@@ -112,8 +112,8 @@ Type part of a name, on any page, and press Enter. [More](docs/guides/search.md)
 
 ### And also
 
-- **History that says what changed:** "Unit price: 4.50 → 5.20", and not only "Changed Unit
-  price." [More](docs/guides/forms.md#history)
+- **History that can say what changed:** "Unit price: 4.50 → 5.20", and not only "Changed Unit
+  price." One setting turns it on. [More](docs/guides/forms.md#history)
 - **Maps for GeoDjango that people can use:** handles on the corners, boxes for latitude and
   longitude, and a map for those who may only look. [More](docs/guides/maps.md)
 
@@ -200,7 +200,7 @@ As shop staff, they worked through the example shop in eleven roles, such as ord
 speed, a phone on bad Wi-Fi, and the keyboard only. We fix the serious problems they find after
 each round.
 
-**Packages:** we test 27 that extend the admin, such as import-export, simple-history,
+**Packages:** we test 29 that extend the admin, such as import-export, simple-history,
 reversion, guardian, allauth, taggit, constance, celery-beat, money, modeltranslation and otp.
 [See the list](docs/guides/packages.md)
 

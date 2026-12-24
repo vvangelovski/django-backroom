@@ -75,6 +75,7 @@ if "PGDATABASE" in os.environ:
 BACKROOM = {
     "ACCENT": "#7a2e3b",
     "HOME": "shop.dashboard.home",
+    "HISTORY_VALUES": True,
     "SIDEBAR": [
         {"title": "Sales", "items": ["shop.Order", "shop.Customer", "shop.Shipper"]},
         {"title": "Order desk", "items": ["desk.DeskOrder"]},

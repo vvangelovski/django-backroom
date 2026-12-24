@@ -5,6 +5,7 @@ import json
 import re
 from unittest import mock
 
+import django
 from django import forms
 from django.contrib import admin
 from django.contrib.admin import AdminSite
@@ -291,6 +292,8 @@ class GuardTests(OverrideTestCase):
         site.register(User)
         found = compat.model_urls(site._registry[Category])
         pages = ["changelist", "add", "history", "delete", "change", "short"]
+        if django.VERSION < (3, 2):
+            pages.insert(2, "autocomplete")
         self.assertEqual([page for page, _pattern in found], pages)
 
         class OwnSite(AdminSite):

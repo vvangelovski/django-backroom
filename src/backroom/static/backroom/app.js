@@ -849,15 +849,16 @@
     // Called when a search is done, and the keys that waited for it.
     settled() {}
 
+    address(page) {
+      return `${this.urlValue}&term=${encodeURIComponent(this.term)}&page=${page}`;
+    }
+
     // Answers false if a later search took over.
     async load(page) {
       this.request?.abort();
       const request = (this.request = new AbortController());
-      const term = encodeURIComponent(this.term);
       try {
-        const response = await fetch(`${this.urlValue}&term=${term}&page=${page}`, {
-          signal: request.signal,
-        });
+        const response = await fetch(this.address(page), { signal: request.signal });
         if (response.status === 403 && this.deniedValue) {
           this.show([]);
           this.statusTarget.textContent = this.deniedValue;
@@ -894,11 +895,13 @@
 
     show(results, append = false) {
       const start = append ? this.listTarget.children.length : 0;
-      const options = results.map(({ id, text }, index) => {
+      const options = results.map(({ id, text, label, isNew }, index) => {
         const option = document.createElement("li");
         option.id = `${this.listTarget.id}-${start + index}`;
         option.role = "option";
         option.dataset.value = id;
+        if (label !== undefined) option.dataset.label = label;
+        if (isNew) option.dataset.isNew = "";
         option.textContent = text;
         // Mousedown, because a click would blur the input first.
         option.addEventListener("mousedown", (event) => {

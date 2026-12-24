@@ -1,8 +1,10 @@
 # The packages as tested on Django 4.2. The newest that supports it, by their own word or our tests.
 Django~=4.2.0
+django-admin-autocomplete-filter==0.7.1
 django-admin-rangefilter==0.15.0
 django-admin-sortable2==2.4
 django-allauth==65.19.7
+django-autocomplete-light==3.12.1
 django-axes==8.3.1
 django-celery-beat==2.9.0
 django-celery-results==2.6.0

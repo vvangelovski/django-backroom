@@ -50,6 +50,9 @@ INSTALLED_APPS = [
     "reversion",
     "simple_history",
     "solo",
+    "admin_auto_filters",
+    "dal",
+    "dal_select2",
     "taggit",
     "treebeard",
     "waffle",
@@ -135,3 +138,6 @@ CONSTANCE_CONFIG_FIELDSETS = (
 )
 LANGUAGES = [("en", "English"), ("de", "German"), ("he", "Hebrew")]
 MODELTRANSLATION_DEFAULT_LANGUAGE = "en"
+
+# Off by default. On here, so that each package's fields are tried with it.
+BACKROOM = {"HISTORY_VALUES": True}

@@ -16,7 +16,7 @@ the last column says what to write.
 | The login runs out while someone types | What they typed is gone | The page says so [and keeps it](guides/forms.md#a-save-that-cant-get-through) | By itself |
 | The connection breaks | The browser's error page | The same: it's kept | By itself |
 | Leaving a form with changes | Nothing is said | It asks first | By itself |
-| [History](guides/forms.md#history) | "Changed Unit price." | "Unit price: 4.50 → 5.20" | By itself |
+| [History](guides/forms.md#history) | "Changed Unit price." | "Unit price: 4.50 → 5.20" | [`HISTORY_VALUES`](reference/settings.md#history-values) |
 
 ![A message above the form says that someone changed the order lines](_static/screenshots/conflict.webp)
 

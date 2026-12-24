@@ -12,10 +12,13 @@ from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.http import HttpResponse, HttpResponseForbidden
-from django.urls import path
+from django.test import override_settings
+from django.urls import path, re_path
 from shop.models import Category, Customer, Order, OrderLine, Product, Supplier
 
-from .test_overrides import OverrideTestCase
+from backroom import site_urls
+
+from .test_overrides import OverrideTestCase, Urls
 
 
 class Unreadable(forms.TextInput):
@@ -392,6 +395,54 @@ class LookUpTests(OverrideTestCase):
         response = self.client.get(f"{self.url}&page=1")
         self.assertEqual(len(response.json()["results"]), 1)
         self.assertEqual(calls, ["1"])
+
+
+class SameSiteTests(OverrideTestCase):
+    """A project's pattern for the admin may match an address with something before it."""
+
+    def test_a_page_never_leads_to_another_site(self):
+        class Editable(admin.ModelAdmin):
+            list_display = ["pk", "company"]
+            list_editable = ["company"]
+            list_per_page = 1
+
+        Customer.objects.create(company="Another")
+        customer = Customer.objects.create(company="Alice")
+        site = admin.AdminSite()
+        site.register(Customer, Editable)
+        urls = Urls(re_path("admin/", site_urls(site)))
+        action = {"action": "delete_selected", "index": "0"}
+        rows = {
+            "_save": "1",
+            "form-TOTAL_FORMS": 1,
+            "form-INITIAL_FORMS": 1,
+            "form-0-id": customer.pk,
+            "form-0-company": "Bob",
+        }
+        start = "//elsewhere.example/admin/shop/customer"
+        with override_settings(ROOT_URLCONF=urls):
+            for name, address, data in [
+                ("filter", f"{start}/?nope__x=1", None),
+                ("page", f"{start}/?p=99", None),
+                ("slash", start, None),
+                ("action", f"{start}/", action),
+                ("rows", f"{start}/", rows),
+            ]:
+                with self.subTest(name):
+                    # The client would take the first part for the name of the site.
+                    request = {"PATH_INFO": address.partition("?")[0]}
+                    request["QUERY_STRING"] = address.partition("?")[2]
+                    if data is None:
+                        response = self.client.get("/", **request)
+                    else:
+                        response = self.client.post("/", data, **request)
+                    self.assertIn(response.status_code, (301, 302))
+                    self.assertTrue(
+                        response["Location"].startswith("/%2Felsewhere.example/admin/"),
+                        response["Location"],
+                    )
+        customer.refresh_from_db()
+        self.assertEqual(customer.company, "Bob")
 
 
 class NameTests(OverrideTestCase):

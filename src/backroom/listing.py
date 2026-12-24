@@ -11,7 +11,7 @@ from django import forms
 from django.core.exceptions import FieldDoesNotExist
 from django.utils.functional import cached_property
 from django.utils.html import format_html_join
-from django.utils.http import urlencode
+from django.utils.http import escape_leading_slashes, urlencode
 from django.utils.translation import gettext as _
 
 from . import actions, compat, details, older
@@ -154,7 +154,9 @@ class ListPage:
             keep[compat.POPUP_VAR] = 1
             if cl.to_field:
                 keep[compat.TO_FIELD_VAR] = cl.to_field
-        return f"?{urlencode(keep)}" if keep else self.view.request.path
+        if keep:
+            return f"?{urlencode(keep)}"
+        return escape_leading_slashes(self.view.request.path)
 
     def hidden_inputs(self, *without):
         """Current parameters for a GET form to repeat, except its own."""

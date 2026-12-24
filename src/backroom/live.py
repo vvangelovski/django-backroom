@@ -26,6 +26,7 @@ from django.template.loader import render_to_string
 from django.urls import resolve
 from django.utils import timezone
 from django.utils.crypto import get_random_string
+from django.utils.http import escape_leading_slashes
 from django.utils.module_loading import import_string
 
 from . import changes, compat, conf, conflicts, details, hints, older, progress
@@ -227,7 +228,7 @@ def list_changes(framework, model_admin, request, note, sent):
             "gone": gone,
             "new": f"{MANY}+" if new > MANY else new,
             "waiting": waiting,
-            "url": f"{request.path}?{note['query']}",
+            "url": f"{escape_leading_slashes(request.path)}?{note['query']}",
             "list": SimpleNamespace(has_actions=note["buttons"]),
             "action_form": note["boxes"],
             "action_checkbox_name": compat.ACTION_CHECKBOX_NAME,
@@ -387,7 +388,7 @@ def object_changes(framework, model_admin, request, note, sent, wait):
             "editing_count": len(editing),
             "looking": few(looking),
             "looking_count": len(looking),
-            "url": page.get_full_path(),
+            "url": escape_leading_slashes(page.get_full_path()),
         },
         request,
     )

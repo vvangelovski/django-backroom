@@ -36,6 +36,7 @@ from django.urls import (
     reverse,
 )
 from django.utils.functional import SimpleLazyObject
+from django.utils.http import escape_leading_slashes
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt, csrf_protect
@@ -303,7 +304,7 @@ class BackroomSite:
             else:
                 if match.func.__name__ != "not_found":
                     query = request.META.get("QUERY_STRING", "")
-                    path = f"{request.path}/"
+                    path = escape_leading_slashes(f"{request.path}/")
                     return HttpResponsePermanentRedirect(
                         f"{path}?{query}" if query else path
                     )

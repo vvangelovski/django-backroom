@@ -12,7 +12,7 @@ from django.http import Http404, HttpResponseRedirect
 from django.shortcuts import render
 from django.template.response import TemplateResponse
 from django.utils.html import format_html
-from django.utils.http import urlencode
+from django.utils.http import escape_leading_slashes, urlencode
 from django.utils.text import capfirst
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
@@ -231,14 +231,16 @@ class ListView(ModelView):
         if query.pop(compat.PAGE_VAR, None):
             # Most likely the list got shorter. Keep the filters.
             messages.info(self.request, _("That page doesn’t exist any more."))
-            url = f"{self.request.path}?{query.urlencode()}"
+            url = f"{escape_leading_slashes(self.request.path)}?{query.urlencode()}"
             return HttpResponseRedirect(url)
         if compat.ERROR_FLAG not in query:
             messages.warning(
                 self.request,
                 _("The filters in that address don’t work, so everything is shown."),
             )
-            return HttpResponseRedirect(f"{self.request.path}?{compat.ERROR_FLAG}=1")
+            return HttpResponseRedirect(
+                f"{escape_leading_slashes(self.request.path)}?{compat.ERROR_FLAG}=1"
+            )
         return self.render(
             "message.html",
             status=400,
@@ -281,7 +283,7 @@ class ListView(ModelView):
             )
         if response is None:
             # Redirect so that reloading the page can't submit it again.
-            return HttpResponseRedirect(request.get_full_path())
+            return HttpResponseRedirect(escape_leading_slashes(request.get_full_path()))
         if isinstance(response, TemplateResponse) and not response.is_rendered:
             # A confirmation page.
             self.describe_deletion(response)
@@ -380,7 +382,7 @@ class ListView(ModelView):
             model_admin.message_user(
                 request, message % {"count": count, "name": name}, messages.SUCCESS
             )
-        return HttpResponseRedirect(request.get_full_path())
+        return HttpResponseRedirect(escape_leading_slashes(request.get_full_path()))
 
     def find_conflicts(self, formset):
         """

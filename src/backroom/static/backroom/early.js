@@ -47,3 +47,23 @@ addEventListener("popstate", (event) => {
   };
   addEventListener("click", ignore, true);
 })();
+
+// Turbo asks for the frames of a page as soon as it's there, and an answer may come before
+// our other scripts and those of the project, which have to see it. So wait for them.
+if (document.readyState === "loading") {
+  const waiting = [];
+  const hold = (event) => {
+    event.preventDefault();
+    waiting.push(event.detail.resume);
+  };
+  addEventListener("turbo:before-fetch-request", hold);
+  // All of those scripts have run by then, or couldn't be loaded.
+  addEventListener(
+    "DOMContentLoaded",
+    () => {
+      removeEventListener("turbo:before-fetch-request", hold);
+      for (const resume of waiting) resume();
+    },
+    { once: true },
+  );
+}

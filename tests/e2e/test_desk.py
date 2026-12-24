@@ -53,6 +53,14 @@ class DeskTests(BrowserTestCase):
             self.expect(message).to_contain_text("A part of this page")
         self.expect(self.page.locator("[name=lines-0-quantity]")).to_be_visible()
 
+    def test_part_that_fails_before_our_scripts_are_there(self):
+        def answer_late(route):
+            self.page.wait_for_timeout(500)
+            route.continue_()
+
+        self.page.route("**/backroom/app*.js", answer_late)
+        self.test_part_that_fails()
+
     def test_details_of_what_was_picked(self):
         Customer.objects.create(company="Quayside Cafe", city="Hull", country="UK")
         self.open_order()

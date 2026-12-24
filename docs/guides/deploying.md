@@ -10,8 +10,8 @@ and nothing else to run, unless you choose [instant updates](instant-updates.md)
    staticfiles manifest entry". With `DEBUG` on they work, so you'd first see it on the
    server.
 3. Run `python manage.py check --deploy`.
-4. Run `python manage.py migrate`. There's one small table, for
-   [who has what open](live.md).
+4. Run `python manage.py migrate`. There are two small tables, for
+   [who has what open](live.md) and the [progress](progress.md) of long jobs.
 
 ## Upgrading
 
@@ -87,6 +87,21 @@ from another domain.
 Backroom lets the browser load uploaded files by itself, and never as part of a page of
 its own. It recognises its pages by an `X-Backroom` header, so if your proxy removes
 headers it doesn't know, let that one through. Without it every link loads in full.
+
+If your static files are on another host, its answers for the fonts need the header
+`Access-Control-Allow-Origin`. Browsers refuse them otherwise, and show a font of the computer's.
+
+## With Jinja2
+
+If another engine comes before Django's in `TEMPLATES`, it must leave out Backroom's templates, as it
+probably does with those in `admin/`. Otherwise every page fails, such as with "Encountered unknown
+tag 'load'", and [check E010](../reference/checks.md#errors) says so. With django-jinja, for example:
+
+```python
+"OPTIONS": {"match_regex": r"^(?!(admin|backroom|registration)/).*\.html$"}
+```
+
+If you can, put Django's engine first instead.
 
 ## Behind a proxy
 

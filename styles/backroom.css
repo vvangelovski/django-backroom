@@ -574,6 +574,9 @@
   .br-table td :is(input, select):not([type="checkbox"]) {
     @apply min-w-28;
   }
+  .br-table td input[type="url"] {
+    @apply min-w-56;
+  }
   .br-table td :is(textarea, trix-editor) {
     @apply min-w-64;
   }

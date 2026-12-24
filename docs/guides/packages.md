@@ -411,7 +411,8 @@ give the middle model a page of its own with ordinary inlines, and link the two.
 keep Django's form. To move such a form, use one ordinary inline for each type. Its lists and
 the pages of each type only lose the package's breadcrumbs, so set `django_pages = []` there.
 
-[django-grappelli](https://django-grappelli.readthedocs.io/)'s templates aren't used.
+[django-grappelli](https://django-grappelli.readthedocs.io/)'s templates aren't used. It can stay
+installed, which you need if pages of your own load its scripts. Otherwise remove it.
 **Turn `autocomplete_lookup_fields` into Django's `autocomplete_fields`,** or people get a
 box for a bare number. `related_label()` and `autocomplete_search_fields()` have no effect:
 the label is the object's `str()` unless you write

@@ -19,7 +19,8 @@ path("admin/", site_urls(admin.site))
   site is served twice.
 
 Call it in `urls.py`, where the registrations are complete. Backroom works on a copy, so
-Django's admin can serve the same site elsewhere.
+Django's admin can serve the same site elsewhere. What you set on the site afterwards, such as
+`site_header` or `has_permission`, counts too.
 
 ## Options of the site
 

@@ -1,14 +1,15 @@
 # Something doesn't work
 
-Find the symptom, check the cause, then fix it. All of these came up in trials with whole projects.
+Find the symptom, check the cause, then fix it. All of these came up in trials.
 **First compare with Django's admin** at a second address, or with
-`scripts/compare_admins.py`: a good part of what looks like a fault was there before.
+`scripts/compare_admins.py`: many faults were there before.
 
 ## The page fails or looks wrong
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | Every page is a server error once `DEBUG` is off: "Missing staticfiles manifest entry" | `collectstatic` hasn't run since installing | Run it, also in the `Dockerfile` or deploy script |
+| "Unknown tag 'load'", check E010 | Jinja2 comes first in `TEMPLATES` | Let it skip `backroom/`, as it does `admin/` |
 | A page still looks like Django's | A template or method of the project's or a package's | `manage.py check`: W004 names it. Then step 4 of `jobs/move.md` |
 | It looks like Django's, and W004 is silent | The page extends `admin/base_site.html` | Extend `backroom/base.html`, return a `TemplateResponse` |
 | A page of the project's own has an empty menu | It's made with `render()` | `TemplateResponse(request, template, context)` |
@@ -34,12 +35,11 @@ Find the symptom, check the cause, then fix it. All of these came up in trials w
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| `django is not defined`, `$ is not a function` | There's no `django.jQuery` | `docs/guides/jquery.md`: rewrite the few lines, or bring a jQuery along |
+| `django` or `$` is not defined, checks W008 to W010 | There's no jQuery | `docs/guides/jquery.md`: rewrite the few lines, or bring a jQuery along |
 | A script works after a reload, and not after a click | `DOMContentLoaded` runs once | A Stimulus controller. On a page of your own, also `<meta name="turbo-visit-control" content="reload">` in `head` |
 | A script doesn't see new inline rows | The blank row is in a `<template>`, not in the page | Listen for `formset:added` |
 | A script finds nothing | It looks for Django's HTML | `field-<name>` and `column-<name>` are the same. `.readonly` is `.br-value`. For others see `docs/guides/jquery.md` |
 | `$("#id_x").val()` is a name, not a number | `#id_x` is the box of a look-up. The value is in the hidden `<select>` | `[name="x"]` |
-| Check W008 or W009 | It borrows Django's jQuery | `docs/guides/jquery.md` |
 | A package's CSS wins over `STYLES` | `Media` comes later | A more exact selector |
 | A look-up button is missing, only the box for a number is there | A subclass of `ForeignKeyRawIdWidget` with a template, `Media` or `get_context()` of its own, which needs Django's script | The plain widget or `raw_id_fields` |
 | Look-ups on a page of your own don't work | `{{ media }}` of a `ModelAdmin` loads Django's scripts | `{% load backroom %}` and `{% form form %}` |

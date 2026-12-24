@@ -26,6 +26,7 @@ from django.http import (
 )
 from django.http.response import HttpResponseBase
 from django.middleware.csrf import get_token
+from django.shortcuts import resolve_url
 from django.template.response import TemplateResponse
 from django.urls import (
     NoReverseMatch,
@@ -402,6 +403,8 @@ class BackroomSite:
 
         def inner(request, *args, **kwargs):
             request.current_app = self.name
+            for one in self.site.followed:
+                one.catch_up()
             return mark(tell_location(request, view(request, *args, **kwargs)))
 
         # We do our own access checks, so LoginRequiredMiddleware must not
@@ -679,4 +682,6 @@ class BackroomSite:
 
     def logout(self, request):
         auth_logout(request)
+        if settings.LOGOUT_REDIRECT_URL:  # As Django's does.
+            return HttpResponseRedirect(resolve_url(settings.LOGOUT_REDIRECT_URL))
         return HttpResponseRedirect(self.reverse("login"))

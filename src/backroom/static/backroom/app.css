@@ -1758,6 +1758,9 @@
   .br-table td :is(input, select):not([type="checkbox"]) {
     min-width: calc(var(--br-space) * 28);
   }
+  .br-table td input[type="url"] {
+    min-width: calc(var(--br-space) * 56);
+  }
   .br-table td :is(textarea, trix-editor) {
     min-width: calc(var(--br-space) * 64);
   }

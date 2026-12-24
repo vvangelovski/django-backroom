@@ -3,10 +3,21 @@
 ## 0.1.0b5
 
 2026-12-24. If you use django-admin-sortable2, have `USE_TZ = False`, or have secrets such as API tokens in your forms, update
-from any earlier version: the first three faults here are in all of them. Nothing in your project has to change.
+from any earlier version: faults with these are in all of them. Nothing in your project has to change.
+
+**If you set something on the site after calling `site_urls()`,** such as `site.has_permission`, update
+too: it had no effect, so a rule set there let people in.
 
 Fixed:
 
+- What a project sets on its `AdminSite` or a registered `ModelAdmin` after `site_urls()` counts now, as in
+  Django's admin: `has_permission`, `site_header` and the like.
+- With django-grappelli installed, django-guardian's page for one user had an empty box, so permissions
+  couldn't be given or taken.
+- Logging out leads to `LOGOUT_REDIRECT_URL`, if you set it.
+- The pages before deleting said "This can't be undone", and what would be left without a link, even if
+  the project's own `delete_model()`, `delete_queryset()` or `delete()` does something else.
+- Boxes for addresses in a wide inline were too narrow to read.
 - Rows of a list with `SortableAdminMixin` from django-admin-sortable2 couldn't be dragged.
 - A form that was open while someone else changed a [secret](../guides/access.md#secrets), such as an
   API token, put the old one back.
@@ -30,6 +41,8 @@ New:
 - [django-better-admin-arrayfield](../guides/packages.md#boxes-that-search) works, with our boxes.
 - Check [W009](../reference/checks.md#warnings) names scripts that use `django.jQuery`. W008 also
   looks at boxes that a package's model field brings.
+- Check [E010](../reference/checks.md#errors) says so if another template engine, such as Jinja2, takes
+  Backroom's templates. Check [W010](../reference/checks.md#warnings) names scripts that need a global `$`.
 - The guide to moving over says to [try it beside Django's admin](../guides/moving-over.md#try-it-beside-djangos-admin)
   first if your team uses the admin a lot, and what to try.
 - The log-in page links to `admin_password_reset`, if your `urls.py` has it, as Django's does.

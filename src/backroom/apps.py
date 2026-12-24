@@ -1,7 +1,12 @@
 from django.apps import AppConfig
 from django.core import checks
 
-from .conf import check_model_admins, check_settings, check_templates
+from .conf import (
+    check_engines,
+    check_model_admins,
+    check_settings,
+    check_templates,
+)
 
 
 class BackroomConfig(AppConfig):
@@ -15,6 +20,7 @@ class BackroomConfig(AppConfig):
         from . import hints
 
         checks.register(check_settings)
+        checks.register(check_engines, "admin")
         checks.register(check_model_admins, "admin")
         checks.register(check_templates, "admin")
         checks.register(hints.check_stream)

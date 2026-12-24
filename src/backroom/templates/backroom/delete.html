@@ -11,7 +11,7 @@
 <ul class="my-4 wrap-anywhere">{{ protected|unordered_list }}</ul>
 <p><a class="br-button" href="{{ back_url }}">{% translate "Go back" %}</a></p>
 {% else %}
-<p>{% blocktranslate with name=object %}Delete “{{ name }}” and everything that belongs to it? This can’t be undone.{% endblocktranslate %}</p>
+<p>{% if is_final %}{% blocktranslate with name=object %}Delete “{{ name }}” and everything that belongs to it? This can’t be undone.{% endblocktranslate %}{% else %}{% blocktranslate with name=object %}Delete “{{ name }}” and everything that belongs to it?{% endblocktranslate %}{% endif %}</p>
 <ul class="mb-4">{% for name, count in model_count %}<li>{{ name|capfirst }}: {{ count }}</li>{% endfor %}</ul>
 {% include "backroom/_emptied.html" %}
 {% include "backroom/_accounts.html" %}

@@ -19,8 +19,9 @@ as far as we can: [what that means, and what's missing there](older-django.md).
    registrations and the change log.
 3. Run `python manage.py check`. Warnings starting with `backroom.` name your
    customisations that need a look, such as [templates](#pages-with-templates-of-your-own).
-4. Run `python manage.py migrate`. There's one small table, for
-   [who has what open](live.md). Until it's there, only that part is missing.
+4. Run `python manage.py migrate`. There are two small tables, for
+   [who has what open](live.md) and the [progress](progress.md) of long jobs. Until they're there,
+   only those parts are missing.
 5. List secrets with an ordinary name, such as a JSON field with passwords in it, in
    [`secret_fields`](access.md#secrets). When two people change the same thing, Backroom shows one of
    them the other's value.

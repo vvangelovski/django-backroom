@@ -172,6 +172,7 @@ class Comparison:
         ]
         self.same = 0
         self.different, self.broken, self.left = [], [], {}
+        self.empty = []
 
     def run(self):
         total = len(self.site._registry)
@@ -275,7 +276,10 @@ class Comparison:
             yield f"{start}999999999/change/", f"{meta.label} missing"
             found = getattr(visitor.get(start), "context_data", None) or {}
             changelist = found.get("cl")
-            for key in self.keys(model, changelist):
+            keys = self.keys(model, changelist)
+            if not keys:
+                self.empty.append(meta.label)
+            for key in keys:
                 yield f"{start}{key}/change/", f"{meta.label} form"
                 yield f"{start}{key}/delete/", f"{meta.label} delete"
                 yield f"{start}{key}/history/", f"{meta.label} history"
@@ -345,6 +349,8 @@ class Comparison:
             who, url, answer = found[0]
             error = answer.get("error", "")
             print(f"  An error in both, for {who}: {url}{more(found)} {error}")
+        if self.empty:
+            print(f"  No rows, so no forms were opened: {', '.join(self.empty)}")
         for page, url in self.left.items():
             print(f"  Still Django's page: {page}, such as {url}")
         return not self.different
@@ -354,8 +360,16 @@ def differences(old, new):
     lines = []
     for name in sorted({*old, *new}, key=str):
         if old.get(name) != new.get(name):
-            lines.append(f"{name}: Django {short(old.get(name))}")
-            lines.append(f"{name}: Backroom {short(new.get(name))}")
+            django, backroom = old.get(name), new.get(name)
+            if isinstance(django, list) and isinstance(backroom, list):
+                only = [one for one in django if one not in backroom]
+                others = [one for one in backroom if one not in django]
+                if only or others:  # And not just in another order.
+                    lines.append(f"{name}, only in Django's: {short(only)}")
+                    lines.append(f"{name}, only in Backroom's: {short(others)}")
+                    continue
+            lines.append(f"{name}: Django {short(django)}")
+            lines.append(f"{name}: Backroom {short(backroom)}")
     return lines
 
 

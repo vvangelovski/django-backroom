@@ -610,6 +610,11 @@ msgstr "אי אפשר למחוק את „%(name)s” כל עוד אלה משתמ
 
 #: templates/backroom/delete.html
 #, python-format
+msgid "Delete “%(name)s” and everything that belongs to it?"
+msgstr "למחוק את „%(name)s” ואת כל מה ששייך לו?"
+
+#: templates/backroom/delete.html
+#, python-format
 msgid "Delete “%(name)s” and everything that belongs to it? This can’t be undone."
 msgstr "למחוק את „%(name)s” ואת כל מה ששייך לו? אי אפשר לבטל את הפעולה."
 
@@ -639,6 +644,11 @@ msgstr "מחיקת „%(name)s” תמחק גם אובייקטים קשורים,
 #, python-format
 msgid "Deleting the selected %(objects_name)s would require deleting the following protected related objects:"
 msgstr ""
+
+#: templates/backroom/delete_selected.html
+#, python-format
+msgid "Are you sure you want to delete the selected %(objects_name)s?"
+msgstr "למחוק את ה%(objects_name)s שנבחרו?"
 
 #: templates/backroom/delete_selected.html
 #, python-format

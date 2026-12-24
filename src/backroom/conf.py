@@ -25,6 +25,8 @@ from django.apps import apps
 from django.conf import settings
 from django.core import checks
 from django.core.exceptions import SuspiciousFileOperation
+from django.template import TemplateDoesNotExist, engines
+from django.template.backends.django import DjangoTemplates
 from django.templatetags.static import static
 from django.utils.module_loading import import_string
 
@@ -305,6 +307,33 @@ def check_templates(app_configs, **kwargs):
     ]
 
 
+def check_engines(app_configs, **kwargs):
+    """Another template engine that comes first may take our templates for its own."""
+    for engine in engines.all():
+        try:
+            engine.get_template("backroom/base.html")
+        except TemplateDoesNotExist:
+            continue
+        except Exception as error:
+            if isinstance(engine, DjangoTemplates):
+                raise
+            reason = f" ({error})"
+        else:
+            reason = ""
+        if isinstance(engine, DjangoTemplates):
+            break
+        return [
+            checks.Error(
+                f"The template engine {engine.name!r} in TEMPLATES takes Backroom's "
+                f"templates, which are written for Django's{reason}.",
+                hint="Put Django's engine first, or have the other one leave out "
+                "templates that start with 'backroom/', as it does with 'admin/'.",
+                id="backroom.E010",
+            )
+        ]
+    return []
+
+
 def check_model_admins(app_configs, **kwargs):
     """Point out customisations that Backroom can't use, or that are mistyped."""
     from . import actions
@@ -316,6 +345,7 @@ def check_model_admins(app_configs, **kwargs):
         ignored_overrides,
         model_admins,
         registered_sites,
+        replaced_templates,
     )
 
     problems = []
@@ -324,6 +354,8 @@ def check_model_admins(app_configs, **kwargs):
     left_to_django = {}
     own_filters = {}
     scripts = {}
+    globals_ = {}
+    has_own_base = bool(replaced_templates(["admin/base.html", "admin/base_site.html"]))
     for site in registered_sites():
         if names := ignored_overrides(site):
             problems.append(
@@ -381,6 +413,9 @@ def check_model_admins(app_configs, **kwargs):
                 )
             for path, source in scripts_without_jquery(model_admin):
                 scripts.setdefault(path, []).append(source)
+            if has_own_base:
+                for path in scripts_with_a_global(model_admin):
+                    globals_.setdefault(path, cls.__name__)
             for found in filters_with_templates(model_admin):
                 own_filters.setdefault(found, cls)
             for admin in [cls, *model_admin.inlines]:
@@ -454,6 +489,17 @@ def check_model_admins(app_configs, **kwargs):
                 hint="Look on the page for what it does. The guide 'An admin with a "
                 "lot of jQuery' shows how to replace it, or bring jQuery along.",
                 id="backroom.W009",
+            )
+        )
+    for path, source in globals_.items():
+        problems.append(
+            checks.Warning(
+                f"The script {path} of {source} uses a global $ or jQuery, and nothing "
+                "that Backroom loads brings it.",
+                hint="Your template for Django's admin may have brought it. Name it in "
+                "class Media too, before this script. See the guide 'An admin with a "
+                "lot of jQuery'.",
+                id="backroom.W010",
             )
         )
     for found, cls in own_filters.items():
@@ -628,6 +674,34 @@ def scripts_without_jquery(model_admin):
         for asset in filter(is_kept, one):
             if NEEDS_JQUERY.search(script_text(path_of(asset))):
                 yield path_of(asset), source
+
+
+# On its own, and not as part of a name or of a string such as "$(this)" in a comment.
+USES_GLOBAL = re.compile(r"(?<![\w$.'\"`/])(?:\$|jQuery)\s*[.(]")
+# As a parameter, a variable, or a jQuery that sets itself.
+HAS_ITS_OWN = re.compile(
+    r"function\s*\w*\s*\([^)]*\$|\(?\$\)?\s*=>|\$\s*=[^=]|function\s+\$|"
+    r"import\s+\$|\bjQuery\s*=[^=]"
+)
+
+
+def scripts_with_a_global(model_admin):
+    """The same for a ``$`` that only a template of Django's admin could have brought."""
+    if not has_our_form(model_admin):
+        return
+    from .compat import is_kept, path_of
+
+    media = scripts_of(model_admin)
+    paths = [path_of(asset) for asset in media if is_kept(asset)]
+    texts = [script_text(path) for path in paths]
+    # One from another host can't be read. Its name has to do.
+    if any("jquery" in path.lower() for path in paths) or any(
+        HAS_ITS_OWN.search(text) and "fn.init" in text for text in texts
+    ):
+        return
+    for path, text in zip(paths, texts):
+        if USES_GLOBAL.search(text) and not HAS_ITS_OWN.search(text):
+            yield path
 
 
 def source_of(cls, name):

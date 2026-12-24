@@ -24,6 +24,22 @@ from .older import BadRequest
 from .widgets import replace_widgets
 
 
+def known_effects(model_admin, method, objects):
+    """
+    What to say about a deletion. A project's own may hand on what belongs to the
+    objects, or keep them in a trash. Then our page can't know what will happen.
+    """
+    model = model_admin.model
+    is_djangos = (
+        not compat.is_overridden(type(model_admin), method)
+        and type(model._default_manager.all()).delete is models.QuerySet.delete
+    )
+    return {
+        "is_final": is_djangos and model.delete is models.Model.delete,
+        "emptied": emptied_relations(objects) if is_djangos else [],
+    }
+
+
 def emptied_relations(objects):
     """What refers to these objects and will survive them, with an empty field."""
     emptied = []
@@ -314,8 +330,9 @@ class ListView(ModelView):
         )
         if context.get("protected"):
             context["protected"] = blockers(self, list(context["queryset"]))
-        context["emptied"] = emptied_relations(list(context["queryset"]))
-        context.update(deleted_accounts(self.request, list(context["queryset"])))
+        objects = list(context["queryset"])
+        context.update(known_effects(self.model_admin, "delete_queryset", objects))
+        context.update(deleted_accounts(self.request, objects))
 
     def make_formset(self, *args, **kwargs):
         """Build the inline-edit formset, leaving out rows the user can't change."""
@@ -530,7 +547,7 @@ class DeleteView(ModelView):
             object=self.obj,
             object_name=str(self.opts.verbose_name),
             deletable_objects=without_links([self.related], type(self.obj)),
-            emptied=emptied_relations([self.obj]),
+            **known_effects(self.model_admin, "delete_model", [self.obj]),
             model_count=self.counts,
             perms_lacking=self.lacking,
             **deleted_accounts(self.request, [self.obj]),

@@ -1,7 +1,8 @@
 # Move a project over
 
 **Is it a small one?** That's a project without `templates/admin/`, `*_template =`, `class Media` or
-overridden admin views. Then do "Install" and "Switch" below, look for secrets, and go to
+overridden admin views, without a content security policy, another template engine than Django's or
+huge tables. Then do "Install" and "Switch" below, look for secrets, and go to
 `jobs/check.md`. It's three lines of code.
 
 Otherwise read `docs/guides/moving-over.md` too: up to "Pages with templates of your own", and of the

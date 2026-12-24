@@ -471,8 +471,7 @@ def copy_with_methods(model_admin):
     """
     clone = copy.copy(model_admin)
     for name, value in vars(model_admin).items():
-        if isinstance(value, types.MethodType) and value.__self__ is model_admin:
-            setattr(clone, name, types.MethodType(value.__func__, clone))
+        setattr(clone, name, bound_to(clone, value, model_admin))
     return clone
 
 
@@ -490,6 +489,7 @@ def clone_site(site, name, backroom):
     clone.name = name
     clone.backroom = backroom
     clone._registry = {}
+    clone.followed = []
     for model, model_admin in registry.items():
         model_admin = copy_with_methods(model_admin)
         with_pages(model_admin, ModelPages)
@@ -513,8 +513,53 @@ def clone_site(site, name, backroom):
                     "password2": needs_password,
                 }
         clone._registry[model] = model_admin
+        clone.followed.append(Followed(registry[model], model_admin))
     add_log(clone)
+    # Django's default site is a proxy, and what's set on it lands on the real one.
+    clone.followed.append(Followed(getattr(site, "_wrapped", site), clone))
     return clone
+
+
+class Followed:
+    """
+    Something of the project's and our copy of it. What the project sets on it after
+    ``site_urls()`` counts too, as in Django's admin: such as ``site.has_permission``,
+    which would otherwise let people in.
+    """
+
+    def __init__(self, original, clone):
+        self.original, self.clone = original, clone
+        self.seen = dict(vars(original))
+        self.ours = {
+            name
+            for name, value in vars(clone).items()
+            if value is not self.seen.get(name)
+            and not isinstance(self.seen.get(name), types.MethodType)
+        }
+
+    def catch_up(self):
+        if vars(self.original) == self.seen:
+            return
+        now = dict(vars(self.original))
+        for name in {*now, *self.seen} - self.ours:
+            if isinstance(self.clone, ModelAdmin) and not hasattr(
+                type(self.clone), name
+            ):
+                continue  # Not an option. Some keep the request there while they work.
+            if name not in now:
+                vars(self.clone).pop(name, None)
+            elif name not in self.seen or now[name] is not self.seen[name]:
+                setattr(
+                    self.clone, name, bound_to(self.clone, now[name], self.original)
+                )
+        self.seen = now
+
+
+def bound_to(clone, value, original):
+    """A method that was added to the original works on the copy instead."""
+    if isinstance(value, types.MethodType) and value.__self__ is original:
+        return types.MethodType(value.__func__, clone)
+    return value
 
 
 def log_admin(site):
@@ -925,18 +970,28 @@ def ignored_templates(models):
     with the package's name. Those for one app or model bring back Django's page. See
     ``django_page_reasons()``.
     """
+    found = []
+    for name in replaced_templates(site_wide_templates(models)):
+        app = app_of(get_template(name).origin.name)
+        found.append((name, app))
+    own = [name for name, app in found if not app]
+    for package in dict.fromkeys(app for _name, app in found if app):
+        theirs = [name for name, app in found if app == package]
+        if len(theirs) > 4:  # A theme's would hide the others.
+            own.append(f"{len(theirs)} from {package}")
+        else:
+            own += [f"{name} (from {package})" for name in theirs]
+    return own
+
+
+def site_wide_templates(models):
     names = ["base", "base_site", "index", "app_index", "login", "submit_line"]
     names += ["change_form", "change_list", "delete_confirmation", "object_history"]
     names += ["change_form_object_tools", "change_list_object_tools"]
     names += ["actions", "date_hierarchy", "filter", "pagination", "search_form"]
     names += ["edit_inline/stacked", "edit_inline/tabular", "includes/fieldset"]
     names += [f"{label}/app_index" for label in {m._meta.app_label for m in models}]
-    found = []
-    for name in replaced_templates(sorted(f"admin/{name}.html" for name in names)):
-        app = app_of(get_template(name).origin.name)
-        found.append((f"{name} (from {app})" if app else name, bool(app)))
-    # The project's own first.
-    return [name for name, _is_theirs in sorted(found, key=lambda item: item[1])]
+    return sorted(f"admin/{name}.html" for name in names)
 
 
 def app_of(path):

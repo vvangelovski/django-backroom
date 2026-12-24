@@ -14,7 +14,8 @@ Run with `python manage.py check`, and by themselves with `runserver` and `migra
 `backroom.W003`
 : Your project or a package has its own version of one of Django's templates for the whole
   admin, such as `admin/base_site.html`. Backroom doesn't use it, so read it for warnings and
-  buttons that people would miss. If it comes from a package, its name follows.
+  buttons that people would miss. If it comes from a package, its name follows. More than four from the same package
+  are only counted.
   [What to use instead](../guides/templates.md#without-a-template)
 
 `backroom.W004`
@@ -42,6 +43,11 @@ Run with `python manage.py check`, and by themselves with `runserver` and `migra
 `backroom.W009`
 : A script of the project or of a package uses `django.jQuery`, and nothing on the page brings it. It
   stops there. See [](../guides/jquery.md). Only scripts in your static files are looked at.
+
+`backroom.W010`
+: You have a template for Django's admin, such as `admin/base_site.html`, and a script in `class Media`
+  uses a global `$` or `jQuery`. If that template brought it, the script stops here. Name jQuery in
+  `class Media` too, before the script. See [](../guides/jquery.md).
 
 ## Errors
 
@@ -71,6 +77,10 @@ Run with `python manage.py check`, and by themselves with `runserver` and `migra
 
 `backroom.E009`
 : `ENVIRONMENT` or `status_labels` has a colour that doesn't exist.
+
+`backroom.E010`
+: Another engine in `TEMPLATES`, such as Jinja2, comes first and takes Backroom's templates for its own.
+  Every page would fail. [What to change](../guides/deploying.md#with-jinja2)
 
 ## Notes
 

@@ -38,6 +38,10 @@ urlpatterns = [
 ]
 ```
 
+If your project closes the admin's own log-in page, let that address lead to the one you use
+instead. Links such as *Log in in a new tab* go there. After logging out, people come to
+`LOGOUT_REDIRECT_URL`, or to the log-in page if you haven't set it.
+
 A login that runs out while someone types doesn't cost them their work: [the form
 stays](forms.md#a-save-that-cant-get-through), with a link to log in in another tab.
 

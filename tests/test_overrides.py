@@ -5,6 +5,7 @@ import re
 from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest import mock
 
 from django import forms
@@ -16,7 +17,7 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 from django.core.exceptions import ImproperlyConfigured, PermissionDenied
 from django.http import HttpResponse, HttpResponseRedirect
-from django.template import engines
+from django.template import TemplateDoesNotExist, engines
 from django.template.response import TemplateResponse
 from django.test import RequestFactory, override_settings
 from django.urls import path
@@ -24,7 +25,7 @@ from django.utils.html import format_html
 from shop.models import Category, Customer, Order, OrderLine, Product, Supplier
 
 from backroom import compat, site_urls
-from backroom.conf import check_model_admins, check_templates
+from backroom.conf import check_engines, check_model_admins, check_templates
 from backroom.site import BackroomSite
 
 from . import since
@@ -277,6 +278,47 @@ class ModelViewTests(OverrideTestCase):
 
 @override_settings(BACKROOM={})
 class SiteTests(OverrideTestCase):
+    def test_what_is_set_on_the_site_later(self):
+        site = self.mount((Category, admin.ModelAdmin))
+        url = "/admin/shop/category/"
+        self.assertEqual(self.client.get(url).status_code, 200)
+        site.site_header = "Set later"
+        self.assertContains(self.client.get("/admin/"), "Set later")
+        site._registry[Category].has_view_permission = lambda request, obj=None: False
+        site._registry[Category].has_change_permission = lambda request, obj=None: False
+        self.assertEqual(self.client.get(url).status_code, 403)
+        site.has_permission = lambda request: False
+        self.assertEqual(self.client.get(url).status_code, 302)
+        del site.has_permission
+        self.assertEqual(self.client.get("/admin/").status_code, 200)
+
+    def test_where_logging_out_leads(self):
+        self.mount((Category, admin.ModelAdmin))
+        with self.settings(LOGOUT_REDIRECT_URL="/bye/"):
+            response = self.client.post("/admin/logout/")
+        self.assertRedirects(response, "/bye/", fetch_redirect_response=False)
+
+    def test_deleting_that_is_the_projects_own(self):
+        class Trash(admin.ModelAdmin):
+            def delete_model(self, request, obj):
+                pass
+
+            def delete_queryset(self, request, queryset):
+                pass
+
+        url = "/admin/shop/category/"
+        empty = Category.objects.create(name="Empty", slug="empty")
+        data = {"action": "delete_selected", "_selected_action": empty.pk}
+        for model_admin, times in [(admin.ModelAdmin, 1), (Trash, 0)]:
+            self.mount((Category, model_admin))
+            pages = [
+                self.client.get(f"{url}{empty.pk}/delete/"),
+                self.client.post(url, data),
+            ]
+            for page in pages:
+                self.assertContains(page, "Show every object")
+                self.assertContains(page, "undone", times)
+
     def test_overridden_site_methods(self):
         class SingleSignOn(AdminSite):
             def login(self, request, extra_context=None):
@@ -810,6 +852,46 @@ class SwitchingOverTests(OverrideTestCase):
         self.assertContains(response, f"/touch/{first.pk}/", status_code=422)
         self.assertNotContains(response, f"/touch/{other.pk}/", status_code=422)
         self.assertNotContains(response, f"/{other.pk}/history/", status_code=422)
+
+    def test_engine_that_takes_our_templates(self):
+        class Other:
+            name = "other"
+
+            def __init__(self, error=None):
+                self.error = error
+
+            def get_template(self, name):
+                if self.error:
+                    raise self.error
+
+        ours = engines.all()
+        skips = Other(TemplateDoesNotExist("backroom/base.html"))
+        for first, expected in [
+            (Other(), ["backroom.E010"]),
+            (Other(ValueError("unknown tag 'load'")), ["backroom.E010"]),
+            (skips, []),
+        ]:
+            with mock.patch.object(engines, "all", return_value=[first, *ours]):
+                found = check_engines(None)
+            self.assertEqual([p.id for p in found], expected)
+        self.assertEqual(check_engines(None), [])
+
+    def test_a_theme_does_not_hide_the_projects_templates(self):
+        own = "admin/change_form.html"
+        names = [own, *(f"admin/theme{number}.html" for number in range(6))]
+        origin = SimpleNamespace(origin=SimpleNamespace(name=""))
+
+        def template(name):
+            origin.origin.name = name
+            return origin
+
+        with mock.patch.multiple(
+            compat,
+            replaced_templates=lambda _names: names,
+            get_template=template,
+            app_of=lambda path: None if path == own else "theme",
+        ):
+            self.assertEqual(compat.ignored_templates([]), [own, "6 from theme"])
 
     def test_site_templates_are_listed(self):
         class Site(AdminSite):

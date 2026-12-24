@@ -4,6 +4,7 @@ import re
 from copy import deepcopy
 from importlib import import_module
 from importlib.metadata import version as version_of
+from types import SimpleNamespace
 from unittest import mock, skipIf, skipUnless
 
 import django
@@ -378,6 +379,11 @@ class GuardianTests(PackageTestCase):
         self.assertEqual(get_perms(reader, folder), ["change_folder"])
         address = f"{url}permissions/group-manage/{group.pk}/"
         self.assertOurs(self.client.get(address))
+        # Then the package names other templates, whose scripts don't know our boxes.
+        with_grappelli = SimpleNamespace(INSTALLED_APPS=["grappelli"])
+        with mock.patch("guardian.admin.settings", with_grappelli):
+            for page in (response.url, address, f"{url}permissions/"):
+                self.assertOurs(self.client.get(page))
 
     def test_link_without_the_addresses(self):
         folder = Folder.objects.create(name="Plans")

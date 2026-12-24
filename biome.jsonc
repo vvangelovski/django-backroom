@@ -1,0 +1,49 @@
+// Checks our scripts and styles, and formats them. Run it with `npm run lint`.
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "files": {
+    "includes": [
+      "**/*.js",
+      "**/*.mjs",
+      "**/*.css",
+      "*.json",
+      "*.jsonc",
+      "!package-lock.json",
+      // Made by others, or by `npm run build`.
+      "!src/backroom/static/backroom/vendor",
+      "!src/backroom/static/backroom/app.css",
+      "!**/_build",
+      "!**/.tox",
+      "!**/.venv",
+      "!**/dist"
+    ]
+  },
+  // The rest of ours uses `window.Backroom`, which needs no exception.
+  "javascript": { "globals": ["Backroom", "Stimulus"] },
+  "formatter": { "indentStyle": "space", "lineWidth": 100 },
+  "css": { "parser": { "tailwindDirectives": true } },
+  "linter": {
+    "rules": {
+      "correctness": {
+        // Also finds a name that's misspelled.
+        "noUndeclaredVariables": "error",
+        "noUnusedVariables": "error"
+      },
+      "suspicious": {
+        // `(this.request = new AbortController())` and short callbacks are fine.
+        "noAssignInExpressions": "off",
+        "useIterableCallbackReturn": "off",
+        // Its replacement needs newer browsers than we support, and HTTPS.
+        "noDocumentCookie": "off"
+      },
+      "complexity": {
+        // For printing, and to win from the styles of packages.
+        "noImportantStyles": "off"
+      },
+      "style": {
+        // It compares rules that never apply to the same element.
+        "noDescendingSpecificity": "off"
+      }
+    }
+  }
+}

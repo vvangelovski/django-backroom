@@ -38,5 +38,5 @@
       {% endif %}
     </div>
   </details>
-  {% if filter.clear_url %}<a class="ps-1.5 pe-3 text-lg text-ink no-underline" href="{{ filter.clear_url }}" data-turbo-frame="list" data-turbo-action="advance" aria-label="{% translate 'Remove filter' %}: {{ filter.title }}">&times;</a>{% endif %}
+  {% if filter.clear_url %}<a class="ps-1.5 pe-3 text-lg text-ink no-underline" href="{{ filter.clear_url }}" data-turbo-frame="list" data-turbo-action="advance" aria-label="{% translate 'Remove filter' %}: {{ filter.title }}">×</a>{% endif %}
 </div>

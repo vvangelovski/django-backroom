@@ -3,7 +3,7 @@
   {% if multiple %}<ul class="br-chips" data-choose-target="chips"></ul>{% endif %}
   <div class="relative">
     <input type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="{{ widget.attrs.id }}_options" placeholder="{% translate 'Search' %}" autocomplete="off" data-unsaved-ignore data-choose-target="input" data-action="click->choose#open input->choose#type keydown->choose#key blur->choose#left"{% include "django/forms/widgets/attrs.html" %}>
-    {% if not multiple and not widget.required %}<button type="button" class="br-clear" aria-label="{% translate 'Clear' %}" data-choose-target="clear" data-action="choose#clear" hidden>&times;</button>{% endif %}
+    {% if not multiple and not widget.required %}<button type="button" class="br-clear" aria-label="{% translate 'Clear' %}" data-choose-target="clear" data-action="choose#clear" hidden>×</button>{% endif %}
     <div class="br-options" data-choose-target="panel" hidden>
       <ul role="listbox" id="{{ widget.attrs.id }}_options" data-choose-target="list" data-action="scroll->choose#more" hidden></ul>
       <p role="status" data-choose-target="status" hidden></p>

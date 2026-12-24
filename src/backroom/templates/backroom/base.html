@@ -76,7 +76,7 @@
       <div class="br-message br-message-{{ message|message_kind }}" role="status" data-controller="message" data-turbo-temporary>
         {% icon message|message_icon %}
         <span>{{ message }}</span>
-        <button type="button" class="cursor-pointer px-1 text-xl/none" data-action="message#dismiss" aria-label="{% translate 'Close' %}">&times;</button>
+        <button type="button" class="cursor-pointer px-1 text-xl/none" data-action="message#dismiss" aria-label="{% translate 'Close' %}">×</button>
       </div>
       {% endfor %}
       {% if has_permission and not is_popup and jobs.items %}
@@ -93,7 +93,7 @@
     <div class="br-message br-message-error br-message-floating" role="alert" data-controller="message" data-turbo-temporary>
       {% icon "circle-alert" %}
       <span></span>
-      <button type="button" class="cursor-pointer px-1 text-xl/none" data-action="message#dismiss" aria-label="{% translate 'Close' %}">&times;</button>
+      <button type="button" class="cursor-pointer px-1 text-xl/none" data-action="message#dismiss" aria-label="{% translate 'Close' %}">×</button>
     </div>
   </template>
   {% endif %}

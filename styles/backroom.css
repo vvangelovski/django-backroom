@@ -289,8 +289,9 @@
     @apply rounded-full bg-accent;
   }
   .br-job > progress:indeterminate {
-    background: linear-gradient(90deg, transparent, var(--br-accent), transparent) 0 0 / 40% 100%
-      no-repeat var(--br-line);
+    background:
+      linear-gradient(90deg, transparent, var(--br-accent), transparent) 0 0 / 40% 100% no-repeat
+      var(--br-line);
     animation: br-unknown 1.6s ease-in-out infinite alternate;
   }
   .br-job > progress:indeterminate::-webkit-progress-bar {
@@ -1011,7 +1012,9 @@
       @apply flex-[1_1_calc(100%-3rem)];
     }
     /* Numbers and dates share a line. */
-    .br-inline .br-table td:has(input:is([type="number"], [type="date"], [type="time"], .br-number)) {
+    .br-inline
+      .br-table
+      td:has(input:is([type="number"], [type="date"], [type="time"], .br-number)) {
       @apply flex-[1_1_6rem];
     }
     .br-inline .br-table td input:is([type="number"], .br-number) {

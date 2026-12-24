@@ -101,15 +101,14 @@
       // With slashes, in the order the box itself uses.
       const parts = new Intl.DateTimeFormat(navigator.language).formatToParts();
       const names = parts.map(({ type }) => type);
-      const isMonthFirst =
-        separator !== "." && names.indexOf("month") < names.indexOf("day");
+      const isMonthFirst = separator !== "." && names.indexOf("month") < names.indexOf("day");
       year = third.length < 3 ? `${third < 69 ? 20 : 19}${third.padStart(2, 0)}` : third;
       [month, day] = isMonthFirst ? [first, second] : [second, first];
     }
     const date = `${year}-${month.padStart(2, 0)}-${day.padStart(2, 0)}`;
     // Refuses 31 February, and a month of 13.
     const parsed = new Date(`${date}T00:00:00Z`);
-    return !isNaN(parsed) && parsed.toISOString().startsWith(date) ? date : null;
+    return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(date) ? date : null;
   }
 
   // Browsers cut what's too long for a box without a word.
@@ -355,9 +354,7 @@
       const input = this.element.querySelector("input");
       const now = new Date();
       // Seconds from UTC to the server's time zone, or the browser's own.
-      const offset = this.hasOffsetValue
-        ? this.offsetValue
-        : -now.getTimezoneOffset() * 60;
+      const offset = this.hasOffsetValue ? this.offsetValue : -now.getTimezoneOffset() * 60;
       const local = new Date(now.getTime() + offset * 1000).toISOString();
       input.value = input.type === "date" ? local.slice(0, 10) : local.slice(11, 19);
       changed(input);
@@ -469,11 +466,7 @@
         address.value = text.includes("@") ? `mailto:${text}` : `https://${text}`;
       };
       address.addEventListener("change", complete);
-      address.addEventListener(
-        "keydown",
-        (event) => event.key === "Enter" && complete(),
-        true,
-      );
+      address.addEventListener("keydown", (event) => event.key === "Enter" && complete(), true);
     }
 
     // A link that was added where nothing was selected keeps the cursor in front of it,
@@ -484,8 +477,7 @@
       const contentOf = () => JSON.stringify(editor.editor.getDocument());
       editor.addEventListener("trix-toolbar-dialog-show", ({ dialogName }) => {
         const [from] = editor.editor.getSelectedRange() ?? [];
-        start =
-          dialogName === "href" ? { from, length: lengthOf(), content: contentOf() } : null;
+        start = dialogName === "href" ? { from, length: lengthOf(), content: contentOf() } : null;
       });
       editor.addEventListener("trix-toolbar-dialog-hide", () => {
         const opened = start;
@@ -561,9 +553,7 @@
 
   // Two lists over a hidden <select multiple>, which holds the real value.
   class PickerController extends Controller {
-    static targets = [
-      "select", "search", "available", "chosen", "availableCount", "chosenCount",
-    ];
+    static targets = ["select", "search", "available", "chosen", "availableCount", "chosenCount"];
 
     connect() {
       this.refresh = () => this.render();
@@ -640,21 +630,25 @@
       const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
       if (!step) return;
       event.preventDefault();
-      const buttons = [
-        ...event.currentTarget.querySelectorAll("li:not([hidden]) button"),
-      ];
+      const buttons = [...event.currentTarget.querySelectorAll("li:not([hidden]) button")];
       buttons[buttons.indexOf(document.activeElement) + step]?.focus();
     }
 
     addFirst(event) {
       event.preventDefault();
       if (!this.searchTarget.value.trim()) return;
-      this.set(this.shown.slice(0, 1).map((button) => button.option), true);
+      this.set(
+        this.shown.slice(0, 1).map((button) => button.option),
+        true,
+      );
       this.searchTarget.select();
     }
 
     addAll() {
-      this.set(this.shown.map((button) => button.option), true);
+      this.set(
+        this.shown.map((button) => button.option),
+        true,
+      );
     }
 
     removeAll() {
@@ -709,9 +703,7 @@
     }
 
     get chosen() {
-      return [...this.selectTarget.options].filter(
-        (option) => option.selected && option.value,
-      );
+      return [...this.selectTarget.options].filter((option) => option.selected && option.value);
     }
 
     get isOpen() {
@@ -998,9 +990,7 @@
     dialog.append(bar, frame);
 
     const leave = () => {
-      const form = frame.contentDocument?.querySelector(
-        "[data-unsaved-dirty-value=true]",
-      );
+      const form = frame.contentDocument?.querySelector("[data-unsaved-dirty-value=true]");
       if (form && !window.confirm(form.dataset.unsavedMessageValue)) return;
       // Asked already, so the browser needn't.
       form?.setAttribute("data-unsaved-dirty-value", "false");
@@ -1136,7 +1126,10 @@
     }
 
     picked({ detail: { value, obj } }) {
-      const ids = this.input.value.split(",").map((id) => id.trim()).filter(Boolean);
+      const ids = this.input.value
+        .split(",")
+        .map((id) => id.trim())
+        .filter(Boolean);
       if (this.listValue && ids.length) {
         if (ids.includes(value)) return;
         this.input.value = [...ids, value].join(",");
@@ -1190,9 +1183,7 @@
     }
 
     setting(name) {
-      return this.element.querySelector(
-        `[name="${CSS.escape(`${this.prefixValue}-${name}`)}"]`,
-      );
+      return this.element.querySelector(`[name="${CSS.escape(`${this.prefixValue}-${name}`)}"]`);
     }
 
     // What gets the focus for a field.
@@ -1226,7 +1217,10 @@
     // "initial-lines-0-product" holds a computed default, to compare with.
     renumber(item, index) {
       const prefix = this.prefixValue.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      const pattern = new RegExp(`(?<![\\w-])((?:initial-)?(?:id_)?${prefix})-(?:\\d+|__prefix__)-`, "g");
+      const pattern = new RegExp(
+        `(?<![\\w-])((?:initial-)?(?:id_)?${prefix})-(?:\\d+|__prefix__)-`,
+        "g",
+      );
       for (const element of [item, ...item.querySelectorAll("*")]) {
         for (const { name, value } of [...element.attributes]) {
           if (name === "value" || !value.includes(this.prefixValue)) continue;
@@ -1396,10 +1390,7 @@
       this.place(item, other, step > 0 ? "after" : "before");
       handle.focus();
       const position = this.itemTargets.indexOf(item) + 1;
-      this.statusTarget.textContent = this.statusTarget.dataset.moved.replace(
-        "%s",
-        position,
-      );
+      this.statusTarget.textContent = this.statusTarget.dataset.moved.replace("%s", position);
     }
 
     // Moves the neighbour, so the row being dragged stays in the page.
@@ -1433,7 +1424,6 @@
     }
   }
 
-  // A new form starts with its first field ready to type in.
   // The rows of an inline load by themselves when it comes into view. If that failed,
   // there's a link to try again.
   class LaterController extends Controller {
@@ -1445,6 +1435,7 @@
     }
   }
 
+  // A new form starts with its first field ready to type in.
   class FirstFieldController extends Controller {
     connect() {
       requestAnimationFrame(() => {

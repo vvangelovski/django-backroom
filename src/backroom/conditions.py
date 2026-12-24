@@ -4,7 +4,7 @@ Fields that only appear when other fields have certain values::
     class OrderAdmin(admin.ModelAdmin):
         conditional_fields = {"reason": {"status": ["returned", "refunded"]}}
 
-All the named fields must match. ``app.js`` applies the same rules in the browser.
+All the named fields must match. ``forms.js`` applies the same rules in the browser.
 """
 
 from django.core.exceptions import FieldDoesNotExist

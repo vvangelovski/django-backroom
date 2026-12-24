@@ -164,9 +164,7 @@
         const group = (thick + 2) * this.names.length - 2;
         this.eachValue((value, series, index) => {
           const start = x(index) - group / 2 + series * (thick + 2);
-          this.marks[index].push(
-            this.bar(start, y(0), thick, y(value) - y(0), series, false),
-          );
+          this.marks[index].push(this.bar(start, y(0), thick, y(value) - y(0), series, false));
         });
       } else {
         this.crosshair = svg(

@@ -72,7 +72,8 @@ packages = [
   "djangorestframework",
   "djangorestframework-api-key",
 ]
-lint = ["ruff"]
+# New versions of djLint often come with new rules.
+lint = ["ruff", "djlint~=1.54.0"]
 coverage = ["coverage", { include-group = "test" }, { include-group = "packages" }]
 docs = ["furo", "myst-parser>=5", "sphinx>=9", "sphinx-copybutton"]
 
@@ -104,6 +105,16 @@ ignore = [
 "example*/**" = ["S105", "S311"]
 # Django has to be set up before models can be imported.
 "benchmarks/**" = ["E402"]
+
+# Only looks for mistakes. Its formatter would add spaces that show on the page.
+[tool.djlint]
+profile = "django"
+extend_exclude = "node_modules,docs/_build"
+ignore = "D018,H015,H020,H043"
+# D018: a relative address is right for a page beside this one.
+# H015: a heading and what follows it may share a line.
+# H020: some empty tags are filled in by a script.
+# H043: a button without a type sends its form, and all of those are meant to.
 
 [tool.coverage.run]
 source_pkgs = ["backroom"]
@@ -155,7 +166,7 @@ replacement = '](https://github.com/vvangelovski/django-backroom/blob/v$HFPR_VER
 "docs/tutorial.md" = "backroom/.agents/skills/django-backroom/docs/tutorial.md"
 
 [tool.tox]
-env_list = ["lint", "python38", "python39", "python310", "django22", "django30", "django31", "django32", "django40", "django41", "django42", "django50", "django51", "django52", "django60", "django61", "djangomain", "e2e", "gis", "packages", "packages22", "packages32", "packages42", "packages52", "packages60", "docs"]
+env_list = ["lint", "scripts", "python38", "python39", "python310", "django22", "django30", "django31", "django32", "django40", "django41", "django42", "django50", "django51", "django52", "django60", "django61", "djangomain", "e2e", "gis", "packages", "packages22", "packages32", "packages42", "packages52", "packages60", "docs"]
 
 [tool.tox.env_run_base]
 set_env = { PYTHONWARNINGS = "default" }
@@ -294,7 +305,17 @@ commands = [
 [tool.tox.env.lint]
 skip_install = true
 dependency_groups = ["lint"]
-commands = [["ruff", "check", "."], ["ruff", "format", "--check", "."]]
+commands = [
+  ["ruff", "check", "."],
+  ["ruff", "format", "--check", "."],
+  ["djlint", "--lint", "--quiet", "src", "example", "example_gis"],
+]
+# Our JavaScript and CSS. Needs Node 22 or newer.
+[tool.tox.env.scripts]
+skip_install = true
+dependency_groups = []
+allowlist_externals = ["npm"]
+commands = [["npm", "ci"], ["npm", "run", "lint"], ["npm", "test"]]
 [tool.tox.env.docs]
 skip_install = true
 dependency_groups = ["docs"]

@@ -1,12 +1,16 @@
 {
   "private": true,
-  "description": "Builds the stylesheet and collects the icons. Only needed to change Backroom itself.",
+  "description": "Builds the stylesheet, collects the icons, and checks the scripts and styles. Only needed to change Backroom itself.",
   "scripts": {
     "build": "tailwindcss -i styles/backroom.css -o src/backroom/static/backroom/app.css",
     "watch": "npm run build -- --watch",
-    "icons": "node styles/icons.mjs"
+    "icons": "node styles/icons.mjs",
+    "lint": "biome check --error-on-warnings",
+    "fix": "biome check --write",
+    "test": "node --test \"tests/scripts/*.test.mjs\""
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.12",
     "@tailwindcss/cli": "4.3.5",
     "lucide-static": "1.96.0",
     "tailwindcss": "4.3.5"

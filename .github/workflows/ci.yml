@@ -29,6 +29,8 @@ jobs:
       - run: tox -e lint
       - run: tox -e docs
       - run: npm ci
+      - run: npm run lint
+      - run: npm test
       - run: npm run build
       - name: Check that the committed stylesheet is up to date
         run: git diff --exit-code

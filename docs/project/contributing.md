@@ -37,14 +37,15 @@ python manage.py test tests.test_forms --exclude-tag e2e
 | `tox -e packages` | The [packages](../guides/packages.md) that Backroom has pages for. `packages22` to `packages60` do so on older versions of Django |
 | `tox -e screenshots` | Retakes the pictures in these pages, also the moving ones. Not part of `tox` |
 | `tox -e coverage` | Which lines no test runs, with all of the above on one version of Django. Fails under 92%. Not part of `tox`, because it needs PostgreSQL, Redis and GeoDjango's libraries |
-| `tox -e lint` | [Ruff](https://docs.astral.sh/ruff/). To fix: `ruff check --fix . && ruff format .` |
+| `tox -e lint` | [Ruff](https://docs.astral.sh/ruff/) for Python, and [djLint](https://djlint.com) for the templates. To fix Python: `ruff check --fix . && ruff format .` |
+| `tox -e scripts` | [Biome](https://biomejs.dev) for JavaScript and CSS, and the tests of the scripts. Needs [Node](https://nodejs.org) 22 or newer, see [below](#scripts-and-styles) |
 | `tox -e docs` | Builds these pages. A broken link is an error |
 
 Before the first browser test, run
 `tox -e e2e --notest && .tox/e2e/bin/playwright install chromium`. To use a Chromium you have
 already, put its path in `E2E_CHROMIUM`.
 
-The settings of all of these are in `pyproject.toml`.
+The settings of these are in `pyproject.toml`, and Biome's in `biome.jsonc`.
 
 What coverage doesn't count, or shows as missed, is mostly for older versions of Django. Those
 have tests of their own, one environment for each version.
@@ -67,11 +68,33 @@ without. Otherwise, write down in [](../guides/packages.md) how to make it work 
 ordinary options. Both kinds have a test in `tests_packages`, so that we notice when a new
 release changes something.
 
-## Styles
+## Scripts and styles
+
+Only people who change Backroom itself need Node, never those who use it. Run `npm ci` once, then:
+
+| Command | What it does |
+| --- | --- |
+| `npm run lint` | Looks for mistakes in the scripts and styles, and checks how they're formatted |
+| `npm run fix` | Fixes what it can of that |
+| `npm test` | The tests in `tests/scripts` |
+| `npm run build` | Builds the stylesheet |
+
+How a page behaves is tested in a real browser, in `tests/e2e`. `tests/scripts` has what that would
+be slow for, or can't see:
+
+- Functions that work something out, with many different inputs: dates in the order of several
+  languages, slugs, shapes on a map, the axis of a chart.
+- The names in templates. A misspelled `data-action`, `data-controller`, target or value does
+  nothing in the browser, without an error. The test looks each of them up in the scripts.
+
+djLint only looks for mistakes. Don't format the templates with it: that adds spaces that show on
+the page.
+
+### The stylesheet
 
 The source is `styles/backroom.css`, written with [Tailwind](https://tailwindcss.com).
-After changing it, or the classes in a template, run `npm ci` once and then
-`npm run build`, and commit the result. CI fails if the built file is out of date.
+After changing it, or the classes in a template, run
+`npm run build` and commit the result. CI fails if the built file is out of date.
 
 ## Translations
 

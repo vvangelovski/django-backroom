@@ -34,9 +34,7 @@
     const { type, coordinates, geometries } = geometry;
     if (type === "GeometryCollection") return geometries.flatMap(shapesFrom);
     if (type.startsWith("Multi")) {
-      return coordinates.flatMap((part) =>
-        shapesFrom({ type: type.slice(5), coordinates: part }),
-      );
+      return coordinates.flatMap((part) => shapesFrom({ type: type.slice(5), coordinates: part }));
     }
     if (!KINDS.includes(type) || !coordinates.length) return [];
     if (type === "Point") return [{ kind: type, rings: [[coordinates]] }];
@@ -87,7 +85,8 @@
     }
     if (type === "Point") [coordinates] = coordinates;
     // Each point may have brackets of its own, or not.
-    if (type === "MultiPoint") coordinates = coordinates.map((p) => (p[0][0] ? p[0] : p));
+    if (type === "MultiPoint")
+      coordinates = coordinates.map((p) => (p[0][0] ? p[0] : p));
     return { type, coordinates };
   }
 
@@ -420,9 +419,7 @@
           layer.getElement().dataset.corner = `point-${this.shapes.indexOf(shape)}`;
         });
         layer.on("dragend", () => this.moved(shape, 0, 0, layer.getLatLng()));
-        layer.on("keydown", ({ originalEvent }) =>
-          this.nudge(originalEvent, shape, 0, 0, layer),
-        );
+        layer.on("keydown", ({ originalEvent }) => this.nudge(originalEvent, shape, 0, 0, layer));
       } else if (shape.kind === "LineString") {
         layer = L.polyline(points[0], { className, fill: false });
       } else {
@@ -452,10 +449,7 @@
       element.setAttribute("tabindex", "0");
       element.setAttribute("role", "button");
       element.setAttribute("aria-pressed", shape === this.selected);
-      element.setAttribute(
-        "aria-label",
-        this.statusTarget.dataset.shape.replace("%s", number),
-      );
+      element.setAttribute("aria-label", this.statusTarget.dataset.shape.replace("%s", number));
       element.dataset.shape = number;
       element.addEventListener("keydown", (event) => {
         if (!["Enter", " "].includes(event.key) || this.drawing) return;
@@ -472,11 +466,12 @@
       const { kind, rings } = this.drawing;
       const points = rings[0].map(([lng, lat]) => [lat, lng]);
       const make = kind === "Polygon" ? L.polygon : L.polyline;
-      if (points.length) make(points, {
-        className: "br-shape",
-        fill: kind === "Polygon",
-        interactive: false,
-      }).addTo(this.handles);
+      if (points.length)
+        make(points, {
+          className: "br-shape",
+          fill: kind === "Polygon",
+          interactive: false,
+        }).addTo(this.handles);
       for (const point of points) this.handle(point, "br-corner", false);
     }
 
@@ -583,14 +578,19 @@
       }
       if (this.hasFinishTarget) {
         this.finishTarget.hidden = !drawing || drawing.kind === "Point";
-        this.finishTarget.disabled =
-          !drawing || drawing.rings[0].length < LEAST[drawing.kind];
+        this.finishTarget.disabled = !drawing || drawing.rings[0].length < LEAST[drawing.kind];
         this.cancelTarget.hidden = !drawing;
       }
       if (!drawing) this.unfinishedTarget.hidden = true;
       this.removeTarget.hidden = Boolean(drawing) || !selected;
-      const { point, placed, drawing: corners, selected: change, detailed, choose } =
-        this.statusTarget.dataset;
+      const {
+        point,
+        placed,
+        drawing: corners,
+        selected: change,
+        detailed,
+        choose,
+      } = this.statusTarget.dataset;
       let hint = "";
       if (drawing) hint = drawing.kind === "Point" ? point : corners;
       else if (this.typeValue === "POINT") hint = selected ? placed : point;

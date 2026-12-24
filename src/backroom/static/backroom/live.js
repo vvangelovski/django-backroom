@@ -260,7 +260,9 @@
       const isUsed = [...part.querySelectorAll("input, select, textarea")].some(
         (field) =>
           field === document.activeElement ||
-          (field.type !== "hidden" && "defaultValue" in field && field.value !== field.defaultValue),
+          (field.type !== "hidden" &&
+            "defaultValue" in field &&
+            field.value !== field.defaultValue),
       );
       if (isUsed) continue;
       const wasOpen = [...part.querySelectorAll("details")].map(({ open }) => open);

@@ -315,8 +315,7 @@
 
   function download(content, disposition) {
     const [, encoded] = /filename\*=utf-8''([^;]+)/i.exec(disposition) ?? [];
-    const [, quoted, bare] =
-      /filename=(?:"((?:\\.|[^"\\])*)"|([^;]+))/i.exec(disposition) ?? [];
+    const [, quoted, bare] = /filename=(?:"((?:\\.|[^"\\])*)"|([^;]+))/i.exec(disposition) ?? [];
     const plain = quoted?.replace(/\\(.)/g, "$1") ?? bare;
     const link = document.createElement("a");
     link.href = URL.createObjectURL(content);
@@ -469,8 +468,7 @@
 
     connect() {
       // A form shown again with errors still holds unsaved edits.
-      this.dirty =
-        this.dirtyValue || this.element.querySelector(".errorlist") !== null;
+      this.dirty = this.dirtyValue || this.element.querySelector(".errorlist") !== null;
       this.position = window.history.state?.turbo?.restorationIndex ?? 0;
       this.travel = (event) => this.travelling(event);
       window.addEventListener("backroom:travel", this.travel);
@@ -618,8 +616,7 @@
         if (this.element.getBoundingClientRect().top < 0) {
           this.element.scrollIntoView();
         }
-        document.getElementById("list-status").textContent =
-          this.totalTarget.textContent;
+        document.getElementById("list-status").textContent = this.totalTarget.textContent;
       };
       this.element.addEventListener("turbo:before-frame-render", this.remember);
       this.element.addEventListener("turbo:frame-load", this.restore);
@@ -730,9 +727,7 @@
   }
 
   class SelectionController extends Controller {
-    static targets = [
-      "all", "row", "bar", "count", "across", "acrossInput", "clear", "run",
-    ];
+    static targets = ["all", "row", "bar", "count", "across", "acrossInput", "clear", "run"];
     static values = { total: Number, label: String, acrossLabel: String };
 
     connect() {
@@ -855,8 +850,7 @@
         }
         if (response.redirected) {
           this.show([]);
-          const { searchLoggedOut, logIn, logInUrl } =
-            document.getElementById("br-notice").dataset;
+          const { searchLoggedOut, logIn, logInUrl } = document.getElementById("br-notice").dataset;
           const link = newTab(logIn, logInUrl);
           // Leaving the box would take this away before the click.
           link.addEventListener("mousedown", (event) => event.preventDefault());

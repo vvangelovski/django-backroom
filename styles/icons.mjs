@@ -25,5 +25,5 @@ for (const name of `${OURS} ${FOR_MODELS}`.trim().split(/\s+/).sort()) {
   const [, shapes] = svg.match(/<svg[^>]*>([\s\S]*)<\/svg>/);
   icons[name] = shapes.replace(/\s*\n\s*/g, "").replaceAll(" />", "/>");
 }
-writeFileSync("src/backroom/icons.json", JSON.stringify(icons, null, 1) + "\n");
+writeFileSync("src/backroom/icons.json", `${JSON.stringify(icons, null, 1)}\n`);
 copyFileSync("node_modules/lucide-static/LICENSE", "src/backroom/icons.LICENSE");

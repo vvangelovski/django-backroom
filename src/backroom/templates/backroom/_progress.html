@@ -7,5 +7,5 @@
   {% if item.state == "failed" %}{% icon "circle-alert" %}{% else %}{% icon "circle-check" %}{% endif %}
   <p role="status"><strong>{{ item.label }}</strong> {% if item.message %}{{ item.message }}{% elif item.state == "failed" %}{% translate "This went wrong and stopped." %}{% else %}{% translate "Done." %}{% endif %}{% if item.url %} <a href="{{ item.url }}" data-turbo="false">{% translate "Open" context "backroom" %}</a>{% endif %}</p>
   {% endif %}
-  {% if item.is_silent or not item.is_running %}<button type="button" class="cursor-pointer px-1 text-xl/none" data-action="live#close" data-key="{{ item.key }}" aria-label="{% translate 'Close' %}">&times;</button>{% endif %}
+  {% if item.is_silent or not item.is_running %}<button type="button" class="cursor-pointer px-1 text-xl/none" data-action="live#close" data-key="{{ item.key }}" aria-label="{% translate 'Close' %}">×</button>{% endif %}
 </li>

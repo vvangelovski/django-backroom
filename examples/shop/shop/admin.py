@@ -240,7 +240,6 @@ class ProductAdmin(admin.ModelAdmin):
         ("Record", {"classes": ["collapse"], "fields": ["created"]}),
     ]
 
-    @admin.display(description="Picture")
     def photo(self, product):
         if not product.image:
             return None
@@ -250,6 +249,8 @@ class ProductAdmin(admin.ModelAdmin):
             'style="object-fit: cover; border-radius: 4px">',
             product.image.url,
         )
+
+    photo.short_description = "Picture"
 
     def get_actions(self, request, action_location=None):
         # Django 6.1 has the second argument, and warns if it's missing here.

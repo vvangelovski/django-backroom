@@ -68,6 +68,14 @@ class User(AbstractUser):
     def __str__(self):
         return self.get_full_name() or self.username
 
+    def clean(self):
+        super().clean()
+        if self.client_id and self.pk and self.looks_after.exists():
+            # They'd lose the tickets they're assigned to, and keep a colleague's view.
+            raise ValidationError(
+                {"client": "They look after clients. Take them off those first."}
+            )
+
     @property
     def is_client(self):
         return self.client_id is not None and not self.is_superuser
@@ -158,6 +166,14 @@ class Ticket(models.Model):
         self.save(update_fields=["status"])
 
 
+MOST_MEGABYTES = 10
+
+
+def check_size(file):
+    if file.size > MOST_MEGABYTES * 1024 * 1024:
+        raise ValidationError(f"Files can have up to {MOST_MEGABYTES} MB.")
+
+
 @deconstructible
 class PrivateStorage(FileSystemStorage):
     """Files that are only sent after ``TicketAdmin.attachment()`` has looked who asks."""
@@ -177,9 +193,12 @@ class Reply(models.Model):
     author = models.ForeignKey(
         User, on_delete=models.PROTECT, related_name="replies", editable=False
     )
-    text = models.TextField()
+    text = models.TextField(blank=True)
     attachment = models.FileField(
-        blank=True, upload_to="attachments/%Y/%m", storage=PrivateStorage()
+        blank=True,
+        upload_to="attachments/%Y/%m",
+        storage=PrivateStorage(),
+        validators=[check_size],
     )
     is_internal = models.BooleanField("hidden from client", default=False)
     created = models.DateTimeField(default=timezone.now, editable=False)
@@ -194,3 +213,7 @@ class Reply(models.Model):
         when = date_format(timezone.localtime(self.created), "SHORT_DATETIME_FORMAT")
         kind = ", internal note" if self.is_internal else ""
         return f"{self.author}, {when}{kind}"
+
+    def clean(self):
+        if not self.text and not self.attachment:
+            raise ValidationError("Write something, or attach a file.")

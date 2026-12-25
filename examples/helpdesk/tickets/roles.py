@@ -16,7 +16,7 @@ AGENTS = [
     "add_reply",
 ]
 # Nobody can add a reply to a ticket without the permission to change it, so clients have
-# that too. TicketAdmin.get_readonly_fields() leaves them nothing else to change.
+# that too. TicketAdmin.get_readonly_fields() says what else they can change.
 CLIENTS = [
     "view_project",
     "view_ticket",

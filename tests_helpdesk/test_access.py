@@ -276,6 +276,11 @@ class InternalNoteTests(AccessTestCase):
             results = self.client.get("/admin/search/", {"term": "hush"}).json()
             self.assertEqual(len(results["results"]), count)
 
+        # What they may read, they can also find.
+        self.client.force_login(self.lena)
+        found = self.client.get(LIST, {"q": "looking"}).context_data["cl"]
+        self.assertEqual(found.result_count, 1)
+
     def test_an_address_does_not_tell_that_it_exists(self):
         for query in (
             "replies__is_internal__exact=1",

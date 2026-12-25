@@ -78,16 +78,25 @@ class ReplyDetails(ReplyInline):
         return ["author", "created", *super().get_fields(request, obj)]
 
 
+class FileInline(ReplyInline):
+    """Files for a new ticket. Each becomes a reply, which can be a file by itself."""
+
+    verbose_name = "file"
+
+    def get_fields(self, request, obj=None):
+        return ["attachment"]
+
+
 @admin.register(Ticket)
 class TicketAdmin(OwnAdmin, admin.ModelAdmin):
     inlines = [ReplyInline]
     autocomplete_fields = ["project"]
     radio_fields = {"status": admin.HORIZONTAL, "priority": admin.HORIZONTAL}
-    list_select_related = ["project__client", "assignee"]
+    list_select_related = ["project__client", "assignee", "created_by"]
     date_hierarchy = "created"
-    actions = ["export"]
+    actions = ["solve_all", "export"]
     row_actions = ["take"]
-    object_actions = ["take", "solve"]
+    object_actions = ["take", "solve", "reopen", "hide"]
     row_details = ["description", ReplyDetails]
     status_labels = {
         "status": {
@@ -113,7 +122,8 @@ class TicketAdmin(OwnAdmin, admin.ModelAdmin):
     def get_list_display(self, request):
         # Who it's from: a client knows that, and the agency wants to.
         origin = "project" if request.user.is_client else "client"
-        return ["__str__", origin, "status", "priority", "assignee", "last_reply"]
+        people = ["reported_by", "assignee"]
+        return ["__str__", origin, "status", "priority", *people, "last_reply"]
 
     def get_list_filter(self, request):
         # Clients: an ordinary filter for a relation lists the projects of every client.
@@ -130,9 +140,23 @@ class TicketAdmin(OwnAdmin, admin.ModelAdmin):
         return filters
 
     def get_search_fields(self, request):
-        fields = ["=pk", "subject", "description"]
+        fields = ["=pk", "subject", "description", "created_by__first_name"]
+        fields += ["created_by__last_name", "created_by__username"]
         # Clients: by trying words, they'd find out what's in an internal note.
         return fields if request.user.is_client else [*fields, "replies__text"]
+
+    def get_search_results(self, request, queryset, term):
+        found, has_doubles = super().get_search_results(request, queryset, term)
+        if term and request.user.is_client:
+            replies = Reply.objects.visible_to(request.user)
+            said = replies.filter(text__icontains=term).values("ticket")
+            either = Q(pk__in=found.order_by().values("pk")) | Q(pk__in=said)
+            return queryset.filter(either), False
+        return found, has_doubles
+
+    @admin.display(description="Reported by", ordering="created_by__first_name")
+    def reported_by(self, obj):
+        return str(obj.created_by)
 
     @admin.display(ordering="project__client")
     def client(self, obj):
@@ -156,12 +180,16 @@ class TicketAdmin(OwnAdmin, admin.ModelAdmin):
         if obj is None:
             return []
         if request.user.is_client:
+            # Until someone works on it, they can still put right what they wrote.
+            is_untouched = obj.status == Ticket.Status.NEW and obj.assignee_id is None
+            if is_untouched and obj.created_by == request.user:
+                return ["project", "status", "assignee"]
             return self.get_fields(request, obj)
         # In a project of another client, that client could read all of it.
         return ["project"]
 
     def get_inlines(self, request, obj):
-        return [] if obj is None else self.inlines
+        return [FileInline] if obj is None else self.inlines
 
     def save_model(self, request, obj, form, change):
         if not change:
@@ -176,7 +204,7 @@ class TicketAdmin(OwnAdmin, admin.ModelAdmin):
     def save_related(self, request, form, formsets, change):
         super().save_related(request, form, formsets, change)
         replies = [reply for formset in formsets for reply in formset.new_objects]
-        is_answer = any(not reply.is_internal for reply in replies)
+        is_answer = change and any(not reply.is_internal for reply in replies)
         if is_answer and "status" not in form.changed_data:
             form.instance.answered(by=request.user)
 
@@ -253,6 +281,48 @@ class TicketAdmin(OwnAdmin, admin.ModelAdmin):
         self.log_change(request, obj, "Marked as solved.")
         self.message_user(request, f"{obj} is solved.")
 
+    @admin.action(description="Mark as solved", permissions=["change"])
+    def solve_all(self, request, queryset):
+        unsolved = list(queryset.unsolved())
+        for ticket in unsolved:
+            ticket.status = Ticket.Status.SOLVED
+            ticket.save(update_fields=["status"])
+            self.log_change(request, ticket, "Marked as solved.")
+        self.message_user(request, f"{len(unsolved)} solved.")
+
+    def has_reopen_permission(self, request, obj=None):
+        is_solved = obj is None or obj.status == Ticket.Status.SOLVED
+        return is_solved and self.has_change_permission(request, obj)
+
+    @action(description="Reopen", permissions=["reopen"])
+    def reopen(self, request, obj):
+        obj.status = Ticket.Status.OPEN
+        obj.save(update_fields=["status"])
+        self.log_change(request, obj, "Reopened.")
+        self.message_user(request, f"{obj} is open again. Say why in a reply.")
+
+    def last_words(self, request, obj):
+        """The user's own reply, if nobody has said anything since."""
+        last = obj.replies.last()
+        is_theirs = last and not last.is_internal and last.author == request.user
+        return last if is_theirs else None
+
+    def has_hide_permission(self, request, obj=None):
+        if request.user.is_client or not self.has_change_permission(request, obj):
+            return False
+        return obj is None or self.last_words(request, obj) is not None
+
+    @action(
+        description="Hide my last reply",
+        permissions=["hide"],
+        confirm="Make your last reply an internal note? The client may have read it.",
+    )
+    def hide(self, request, obj):
+        reply = self.last_words(request, obj)
+        reply.is_internal = True
+        reply.save(update_fields=["is_internal"])
+        self.message_user(request, "Your last reply is an internal note now.")
+
     # Attachments
 
     def get_urls(self):
@@ -320,6 +390,23 @@ class ClientAdmin(OwnAdmin, admin.ModelAdmin):
             kwargs["queryset"] = User.objects.agency()
         return super().formfield_for_manytomany(db_field, request, **kwargs)
 
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+        # Whoever doesn't look after this client any more can't open its tickets either.
+        tickets = Ticket.objects.filter(project__client=form.instance).unsolved()
+        left = tickets.exclude(assignee=None).exclude(assignee__is_superuser=True)
+        left = list(left.exclude(assignee__looks_after=form.instance))
+        for ticket in left:
+            ticket.assignee = None
+            ticket.save(update_fields=["assignee"])
+            self.admin_site._registry[Ticket].log_change(
+                request, ticket, "Assigned to nobody."
+            )
+        if left:
+            numbers = ", ".join(f"#{ticket.pk}" for ticket in left)
+            text = f"Assigned to nobody now: {numbers}."
+            self.message_user(request, text, "WARNING")
+
     @admin.display(description="Unsolved tickets", ordering="unsolved")
     def unsolved(self, obj):
         return obj.unsolved
@@ -330,6 +417,10 @@ class ProjectAdmin(OwnAdmin, admin.ModelAdmin):
     list_display = ["name", "client"]
     search_fields = ["name", "client__name"]
     autocomplete_fields = ["client"]
+
+    def get_readonly_fields(self, request, obj=None):
+        # As with a ticket: the new client could read what the old one wrote.
+        return ["client"] if obj and obj.tickets.exists() else []
 
 
 @admin.register(User)
@@ -350,6 +441,9 @@ class PersonAdmin(UserAdmin):
         # Read again, because permissions are remembered.
         person = User.objects.get(pk=form.instance.pk)
         if person.is_staff and person.has_perm("tickets.view_ticket"):
+            if person.client is None and person.groups.filter(name="Clients").exists():
+                text = "is a client without a company. Choose one under Works for."
+                self.message_user(request, f"{person} {text}", "WARNING")
             return
         if person.is_active:
             text = "can’t use the help desk yet. Tick Staff status and choose a group."

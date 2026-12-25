@@ -8,11 +8,12 @@ import re
 from dataclasses import dataclass
 from decimal import Decimal
 from html import unescape
+from pathlib import PurePath
 from typing import Any
 
 from django.core.exceptions import FieldDoesNotExist, ObjectDoesNotExist
 from django.db import models
-from django.utils.html import strip_tags
+from django.utils.html import format_html, strip_tags
 from django.utils.safestring import SafeString, mark_safe
 
 from . import compat
@@ -178,7 +179,21 @@ def display_found(name, obj, model_admin, avoid_link, field, attr, value):
         return Value(str(value), related=value)
     if value and field.name in (getattr(model_admin, "rich_text_fields", None) or ()):
         value = text_of(value)
+    if value and isinstance(field, models.FileField) and not avoid_link:
+        return Value(link_to_file(value))
     content = compat.display_for_field(value, field, empty, avoid_link=avoid_link)
     return Value(
         load_in_full(content), is_date=is_date, is_number=is_amount(value, field)
+    )
+
+
+def link_to_file(value):
+    """By its name, as the form does. The folder it's in only helps who looks for it."""
+    return load_in_full(
+        format_html(
+            '<a href="{}" title="{}">{}</a>',
+            value.url,
+            value,
+            PurePath(str(value)).name,
+        )
     )

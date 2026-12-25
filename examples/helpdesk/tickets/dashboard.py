@@ -7,7 +7,7 @@ from django.utils.timesince import timesince
 
 from backroom.dashboard import Chart, Number, Table
 
-from .models import Ticket
+from .models import Ticket, User
 
 Status = Ticket.Status
 
@@ -45,7 +45,23 @@ def home(request):
         by_client(tickets),
         waiting(tickets.filter(status__in=ours), "Longest open"),
     ]
+    if user.is_superuser:
+        parts.append(by_agent(tickets.filter(status__in=ours), address))
     return parts
+
+
+def by_agent(tickets, address):
+    found = tickets.exclude(assignee=None).values_list("assignee").order_by("assignee")
+    counts = dict(found.annotate(count=Count("pk")))
+    ours = f"{address}?status__in={Status.NEW},{Status.OPEN}&assignee__id__exact="
+    return Table(
+        "Who has how much",
+        ["Agent", "To answer"],
+        [
+            [(str(agent), f"{ours}{agent.pk}"), counts.get(agent.pk, 0)]
+            for agent in User.objects.agency()
+        ],
+    )
 
 
 def by_client(tickets):

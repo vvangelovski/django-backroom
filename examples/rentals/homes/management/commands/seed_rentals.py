@@ -1,8 +1,10 @@
 import random
 from datetime import time, timedelta
+from pathlib import Path
 
 from django.conf import settings
 from django.contrib.auth.models import Group, Permission, User
+from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
@@ -44,6 +46,13 @@ ROLES = {
     },
     "cleaner": {"cleaning": "view change"},
 }
+
+
+SAMPLES = Path(__file__).parents[2] / "samples"
+
+
+def sample(name):
+    return ContentFile((SAMPLES / name).read_bytes(), name)
 
 
 class Command(BaseCommand):
@@ -109,6 +118,8 @@ class Command(BaseCommand):
                 pet_fee=25 if number % 2 == 0 else None,
                 listed_from=today - timedelta(days=400),
                 check_in=time(15 + number % 2),
+                picture=sample(f"{slugify(name)}.jpg"),
+                contract=sample("rental-contract.pdf"),
             )
             home.amenities.set(pick.sample(amenities, 3))
             Season.objects.create(
@@ -149,6 +160,10 @@ class Command(BaseCommand):
         # Saving a booking plans the cleaning after it.
         Cleaning.objects.update(cleaner=users["cleaner"])
         Cleaning.objects.filter(day__lt=today).update(is_done=True)
+        last = Cleaning.objects.filter(is_done=True).latest("day")
+        last.remarks = "The lamp by the sofa is broken. I swept up the glass."
+        last.picture = sample("broken-lamp.jpg")
+        last.save()
         self.stdout.write(
             f"Added {len(homes)} homes. Log in as {', '.join(users)}, password: example."
         )

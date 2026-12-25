@@ -36,6 +36,11 @@ class RentalsTests(ExampleTestCase):
         self.assertIn("Home", self.open_everything("homes"))
         self.assertIn("User", self.open_everything("admin"))
 
+    def test_the_sample_pictures(self):
+        self.log_in("homes")
+        page = self.client.get(self.url(Home))
+        self.assertContains(page, '<img src="/media/homes/', count=6)
+
     def test_each_night_has_the_price_of_its_season(self):
         Season.objects.create(
             home=self.home,

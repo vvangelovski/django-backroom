@@ -1,5 +1,5 @@
 from datetime import timedelta
-from io import BytesIO
+from pathlib import Path
 
 from django.conf import settings
 from django.contrib.auth.models import Group, Permission, User
@@ -8,7 +8,7 @@ from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
-from PIL import Image, ImageDraw
+from django.utils.text import slugify
 
 from guide.models import Hut, Notice, Photo, Place, Trail
 
@@ -37,24 +37,28 @@ ROLES = {
 }
 
 
-# What's drawn, the colour of the hills, the height of the peak and the point that has to stay
-# visible. The last one has no alternative text, so that there's something left to do.
+# When, what can be seen in each park, and the point that has to stay visible. Those in winter
+# have no alternative text, so that there's something left to do.
 PHOTOS = [
-    ("from the south", "#6f8f7f", 180, "Two hills under a clear sky.", "29% 35%"),
-    ("in autumn", "#b07a45", 60, "A steep brown peak beside a green one.", "29% 15%"),
-    ("in winter", "#e8eef2", 260, "", ""),
+    (
+        "from the south",
+        {
+            "Skarn Peaks": ("Four grey peaks above a lake.", "33% 25%"),
+            "Birch Moor": ("A pond on the moor, between birches.", "50% 75%"),
+            "Saltwind Islands": ("A sailing boat between green islands.", "33% 65%"),
+        },
+    ),
+    (
+        "in autumn",
+        {
+            "Skarn Peaks": ("Bare peaks behind a wood in red and gold.", "36% 30%"),
+            "Birch Moor": ("Yellow birches in brown grass.", "50% 40%"),
+            "Saltwind Islands": ("The lighthouse above a rough sea.", "80% 30%"),
+        },
+    ),
+    ("in winter", {}),
 ]
-
-
-def drawing(colour, peak):
-    """A picture of mountains, so that there's no photo to download."""
-    image = Image.new("RGB", (900, 600), "#cfe3ee")
-    draw = ImageDraw.Draw(image)
-    draw.polygon([(0, 600), (260, peak), (520, 600)], fill=colour)
-    draw.polygon([(300, 600), (640, 260), (900, 600)], fill="#5c7a6b")
-    data = BytesIO()
-    image.save(data, "JPEG", quality=80)
-    return ContentFile(data.getvalue(), "mountains.jpg")
+DRAWN = Path(__file__).parents[2] / "photos"
 
 
 class Command(BaseCommand):
@@ -100,12 +104,12 @@ class Command(BaseCommand):
                         srid=4326,
                     ),
                 )
-                for position, (when, colour, peak, alt_text, focus) in enumerate(
-                    PHOTOS
-                ):
+                for position, (when, seen) in enumerate(PHOTOS):
+                    alt_text, focus = seen.get(name, ("", ""))
+                    file = f"{slugify(name)}-{slugify(when)}.jpg"
                     Photo.objects.create(
                         subject=park,
-                        picture=drawing(colour, peak),
+                        picture=ContentFile((DRAWN / file).read_bytes(), file),
                         caption=f"{name} {when}",
                         alt_text=alt_text,
                         credit="Park office",

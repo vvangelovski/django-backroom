@@ -1,4 +1,5 @@
 from datetime import timedelta
+from pathlib import Path
 
 from django.conf import settings
 from django.core.files.base import ContentFile
@@ -32,7 +33,7 @@ TICKETS = [
     ("Web shop", "lena", "Checkout takes a minute", "Since Monday, paying takes about a minute. Customers call us.", 4, "open", "ana", 3, [
         ("ana", "Thank you. Is it all customers, or only those who pay by card?"),
         ("ana", "!Their host moved them to a smaller server. Ask Mira before we tell them."),
-        ("lena", "+Only by card. Here's what a customer sent us."),
+        ("lena", "+checkout.png+Only by card. Here's what a customer sent us."),
     ]),
     ("Web shop", "piet", "Wrong VAT on the invoice", "Orders from Norway show 20% VAT.", 3, "waiting", "ana", 6, [
         ("ana", "Which orders? One number is enough."),
@@ -52,7 +53,7 @@ TICKETS = [
         ("ana", "!Took an hour. Not in their contract."),
     ]),
     ("Table booking", "omar", "Two bookings for one table", "Table 4, on Friday at 20:00.", 4, "open", None, 0, [
-        ("omar", "+It happened again. The list is attached."),
+        ("omar", "+bookings.csv+It happened again. The list is attached."),
     ]),
     ("Table booking", "omar", "Reminder by text message", "Could guests get a message on the day before?", 1, "solved", "ben", 40, [
         ("ben", "Yes, we've turned it on for you."),
@@ -66,6 +67,9 @@ TICKETS = [
         ("ben", "We can do that. Shall we send you an offer?"),
     ]),
 ]  # fmt: skip
+
+
+SAMPLES = Path(__file__).parents[2] / "samples"
 
 
 class Command(BaseCommand):
@@ -122,14 +126,16 @@ class Command(BaseCommand):
             created=created,
         )
         for count, (name, said) in enumerate(replies, 1):
+            file = ""
+            if said.startswith("+"):
+                _, file, said = said.split("+", 2)
             reply = Reply(
                 ticket=ticket,
                 author=people[name],
-                text=said.lstrip("!+"),
+                text=said.lstrip("!"),
                 is_internal=said.startswith("!"),
                 created=created + timedelta(minutes=25 * count),
             )
-            if said.startswith("+"):
-                file = ContentFile(b"Sample file.\n", name="from-a-customer.txt")
-                reply.attachment = file
+            if file:
+                reply.attachment = ContentFile((SAMPLES / file).read_bytes(), file)
             reply.save()

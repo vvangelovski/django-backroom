@@ -209,6 +209,8 @@ The password is `example` for each, here and in the next three examples.
 | `StayInline` | What belongs to a guest, only to look at, with a link to each |
 | `CleaningAdmin` | People who see only their own work, and may change only part of it |
 
+The column with the pictures in the list of homes is `HomeAdmin.photo()`, a method like any other.
+
 ## Online courses
 
 Django has no inlines inside inlines. `examples/courses` shows a way around it for content in four

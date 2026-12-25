@@ -40,6 +40,15 @@ PHOTOS = {
 }
 
 
+DRAWN = Path(__file__).parents[2] / "photos"
+
+
+def store(field, file):
+    # Still there from the last time, perhaps.
+    if not field.storage.exists(field.name):
+        field.storage.save(field.name, ContentFile(file.read_bytes()))
+
+
 class Command(BaseCommand):
     help = "Fill the example shop with repeatable sample data."
 
@@ -72,11 +81,7 @@ class Command(BaseCommand):
                 focus=focus,
                 position=position,
             )
-            # Still there from the last time, perhaps.
-            storage = photo.picture.storage
-            if not storage.exists(photo.picture.name):
-                file = Path(__file__).parents[2] / "photos" / f"{name}.jpg"
-                storage.save(photo.picture.name, ContentFile(file.read_bytes()))
+            store(photo.picture, DRAWN / f"{name}.jpg")
             photo.save()
         shippers = [
             Shipper.objects.create(name=name)
@@ -98,8 +103,10 @@ class Command(BaseCommand):
                 name=category_name, slug=slugify(category_name)
             )
             for name in names:
-                product = Product.objects.create(
+                picture = f"products/{slugify(name)}.jpg"
+                product = Product(
                     name=name,
+                    image=picture,
                     category=category,
                     supplier=pick.choice(suppliers),
                     unit_price=pick.randrange(200, 3000) / 100,
@@ -109,6 +116,8 @@ class Command(BaseCommand):
                     ),
                     available_from=start + datetime.timedelta(pick.randrange(90)),
                 )
+                store(product.image, DRAWN / picture)
+                product.save()
                 product.tags.set(pick.sample(tags, pick.randrange(3)))
                 products.append(product)
         for number in range(60):

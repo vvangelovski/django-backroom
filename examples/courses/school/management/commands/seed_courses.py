@@ -1,8 +1,10 @@
 import random
 from datetime import timedelta
+from pathlib import Path
 
 from django.conf import settings
 from django.contrib.auth.models import Group, Permission, User
+from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
@@ -48,6 +50,13 @@ ROLES = {
         "student": "view add change",
     },
 }
+
+
+SAMPLES = Path(__file__).parents[2] / "samples"
+
+
+def sample(name):
+    return ContentFile((SAMPLES / name).read_bytes(), name)
 
 
 class Command(BaseCommand):
@@ -98,6 +107,7 @@ class Command(BaseCommand):
                 status=status,
                 sent=timezone.now() - timedelta(days=2) if status == "review" else None,
                 summary=f"{title}, step by step.",
+                picture=sample(f"{slugify(title)}.jpg"),
                 description=f"<p>Everything you need to start with {title.lower()}.</p>",
             )
             for place, name in enumerate(sections, 1):
@@ -126,6 +136,9 @@ class Command(BaseCommand):
             section=section,
             title=f"About {section.title.lower()}",
             text="<p>Read this first.</p>",
+            handout=sample("first-loaf.pdf")
+            if section.title == "The first loaf"
+            else "",
             position=1,
         )
         Lesson.objects.create(

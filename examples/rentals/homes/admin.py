@@ -9,6 +9,7 @@ from django.core.exceptions import ValidationError
 from django.db.models import Exists, OuterRef
 from django.forms.models import BaseInlineFormSet
 from django.utils import timezone
+from django.utils.html import format_html
 
 from backroom.actions import action
 from backroom.filters import AutocompleteFilter, DateRangeFilter, MultipleChoiceFilter
@@ -97,7 +98,15 @@ class HomeForm(forms.ModelForm):
 class HomeAdmin(admin.ModelAdmin):
     icon = "house"
     form = HomeForm
-    list_display = ["name", "kind", "owner", "sleeps", "nightly_price", "on_offer"]
+    list_display = [
+        "name",
+        "photo",
+        "kind",
+        "owner",
+        "sleeps",
+        "nightly_price",
+        "on_offer",
+    ]
     save_as = True
     list_editable = ["nightly_price"]
     list_filter = [
@@ -160,6 +169,17 @@ class HomeAdmin(admin.ModelAdmin):
             },
         ),
     ]
+
+    @admin.display(description="Picture")
+    def photo(self, home):
+        if not home.picture:
+            return None
+        # The name is beside it, so it needs no text of its own.
+        return format_html(
+            '<img src="{}" alt="" width="60" height="40" loading="lazy" '
+            'style="object-fit: cover; border-radius: 4px">',
+            home.picture.url,
+        )
 
     @admin.display(description="Listed", boolean=True, ordering="is_listed")
     def on_offer(self, obj):

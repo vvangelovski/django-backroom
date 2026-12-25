@@ -55,12 +55,12 @@ class SearchAndSortTests(ListTestCase):
 
     def test_sorting_links(self):
         response = self.client.get(URL)
-        name, _, _, price, *_, restock = response.context["list"].headers
+        name, _, _, _, price, *_, restock = response.context["list"].headers
         self.assertEqual(name.direction, "asc")
         self.assertIsNone(restock.sort_url)
         self.assertEqual(self.names(name.sort_url), ["Rye loaf", "Mountain tea"])
         response = self.client.get(URL + price.sort_url)
-        price = response.context["list"].headers[3]
+        price = response.context["list"].headers[4]
         self.assertEqual(price.direction, "asc")
         self.assertEqual(self.names(price.sort_url), ["Rye loaf", "Mountain tea"])
 

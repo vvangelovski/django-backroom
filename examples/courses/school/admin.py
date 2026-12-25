@@ -173,7 +173,7 @@ class RemarksForm(forms.ModelForm):
 @admin.register(Course)
 class CourseAdmin(OwnCoursesMixin, admin.ModelAdmin):
     icon = "graduation-cap"
-    list_display = ["title", "teacher", "level", "status", "sent", "lessons"]
+    list_display = ["title", "photo", "teacher", "level", "status", "sent", "lessons"]
     list_filter = [("status", MultipleChoiceFilter), "level"]
     list_select_related = ["teacher"]
     search_fields = ["title", "summary"]
@@ -205,6 +205,17 @@ class CourseAdmin(OwnCoursesMixin, admin.ModelAdmin):
         ),
         ("Contents", {"classes": ["tab"], "fields": ["outline"]}),
     ]
+
+    @admin.display(description="Picture")
+    def photo(self, course):
+        if not course.picture:
+            return None
+        # The name is beside it, so it needs no text of its own.
+        return format_html(
+            '<img src="{}" alt="" width="60" height="40" loading="lazy" '
+            'style="object-fit: cover; border-radius: 4px">',
+            course.picture.url,
+        )
 
     @admin.display(description="Contents")
     def outline(self, obj):

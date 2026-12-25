@@ -684,6 +684,13 @@
   .br-table .br-has-expand {
     @apply ps-9;
   }
+  /* Without boxes to tick, it's at the edge of the screen. */
+  @media (width < 48rem) {
+    .br-table .br-has-expand:first-child {
+      @apply ps-11.5;
+      max-width: 48vw;
+    }
+  }
   .br-expand {
     @apply -my-1 -ms-7.5 me-1 inline-flex size-6.5 cursor-pointer items-center justify-center rounded-md align-middle text-muted hover:bg-chosen hover:text-ink;
   }

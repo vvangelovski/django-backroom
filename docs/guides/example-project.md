@@ -2,8 +2,15 @@
 
 The repository has a small wholesaler's shop with products, customers and orders. It's the
 quickest way to see Backroom, and nearly all pictures in this documentation come from it. There
-are two more: [a help desk](#the-help-desk), where each client sees only their own tickets, and
-[one with maps](#the-example-with-maps).
+are more, each for something else:
+
+| Example | Look here for |
+| --- | --- |
+| [Help desk](#the-help-desk) | Several clients in one admin, each seeing only their own tickets |
+| [Holiday rentals](#holiday-rentals) | Every kind of form field, bookings, and work on a phone |
+| [Online courses](#online-courses) | Content in several levels, put in order by dragging, with a review before it's public |
+| [A parks guide](#a-parks-guide) | A tree, maps, photos and formatted text |
+| [Deliveries](#the-example-with-maps) | Only maps |
 
 ## Start it
 
@@ -172,6 +179,83 @@ there. If yours shouldn't, set [`live = False`](live.md#turning-it-off) on that 
 To start again, stop the server, delete `example_helpdesk/db.sqlite3` and `example_helpdesk/uploads`,
 and run the commands once more. The accounts are for your own computer only.
 
+## Holiday rentals
+
+`example_rentals` is for a look at form fields: a home has nearly every kind there is, from a
+colour and a duration to JSON. It also has bookings that can't overlap, and a page for someone who
+works on a phone.
+
+```sh
+python example_rentals/manage.py migrate
+python example_rentals/manage.py seed_rentals
+python example_rentals/manage.py runserver
+```
+
+| Name | Who that is | What to try |
+| --- | --- | --- |
+| `bookings` | Takes bookings | Book a home that's taken. Make a stay longer, and see its price change |
+| `homes` | Looks after the homes | Open a home and go through its tabs. Give it two seasons that overlap |
+| `cleaner` | Cleans them | On a phone, mark today's work as done, and report a dripping tap |
+| `admin` | May do everything | |
+
+The password is `example` for each, here and in the next two examples.
+
+| In `homes/admin.py` | What it shows |
+| --- | --- |
+| `BookingAdmin.save_model()` | A price that's worked out, unless someone typed one |
+| `SeasonFormSet` | A rule about all rows of an inline |
+| `CleaningAdmin` | People who see only their own work, and may change only part of it |
+
+## Online courses
+
+Django has no inlines inside inlines. `example_courses` shows a way around it for content in four
+levels: a course has sections, those have lessons, and a quiz has questions with answers. Each
+level is an inline of the one above it, with a link to a page of its own, and each page links back
+up. One tab of a course shows everything in it.
+
+```sh
+python example_courses/manage.py migrate
+python example_courses/manage.py seed_courses
+python example_courses/manage.py runserver
+```
+
+| Name | Who that is | What to try |
+| --- | --- | --- |
+| `teacher` | Writes two of the courses | Drag the lessons of "Sourdough" into another order. Send it for review |
+| `editor` | Reviews and publishes | Send a course back with a remark, or publish it. Copy one with everything in it |
+| `colleague`, `admin` | Another teacher, and someone who may do everything | |
+
+A teacher can change a course only while it's a draft. Otherwise something could reach students
+that nobody has reviewed. `OwnCoursesMixin` in `school/admin.py` has that rule for all levels.
+
+## A parks guide
+
+`example_parks` brings together a tree of places from
+[django-treebeard](packages.md#lists-that-stay-with-django), maps, photos in an order, and texts
+that are also shown on a page outside the admin. It needs the system libraries of
+[the example with maps](#the-example-with-maps), and two more packages:
+
+```sh
+pip install django-treebeard nh3
+python example_parks/manage.py migrate
+python example_parks/manage.py seed_parks
+python example_parks/manage.py runserver
+```
+
+| Name | Who that is | What to try |
+| --- | --- | --- |
+| `ranger` | Looks after one park | On a phone, close a trail in Eagle Valley and say why. Then look at a trail in another park |
+| `editor` | Writes the guide | Add an area and draw its border, add photos, and choose *View on site* |
+| `admin` | May do everything | |
+
+| In `guide/` | What it shows |
+| --- | --- |
+| `may_change()` in `admin.py` | A right that holds for a place and everything below it |
+| `WithinFilter` in `admin.py` | A filter that also finds what's further down in the tree |
+| `description_html` in `models.py` | [Rich text](forms.md#rich-text) that's cleaned before it's shown |
+| `check_nearby()` in `models.py` | A line drawn far from its park is refused |
+
+(the-example-with-maps)=
 ## The example with maps
 
 In `example_gis`, the same wholesaler plans its deliveries: depots are points, routes are lines,

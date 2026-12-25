@@ -329,7 +329,9 @@ class ListView(ModelView):
             context["deletable_objects"], self.model_admin.model
         )
         if context.get("protected"):
-            context["protected"] = blockers(self, list(context["queryset"]))
+            context["protected"] = (
+                blockers(self, list(context["queryset"])) or context["protected"]
+            )
         objects = list(context["queryset"])
         context.update(known_effects(self.model_admin, "delete_queryset", objects))
         context.update(deleted_accounts(self.request, objects))
@@ -530,7 +532,8 @@ class DeleteView(ModelView):
             self.model_admin.get_deleted_objects([obj], self.request)
         )
         if self.protected:
-            self.protected = blockers(self, [obj])
+            # A project's own get_deleted_objects() may know of more than Django.
+            self.protected = blockers(self, [obj]) or self.protected
         self.counts = dict(counts).items()
         return None
 

@@ -1965,6 +1965,12 @@
   .br-table .br-has-expand {
     padding-inline-start: calc(var(--br-space) * 9);
   }
+  @media (width < 48rem) {
+    .br-table .br-has-expand:first-child {
+      padding-inline-start: calc(var(--br-space) * 11.5);
+      max-width: 48vw;
+    }
+  }
   .br-expand {
     margin-block: calc(var(--br-space) * -1);
     margin-inline-start: calc(var(--br-space) * -7.5);

@@ -12,16 +12,26 @@ buttons disappear.
 | `backroom.hints.changed()` | [`backroom.live.changed()`](../guides/instant-updates.md#what-sends-the-news) |
 | `backroom.widgets.Picker` | [`backroom.widgets.TwoListSelect`](../reference/widgets.md) |
 
+New:
+
+- A second example project, [a help desk](../guides/example-project.md#the-help-desk) with several
+  clients in one admin, and tests that try to get from one client's account to another's data.
+- Three small ones: [holiday rentals](../guides/example-project.md#holiday-rentals),
+  [online courses](../guides/example-project.md#online-courses) and
+  [a parks guide](../guides/example-project.md#a-parks-guide).
+
 Fixed:
 
 - Saving a form dropped items of a PostgreSQL `ArrayField` that its boxes couldn't show, without saying so:
   one that's no longer among the `choices`, and an empty one. Now they're shown, and as in Django's admin, one that
   isn't allowed is named instead of saved.
-
-New:
-
-- A second example project, [a help desk](../guides/example-project.md#the-help-desk) with several
-  clients in one admin, and tests that try to get from one client's account to another's data.
+- If a project's own `get_deleted_objects()` said that something protects an object, the page before
+  deleting didn't, and the object could be deleted.
+- Someone who may only look at a [rich text field](../guides/forms.md#rich-text) saw its HTML tags. Now
+  it's the text without them, in lists too.
+- The list of mistakes above a form left out those about an inline as a whole, such as "Please submit at
+  least 1 form."
+- On a phone, the arrow that opens a row was cut off in lists without boxes to tick.
 
 ## 0.1.0b5
 

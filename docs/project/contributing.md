@@ -36,7 +36,8 @@ python manage.py test tests.test_forms --exclude-tag e2e
 | `tests_upgrade/journey.sh` | One shop and one database through every version of Django, in a browser. Not part of `tox` |
 | `tox -e e2e` | The example shop in a real browser, with Playwright |
 | `tox -e helpdesk` | The [help desk example](../guides/example-project.md#the-help-desk): who may see what, also in a browser |
-| `tox -e gis` | Maps. Needs [GeoDjango's system libraries](../guides/example-project.md#the-example-with-maps) |
+| `tox -e examples` | The [holiday rentals](../guides/example-project.md#holiday-rentals) and the [online courses](../guides/example-project.md#online-courses) |
+| `tox -e gis` | Maps, and the [parks example](../guides/example-project.md#a-parks-guide). Needs [GeoDjango's system libraries](../guides/example-project.md#the-example-with-maps) |
 | `tox -e postgres` | [Instant updates](../guides/instant-updates.md). Needs a PostgreSQL, named by variables such as `PGHOST`, and a Redis at `REDIS_URL`. Not part of `tox` |
 | `tox -e packages` | The [packages](../guides/packages.md) that Backroom has pages for. `packages22` to `packages60` do so on older versions of Django, and `packagesmain` on the next one |
 | `tox -e screenshots` | Retakes the pictures in these pages, also the moving ones. Not part of `tox` |

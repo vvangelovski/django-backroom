@@ -74,6 +74,8 @@ jobs:
       # Uses the same browser, so it doesn't need a machine of its own.
       - if: ${{ !cancelled() }}
         run: tox -e helpdesk
+      - if: ${{ !cancelled() }}
+        run: tox -e examples
   # Always on Django 5.2 too, for as long as Django supports it.
   packages:
     runs-on: ubuntu-latest

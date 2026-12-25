@@ -229,7 +229,9 @@ Open <http://localhost:8000/admin/>. The same shop in Django's admin is at
 <http://localhost:8000/django-admin/>.
 [What to try, and Windows](docs/guides/example-project.md). There's also
 [a help desk](docs/guides/example-project.md#the-help-desk), where each client sees only their own
-tickets, and [an example with maps](docs/guides/example-project.md#the-example-with-maps).
+tickets, and there are examples with [every form field](docs/guides/example-project.md#holiday-rentals),
+[content in several levels](docs/guides/example-project.md#online-courses) and
+[a tree with maps and photos](docs/guides/example-project.md#a-parks-guide).
 
 ### Your own project
 

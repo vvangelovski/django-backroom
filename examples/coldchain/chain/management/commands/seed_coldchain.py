@@ -131,11 +131,12 @@ class Command(BaseCommand):
             raise CommandError("Everyone knows the password of these accounts.")
         if User.objects.exists():
             raise CommandError("The cold chain already has data.")
+        self.every = timedelta(minutes=every)
         self.now = timezone.now().replace(second=0, microsecond=0)
         self.make_people()
         self.make_places()
         self.make_trouble()
-        self.make_readings(days, timedelta(minutes=every))
+        self.make_readings(days, self.every)
         self.make_alarms()
         self.make_goods()
         self.make_reports()
@@ -180,7 +181,7 @@ class Command(BaseCommand):
         morning = timezone.localtime(self.now).replace(hour=8, minute=0)
         if morning > self.now:
             morning -= timedelta(days=1)
-        for day in range(-7, 8):
+        for day in range(-14, 8):
             starts = morning + timedelta(days=day)
             first = ("technician", "colleague")[day % 2]
             for step, name in enumerate((first, "nightshift", "quality"), 1):
@@ -277,23 +278,23 @@ class Command(BaseCommand):
     def make_alarms(self):
         for name, hours, lasted, _degrees, cause, who, photo, found, done in SPELLS:
             place, person = self.places[name], self.people[who]
-            started = self.ago(hours - lasted / 4)
-            ended = self.ago(hours - lasted)
-            sensor = place.sensors.first()
-            worst = (
-                Reading.objects.filter(sensor=sensor, at__range=(started, ended))
-                .order_by("-value")
-                .values_list("value", flat=True)
-                .first()
+            outside = Reading.objects.filter(
+                sensor__place=place,
+                is_outside=True,
+                at__range=(self.ago(hours), self.ago(hours - lasted)),
             )
-            sensor.value = worst if worst is not None else sensor.value
-            alarms.start(place, sensor, Alarm.Kind.WARM, started)
+            readings = list(outside.order_by("at").select_related("sensor"))
+            if not readings:
+                # With only a few days of readings, there are none from back then.
+                continue
+            started, ended = readings[0].at, readings[-1].at + self.every
+            sensor, sensor.value = readings[0].sensor, readings[0].value
+            asked = started + timedelta(minutes=place.range.patience)
+            alarms.start(place, sensor, Alarm.Kind.WARM, asked, started)
             alarm = Alarm.objects.get(place=place, started=started)
-            minutes = [timedelta(minutes=count) for count in (4, 12, 30)]
-            for delay, text in zip(minutes, ("Taken.", found, "")):
-                if text:
-                    self.say(alarm, person, started + delay, text, photo)
-                    photo = None if text == found else photo
+            alarm.worst = max(reading.value for reading in readings)
+            self.say(alarm, person, asked + timedelta(minutes=4), "Taken.")
+            self.say(alarm, person, asked + timedelta(minutes=12), found, photo)
             alarms.say(alarm, "Back to normal.", ended)
             closed = ended + timedelta(minutes=10)
             alarm.status, alarm.person = Alarm.Status.CLOSED, person
@@ -303,8 +304,9 @@ class Command(BaseCommand):
             label = alarm.get_cause_display()
             self.say(alarm, person, closed, f"Closed. {label}: {done}")
         # Two that are open: one that nobody has taken yet, and one that's being looked at.
-        freezer = self.places["Freezer 2"].sensors.first()
-        alarms.start(freezer.place, freezer, Alarm.Kind.WARM, self.ago(0.1))
+        freezer = self.places["Freezer 2"].sensors.order_by("-value").first()
+        since = freezer.outside_since or self.ago(0.2)
+        alarms.start(freezer.place, freezer, Alarm.Kind.WARM, self.ago(0.1), since)
         room = self.places["Cold room 3"]
         alarms.start(room, None, Alarm.Kind.DOOR, self.ago(0.7))
         alarm = Alarm.objects.get(place=room)
@@ -317,7 +319,7 @@ class Command(BaseCommand):
 
     def say(self, alarm, person, when, text, photo=None):
         note = Note(alarm=alarm, author=person, created=when, text=text)
-        if photo and text != "Taken.":
+        if photo:
             note.photo = ContentFile((PHOTOS / photo).read_bytes(), name=photo)
         note.save()
 

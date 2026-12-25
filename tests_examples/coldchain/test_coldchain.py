@@ -4,7 +4,8 @@ from io import StringIO
 from pathlib import Path
 from unittest import mock
 
-from chain import alarms, exports
+from chain import alarms, exports, reports
+from chain.admin import AlarmAdmin
 from chain.models import (
     Alarm,
     Customer,
@@ -12,6 +13,7 @@ from chain.models import (
     Goods,
     Note,
     Place,
+    Range,
     Reading,
     Report,
     Sensor,
@@ -21,6 +23,7 @@ from chain.models import (
 )
 from chain.simulation import Simulation
 from django.conf import settings
+from django.contrib.auth.models import Group
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.db import connection
@@ -205,11 +208,51 @@ class AlarmTests(ColdChainTestCase):
         self.log_in("operator")
         self.button(self.alarm, "take")
         self.log_in("technician")
-        address = self.url(Alarm, "change", self.alarm.pk)
-        self.assertEqual(self.client.post(address, {}).status_code, 403)
         self.button(self.alarm, "hand_over", person=self.user.pk, text="Mine!")
         self.alarm.refresh_from_db()
         self.assertEqual(self.alarm.person.username, "operator")
+        # But they may know something about it.
+        count = self.alarm.notes.count()
+        address = self.url(Alarm, "change", self.alarm.pk)
+        self.save(address, **{f"notes-{count}-text": "The gasket is torn."})
+        self.assertEqual(self.alarm.notes.last().text, "The gasket is torn.")
+
+    def test_two_take_it_at_once(self):
+        self.log_in("technician")
+        colleague = User.objects.get(username="colleague")
+        first = AlarmAdmin.has_take_permission
+
+        def slowly(*args):
+            answer = first(*args)
+            Alarm.objects.filter(pk=self.alarm.pk).update(
+                status="taken", person=colleague
+            )
+            return answer
+
+        with mock.patch.object(AlarmAdmin, "has_take_permission", slowly):
+            response = self.button(self.alarm, "take")
+        self.assertIn("Elif Kaya was faster", self.messages(response)[0])
+        self.alarm.refresh_from_db()
+        self.assertEqual(self.alarm.person, colleague)
+
+    def test_what_a_technician_has_to_know(self):
+        self.log_in("technician")
+        page = self.client.get(self.url(Alarm, "change", self.alarm.pk))
+        self.assertContains(page, "Thessaloniki › Harbour hall")
+        self.assertContains(page, "310 boxes of Blue Bay Seafood")
+        page = self.client.get(self.url(Place, "change", self.freezer.pk))
+        self.assertContains(page, "Thessaloniki › Harbour hall › Freezer 2")
+        self.assertNotContains(page, "Treebeard")
+
+    def test_a_closed_one_shows_what_happened_then(self):
+        self.log_in("quality")
+        alarm = Alarm.objects.get(place__name="Cold room 2")
+        page = self.client.get(self.url(Alarm, "change", alarm.pk))
+        self.assertContains(page, "From an hour before to an hour after")
+        outside = Reading.objects.filter(
+            sensor__place=alarm.place, is_outside=True
+        ).order_by("at")
+        self.assertEqual(alarm.started, outside.first().at)
 
     def test_a_note(self):
         self.log_in("technician")
@@ -246,6 +289,8 @@ class AlarmTests(ColdChainTestCase):
         # One, although both sensors say so.
         alarm = found.get()
         self.assertEqual((alarm.kind, alarm.worst), ("warm", 10))
+        # From when it was too warm, not from when someone was told.
+        self.assertEqual(alarm.started, self.now)
         alarms.record(dict.fromkeys(sensors, 5), later)
         alarms.watch(later)
         alarm.refresh_from_db()
@@ -307,13 +352,14 @@ class GoodsTests(ColdChainTestCase):
         )
         chosen = [empty.pk, *Goods.objects.values_list("pk", flat=True)[:2]]
         count = Report.objects.count()
+        sent = {"action": "write_reports", "_selected_action": chosen}
         with self.work():
-            self.client.post(
-                self.url(Goods),
-                {"action": "write_reports", "_selected_action": chosen},
-            )
+            self.client.post(self.url(Goods), sent)
+            self.client.post(self.url(Goods), sent)
         self.assertEqual(Report.objects.count(), count + 2)
-        self.assertIn("1 never arrived", Progress.objects.get().message)
+        first, second = Progress.objects.order_by("pk")
+        self.assertIn("1 never arrived", first.message)
+        self.assertIn("2 left out", second.message)
 
 
 class ReportTests(ColdChainTestCase):
@@ -374,6 +420,62 @@ class ReportTests(ColdChainTestCase):
         report = goods.reports.get()
         self.assertRedirects(response, self.url(Report, "change", report.pk))
         self.assertEqual(report.contents["customer"], "Orchard & Co")
+        # Without dates, it's about the whole time.
+        arrived = goods.stays.first().arrived
+        self.assertEqual(report.since, arrived.replace(second=0, microsecond=0))
+        response = self.save(
+            self.url(Report, "add"),
+            goods=goods.pk,
+            since_0=f"{arrived - timedelta(days=2):%Y-%m-%d}",
+            since_1="12:00",
+        )
+        self.assertContains(response, "They arrived on", status_code=422)
+
+    def test_a_verdict_that_doesnt_fit(self):
+        goods = Goods.objects.get(batch="RB-19")
+        address = self.url(Report, "change", reports.draft(goods).pk)
+        response = self.save(address, verdict="usable", remarks="Fine")
+        self.assertContains(response, "never outside their range", status_code=422)
+        response = self.save(address, verdict="spoiled")
+        self.assertContains(response, "Say why.", status_code=422)
+        self.assertEqual(self.save(address, verdict="kept").status_code, 302)
+
+    def test_figures_that_changed_since(self):
+        address = self.url(Report, "change", self.report.pk)
+        self.save(address, verdict="usable", remarks="It was short.")
+        warmer = Range.objects.create(name="Wide", lowest=0, highest=20)
+        Goods.objects.filter(pk=self.report.goods_id).update(range=warmer)
+        response = self.button(self.report, "sign")
+        self.assertIn("Not signed", self.messages(response)[-1])
+        self.report.refresh_from_db()
+        self.assertEqual((self.report.signed, self.report.verdict), (None, ""))
+        self.assertEqual(self.report.contents["minutes_outside"], 0)
+
+    def test_a_correction(self):
+        old = Report.objects.get(goods__batch="TET-1192")
+        self.button(old, "correct")
+        new = old.replacements.get()
+        self.button(old, "correct")
+        self.assertEqual(old.replacements.count(), 1)
+        page = self.url(Report, "print", old.pk)
+        self.assertNotContains(self.client.get(page), "Out of date")
+        self.save(self.url(Report, "change", new.pk), verdict="spoiled", remarks="No.")
+        self.button(new, "sign")
+        self.assertContains(self.client.get(page), f"Report {new.pk} replaces this")
+        old.refresh_from_db()
+        self.assertTrue(old.is_untouched)
+
+    def test_the_readings_behind_it(self):
+        found = reports.readings(Report.objects.get(goods__batch="TET-1192"))
+        places = set(found.values_list("sensor__place__name", flat=True))
+        self.assertEqual(places, {"Cold room 2", "Truck 2"})
+
+    def test_a_range_in_use(self):
+        limits = Range.objects.get(name="Vaccines")
+        address = self.url(Range, "change", limits.pk)
+        self.save(address, lowest=0, highest=30, patience=7)
+        limits.refresh_from_db()
+        self.assertEqual((limits.highest, limits.patience), (8, 7))
 
 
 class ReadingTests(ColdChainTestCase):
@@ -418,6 +520,35 @@ class ReadingTests(ColdChainTestCase):
         self.assertEqual(len(lines), outside.count() + 1)
         self.log_in("technician")
         self.assertEqual(self.client.get(job.url).status_code, 404)
+
+
+class SetUpTests(ColdChainTestCase):
+    def test_a_serial_number_in_small_letters(self):
+        sensor = Sensor.objects.first()
+        again = Sensor(
+            place=sensor.place,
+            name="Again",
+            serial=sensor.serial.lower(),
+            calibrated=sensor.calibrated,
+        )
+        with self.assertRaisesMessage(ValidationError, "already exists"):
+            again.full_clean()
+
+    def test_someone_with_a_role_can_log_in(self):
+        self.log_in("admin")
+        person = User.objects.create_user("newcomer", password="example")
+        role = Group.objects.get(name="Technicians")
+        self.save(self.url(User, "change", person.pk), groups=[role.pk])
+        person.refresh_from_db()
+        self.assertTrue(person.is_staff)
+
+    def test_goods_in_a_room_thats_too_warm(self):
+        self.log_in("operator")
+        goods = Goods.objects.get(batch="MMR-0418")
+        response = self.save(
+            self.url(Goods, "change", goods.pk), **{"stays-0-place": self.freezer.pk}
+        )
+        self.assertContains(response, "these need 2 to 8 °C", status_code=422)
 
 
 class SimulationTests(ColdChainTestCase):

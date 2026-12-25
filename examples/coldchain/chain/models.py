@@ -87,6 +87,14 @@ class Range(models.Model):
     def holds(self, value):
         return self.lowest <= value <= self.highest
 
+    def fits(self, other):
+        """Whether something that's kept at this can't get outside of the other."""
+        return other.lowest <= self.lowest and self.highest <= other.highest
+
+    @property
+    def is_used(self):
+        return self.pk and (self.place_set.exists() or self.goods_set.exists())
+
 
 class State(models.TextChoices):
     """How a place is doing right now."""
@@ -198,6 +206,15 @@ class Place(HasState, MP_Node):
         return State.of(sensor.value, self.range)
 
     @property
+    def root_path(self):
+        return self.path[: self.steplen]
+
+    @staticmethod
+    def site_names():
+        """``{root_path: name}``, for many places at once."""
+        return dict(Place.objects.filter(depth=1).values_list("path", "name"))
+
+    @property
     def full_name(self):
         above = Place.objects.get_ancestors(self) if self.depth > 1 else []
         return " › ".join([*(place.name for place in above), self.name])
@@ -287,6 +304,8 @@ class Sensor(models.Model):
         return bool(self.is_on and is_recent and self.value is not None)
 
     def clean(self):
+        # "fl-1034" would be a second FL-1034.
+        self.serial = self.serial.strip().upper()
         if self.place_id and not self.place.is_cooled:
             raise ValidationError({"place": "Sensors are in cold rooms and trucks."})
         if self.calibrated and self.calibrated > timezone.localdate():
@@ -397,6 +416,8 @@ class Alarm(models.Model):
         null=True,
         help_text="By itself, or after a repair.",
     )
+    # As it was then. The place may have another range by now.
+    allowed = models.CharField(max_length=30, blank=True)
     worst = models.DecimalField(max_digits=5, decimal_places=1, blank=True, null=True)
     # Whoever is asked, and after "taken" whoever works on it.
     person = models.ForeignKey(
@@ -567,15 +588,21 @@ class Report(models.Model):
     verdict = models.CharField(
         "result", max_length=10, choices=Verdict.choices, blank=True
     )
-    remarks = models.TextField(
-        blank=True,
-        help_text="The customer reads this. Say why, if something was outside.",
-    )
+    remarks = models.TextField(blank=True)
     signed = models.DateTimeField(blank=True, null=True, editable=False)
     signed_by = models.ForeignKey(
         User, models.PROTECT, blank=True, null=True, editable=False
     )
     seal = models.CharField(max_length=64, blank=True, editable=False)
+    # A signed one can't be corrected, but another one can take its place.
+    replaces = models.ForeignKey(
+        "self",
+        models.PROTECT,
+        blank=True,
+        null=True,
+        editable=False,
+        related_name="replacements",
+    )
 
     objects = ReportQuerySet.as_manager()
 
@@ -612,7 +639,7 @@ class Report(models.Model):
         one without the ``SECRET_KEY``.
         """
         names = ["goods_id", "since", "until", "contents", "verdict", "remarks"]
-        names += ["signed", "signed_by_id"]
+        names += ["signed", "signed_by_id", "replaces_id"]
         # In one time zone, or the seal would depend on where the values come from.
         values = [
             value.astimezone(datetime_timezone.utc)

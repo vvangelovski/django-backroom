@@ -1,12 +1,14 @@
 {% extends "backroom/base.html" %}
 {% block content %}
   <p><a class="br-up" href="{% url 'admin:chain_report_change' report.pk %}">Back to the report</a></p>
+  <p><strong>Frostline</strong>, temperature report</p>
   <h1>{{ title }}</h1>
   <p>{{ report.contents.boxes }} boxes for {{ report.contents.customer }}, from {{ report.since|date:"j F Y, H:i" }} to {{ report.until|date:"j F Y, H:i" }}</p>
+  {% if report.replaced_by %}<p><strong>Out of date. Report {{ report.replaced_by }} replaces this one.</strong></p>{% endif %}
   {{ measured }}
   <section class="br-section">
     <h2>Result: {{ report.get_verdict_display|default:"still open" }}</h2>
     {{ report.remarks|linebreaks }}
-    <p>{% if signature %}Signed by {{ signature }}. {{ seal }}{% else %}This is a draft. Nobody has signed it.{% endif %}</p>
+    <p>{% if report.replaces_id %}This replaces report {{ report.replaces_id }}. {% endif %}{% if signature %}Signed by {{ signature }}. {{ seal }}{% else %}This is a draft. Nobody has signed it.{% endif %}</p>
   </section>
 {% endblock %}

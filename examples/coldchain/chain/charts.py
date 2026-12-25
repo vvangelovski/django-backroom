@@ -36,9 +36,10 @@ def averages(places, hours, points, until=None):
 
 def temperature_chart(title, places, hours=3, points=36, until=None, **options):
     lines, times = averages(places, hours, points, until)
+    clock = "%H:%M" if hours <= 24 else "%d/%m %H:%M"
     return Chart(
         title,
-        labels=[f"{timezone.localtime(time):%H:%M}" for time in times],
+        labels=[f"{timezone.localtime(time):{clock}}" for time in times],
         series={place.name: lines[place.pk] for place in places},
         **options,
     )
@@ -53,6 +54,7 @@ class Tile:
     now: str = ""
     state: str = ""
     points: list = field(default_factory=list)
+    site: str = ""
     top: float = 0
     height: float = 0
 
@@ -99,6 +101,10 @@ class Board:
     def __init__(self, places, hours=3):
         lines, _times = averages(places, hours, 36)
         self.note = f"The last {hours} hours. The band is what’s allowed."
-        tiles = [Tile(place, lines[place.pk]) for place in places]
+        sites = Place.site_names()
+        tiles = [
+            Tile(place, lines[place.pk], site=sites.get(place.root_path, ""))
+            for place in places
+        ]
         # What needs someone comes first.
         self.tiles = sorted(tiles, key=lambda tile: tile.state == State.GOOD)

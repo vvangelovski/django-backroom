@@ -69,7 +69,7 @@ def watch(now=None):
         sensors = [sensor for sensor in place.sensors.all() if sensor.is_on]
         for sensor in sensors:
             is_silent = not sensor.is_heard(now)
-            settle(place, sensor, Alarm.Kind.SILENT, is_silent, now)
+            settle(place, sensor, Alarm.Kind.SILENT, is_silent, now, since=sensor.seen)
         # One for the whole room, or everyone would be asked once for each sensor.
         heard = [s for s in sensors if s.is_heard(now)]
         for kind, state in (
@@ -79,32 +79,27 @@ def watch(now=None):
             outside = [s for s in heard if State.of(s.value, place.range) == state]
             find = max if kind == Alarm.Kind.WARM else min
             worst = find(outside, key=lambda s: s.value, default=None)
-            settle(place, worst, kind, bool(outside), now, is_late(outside, now))
+            began = [s.outside_since for s in outside if s.outside_since]
+            patience = timedelta(minutes=place.range.patience)
+            since = min(began, default=now)
+            is_late = now - since >= patience
+            settle(place, worst, kind, bool(outside), now, is_late, since)
         since = place.door_open_since
         waited = since and now - since >= timedelta(minutes=DOOR_PATIENCE)
-        settle(place, None, Alarm.Kind.DOOR, bool(since), now, waited)
+        settle(place, None, Alarm.Kind.DOOR, bool(since), now, waited, since)
     for alarm in Alarm.objects.filter(status=Alarm.Status.NEW, passes_on__lte=now):
         pass_on(alarm, now)
 
 
-def is_late(sensors, now):
-    """Whether one of them has been outside for longer than the range allows."""
-    return any(
-        now - sensor.outside_since >= timedelta(minutes=sensor.place.range.patience)
-        for sensor in sensors
-        if sensor.outside_since
-    )
-
-
-def settle(place, sensor, kind, is_so, now, has_lasted=True):
-    """Make the alarm of this kind fit what's going on."""
+def settle(place, sensor, kind, is_so, now, has_lasted=True, since=None):
+    """Make the alarm of this kind fit what's going on, which began at ``since``."""
     found = Alarm.objects.unsolved().filter(place=place, kind=kind)
     if kind == Alarm.Kind.SILENT:
         found = found.filter(sensor=sensor)
     alarm = found.first()
     if alarm is None:
         if is_so and has_lasted:
-            start(place, sensor, kind, now)
+            start(place, sensor, kind, now, since)
         return
     if not is_so and alarm.ended is None:
         alarm.ended = now
@@ -123,13 +118,14 @@ def settle(place, sensor, kind, is_so, now, has_lasted=True):
             alarm.save(update_fields=["worst"])
 
 
-def start(place, sensor, kind, now):
+def start(place, sensor, kind, now, since=None):
     has_worst = kind in (Alarm.Kind.WARM, Alarm.Kind.COLD)
     alarm = Alarm(
         place=place,
         sensor=sensor,
         kind=kind,
-        started=now,
+        started=since or now,
+        allowed=place.range.limits if has_worst else "",
         worst=sensor.value if has_worst else None,
     )
     text = alarm.get_kind_display()

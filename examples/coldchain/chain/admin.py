@@ -14,8 +14,8 @@ from django.contrib.auth.admin import UserAdmin
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Count, F, OuterRef, Prefetch, Q, Subquery
-from django.db.models.functions import Coalesce
+from django.db.models import Case, Count, F, OuterRef, Prefetch, Q, Subquery, When
+from django.db.models.functions import Coalesce, Substr
 from django.forms.models import BaseInlineFormSet
 from django.forms.widgets import Script
 from django.http import FileResponse, Http404
@@ -25,7 +25,7 @@ from django.template.response import TemplateResponse
 from django.urls import path, reverse
 from django.utils import timezone
 from django.utils.functional import cached_property
-from django.utils.html import format_html
+from django.utils.html import format_html, format_html_join
 from django.utils.timesince import timesince
 from treebeard.admin import TreeAdmin
 from treebeard.forms import movenodeform_factory
@@ -102,9 +102,21 @@ class WithinFilter(AutocompleteFilter):
 
 def ask(request, title, form, button, intro=""):
     """The answer of a button that needs more than a yes or no. See ``AlarmAdmin.close()``."""
+    if not form.is_bound:
+        next(iter(form.fields.values())).widget.attrs["autofocus"] = True
     context = {"title": title, "form": form, "button": button, "intro": intro}
     # Turbo only shows what comes back from a form if it's a mistake or a redirect.
     return TemplateResponse(request, "chain/ask.html", context, status=422)
+
+
+def goods_in(place):
+    """What would be lost, and whose it is. Everyone who works here may know."""
+    stays = place.stays.filter(left=None).select_related("goods__customer")
+    lines = [
+        (f"{stay.goods}: {stay.goods.boxes} boxes of {stay.goods.customer}",)
+        for stay in stays
+    ]
+    return format_html_join("", "<div>{}</div>", lines) or "Nothing"
 
 
 # Places
@@ -165,10 +177,10 @@ class PlaceAdmin(TreeAdmin):
         "latitude": {"kind": [Place.Kind.SITE, Place.Kind.TRUCK]},
         "longitude": {"kind": [Place.Kind.SITE, Place.Kind.TRUCK]},
     }
-    readonly_fields = ["temperatures"]
+    readonly_fields = ["temperatures", "goods", "alarms", "where"]
     fieldsets = [
         (None, {"fields": ["name", "kind", "range", ("plate", "driver")]}),
-        ("Now", {"fields": ["temperatures"]}),
+        ("Now", {"fields": ["temperatures", "goods", "alarms"]}),
         (
             "Where it is",
             {
@@ -196,10 +208,13 @@ class PlaceAdmin(TreeAdmin):
         return places.annotate(open_alarms=Coalesce(Subquery(below), 0))
 
     def get_fieldsets(self, request, obj=None):
-        fieldsets = super().get_fieldsets(request, obj)
+        about, now, where = super().get_fieldsets(request, obj)
+        if obj and not self.has_change_permission(request, obj):
+            # The form asks where to put it. Those who only look want to know where it is.
+            where = ("Where it is", {"fields": ["where"]})
         if obj is None or not obj.is_cooled:
-            return [fieldsets[0], fieldsets[2]]
-        return fieldsets
+            return [about, where]
+        return [about, now, where]
 
     def get_inlines(self, request, obj):
         return self.inlines if obj and obj.is_cooled else []
@@ -234,8 +249,26 @@ class PlaceAdmin(TreeAdmin):
     def temperatures(self, place):
         return live_chart(place)
 
-    def get_lookup_label(self, place):
+    @admin.display(description="Goods in here")
+    def goods(self, place):
+        return goods_in(place)
+
+    @admin.display(description="Open alarms", empty_value="None")
+    def alarms(self, place):
+        links = [
+            (reverse("admin:chain_alarm_change", args=[alarm.pk]), alarm)
+            for alarm in place.alarms.unsolved()
+        ]
+        return format_html_join(", ", '<a href="{}">{}</a>', links) or None
+
+    @admin.display(description="Place")
+    def where(self, place):
         return place.full_name
+
+    def get_lookup_label(self, place):
+        # Its own name first, since the end is cut off in a narrow box.
+        *above, name = place.full_name.split(" › ")
+        return f"{name} ({', '.join(above)})" if above else name
 
     def get_urls(self):
         view = self.admin_site.admin_view(self.now_view)
@@ -371,7 +404,18 @@ class RangeAdmin(admin.ModelAdmin):
     icon = "percent"
     list_display = ["name", "limits", "patience"]
     search_fields = ["name"]
-    fields = ["name", ("lowest", "highest"), "patience"]
+
+    def get_readonly_fields(self, request, obj=None):
+        return ["lowest", "highest"] if obj and obj.is_used else []
+
+    def get_fieldsets(self, request, obj=None):
+        options = {"fields": ["name", ("lowest", "highest"), "patience"]}
+        if obj and obj.is_used:
+            options["description"] = (
+                "The limits stay as they are, because readings and alarms were judged by "
+                "them. For others, add a range and choose it for the rooms and goods."
+            )
+        return [(None, options)]
 
 
 # Sensors and readings
@@ -441,6 +485,14 @@ class ReadingPaginator(Paginator):
         return newest or 0
 
 
+def start_export(request, readings):
+    job = progress.start(request, "Export of readings", total=readings.count())
+    thread = Thread(
+        target=exports.write, args=[job.key, readings, request.user.pk], daemon=True
+    )
+    transaction.on_commit(thread.start)
+
+
 @admin.register(Reading)
 class ReadingAdmin(ReadOnlyAdmin):
     icon = "chart-column"
@@ -478,11 +530,7 @@ class ReadingAdmin(ReadOnlyAdmin):
 
     @admin.action(description="Export as CSV", permissions=["view"])
     def export(self, request, queryset):
-        job = progress.start(request, "Export of readings", total=queryset.count())
-        thread = Thread(
-            target=exports.write, args=[job.key, queryset, request.user.pk], daemon=True
-        )
-        transaction.on_commit(thread.start)
+        start_export(request, queryset)
 
     def get_urls(self):
         view = self.admin_site.admin_view(self.download)
@@ -531,15 +579,24 @@ class MineFilter(admin.SimpleListFilter):
         return queryset
 
 
+class PersonField(forms.ModelChoiceField):
+    def label_from_instance(self, person):
+        about = [group.name for group in person.groups.all()]
+        now = timezone.now()
+        if any(duty.starts <= now < duty.ends for duty in person.duties.all()):
+            about.append("on call now")
+        return f"{person} ({', '.join(about)})" if about else str(person)
+
+
 class HandOverForm(forms.Form):
-    person = forms.ModelChoiceField(User.objects.none(), label="To")
+    person = PersonField(User.objects.none(), label="To")
     text = forms.CharField(
         label="What they should know", widget=forms.Textarea(attrs={"rows": 3})
     )
 
     def __init__(self, *args, others, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["person"].queryset = others
+        self.fields["person"].queryset = others.prefetch_related("groups", "duties")
 
 
 class CloseForm(forms.ModelForm):
@@ -575,13 +632,14 @@ class AlarmAdmin(admin.ModelAdmin):
     An alarm is changed with buttons, and what happened is told in its notes.
 
     Technicians work on their own alarms and may take one that nobody has. Operators have the
-    permission ``manage_alarm`` and may do that with everyone's.
+    permission ``manage_alarm`` and may do that with everyone's. Anyone of them can add a note.
     """
 
     Media = LiveMedia
     icon = "bell"
     list_display = [
         "place",
+        "site",
         "kind",
         "status",
         "person",
@@ -629,13 +687,20 @@ class AlarmAdmin(admin.ModelAdmin):
         "measures",
         "closed",
         "temperatures",
+        "where",
+        "goods",
     ]
+
+    def get_queryset(self, request):
+        root = Substr(OuterRef("place__path"), 1, Place.steplen)
+        site = Place.objects.filter(depth=1, path=root).values("name")[:1]
+        return super().get_queryset(request).annotate(site=Subquery(site))
 
     def get_ordering(self, request):
         return [F("closed").desc(nulls_first=True), "-started"]
 
     def get_fieldsets(self, request, obj=None):
-        facts = ["place", "sensor", "kind", "worst_value", "started", "ended"]
+        facts = ["place", "where", "sensor", "kind", "worst_value", "started", "ended"]
         work = ["status", "person"]
         if obj and obj.status == Alarm.Status.NEW:
             work.append("passes_on")
@@ -644,8 +709,20 @@ class AlarmAdmin(admin.ModelAdmin):
         return [
             (None, {"fields": work}),
             ("What happened", {"fields": facts}),
-            ("Now", {"fields": ["temperatures"]}),
+            ("The room", {"fields": ["temperatures", "goods"]}),
         ]
+
+    @admin.display(description="Site")
+    def site(self, alarm):
+        return alarm.site
+
+    @admin.display(description="Which is in")
+    def where(self, alarm):
+        return alarm.place.full_name.rpartition(" › ")[0]
+
+    @admin.display(description="Goods in there now")
+    def goods(self, alarm):
+        return goods_in(alarm.place)
 
     @admin.display(description="Worst", ordering="worst")
     def furthest(self, alarm):
@@ -655,17 +732,30 @@ class AlarmAdmin(admin.ModelAdmin):
     def worst_value(self, alarm):
         if alarm.worst is None:
             return None
-        return f"{degrees(alarm.worst)}, allowed is {alarm.place.range.limits}"
+        return f"{degrees(alarm.worst)}, allowed was {alarm.allowed}"
 
     @admin.display(description="Lasted")
     def lasted(self, alarm):
         if alarm.ended is None:
             return "Still going on"
-        return timesince(alarm.started, alarm.ended, depth=1)
+        return timesince(alarm.started, alarm.ended)
 
-    @admin.display(description="Last 3 hours")
+    @admin.display(description="Temperatures")
     def temperatures(self, alarm):
-        return live_chart(alarm.place)
+        if alarm.status != Alarm.Status.CLOSED or alarm.ended is None:
+            return live_chart(alarm.place)
+        # What happened then says more than how warm it is today.
+        around = timedelta(hours=1)
+        lasted = alarm.ended - alarm.started + 2 * around
+        chart = temperature_chart(
+            "",
+            [alarm.place],
+            hours=lasted.total_seconds() / 3600,
+            until=alarm.ended + around,
+            points=min(36, max(12, int(lasted / timedelta(minutes=6)))),
+            note="From an hour before to an hour after, in °C.",
+        )
+        return render_to_string("backroom/dashboard/chart.html", {"part": chart})
 
     # Who may do what
 
@@ -676,13 +766,18 @@ class AlarmAdmin(admin.ModelAdmin):
         return False
 
     def has_change_permission(self, request, obj=None):
-        """Also decides about notes, because they're a part of the alarm's form."""
-        if not super().has_change_permission(request, obj):
+        """
+        All that can be changed in the form are notes. Whoever has handed an alarm over may
+        still have something to say about it.
+        """
+        allowed = super().has_change_permission(request, obj)
+        return allowed and (obj is None or obj.status != Alarm.Status.CLOSED)
+
+    def has_work_permission(self, request, obj=None):
+        if not self.has_change_permission(request, obj):
             return False
         if obj is None:
             return True
-        if obj.status == Alarm.Status.CLOSED:
-            return False
         is_theirs = obj.person_id == request.user.pk
         return is_theirs or self.may_manage(request) or obj.status == Alarm.Status.NEW
 
@@ -698,17 +793,24 @@ class AlarmAdmin(admin.ModelAdmin):
 
     def has_take_permission(self, request, obj=None):
         is_new = obj is None or obj.status == Alarm.Status.NEW
-        return is_new and self.has_change_permission(request, obj)
+        return is_new and self.has_work_permission(request, obj)
 
     @action(description="Take", permissions=["take"])
     def take(self, request, alarm):
+        # Two people may press this in the same moment. Only one of them changes a row here.
+        new = Alarm.objects.filter(pk=alarm.pk, status=Alarm.Status.NEW)
+        if not new.update(status=Alarm.Status.TAKEN):
+            alarm.refresh_from_db()
+            text = f"{alarm.person or 'Someone'} was faster and has “{alarm}” now."
+            self.message_user(request, text, "WARNING")
+            return
         alarm.status, alarm.person = Alarm.Status.TAKEN, request.user
         alarm.passes_on = None
         alarm.save()
         self.say(request, alarm, "Taken.")
         self.message_user(request, f"“{alarm}” is yours. Nobody else is asked now.")
 
-    @action(description="Hand over")
+    @action(description="Hand over", permissions=["work"])
     def hand_over(self, request, alarm):
         others = alarms.helpers().exclude(pk=alarm.person_id)
         form = HandOverForm(
@@ -731,7 +833,7 @@ class AlarmAdmin(admin.ModelAdmin):
 
     def has_close_permission(self, request, obj=None):
         is_taken = obj is None or obj.status == Alarm.Status.TAKEN
-        return is_taken and self.has_change_permission(request, obj)
+        return is_taken and self.has_work_permission(request, obj)
 
     @action(description="Close", permissions=["close"])
     def close(self, request, alarm):
@@ -800,6 +902,11 @@ class DutyAdmin(admin.ModelAdmin):
     fields = ["person", "step", ("starts", "ends")]
     date_hierarchy = "starts"
 
+    def get_ordering(self, request):
+        # Tonight's first, then the days to come. What's over is at the end.
+        is_over = Case(When(ends__lte=timezone.now(), then=1), default=0)
+        return [is_over, "starts", "step"]
+
     @admin.display(description="Phone")
     def phone(self, duty):
         return duty.person.phone
@@ -813,9 +920,22 @@ class DutyAdmin(admin.ModelAdmin):
 # Goods and reports
 
 
+def check_range(place, goods):
+    if not place.range.fits(goods.range):
+        raise ValidationError(
+            f"It may be {place.range.limits} in {place}, "
+            f"and these need {goods.range.limits}."
+        )
+
+
 class StayFormSet(BaseInlineFormSet):
     def clean(self):
         super().clean()
+        for form in self.forms:
+            if self.instance.range_id and form.is_valid() and form.has_changed():
+                place = form.cleaned_data.get("place")
+                if place and place.is_cooled:
+                    check_range(place, self.instance)
         stays = sorted(
             (
                 form.cleaned_data
@@ -875,11 +995,8 @@ class MoveForm(forms.Form):
         field.label_from_instance = lambda place: f"{place} ({place.range.limits})"
 
     def clean_place(self):
-        place, needs = self.cleaned_data["place"], self.goods.range
-        if place.range.lowest < needs.lowest or place.range.highest > needs.highest:
-            raise ValidationError(
-                f"It may be {place.range.limits} there, and these need {needs.limits}."
-            )
+        place = self.cleaned_data["place"]
+        check_range(place, self.goods)
         return place
 
 
@@ -944,9 +1061,9 @@ class GoodsAdmin(admin.ModelAdmin):
         return temperature_chart(
             f"{goods.here.place.name}, in °C",
             [goods.here.place],
-            hours=max(1, min(24, hours)),
+            hours=max(1, min(14 * 24, hours)),
             points=48,
-            note=f"These need {goods.range.limits}.",
+            note=f"Since they arrived there. These need {goods.range.limits}.",
         )
 
     @action(description="Move", permissions=["change"])
@@ -991,23 +1108,47 @@ class GoodsAdmin(admin.ModelAdmin):
 
 
 class ReportForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Neither is in the form of those who only read it.
+        if self.instance._state.adding:
+            for name in ("since", "until"):
+                self.fields[name].required = False
+            self.fields["until"].help_text = "Leave both empty for the whole time."
+        if "remarks" in self.fields:
+            self.fields[
+                "remarks"
+            ].help_text = "The customer reads this. Say why, if something was outside."
+
     def clean(self):
         data = super().clean()
-        since, until = data.get("since"), data.get("until")
+        goods = data.get("goods")
+        whole = goods and reports.whole_time(goods)
+        if goods and not whole:
+            self.add_error("goods", "They never arrived, so nothing was measured.")
+        if self.errors:
+            return data
+        since = data["since"] = data.get("since") or whole[0]
+        until = data["until"] = data.get("until") or whole[1]
+        if since < whole[0]:
+            self.add_error("since", f"They arrived on {reports.moment(whole[0])}.")
+        if goods.here is None and until > whole[1]:
+            self.add_error("until", f"They left on {reports.moment(whole[1])}.")
         if since and until and until <= since:
             self.add_error("until", "This has to be after the start.")
         if until and until > timezone.now():
             self.add_error("until", "Nobody knows yet how warm it will be.")
-        found = self.instance.contents
-        is_same = not {"since", "until", "goods"} & set(self.changed_data)
-        if found and is_same and data.get("verdict") == Report.Verdict.KEPT:
-            if found["minutes_outside"]:
-                self.add_error(
-                    "verdict",
-                    f"They were outside their range for {found['minutes_outside']} minutes.",
-                )
-            elif found["highest"] is None:
-                self.add_error("verdict", "There are no readings to say so.")
+        if self.errors:
+            return data
+        if not self.instance.contents or {"since", "until", "goods"} & set(
+            self.changed_data
+        ):
+            self.instance.contents = reports.measure(goods, since, until)
+        problem = reports.objection(
+            self.instance.contents, data.get("verdict"), data.get("remarks")
+        )
+        if problem:
+            self.add_error(*problem)
         return data
 
 
@@ -1035,7 +1176,7 @@ class ReportAdmin(admin.ModelAdmin):
     search_fields = ["goods__product", "goods__batch"]
     autocomplete_fields = ["goods"]
     radio_fields = {"verdict": admin.VERTICAL}
-    object_actions = ["sign"]
+    object_actions = ["sign", "export", "correct"]
     status_labels = {
         "verdict": {
             Report.Verdict.KEPT: "success",
@@ -1046,7 +1187,9 @@ class ReportAdmin(admin.ModelAdmin):
     }
 
     def get_queryset(self, request):
-        return super().get_queryset(request).visible_to(request.user)
+        newer = Report.objects.filter(replaces=OuterRef("pk")).exclude(signed=None)
+        found = super().get_queryset(request).visible_to(request.user)
+        return found.annotate(replaced_by=Subquery(newer.values("pk")[:1]))
 
     def get_list_filter(self, request):
         filters = [("verdict", MultipleChoiceFilter), ("signed", DateRangeFilter)]
@@ -1057,6 +1200,8 @@ class ReportAdmin(admin.ModelAdmin):
         if obj is None:
             return [(None, {"fields": about})]
         result = ["verdict", "remarks"]
+        if obj.replaces_id or obj.replaced_by:
+            about.append("replacement")
         if obj.signed:
             result += ["signature", "untouched"]
         return [
@@ -1065,16 +1210,7 @@ class ReportAdmin(admin.ModelAdmin):
             ("Result", {"fields": result}),
         ]
 
-    readonly_fields = ["measured", "signature", "untouched"]
-
-    def get_changeform_initial_data(self, request):
-        now = timezone.now().replace(second=0, microsecond=0)
-        week_ago = now - timedelta(days=7)
-        return {
-            "since": week_ago,
-            "until": now,
-            **super().get_changeform_initial_data(request),
-        }
+    readonly_fields = ["measured", "signature", "untouched", "replacement"]
 
     def has_change_permission(self, request, obj=None):
         allowed = super().has_change_permission(request, obj)
@@ -1083,11 +1219,6 @@ class ReportAdmin(admin.ModelAdmin):
     def has_delete_permission(self, request, obj=None):
         allowed = super().has_delete_permission(request, obj)
         return allowed and not (obj and obj.signed)
-
-    def save_model(self, request, obj, form, change):
-        if not change or {"since", "until", "goods"} & set(form.changed_data):
-            obj.contents = reports.measure(obj.goods, obj.since, obj.until)
-        super().save_model(request, obj, form, change)
 
     def response_add(self, request, obj, post_url_continue=None):
         if {"_addanother", "_continue", "_popup"} & set(request.POST):
@@ -1112,6 +1243,19 @@ class ReportAdmin(admin.ModelAdmin):
         when = timezone.localtime(report.signed)
         return f"{report.signed_by}, {when:%d/%m/%Y %H:%M}"
 
+    @admin.display(description="Other reports")
+    def replacement(self, report):
+        found = []
+        if report.replaced_by:
+            found.append((report.replaced_by, "This is out of date. It’s replaced by"))
+        if report.replaces_id:
+            found.append((report.replaces_id, "This one replaces"))
+        lines = [
+            (text, reverse("admin:chain_report_change", args=[pk]), pk)
+            for pk, text in found
+        ]
+        return format_html_join("", '<div>{} <a href="{}">report {}</a>.</div>', lines)
+
     @admin.display(description="Seal")
     def untouched(self, report):
         if report.is_untouched:
@@ -1135,9 +1279,42 @@ class ReportAdmin(admin.ModelAdmin):
         if not report.verdict:
             self.message_user(request, "Choose a result and save it first.", "ERROR")
             return
+        # Someone may have moved the goods, or closed an alarm, since it was written.
+        found = reports.measure(report.goods, report.since, report.until)
+        if found != report.contents:
+            report.contents, report.verdict = found, ""
+            report.save()
+            text = "Not signed: the figures or alarms are different now. They’re up to date"
+            text += " here, so read them again and choose the result again."
+            self.message_user(request, text, "ERROR")
+            return
         report.sign(request.user)
         self.log_change(request, report, "Signed.")
         self.message_user(request, "Signed. The customer can read it now.")
+
+    def has_correct_permission(self, request, obj=None):
+        is_signed = obj is None or (obj.signed and not obj.replaced_by)
+        return is_signed and request.user.has_perm("chain.sign_report")
+
+    @action(description="Correct", permissions=["correct"])
+    def correct(self, request, report):
+        """The signed one stays. A new one takes its place as soon as it's signed, too."""
+        new = report.replacements.filter(signed=None).first()
+        if new is None:
+            new = reports.draft(report.goods, report.since, report.until)
+            new.replaces, new.remarks = report, report.remarks
+            new.save()
+            self.log_change(request, report, f"To be replaced by report {new.pk}.")
+        text = f"Report {report.pk} stays as it is until you sign this one."
+        self.message_user(request, text)
+        return redirect("admin:chain_report_change", new.pk)
+
+    def has_export_permission(self, request, obj=None):
+        return request.user.has_perm("chain.view_reading")
+
+    @action(description="Export the readings", permissions=["export"])
+    def export(self, request, report):
+        start_export(request, reports.readings(report))
 
     def get_object_links(self, request, obj):
         links = super().get_object_links(request, obj)
@@ -1175,7 +1352,12 @@ def render_measured(report):
     chart = Chart(
         "",
         labels=lines["labels"],
-        series={"Highest": lines["highest"], "Lowest": lines["lowest"]},
+        series={
+            "Highest": lines["highest"],
+            "Lowest": lines["lowest"],
+            "Allowed at most": [found["limits"][1]] * len(lines["labels"]),
+            "Allowed at least": [found["limits"][0]] * len(lines["labels"]),
+        },
         note=f"In °C. Allowed is {found['allowed']}.",
     )
     context = {"found": found, "part": chart, "summary": reports.summary(found)}
@@ -1215,6 +1397,16 @@ class PersonAdmin(UserAdmin):
 
     def get_queryset(self, request):
         return super().get_queryset(request).prefetch_related("groups")
+
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+        person = form.instance
+        has_role = "groups" in form.changed_data and person.groups.exists()
+        if has_role and not person.is_staff:
+            person.is_staff = True
+            person.save(update_fields=["is_staff"])
+            text = f"{person} can log in here now, because they have a role."
+            self.message_user(request, text)
 
     @admin.display(description="Role")
     def role(self, person):

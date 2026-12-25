@@ -73,4 +73,12 @@ def send(request, token):
     file = FOLDER / name
     if user_pk != request.user.pk or not file.exists():
         raise Http404
-    return FileResponse(file.open("rb"), as_attachment=True, filename="readings.csv.gz")
+    response = FileResponse(
+        file.open("rb"),
+        as_attachment=True,
+        filename="readings.csv",
+        content_type="text/csv; charset=utf-8",
+    )
+    # The browser unpacks it, so that it opens in a spreadsheet right away.
+    response["Content-Encoding"] = "gzip"
+    return response

@@ -289,7 +289,7 @@ python examples/coldchain/manage.py simulate --trouble "Cold room 1"  # Or with 
 | --- | --- | --- |
 | `operator` | Watches the control room | Leave the home page open while the simulator runs. Open *Places* and see which site has an alarm. Send a truck somewhere |
 | `technician`, `colleague` | Repair what's broken | On a phone, take an alarm, add a photo, and hand it over or close it |
-| `quality` | Answers for the goods | Tick a few goods and choose *Write reports*. Sign one, then try to change it |
+| `quality` | Answers for the goods | Tick a few goods and choose *Write reports*. Sign one, then try to change it. *Correct* writes one that takes its place |
 | `customer`, `seafood` | Own some of the goods | Look for anything of the other's |
 | `nightshift`, `admin` | Another operator, and someone who may do everything | |
 

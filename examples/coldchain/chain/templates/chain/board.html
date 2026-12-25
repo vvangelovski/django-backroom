@@ -9,7 +9,7 @@
         <polyline points="{{ tile.points|join:' ' }}" />
       </svg>
       <span>{{ tile.state.label }}{% if tile.place.door_open_since %}, door open{% endif %}</span>
-      <span class="br-help">{{ tile.place.range.limits }}</span>
+      <span class="br-help">{{ tile.site }}, {{ tile.place.range.limits }}</span>
     </li>
   {% endfor %}
 </ul>

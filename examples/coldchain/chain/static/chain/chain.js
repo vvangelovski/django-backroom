@@ -59,7 +59,7 @@ Backroom.application.register(
       marker.setLatLng(position);
       if (marker.state !== state) {
         marker.state = state;
-        const size = kind === "site" ? 14 : 20;
+        const size = kind === "site" ? 18 : 28;
         marker.setIcon(
           window.L.divIcon({
             className: `chain-marker chain-marker-${kind} chain-${state}`,

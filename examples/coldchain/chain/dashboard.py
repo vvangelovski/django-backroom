@@ -75,12 +75,16 @@ def open_alarms(alarms, address):
     found = alarms.select_related("place", "person").order_by("-status", "started")
     # "taken" comes after "new" in the alphabet, and those nobody has taken come first.
     found = sorted(found, key=lambda alarm: alarm.status != Alarm.Status.NEW)
+    sites = Place.site_names()
     return Table(
         "Open alarms",
         ["Where", "What", "Since", "With"],
         [
             [
-                (alarm.place, change_url(alarm)),
+                (
+                    f"{alarm.place}, {sites.get(alarm.place.root_path, '')}",
+                    change_url(alarm),
+                ),
                 alarm.get_kind_display()
                 + ("" if alarm.ended is None else ", normal again"),
                 clock(alarm.started),

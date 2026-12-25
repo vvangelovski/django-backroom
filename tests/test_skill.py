@@ -78,6 +78,22 @@ class SkillTests(SimpleTestCase):
         promised.discard(("base.html", "content"))  # For whole pages.
         self.assertEqual(named, promised)
 
+    def test_it_knows_the_packages_that_are_tested(self):
+        guide = (REPOSITORY / "docs/guides/packages.md").read_text("utf-8")
+        table = guide.partition("## Works with")[2].partition("## On an older")[0]
+        table = table.partition("### On an older")[0]
+        packages = re.findall(r"^\| \[([^\]]+)\]", table, re.M)
+        self.assertGreater(len(packages), 25)
+        text = (FOLDER / "jobs/packages.md").read_text("utf-8")
+        listed = text.partition("## Listed there")[2].partition("## Not listed")[0]
+        own = {
+            "Django REST framework": "REST framework's tokens",
+            "djangorestframework-api-key": "API keys",
+        }
+        for name in packages:
+            short = own.get(name, name.replace("django-", "", 1))
+            self.assertRegex(listed, rf"(?<![\w-]){short}(?![\w-])", name)
+
     def test_patterns_have_their_heading_in_the_guide(self):
         guide = (REPOSITORY / "docs/guides/turbo.md").read_text("utf-8")
         text = (FOLDER / "jobs/turbo.md").read_text("utf-8")

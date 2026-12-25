@@ -37,14 +37,15 @@ from shop.admin import (
     ShipperAdmin,
     SupplierAdmin,
 )
-from shop.models import Customer, Order, OrderLine, Product, Shipper, Supplier
+from shop.models import Category, Customer, Order, OrderLine, Product, Shipper, Supplier
 
-from backroom import changes, compat, conf, conflicts, copies, live, turbo
+from backroom import changes, checks, compat, conflicts, copies, live, turbo
 from backroom.actions import is_allowed
-from backroom.conf import check_model_admins, check_settings
+from backroom.checks import check_model_admins, check_settings
 from backroom.dashboard import Chart
 from backroom.display import display_found, display_value
 from backroom.filters import TextFilter
+from backroom.trees import Tree
 from backroom.widgets import replace_widgets
 
 from . import logged
@@ -654,9 +655,11 @@ class MapProjectTests(AdminTestCase):
             media = type("Media", (), {"js": scripts})
             cls = type("ScriptAdmin", (SupplierAdmin,), {"Media": media})
             model_admin = cls(Supplier, admin.site)
-            return [path for path, _source in conf.scripts_without_jquery(model_admin)]
+            return [
+                path for path, _source in checks.scripts_without_jquery(model_admin)
+            ]
 
-        read = conf.script_text
+        read = checks.script_text
         texts = {
             "needs.js": "(function($) { $('a') })(django.jQuery);",
             "brings.js": "window.django = { jQuery: window.jQuery.noConflict(true) };",
@@ -664,7 +667,7 @@ class MapProjectTests(AdminTestCase):
         }
         # Django's own files as they are: one of them brings jQuery, but not to our pages.
         with mock.patch.object(
-            conf, "script_text", lambda path: texts.get(path) or read(path)
+            checks, "script_text", lambda path: texts.get(path) or read(path)
         ):
             self.assertEqual(found("plain.js", "needs.js"), ["needs.js"])
             self.assertEqual(found("brings.js", "needs.js"), [])
@@ -672,7 +675,7 @@ class MapProjectTests(AdminTestCase):
                 SupplierAdmin, "django_pages", ["form"], create=True
             ):
                 self.assertEqual(found("needs.js"), [])
-        self.assertIn("jQuery", conf.script_text("admin/js/jquery.init.js"))
+        self.assertIn("jQuery", checks.script_text("admin/js/jquery.init.js"))
 
     def test_the_other_side_of_a_one_to_one_in_a_list(self):
         customer = Customer.objects.create(company="Corner")
@@ -692,7 +695,7 @@ class MapProjectTests(AdminTestCase):
         self.assertEqual(shown, [str(PackedLine.objects.get()), "-"])
 
     def test_text_of_scripts_from_elsewhere(self):
-        self.assertEqual(conf.script_text("https://example.com/x.js"), "")
+        self.assertEqual(checks.script_text("https://example.com/x.js"), "")
 
     def test_a_rule_that_fails_in_the_menu(self):
         supplier = Supplier.objects.create(name="Acme")
@@ -895,5 +898,18 @@ class HashedFilesTests(SimpleTestCase):
                 def media(self):
                     return forms.Media(js=[static("shop/menu.js")])
 
-            found = conf.scripts_without_jquery(StaticAdmin(Supplier, admin.site))
+            found = checks.scripts_without_jquery(StaticAdmin(Supplier, admin.site))
             self.assertEqual(list(found), [])
+
+
+class TreeTests(SimpleTestCase):
+    def test_rows_inside_each_other(self):
+        """Two moves at the same moment can do that. The page must still come."""
+        one, two = Category(pk=1), Category(pk=2)
+
+        class Loop(Tree):
+            def parents(self, rows, nodes):
+                return {node.pk: two if node == one else one for node in nodes}
+
+        paths = Loop(SimpleNamespace(model=Category)).paths(None, [one])
+        self.assertEqual(paths, {1: [one, two]})

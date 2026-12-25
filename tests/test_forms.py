@@ -34,7 +34,7 @@ from shop.admin import (
 from shop.models import Category, Customer, Order, OrderLine, Product, Shipper
 
 from backroom import changes, compat, copies, site_urls
-from backroom.conf import check_model_admins
+from backroom.checks import check_model_admins
 from backroom.widgets import (
     NumberInput,
     RawIdInput,
@@ -1083,6 +1083,8 @@ class CheckTests(SimpleTestCase):
         self.assertEqual(
             self.ids(OrderLineInline, fields=["product"]), ["backroom.E005"]
         )
+        together = [("product", "position"), "quantity"]
+        self.assertEqual(self.ids(OrderLineInline, fields=together), [])
 
 
 class StaffFindingsTests(AdminTestCase):

@@ -963,6 +963,22 @@ def adapt_translation(widget):
         widget.attrs["dir"] = "rtl"
 
 
+def put(field, new, wrapper=None):
+    """Give a field this widget, and the widget what it takes from its field."""
+    if isinstance(new, FileInput):
+        new.is_image = isinstance(field, forms.ImageField)
+    new.is_required = field.required
+    new.is_localized = field.localize
+    if hasattr(new, "choices") and hasattr(field, "choices"):
+        new.choices = field.choices
+    if wrapper is not None:
+        around = RelatedWidget.from_django(wrapper, new)
+        if any(around.actions.values()):
+            around.is_required = field.required
+            new = around
+    field.widget = new
+
+
 def replace_widgets(form, admin=None, subclasses=False):
     """Swap Django's admin widgets for ours on a form instance."""
     rich_text = getattr(admin, "rich_text_fields", None) or ()
@@ -997,10 +1013,6 @@ def replace_widgets(form, admin=None, subclasses=False):
                 # Phone keypads for numbers have no minus sign.
                 mode = "numeric" if new.is_whole else "decimal"
                 new.attrs.setdefault("inputmode", mode)
-        if isinstance(new, ArrayInput):
-            field.hidden_widget = HiddenArrayInput
-        if isinstance(new, FileInput):
-            new.is_image = isinstance(field, forms.ImageField)
         if isinstance(new, TwoListSelect):
             # Django's advice for its own box, which works differently.
             hint = gettext(
@@ -1010,16 +1022,7 @@ def replace_widgets(form, admin=None, subclasses=False):
         if isinstance(new, maps.MapInput):
             stored = form.get_initial_for_field(field, name)
             new.stored = stored if hasattr(stored, "srid") else None
-        new.is_required = field.required
-        new.is_localized = field.localize
-        if hasattr(new, "choices") and hasattr(field, "choices"):
-            new.choices = field.choices
-        if wrapper is not None and any(
-            (new_wrapper := RelatedWidget.from_django(wrapper, new)).actions.values()
-        ):
-            new_wrapper.is_required = field.required
-            new = new_wrapper
-        field.widget = new
+        put(field, new, wrapper)
 
 
 # For a form on a page of the project's own
@@ -1069,16 +1072,4 @@ def dress_up(form):
             make = REPLACEMENTS.get(type(inner), lambda same: same)
         if make is None:
             continue
-        new = make(inner)
-        if isinstance(new, FileInput):
-            new.is_image = isinstance(field, forms.ImageField)
-        new.is_required = field.required
-        new.is_localized = field.localize
-        if hasattr(new, "choices") and hasattr(field, "choices"):
-            new.choices = field.choices
-        if is_wrapped:
-            wrapper = RelatedWidget.from_django(old, new)
-            if any(wrapper.actions.values()):
-                wrapper.is_required = field.required
-                new = wrapper
-        field.widget = new
+        put(field, make(inner), old if is_wrapped else None)

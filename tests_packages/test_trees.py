@@ -15,7 +15,7 @@ from mptt.exceptions import InvalidMove
 from mptt.models import MPTTModel
 
 from backroom import trees
-from backroom.conf import check_model_admins
+from backroom.checks import check_model_admins
 from tests.e2e.browser import BrowserTestCase
 
 from .test_packages import PackageTestCase

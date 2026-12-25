@@ -14,7 +14,7 @@ from shop.admin import ProductAdmin, ShipperAdmin, SupplierAdmin
 from shop.models import Category, Customer, Order, Product, Shipper, Supplier
 
 from backroom import theme
-from backroom.conf import check_model_admins, check_settings
+from backroom.checks import check_model_admins, check_settings
 
 from . import since
 from .test_views import AdminTestCase

@@ -8,7 +8,7 @@ import { load } from "./load.mjs";
 // The ones with what others extend come first.
 const { controllers, Backroom } = load("app.js");
 const base = Backroom.ComboboxController;
-const inline = load("forms.js", [], { base }).Backroom.InlineController;
+const inline = load("inlines.js", [], { base }).Backroom.InlineController;
 const ours = Object.keys(controllers);
 for (const path of globSync(["src/backroom/static/backroom/*.js", "examples/**/static/**/*.js"])) {
   if (path.endsWith("/app.js") || !readFileSync(path, "utf8").includes(".register(")) continue;

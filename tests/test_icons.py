@@ -10,7 +10,7 @@ from shop.admin import ProductAdmin
 from shop.models import Order, OrderLine, Product
 
 from backroom import icons
-from backroom.conf import check_model_admins, check_settings
+from backroom.checks import check_model_admins, check_settings
 from backroom.templatetags.backroom import icon, message_icon, message_kind
 
 

@@ -2,29 +2,29 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { load, plain } from "./load.mjs";
 
-const ours = load("pictures.js", [
-  "START",
-  "WHOLE",
-  "accepts",
-  "isUnchanged",
-  "largest",
-  "matrixOf",
-  "mirrored",
-  "move",
-  "moveBack",
-  "outputSize",
-  "placeOf",
-  "pull",
-  "readFocus",
-  "recolour",
-  "renamed",
-  "shapeOf",
-  "shift",
-  "sift",
-  "takes",
-  "turn",
-  "writeFocus",
-]);
+const ours = {
+  ...load("cropping.js", [
+    "START",
+    "WHOLE",
+    "isUnchanged",
+    "largest",
+    "matrixOf",
+    "mirrored",
+    "move",
+    "moveBack",
+    "outputSize",
+    "placeOf",
+    "pull",
+    "readFocus",
+    "recolour",
+    "renamed",
+    "shapeOf",
+    "shift",
+    "turn",
+    "writeFocus",
+  ]),
+  ...load("pictures.js", ["accepts", "sift", "takes"]),
+};
 const { START, WHOLE } = ours;
 const SIZE = { width: 1600, height: 1000 };
 

@@ -17,7 +17,7 @@ from shop.admin import OrderLineInline, PhotoInline, ProductAdmin
 from shop.models import Photo, Product, Supplier
 
 from backroom import pictures
-from backroom.conf import check_model_admins
+from backroom.checks import check_model_admins
 from backroom.widgets import FileInput
 
 from .test_forms import PIXEL

@@ -25,7 +25,7 @@ from django.utils.html import format_html
 from shop.models import Category, Customer, Order, OrderLine, Product, Supplier
 
 from backroom import compat, site_urls
-from backroom.conf import check_engines, check_model_admins, check_templates
+from backroom.checks import check_engines, check_model_admins, check_templates
 from backroom.site import BackroomSite
 
 from . import since

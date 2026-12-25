@@ -27,7 +27,13 @@ export function load(
     ...listens,
     Stimulus: { Controller, Application: { start: () => application } },
     // What a script finds that the ones before it left there.
-    Backroom: { application, ComboboxController: base, InlineController: inline },
+    Backroom: {
+      application,
+      ComboboxController: base,
+      InlineController: inline,
+      cropping: {},
+      pictures: {},
+    },
     Turbo: { StreamActions: {} },
     location: { href: "https://shop.example/admin/" },
   };

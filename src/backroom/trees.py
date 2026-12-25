@@ -109,10 +109,11 @@ class Tree:
             parents = self.parents(rows, [node for _keys, node in waiting.values()])
             following = {}
             for pk, parent in parents.items():
-                keys = waiting[pk][0]
+                # Two moves at once can leave rows inside each other. Go around once.
+                keys = [key for key in waiting[pk][0] if parent not in found[key]]
                 for key in keys:
                     found[key].insert(0, parent)
-                if parent is not None:
+                if parent is not None and keys:
                     following.setdefault(parent.pk, ([], parent))[0].extend(keys)
             waiting = following
         return found

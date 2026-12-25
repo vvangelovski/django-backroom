@@ -8,7 +8,7 @@ from django.test import SimpleTestCase, override_settings
 from shop.admin import OrderAdmin, OrderLineInline, ProductAdmin
 from shop.models import Category, Customer, Order, OrderLine, Product, Tag
 
-from backroom import conf
+from backroom import checks
 from backroom.dashboard import Table
 from backroom.filters import MultipleChoiceFilter
 
@@ -70,7 +70,7 @@ class LabelTests(RowTestCase):
 
     def test_an_unknown_colour(self):
         with changed(OrderAdmin, status_labels={"status": {"open": "blue"}}):
-            found = conf.check_model_admins(None)
+            found = checks.check_model_admins(None)
         self.assertEqual([p.id for p in found if p.id[9] == "E"], ["backroom.E009"])
 
 
@@ -318,4 +318,4 @@ class EnvironmentCheckTests(SimpleTestCase):
             (("Production",), 1),
         ]:
             with override_settings(BACKROOM={"ENVIRONMENT": value}):
-                self.assertEqual(len(conf.check_settings(None)), count, value)
+                self.assertEqual(len(checks.check_settings(None)), count, value)

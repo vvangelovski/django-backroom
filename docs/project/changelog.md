@@ -30,8 +30,14 @@ New:
   [online courses](../guides/example-project.md#online-courses) and
   [a parks guide](../guides/example-project.md#a-parks-guide).
 
+Changed:
+
+- The example projects are in one folder now, `examples`, with shorter names: `examples/shop`, `maps`,
+  `helpdesk`, `rentals`, `courses` and `parks`. The shop still runs with `python manage.py`.
+
 Fixed:
 
+- `manage.py check` said that `ordering_field` isn't in `fields` (E005) if it stood on one line with another.
 - What someone typed was lost if the project led to another page during a save, such as one that
   asks for the password again. Now the form [stays as it is](../guides/forms.md#a-save-that-cant-get-through)
   and links to that page.

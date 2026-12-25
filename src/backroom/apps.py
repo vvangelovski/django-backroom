@@ -1,12 +1,5 @@
 from django.apps import AppConfig
-from django.core import checks
-
-from .conf import (
-    check_engines,
-    check_model_admins,
-    check_settings,
-    check_templates,
-)
+from django.core.checks import register
 
 
 class BackroomConfig(AppConfig):
@@ -16,12 +9,12 @@ class BackroomConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
 
     def ready(self):
-        # Needs the models, so it can't be imported any sooner.
-        from . import hints
+        # These need the models, so they can't be imported any sooner.
+        from . import checks, hints
 
-        checks.register(check_settings)
-        checks.register(check_engines, "admin")
-        checks.register(check_model_admins, "admin")
-        checks.register(check_templates, "admin")
-        checks.register(hints.check_stream)
+        register(checks.check_settings)
+        register(checks.check_engines, "admin")
+        register(checks.check_model_admins, "admin")
+        register(checks.check_templates, "admin")
+        register(hints.check_stream)
         hints.connect()

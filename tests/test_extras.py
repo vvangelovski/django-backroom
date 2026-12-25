@@ -14,7 +14,7 @@ from shop.admin import OrderAdmin, OrderLineInline, SupplierAdmin
 from shop.models import Customer, Order, OrderLine, Product, Supplier
 
 from backroom import search
-from backroom.conf import check_model_admins
+from backroom.checks import check_model_admins
 from backroom.dashboard import Chart, Number, Table
 from backroom.widgets import ArrayInput, replace_widgets
 

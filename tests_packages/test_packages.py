@@ -40,7 +40,7 @@ from library.models import (
 from reversion.models import Version
 from waffle.models import Flag, Switch
 
-from backroom.conf import check_model_admins
+from backroom.checks import check_model_admins
 from tests.e2e.browser import BrowserTestCase
 
 INSTALLED = {

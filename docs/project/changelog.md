@@ -1,17 +1,8 @@
 # Changelog
 
-## Not released yet
-
-- A text field shown in a box for numbers made its form a server error.
-- A subclass of `ForeignKeyRawIdWidget` keeps its own `label_and_url_for_value()`, with what it fetched
-  ahead.
-- The search with Ctrl K lists a record first if its name is just what you typed.
-- An address such as `#lines-group` or `#id_price` opens [the tab](../guides/forms.md#tabs-and-folded-sections)
-  that it's in.
-
 ## 0.1.0b5
 
-2026-12-24. If you use django-admin-sortable2, have `USE_TZ = False`, or have secrets such as API tokens in your forms, update
+2026-12-25. If you use django-admin-sortable2, have `USE_TZ = False`, or have secrets such as API tokens in your forms, update
 from any earlier version: faults with these are in all of them. Nothing in your project has to change.
 
 **If you set something on the site after calling `site_urls()`,** such as `site.has_permission`, update
@@ -25,6 +16,9 @@ Fixed:
 - The pages before deleting said "This can't be undone", and what would be left without a link, even if
   the project's own `delete_model()`, `delete_queryset()` or `delete()` does something else.
 - Boxes for addresses in a wide inline were too narrow to read.
+- A text field shown in a box for numbers made its form a server error.
+- A subclass of `ForeignKeyRawIdWidget` lost its own `label_and_url_for_value()`, with what it fetched
+  ahead.
 - Rows of a list with `SortableAdminMixin` from django-admin-sortable2 couldn't be dragged.
 - A form that was open while someone else changed a [secret](../guides/access.md#secrets), such as an
   API token, put the old one back.
@@ -51,6 +45,9 @@ New:
   Backroom's templates.
 - The guide to moving over says to [try it beside Django's admin](../guides/moving-over.md#try-it-beside-djangos-admin)
   first if your team uses the admin a lot, and what to try.
+- The search with Ctrl K lists a record first if its name is just what you typed.
+- An address such as `#lines-group` or `#id_price` opens [the tab](../guides/forms.md#tabs-and-folded-sections)
+  that it's in.
 - The log-in page links to `admin_password_reset`, if your `urls.py` has it, as Django's does.
 - Links from `get_object_links()` to pages of the same object remember the list's filters.
 - What to do about [django-better-admin-arrayfield](../guides/packages.md#django-better-admin-arrayfield), and

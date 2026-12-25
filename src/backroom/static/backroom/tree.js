@@ -16,6 +16,14 @@
   const levelOf = (row) => Number(row.dataset.level);
   const isDetails = (row) => row?.matches(".br-details-row");
 
+  // Of this list, without what narrows it.
+  const listAddress = () => {
+    const url = new URL(window.location.href);
+    url.search = "";
+    url.hash = "";
+    return url;
+  };
+
   class TreeController extends Controller {
     static values = { sorts: Boolean, page: Number };
 
@@ -199,7 +207,7 @@
       const token = document.querySelector("[name=csrfmiddlewaretoken]")?.value;
       if (token) body.set("csrfmiddlewaretoken", token);
       try {
-        const response = await fetch(window.location.pathname, {
+        const response = await fetch(listAddress(), {
           method: "POST",
           body,
           redirect: "manual",
@@ -414,7 +422,7 @@
     }
 
     address(page) {
-      const url = new URL(window.location.pathname, window.location.href);
+      const url = listAddress();
       const params = {
         _tree: "targets",
         _tree_row: quote(this.moving),

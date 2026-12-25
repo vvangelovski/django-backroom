@@ -161,6 +161,10 @@ class PlaceAdmin(TreeAdmin):
             obj is None or may_change(request.user, obj)
         )
 
+    def has_move_permission(self, request, obj=None):
+        """For dragging in the list. The form has ``PlaceForm.may_move``."""
+        return is_editor(request.user)
+
     def has_delete_permission(self, request, obj=None):
         return super().has_delete_permission(request, obj) and (
             obj is None or may_change(request.user, obj)

@@ -49,6 +49,10 @@ class PersonAdmin(UserAdmin):
             person.save(update_fields=["is_staff"])
             text = f"{person} can log in here now, because they have a role."
             self.message_user(request, text)
+        is_outside = person.groups.filter(name="Customers").exists()
+        if is_outside and not person.is_customer:
+            text = f"{person} sees nothing yet. Choose the customer they work for."
+            self.message_user(request, text, "WARNING")
 
     @admin.display(description="Role")
     def role(self, person):

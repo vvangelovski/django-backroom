@@ -258,6 +258,15 @@ To move a row, someone needs the permission to change it and the row it goes int
 `get_queryset()` hides a row, those inside it are shown at the top level, and nothing can be put next
 to them.
 
+The list doesn't look at `readonly_fields` or at what a form does with the field for the parent. If someone may
+change a row but not move it, say so with `has_move_permission()`. It can only take the right away:
+
+```python
+class PlaceAdmin(TreeAdmin):
+    def has_move_permission(self, request, obj=None):
+        return request.user.has_perm("guide.add_place")
+```
+
 Moves go through the package: `move()` for treebeard, and the class's own `move_node()` for
 mptt. A treebeard class with a `move_node()` or `try_to_move_node()` of its own keeps
 [Django's list](packages.md#lists-that-stay-with-django), because Backroom doesn't call those.

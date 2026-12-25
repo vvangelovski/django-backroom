@@ -34,6 +34,9 @@ New:
 - Maps have *Undo*, a line can go on from its end, and the text box takes a whole GeoJSON file.
 - Coming back to a list after a save puts it where it was, so the next row is at hand.
 
+- [`has_move_permission()`](../guides/lists.md#trees) says who may move the rows of a tree, if that's not
+  everyone who may change them.
+
 Changed:
 
 - The example projects are in one folder now, `examples`, with shorter names: `examples/shop`, `maps`,

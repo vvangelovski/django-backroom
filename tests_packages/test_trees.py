@@ -286,6 +286,8 @@ class ShowTests(TreeTestCase):
         for data in [{"_tree_open": "x:y,:,"}, {"_tree_inside": "nothing"}]:
             found = self.client.get(address(Topic), {"_tree": "rows", **data})
             self.assertEqual(found.status_code, 200)
+        far = {"_tree": "targets", "_tree_page": "9" * 20}
+        self.assertEqual(self.client.get(address(Topic), far).status_code, 200)
         found = self.ask(Topic, inside="1", _tree_level="x")
         self.assertIn(found.status_code, [200, 400])
 
@@ -441,6 +443,23 @@ class MoveTests(TreeTestCase):
             self.assertEqual(self.move(model, keys["c"], "inside").status_code, 403)
             User.objects.filter(username="limited").delete()
             self.client.force_login(self.user)
+
+    def test_may_change_but_not_move(self):
+        for model in self.each(BY_HAND + SORTED):
+            keys = plant(model)
+            before = shape(model)
+            cls = type(admin.site._registry[model])
+
+            def allowed(self, request, obj=None, key=keys["a2"]):
+                return obj is None or str(obj.pk) != str(key)
+
+            with mock.patch.object(cls, "has_move_permission", allowed, create=True):
+                self.assertEqual(
+                    self.move(model, keys["a2"], "inside").status_code, 409
+                )
+                self.assertEqual(shape(model), before)
+                answer = self.move(model, keys["b1"], "inside", keys["a"])
+                self.assertEqual(answer.status_code, 200)
 
     def test_may_not_change_the_new_parent(self):
         for model in self.each(BY_HAND + SORTED):

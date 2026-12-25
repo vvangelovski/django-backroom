@@ -158,6 +158,11 @@ class ParksTests(ExampleTestCase):
         valley = Place.objects.get(pk=valley.pk)
         self.assertEqual(valley.summary, "Steep.")
         self.assertEqual(valley.get_parent().name, "Skarn Peaks")
+        # Nor by dragging, also between two places of theirs.
+        self.assertNotContains(self.client.get(self.url(Place)), "br-handle")
+        lake = valley.get_siblings().exclude(pk=valley.pk).first()
+        move = {"_tree_move": valley.pk, "place": "inside", "target": lake.pk}
+        self.assertEqual(self.client.post(self.url(Place), move).status_code, 403)
         park = Place.objects.get(name="Skarn Peaks")
         self.save(self.url(Place, "change", park.pk), rangers=[])
         self.assertEqual(park.rangers.count(), 1)

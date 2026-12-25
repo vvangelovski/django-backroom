@@ -24,6 +24,7 @@ from chain.models import (
 from chain.simulation import Simulation
 from django.conf import settings
 from django.contrib.auth.models import Group
+from django.contrib.messages import get_messages
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.db import connection
@@ -106,6 +107,18 @@ class RoleTests(ColdChainTestCase):
         self.assertNotContains(self.client.get(self.url(Report)), "FLU-2611")
         address = self.url(Report, "print", draft.pk)
         self.assertEqual(self.client.get(address).status_code, 404)
+
+    def test_a_customer_without_a_company(self):
+        User.objects.filter(username="customer").update(customer=None)
+        self.log_in("customer")
+        for model in (Goods, Report):
+            page = self.client.get(self.url(model))
+            self.assertFalse(page.context["cl"].queryset.exists())
+        self.log_in("admin")
+        person = User.objects.get(username="customer")
+        response = self.save(self.url(User, "change", person.pk), first_name="Kim")
+        said = [str(m) for m in get_messages(response.wsgi_request)]
+        self.assertTrue(any("sees nothing yet" in text for text in said), said)
 
     def test_the_home_page_of_each(self):
         self.log_in("operator")
@@ -516,6 +529,7 @@ class ReadingTests(ColdChainTestCase):
     def test_export(self):
         self.log_in("operator")
         outside = Reading.objects.filter(is_outside=True)
+        Sensor.objects.update(name="=1+1")
         folder = Path(settings.MEDIA_ROOT) / "exports"
         self.enterContext(mock.patch.object(exports, "FOLDER", folder))
         with self.work():
@@ -532,6 +546,7 @@ class ReadingTests(ColdChainTestCase):
         response = self.client.get(job.url)
         lines = gzip.decompress(response.getvalue()).decode().splitlines()
         self.assertEqual(len(lines), outside.count() + 1)
+        self.assertIn(",'=1+1,", lines[1])
         self.log_in("technician")
         self.assertEqual(self.client.get(job.url).status_code, 404)
 

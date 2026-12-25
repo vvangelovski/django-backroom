@@ -41,9 +41,10 @@ def write(job_key, readings, user_pk):
                     "is_outside",
                 )
                 count = 0
-                for at, *more, is_outside in values.iterator(chunk_size=5000):
+                for at, *names, value, is_outside in values.iterator(chunk_size=5000):
+                    outside = "yes" if is_outside else ""
                     when = timezone.localtime(at).isoformat(timespec="seconds")
-                    rows.writerow([when, *more, "yes" if is_outside else ""])
+                    rows.writerow([when, *map(as_text, names), value, outside])
                     count += 1
                     if count % 5000 == 0:
                         job.advance(5000)
@@ -55,6 +56,11 @@ def write(job_key, readings, user_pk):
             )
     finally:
         connection.close()
+
+
+def as_text(value):
+    """A name such as "=1+1" would be a formula in a spreadsheet."""
+    return f"'{value}" if value[:1] in ("=", "+", "-", "@", "\t", "\r") else value
 
 
 def clear():

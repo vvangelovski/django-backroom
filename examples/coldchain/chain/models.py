@@ -55,6 +55,14 @@ class User(AbstractUser):
     def is_customer(self):
         return self.customer_id is not None
 
+    @property
+    def sees_everyone(self):
+        """
+        Only who may know the customers. Someone who got the role of a customer, but whose
+        company was forgotten, would otherwise see all of them.
+        """
+        return not self.is_customer and self.has_perm("chain.view_customer")
+
 
 class Range(models.Model):
     """How warm something may be, and for how long it may be outside of that."""
@@ -486,7 +494,9 @@ class Note(models.Model):
 
 class GoodsQuerySet(models.QuerySet):
     def visible_to(self, user):
-        return self.filter(customer=user.customer_id) if user.is_customer else self
+        if user.is_customer:
+            return self.filter(customer=user.customer_id)
+        return self if user.sees_everyone else self.none()
 
 
 class Goods(HasState, models.Model):
@@ -553,9 +563,10 @@ class Stay(models.Model):
 
 class ReportQuerySet(models.QuerySet):
     def visible_to(self, user):
-        if not user.is_customer:
-            return self
-        return self.filter(goods__customer=user.customer_id).exclude(signed=None)
+        if user.is_customer:
+            found = self.filter(goods__customer=user.customer_id)
+            return found.exclude(signed=None)
+        return self if user.sees_everyone else self.none()
 
     # A signature would mean little if one line of code could go around it.
 

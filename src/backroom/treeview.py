@@ -82,14 +82,16 @@ class TreeList:
                 del query[name]
             view.request.GET = query
         self.is_flat = any(name not in HARMLESS for name in view.request.GET)
-        self.can_move = (
-            tree.can_move
-            and not view.is_popup
-            and view.model_admin.has_change_permission(view.request)
-        )
+        self.can_move = tree.can_move and not view.is_popup and self.may_move()
         self.all_rows = None
         self.known_names = {}
         self.settle()
+
+    def may_move(self, obj=None):
+        """What the form of an object keeps from being moved, this can't know."""
+        allowed = self.model_admin.has_change_permission(self.request, obj)
+        check = getattr(self.model_admin, "has_move_permission", None)
+        return allowed and (check is None or check(self.request, obj))
 
     def settle(self):
         """What django-mptt's own list needs, and ours doesn't."""
@@ -158,7 +160,7 @@ class TreeList:
 
     def allow(self, obj, place):
         if self.can_move and not self.is_flat:
-            place.can_move = self.model_admin.has_change_permission(self.request, obj)
+            place.can_move = self.may_move(obj)
 
     def redress(self, page, rows):
         """The same for rows from anywhere in the tree. See ``live.py``."""
@@ -279,7 +281,8 @@ class TreeList:
             raise PermissionDenied
         term = self.asked.get("_tree_term", "").strip()
         number = self.asked.get("_tree_page", "")
-        start = (int(number) - 1) * 20 if number.isdigit() and number != "0" else 0
+        is_page = number.isdecimal() and len(number) < 8
+        start = max(int(number) - 1, 0) * 20 if is_page else 0
         rows = self.rows()
         moving = compat.unquote(self.asked.get("_tree_row", ""))
         found = rows.order_by(*self.tree.order)
@@ -354,7 +357,7 @@ class TreeList:
             raise trees.Refused(changed())
         parent = target if place == trees.INSIDE else before[target.pk]
         can_change = self.model_admin.has_change_permission
-        if not can_change(request, node):
+        if not self.may_move(node):
             raise trees.Refused(_("You may not move “%s”.") % node)
         if parent is HIDDEN or (parent is not None and not can_change(request, parent)):
             raise trees.Refused(_("You may not move anything there."))

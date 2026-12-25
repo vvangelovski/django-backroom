@@ -81,6 +81,13 @@ These are plain attributes. Django's admin ignores them.
 Except for `get_row_details()`, there are no `get_*()` methods for these. For a value that isn't
 fixed, a property works.
 
+(moving)=
+### Trees
+
+`has_move_permission(request, obj=None)`
+: Whether someone who may change a row of a tree may also move it. Without this method, they may.
+  [Guide](../guides/lists.md#trees)
+
 (lookups)=
 ### Look-ups
 

@@ -28,6 +28,7 @@ class Course(models.Model):
     summary = models.CharField(max_length=200, blank=True)
     description = models.TextField(blank=True)
     picture = models.ImageField(upload_to="courses", blank=True)
+    sent = models.DateTimeField("waiting since", blank=True, null=True, editable=False)
     remarks = models.TextField(
         "remarks for the teacher",
         blank=True,
@@ -42,27 +43,28 @@ class Course(models.Model):
         return self.title
 
     def missing(self):
-        """What a student would run into, as sentences."""
+        """What a student would run into, as what it's about and a sentence."""
         sections = list(self.sections.prefetch_related("lessons__questions__choices"))
         if not sections:
-            return ["The course has no sections."]
-        found = [f"“{s}” has no lessons." for s in sections if not s.lessons.all()]
+            return [(self, "The course has no sections.")]
+        found = [(s, f"“{s}” has no lessons.") for s in sections if not s.lessons.all()]
         for section in sections:
             for lesson in section.lessons.all():
+                name = f"“{lesson}” in “{section}”"
+                is_quiz = lesson.kind == Lesson.Kind.QUIZ
                 if lesson.kind == Lesson.Kind.VIDEO and not lesson.video:
-                    found.append(f"“{lesson}” in “{section}” has no video.")
+                    found.append((lesson, f"{name} has no video."))
                 if lesson.kind == Lesson.Kind.TEXT and not (
                     lesson.text or lesson.handout
                 ):
-                    found.append(f"“{lesson}” in “{section}” is empty.")
-                questions = lesson.questions.all()
-                if lesson.kind == Lesson.Kind.QUIZ and not questions:
-                    found.append(
-                        f"The quiz “{lesson}” in “{section}” has no questions."
-                    )
-                for question in questions if lesson.kind == Lesson.Kind.QUIZ else ():
+                    found.append((lesson, f"{name} is empty."))
+                questions = lesson.questions.all() if is_quiz else []
+                if is_quiz and not questions:
+                    found.append((lesson, f"The quiz {name} has no questions."))
+                for question in questions:
                     if not any(choice.is_right for choice in question.choices.all()):
-                        found.append(f"“{question}” in “{lesson}” has no right answer.")
+                        sentence = f"“{question}” in “{lesson}” has no right answer."
+                        found.append((question, sentence))
         return found
 
 

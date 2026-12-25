@@ -50,9 +50,9 @@ class CoursesTests(ExampleTestCase):
             section=self.draft.sections.first(), title="Tools"
         )
         response = self.press(self.draft, "submit")
-        self.assertIn(
-            "“Tools” in “A starter of your own” is empty.", self.messages(response)
-        )
+        [message] = self.messages(response)
+        self.assertIn("“Tools” in “A starter of your own” is empty.", message)
+        self.assertIn(self.url(Lesson, "change", empty.pk), message)
         empty.delete()
         self.press(self.draft, "submit")
         self.draft.refresh_from_db()
@@ -62,9 +62,16 @@ class CoursesTests(ExampleTestCase):
         self.assertEqual(self.draft.status, "review")
 
         self.log_in("editor")
-        self.press(self.draft, "reopen")
+        response = self.press(self.draft, "reopen")
+        self.assertContains(response, "Send it back", status_code=422)
+        address = self.url(Course, "action", "object", "reopen", self.draft.pk)
+        self.client.post(address, {"remarks": "Say how warm the kitchen is."})
         self.draft.refresh_from_db()
-        self.assertEqual(self.draft.status, "draft")
+        self.assertEqual((self.draft.status, self.draft.sent), ("draft", None))
+        self.log_in("teacher")
+        home = self.client.get("/admin/")
+        self.assertContains(home, "Say how warm the kitchen is.")
+        self.log_in("editor")
         self.press(self.draft, "publish")
         self.draft.refresh_from_db()
         self.assertEqual(self.draft.status, "published")
@@ -96,6 +103,43 @@ class CoursesTests(ExampleTestCase):
         self.assertEqual(self.save(address, **places).status_code, 302)
         after = [lesson.title for lesson in section.lessons.all()]
         self.assertEqual(after, before[::-1])
+
+    def test_a_moved_lesson_goes_last(self):
+        self.log_in("teacher")
+        first, second = self.draft.sections.all()
+        lesson = first.lessons.first()
+        address = self.url(Lesson, "change", lesson.pk)
+        response = self.save(address, section=second.pk)
+        self.assertRedirects(response, self.url(Section, "change", second.pk))
+        self.assertEqual(second.lessons.last(), lesson)
+        history = self.client.get(self.url(Course, "history", self.draft.pk))
+        self.assertContains(history, f"Changed the lesson “{lesson}”.")
+
+    def test_nobody_publishes_their_own_course(self):
+        self.log_in("editor")
+        Course.objects.filter(pk=self.theirs.pk).update(teacher=self.user)
+        self.press(self.theirs, "publish")
+        self.theirs.refresh_from_db()
+        self.assertEqual(self.theirs.status, "review")
+
+    def test_a_course_goes_to_someone_who_works_here(self):
+        User.objects.filter(username="teacher").update(is_active=False)
+        self.log_in("editor")
+        address = self.url(Course, "change", self.theirs.pk)
+        teacher = self.draft.teacher_id
+        self.assertEqual(self.save(address, teacher=teacher).status_code, 422)
+        self.assertEqual(self.save(address).status_code, 302)
+
+    def test_deleting_a_row_says_what_goes_with_it(self):
+        """Backroom asks, because the form doesn't show what's in a section."""
+        self.log_in("teacher")
+        address = self.url(Course, "change", self.draft.pk)
+        ticked = {"sections-0-DELETE": "on"}
+        response = self.save(address, **ticked)
+        self.assertContains(response, "3 lessons", status_code=422)
+        self.assertEqual(self.draft.sections.count(), 2)
+        self.assertEqual(self.save(address, **ticked, _cascade="1").status_code, 302)
+        self.assertEqual(self.draft.sections.count(), 1)
 
     def test_a_copy_has_everything_but_students(self):
         copy = copy_course(self.published)

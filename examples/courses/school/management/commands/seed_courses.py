@@ -96,6 +96,7 @@ class Command(BaseCommand):
                 slug=slugify(title),
                 teacher=users[teacher],
                 status=status,
+                sent=timezone.now() - timedelta(days=2) if status == "review" else None,
                 summary=f"{title}, step by step.",
                 description=f"<p>Everything you need to start with {title.lower()}.</p>",
             )

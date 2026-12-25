@@ -8,7 +8,7 @@ def copy_course(course):
     """A draft with the same sections, lessons, questions and answers. No students."""
     sections = list(course.sections.prefetch_related("lessons__questions__choices"))
     new = Course.objects.get(pk=course.pk)
-    new.pk, new.status, new.remarks = None, Course.Status.DRAFT, ""
+    new.pk, new.status, new.sent, new.remarks = None, Course.Status.DRAFT, None, ""
     new.title = f"{course.title[:110]} (copy)"
     number = 2
     while Course.objects.filter(slug=f"{course.slug[:110]}-{number}").exists():

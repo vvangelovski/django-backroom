@@ -6,11 +6,15 @@ Django has no inlines inside inlines. So each level is an inline of the one abov
 a page of its own, and each page links back up.
 """
 
+from django import forms
 from django.contrib import admin
 from django.core.exceptions import ValidationError
+from django.db.models import Max
 from django.forms.models import BaseInlineFormSet
 from django.shortcuts import redirect
+from django.template.response import TemplateResponse
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.html import format_html, format_html_join
 
 from backroom.actions import action
@@ -80,14 +84,38 @@ class LevelAdmin(OwnCoursesMixin, admin.ModelAdmin):
 
     parent = ""
 
-    def get_object_links(self, request, obj):
-        above = getattr(obj, self.parent)
-        address = reverse(
+    def address_above(self, obj):
+        return reverse(
             f"admin:school_{self.parent}_change",
-            args=[above.pk],
+            args=[getattr(obj, self.parent).pk],
             current_app=self.admin_site.name,
         )
-        return [(f"Up to “{above}”", address), *super().get_object_links(request, obj)]
+
+    def get_object_links(self, request, obj):
+        above = f"Up to “{getattr(obj, self.parent)}”"
+        links = super().get_object_links(request, obj)
+        return [(above, self.address_above(obj)), *links]
+
+    def response_post_save_change(self, request, obj):
+        """Back to where the next one is, rather than to a list from every course."""
+        return redirect(self.address_above(obj))
+
+    def save_model(self, request, obj, form, change):
+        if change and self.parent in form.changed_data:
+            # Its old place says nothing among the others there, so it goes last.
+            others = self.model.objects.filter(
+                **{self.parent: getattr(obj, self.parent)}
+            )
+            last = others.exclude(pk=obj.pk).aggregate(Max("position"))
+            obj.position = (last["position__max"] or 0) + 1
+        super().save_model(request, obj, form, change)
+
+    def log_change(self, request, obj, message):
+        """In the history of the course too. An editor reviews that, not each lesson."""
+        course = self.course_of(obj)
+        told = f"Changed the {self.opts.verbose_name} “{obj}”."
+        self.admin_site._registry[Course].log_change(request, course, told)
+        return super().log_change(request, obj, message)
 
 
 class SectionInline(admin.TabularInline):
@@ -136,10 +164,16 @@ class ChoiceInline(admin.TabularInline):
     min_num = 2
 
 
+class RemarksForm(forms.ModelForm):
+    class Meta:
+        model = Course
+        fields = ["remarks"]
+
+
 @admin.register(Course)
 class CourseAdmin(OwnCoursesMixin, admin.ModelAdmin):
     icon = "graduation-cap"
-    list_display = ["title", "teacher", "level", "status", "lessons"]
+    list_display = ["title", "teacher", "level", "status", "sent", "lessons"]
     list_filter = [("status", MultipleChoiceFilter), "level"]
     list_select_related = ["teacher"]
     search_fields = ["title", "summary"]
@@ -230,6 +264,14 @@ class CourseAdmin(OwnCoursesMixin, admin.ModelAdmin):
             return self.readonly_fields
         return [*self.readonly_fields, "teacher", "remarks"]
 
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        if db_field.name == "teacher":
+            # If its teacher has left, the form asks for another one.
+            kwargs["queryset"] = db_field.remote_field.model.objects.filter(
+                is_active=True, is_staff=True
+            )
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
+
     def save_model(self, request, obj, form, change):
         if obj.teacher_id is None:
             obj.teacher = request.user
@@ -240,7 +282,10 @@ class CourseAdmin(OwnCoursesMixin, admin.ModelAdmin):
         return is_draft and self.has_change_permission(request, obj)
 
     def has_publish_permission(self, request, obj=None):
-        is_open = obj is None or obj.status != Course.Status.PUBLISHED
+        if obj is None:
+            return is_editor(request.user)
+        # An editor who also teaches needs another one, as every teacher does.
+        is_open = obj.status != Course.Status.PUBLISHED and obj.teacher != request.user
         return is_open and is_editor(request.user)
 
     def has_reopen_permission(self, request, obj=None):
@@ -254,14 +299,25 @@ class CourseAdmin(OwnCoursesMixin, admin.ModelAdmin):
     def move_to(self, request, obj, status, message):
         """Change the status, unless a student would run into something that's missing."""
         missing = obj.missing() if status != Course.Status.DRAFT else []
-        for sentence in missing:
-            self.message_user(request, sentence, "error")
         if missing:
+            self.message_user(request, self.list_missing(missing), "error")
             return
         obj.status = status
+        obj.sent = timezone.now() if status == Course.Status.REVIEW else None
         obj.save()
         self.log_change(request, obj, message)
         self.message_user(request, f"{obj}: {message}")
+
+    def list_missing(self, missing):
+        def address(obj):
+            return reverse(f"admin:school_{obj._meta.model_name}_change", args=[obj.pk])
+
+        found = format_html_join(
+            "",
+            '<br><a href="{}">{}</a>',
+            ((address(obj), sentence) for obj, sentence in missing),
+        )
+        return format_html("This isn’t finished yet:{}", found)
 
     @action(description="Send for review", permissions=["submit"])
     def submit(self, request, obj):
@@ -271,14 +327,24 @@ class CourseAdmin(OwnCoursesMixin, admin.ModelAdmin):
     def publish(self, request, obj):
         self.move_to(request, obj, Course.Status.PUBLISHED, "Published.")
 
-    @action(
-        description="Back to draft",
-        permissions=["reopen"],
-        confirm="Make this course a draft again? Then nobody can start it.",
-        danger=True,
-    )
+    @action(description="Back to draft", permissions=["reopen"], danger=True)
     def reopen(self, request, obj):
-        self.move_to(request, obj, Course.Status.DRAFT, "Made a draft again.")
+        """
+        Asks what the teacher should change. The form comes back to this same action, so it
+        needs no address of its own.
+        """
+        if obj.teacher == request.user:
+            self.move_to(request, obj, Course.Status.DRAFT, "Made a draft again.")
+            return None
+        form = RemarksForm(
+            request.POST if "remarks" in request.POST else None, instance=obj
+        )
+        if form.is_valid():
+            self.move_to(request, obj, Course.Status.DRAFT, "Sent back to the teacher.")
+            return None
+        context = {"title": "Back to draft", "form": form, "course": obj}
+        # Turbo shows the answer to a form only if it's a redirect or a mistake.
+        return TemplateResponse(request, "school/send_back.html", context, status=422)
 
     @action(description="Copy", permissions=["add"])
     def copy(self, request, obj):
@@ -294,10 +360,14 @@ class SectionAdmin(LevelAdmin):
     parent = to_course = "course"
     list_display = ["title", "course"]
     list_filter = [("course", AutocompleteFilter)]
+    list_select_related = ["course"]
     search_fields = ["title", "course__title"]
     autocomplete_fields = ["course"]
     fields = ["course", "title"]
     inlines = [LessonInline]
+
+    def get_lookup_label(self, section):
+        return f"{section} ({section.course})"
 
 
 @admin.register(Lesson)
@@ -311,7 +381,7 @@ class LessonAdmin(LevelAdmin):
         ("section__course", AutocompleteFilter),
     ]
     list_select_related = ["section__course"]
-    search_fields = ["title", "section__title", "section__course__title"]
+    search_fields = ["title", "text", "section__title", "section__course__title"]
     autocomplete_fields = ["section"]
     radio_fields = {"kind": admin.HORIZONTAL}
     rich_text_fields = ["text"]

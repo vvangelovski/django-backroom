@@ -1,0 +1,14 @@
+{% extends "backroom/base.html" %}
+{% load backroom %}
+{% block content %}
+  <h1>{{ title }}: {{ course }}</h1>
+  <p>{{ course.teacher }} can change the course again and finds your remarks on their home page. Until it’s published once more, nobody can start it.</p>
+  <form method="post">
+    {% csrf_token %}
+    {% form form %}
+    <div class="br-form-buttons">
+      <button class="br-button br-button-primary">Send it back</button>
+      <a class="br-button" href="{% url 'admin:school_course_change' course.pk %}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}

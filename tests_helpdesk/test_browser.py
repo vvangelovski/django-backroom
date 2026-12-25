@@ -52,7 +52,7 @@ class TogetherTests(HelpDesk, BrowserTestCase):
         Ticket.objects.update(status=Ticket.Status.WAITING)
         self.page.goto(LIST)
         row = self.page.get_by_role("row", name="Checkout is slow")
-        self.expect(row).to_contain_text("With client")
+        self.expect(row).to_contain_text("Answered")
 
         self.theirs.goto(f"{LIST}{self.ours.pk}/change/")
         self.expect(self.theirs.get_by_text("We are looking")).to_be_visible()

@@ -246,6 +246,7 @@ class InternalNoteTests(AccessTestCase):
         text = self.text(response).lower()
         self.assertNotIn("hush", text, address)
         self.assertNotIn("internal", text, address)
+        self.assertNotIn("hidden from client", text, address)
         return response
 
     def test_pages(self):

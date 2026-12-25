@@ -105,7 +105,7 @@ class Ticket(models.Model):
     class Status(models.TextChoices):
         NEW = "new", "New"
         OPEN = "open", "In progress"
-        WAITING = "waiting", "With client"
+        WAITING = "waiting", "Answered"
         SOLVED = "solved", "Solved"
 
     class Priority(models.IntegerChoices):
@@ -151,7 +151,10 @@ class Ticket(models.Model):
 
     def answered(self, by):
         """Whoever didn't write the last reply is the one to do something."""
-        self.status = self.Status.OPEN if by.is_client else self.Status.WAITING
+        if not by.is_client:
+            self.status = self.Status.WAITING
+        elif self.status != self.Status.NEW:
+            self.status = self.Status.OPEN
         self.save(update_fields=["status"])
 
 
@@ -178,9 +181,7 @@ class Reply(models.Model):
     attachment = models.FileField(
         blank=True, upload_to="attachments/%Y/%m", storage=PrivateStorage()
     )
-    is_internal = models.BooleanField(
-        "internal note", default=False, help_text="The client won't see it."
-    )
+    is_internal = models.BooleanField("hidden from client", default=False)
     created = models.DateTimeField(default=timezone.now, editable=False)
 
     objects = ReplyQuerySet.as_manager()

@@ -57,6 +57,11 @@ class ReplyInline(OwnAdmin, admin.StackedInline):
 
     # What was said stays.
 
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        if db_field.name == "text":
+            kwargs["help_text"] = "It can’t be changed once it’s sent."
+        return super().formfield_for_dbfield(db_field, request, **kwargs)
+
     def has_change_permission(self, request, obj=None):
         return False
 
@@ -224,11 +229,10 @@ class TicketAdmin(OwnAdmin, admin.ModelAdmin):
         return response
 
     def has_take_permission(self, request, obj=None):
-        user = request.user
-        if user.is_client or not self.has_change_permission(request, obj):
+        if request.user.is_client or not self.has_change_permission(request, obj):
             return False
         return obj is None or (
-            obj.assignee_id != user.pk and obj.status != Ticket.Status.SOLVED
+            obj.assignee_id is None and obj.status != Ticket.Status.SOLVED
         )
 
     @action(description="Take", permissions=["take"])
@@ -267,18 +271,23 @@ class TicketAdmin(OwnAdmin, admin.ModelAdmin):
 
 
 def assign(agent, model_admin, request, queryset):
-    count = queryset.count()
     # An agent can't open the tickets of a client they don't look after.
-    tickets = queryset.filter(pk__in=Ticket.objects.visible_to(agent))
-    done = 0
-    for ticket in tickets:
+    theirs = set(Ticket.objects.visible_to(agent).values_list("pk", flat=True))
+    done, others = 0, []
+    for ticket in queryset:
+        if ticket.pk not in theirs:
+            others.append(f"#{ticket.pk}")
+            continue
         ticket.assignee = agent
         ticket.save(update_fields=["assignee"])
         model_admin.log_change(request, ticket, f"Assigned to {agent}.")
         done += 1
     model_admin.message_user(request, f"{done} assigned to {agent}.")
-    if done < count:
-        text = f"{count - done} left as it was: {agent} doesn't look after that client."
+    if others:
+        numbers = ", ".join(others)
+        text = (
+            f"{agent} doesn’t look after these clients. Left as they were: {numbers}."
+        )
         model_admin.message_user(request, text, "WARNING")
 
 
@@ -335,3 +344,13 @@ class PersonAdmin(UserAdmin):
         ("Works for", {"fields": ["client"]}),
         *UserAdmin.fieldsets[2:],
     ]
+
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+        # Read again, because permissions are remembered.
+        person = User.objects.get(pk=form.instance.pk)
+        if person.is_staff and person.has_perm("tickets.view_ticket"):
+            return
+        if person.is_active:
+            text = "can’t use the help desk yet. Tick Staff status and choose a group."
+            self.message_user(request, f"{person} {text}", "WARNING")

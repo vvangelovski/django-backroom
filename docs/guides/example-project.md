@@ -134,14 +134,14 @@ each:
 Log in as `ana`, and as `lena` in a private window.
 
 - **A client replies.** Open *Tickets* as Ana. As Lena, open "Wrong VAT on the invoice" and write
-  a reply. Within about ten seconds, the ticket in Ana's list goes from *With client* to *In
+  a reply. Within about ten seconds, the ticket in Ana's list goes from *Answered* to *In
   progress*.
-- **An internal note.** As Ana, tick *Internal note* on a reply. Lena doesn't find it in the
+- **An internal note.** As Ana, tick *Hidden from client* on a reply. Lena doesn't find it in the
   ticket, its history or a search, and isn't told that something changed.
 - **Two people in one ticket.** Open the same ticket in both windows. Each says who else has it
   open. For this, use Django 5.1 or newer.
 - **Hand out several tickets.** As `admin`, tick a few and choose *Assign to Ben Adeyemi*. Those of
-  a client that Ben doesn't look after stay as they were, and a message says so.
+  a client that Ben doesn't look after stay as they were, and a message names them.
 - **Look for a gap.** As Lena, change the number in the address of a ticket.
 
 ### How clients are kept apart

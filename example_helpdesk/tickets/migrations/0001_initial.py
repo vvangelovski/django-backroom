@@ -221,7 +221,7 @@ class Migration(migrations.Migration):
                         choices=[
                             ("new", "New"),
                             ("open", "In progress"),
-                            ("waiting", "With client"),
+                            ("waiting", "Answered"),
                             ("solved", "Solved"),
                         ],
                         db_index=True,
@@ -298,9 +298,7 @@ class Migration(migrations.Migration):
                 (
                     "is_internal",
                     models.BooleanField(
-                        default=False,
-                        help_text="The client won't see it.",
-                        verbose_name="internal note",
+                        default=False, verbose_name="hidden from client"
                     ),
                 ),
                 (

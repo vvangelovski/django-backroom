@@ -28,9 +28,11 @@ def home(request):
 
     if user.is_client:
         return [
-            number("Waiting for you", Status.WAITING),
+            number("Answered", Status.WAITING),
             number("We're working on it", Status.NEW, Status.OPEN),
-            waiting(tickets.filter(status=Status.WAITING), "Waiting for you"),
+            waiting(
+                tickets.filter(status=Status.WAITING), "Answered, and waiting for you"
+            ),
         ]
     mine = f"&assignee__id__exact={user.pk}"
     ours = [Status.NEW, Status.OPEN]
@@ -39,7 +41,7 @@ def home(request):
         number(
             "Assigned to nobody", *ours, assignee=None, more="&assignee__isnull=True"
         ),
-        number("Waiting for the client", Status.WAITING),
+        number("Answered, with the client", Status.WAITING),
         by_client(tickets),
         waiting(tickets.filter(status__in=ours), "Longest open"),
     ]

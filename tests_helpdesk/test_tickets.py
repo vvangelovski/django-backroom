@@ -26,6 +26,37 @@ class TicketTests(HelpDesk, TestCase):
         self.ours.answered(by=self.lena)
         self.assertEqual(self.ours.status, Ticket.Status.OPEN)
 
+    def test_a_new_ticket_stays_new_until_the_agency_answers(self):
+        self.ours.answered(by=self.lena)
+        self.assertEqual(self.ours.status, Ticket.Status.NEW)
+
+    def test_nobody_takes_a_ticket_from_a_colleague(self):
+        self.client.force_login(self.root)
+        self.client.post(f"{LIST}row-action/take/{self.ours.pk}/")
+        self.ours.refresh_from_db()
+        self.assertEqual(self.ours.assignee, self.ana)
+
+    def test_a_new_reply_says_that_it_stays(self):
+        page = self.client.get(f"{LIST}{self.ours.pk}/change/")
+        # In the empty reply, and in the one that "Add reply" copies. Not on what was sent.
+        self.assertContains(page, "be changed once it’s sent", count=2)
+
+    def test_someone_who_cannot_log_in_yet(self):
+        self.client.force_login(self.root)
+        address = f"/admin/tickets/user/{self.lena.pk}/change/"
+        data = {
+            "username": "lena",
+            "client": self.harbour.pk,
+            "is_active": "on",
+            "date_joined_0": "2026-12-25",
+            "date_joined_1": "10:00",
+        }
+        page = self.client.post(address, data, follow=True)
+        self.assertContains(page, "lena can’t use the help desk yet")
+        data.update(is_staff="on", groups=self.clients.pk)
+        page = self.client.post(address, data, follow=True)
+        self.assertNotContains(page, "use the help desk yet")
+
     def test_a_client_replies(self):
         Ticket.objects.update(status=Ticket.Status.WAITING)
         self.client.force_login(self.lena)
@@ -61,7 +92,7 @@ class TicketTests(HelpDesk, TestCase):
             follow=True,
         )
         self.assertContains(response, "1 assigned to ben-of-lumen.")
-        self.assertContains(response, "1 left as it was")
+        self.assertContains(response, f"Left as they were: #{self.ours.pk}.")
         self.ours.refresh_from_db()
         self.assertEqual(self.ours.assignee, self.ana)
         self.ours.assignee = self.ben
@@ -91,7 +122,7 @@ class TicketTests(HelpDesk, TestCase):
         for user, expected in (
             (self.root, ["Open tickets by client", "Bistro Lumen", "Harbour"]),
             (self.ana, ["Yours", "Harbour"]),
-            (self.lena, ["Waiting for you"]),
+            (self.lena, ["Answered, and waiting for you"]),
         ):
             self.client.force_login(user)
             page = self.client.get("/admin/")

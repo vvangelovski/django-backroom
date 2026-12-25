@@ -22,6 +22,7 @@ class HelpDesk:
         self.addCleanup(changed.disable)
 
         agents, clients = make_groups()
+        self.clients = clients
         self.harbour = Client.objects.create(name="Harbour")
         self.lumen = Client.objects.create(name="Bistro Lumen")
         # The tests in a browser have made this account already, to log in with.

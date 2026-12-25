@@ -199,7 +199,9 @@ typed is gone. Backroom warns you before you lose work.
 
 Before a form is sent, the page checks that there's a connection and that the user is
 still logged in. If not, it says so and keeps everything they typed, chosen files
-included. If the server then runs into an error or refuses the form, the page stays as it
+included. The same happens if your own middleware or `admin_view()` leads somewhere else
+first, for example to confirm the password: the page asks at the form's own address, with
+`GET`, before it sends anything. If the server then runs into an error or refuses the form, the page stays as it
 is and links to the server's answer. If the connection breaks before the answer comes, it
 says that this may or may not have been saved. The same goes for pop-ups and for
 [buttons that do something with one object](actions.md). Pressing a button twice sends

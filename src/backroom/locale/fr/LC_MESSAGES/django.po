@@ -586,6 +586,14 @@ msgid "You were logged out, so nothing was saved. What you typed is still here. 
 msgstr "Vous avez été déconnecté, rien n’a donc été enregistré. Votre saisie est toujours là. Reconnectez-vous dans un autre onglet, puis réessayez."
 
 #: templates/backroom/base.html
+msgid "This site asks for something else first, such as your password, so nothing was saved. What you typed is still here. Do that in another tab, then try again."
+msgstr "Ce site demande d’abord autre chose, par exemple votre mot de passe. Rien n’a donc été enregistré. Votre saisie est toujours là. Faites-le dans un autre onglet, puis réessayez."
+
+#: templates/backroom/base.html
+msgid "Open it in a new tab"
+msgstr "L’ouvrir dans un nouvel onglet"
+
+#: templates/backroom/base.html
 msgid "The connection broke while this was being sent, so it may or may not have been saved. What you typed is still here. Look at the stored version in another tab before you save again."
 msgstr "La connexion a été coupée pendant l’envoi. L’enregistrement a peut-être eu lieu, peut-être pas. Votre saisie est toujours là. Regardez la version enregistrée dans un autre onglet avant d’enregistrer à nouveau."
 

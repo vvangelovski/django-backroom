@@ -48,6 +48,8 @@ def mark(response):
 
 # Asks for the address of a redirect, instead of following it. See app.js.
 FORM_HEADER = "X-Backroom-Form"
+# Asks whether a form would get through, and says that this is the answer.
+CHECK_HEADER = "X-Backroom-Check"
 
 
 def tell_location(request, response):

@@ -254,9 +254,9 @@ class SitePages(AdminSite):
     """The same for a project's ``AdminSite`` class."""
 
     def each_context(self, request):
-        # What our templates need, for pages of a project or package.
+        # For pages of a project or package that extend ours. See fill_page().
         return {
-            **self.backroom.base_context(request),
+            "backroom_page": (self.backroom, {}),
             **super().each_context(request),
         }
 

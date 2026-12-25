@@ -47,8 +47,9 @@ class OrderAdmin(admin.ModelAdmin):
 {% endblock %}
 ```
 
-Return a {class}`~django.template.response.TemplateResponse` rather than calling
-`render()`, so that what the sidebar needs can be added.
+What the sidebar needs is added by `backroom/base.html` itself, whether you return a
+{class}`~django.template.response.TemplateResponse` or call `render()`. Pages that don't
+extend it get no variables from Backroom.
 
 `admin_view()` checks that someone may use the admin at all. Whether they may see this
 order is up to you.

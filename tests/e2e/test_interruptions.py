@@ -7,8 +7,9 @@ from unittest import mock
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import User
 from django.contrib.sessions.models import Session
+from django.core.handlers.wsgi import WSGIHandler
 from django.core.management import call_command
-from django.http import HttpResponse
+from django.http import HttpResponse, HttpResponseRedirect
 from django.template.response import TemplateResponse
 from shop.admin import OrderAdmin
 from shop.models import Category, Order, Product, Shipper
@@ -55,6 +56,36 @@ class InterruptionTests(BrowserTestCase):
         page.get_by_label("Password").fill("pw")
         page.get_by_role("button", name="Log in").click()
 
+    def test_the_project_asks_for_something_first(self):
+        answer = WSGIHandler.get_response
+
+        def guard(handler, request):
+            """Like a project's middleware that has people confirm who they are."""
+            if "/product/" in request.path and expired:
+                return HttpResponseRedirect("/admin/password_change/")
+            return answer(handler, request)
+
+        expired = []
+        patcher = mock.patch.object(WSGIHandler, "get_response", guard)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        product = Product.objects.get(name="Ajvar")
+        self.page.goto(f"/admin/shop/product/{product.pk}/change/")
+        self.page.get_by_label("Name").fill("Hot ajvar")
+        expired.append(True)
+        self.save()
+        alert = self.page.get_by_role("alert")
+        self.expect(alert).to_contain_text("asks for something else first")
+        self.expect(self.page.get_by_label("Name")).to_have_value("Hot ajvar")
+        with self.page.context.expect_page() as other:
+            alert.get_by_role("link", name="Open it in a new tab").click()
+        other.value.wait_for_url("**/password_change/")
+        expired.clear()
+        self.save()
+        self.expect(self.page.get_by_text("changed successfully")).to_be_visible()
+        product.refresh_from_db()
+        self.assertEqual(product.name, "Hot ajvar")
+
     def test_save_without_a_connection(self):
         product = Product.objects.get(name="Ajvar")
         self.page.goto(f"/admin/shop/product/{product.pk}/change/")
@@ -78,7 +109,12 @@ class InterruptionTests(BrowserTestCase):
         product = Product.objects.get(name="Ajvar")
         self.page.goto(f"/admin/shop/product/{product.pk}/change/")
         self.page.get_by_label("Name").fill("Hot ajvar")
-        self.page.route("**/change/", lambda route: route.abort())
+
+        def lose(route):
+            is_save = route.request.method == "POST"
+            route.abort() if is_save else route.continue_()
+
+        self.page.route("**/change/", lose)
         self.save()
         self.expect(self.page.get_by_role("alert")).to_contain_text(
             "may or may not have been saved"

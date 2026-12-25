@@ -33,6 +33,9 @@ class FieldNameTests(BrowserTestCase):
                 else:
                     route.continue_()
                 return
+            if "x-backroom-check" in route.request.headers:
+                route.continue_()
+                return
             response = route.fetch()
             place = '<div class="br-form-buttons">'
             body = response.text()
@@ -51,7 +54,11 @@ class FieldNameTests(BrowserTestCase):
 
     def test_save(self):
         shipper = self.open_form()
-        with self.page.expect_request("**/session/"):
+
+        def is_check(request):
+            return "x-backroom-check" in request.headers
+
+        with self.page.expect_request(is_check):
             self.save()
         self.expect(self.page).to_have_url(
             f"{self.live_server_url}/admin/shop/shipper/"

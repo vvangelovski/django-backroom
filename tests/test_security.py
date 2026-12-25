@@ -54,11 +54,11 @@ class SecretTests(OverrideTestCase):
         response = self.client.post(self.url, {**self.data(), "_opened": opened})
         self.assertContains(response, "Someone changed", status_code=422)
         self.assertNotIn("s3cret", response.text)
-        self.client.post(self.url, self.data(website="https://n3w.example"))
+        self.client.post(self.url, self.data(website="https://changed.example"))
         page = self.client.get(self.url.replace("change", "history")).text
         self.assertIn("Changed", page)
         self.assertNotIn("s3cret", page)
-        self.assertNotIn("n3w", page)
+        self.assertNotIn("changed.example", page)
 
     def test_password_boxes(self):
         self.assertKept(form=SecretForm)

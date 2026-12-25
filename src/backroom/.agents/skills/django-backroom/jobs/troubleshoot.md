@@ -11,8 +11,8 @@ Find the symptom, check the cause, then fix it. All of these came up in trials.
 | Every page is a server error once `DEBUG` is off: "Missing staticfiles manifest entry" | `collectstatic` hasn't run since installing | Run it, also in the `Dockerfile` or deploy script |
 | "Unknown tag 'load'", check E010 | Jinja2 comes first in `TEMPLATES` | Let it skip `backroom/`, as it does `admin/` |
 | A page still looks like Django's | A template or method of the project's or a package's | `manage.py check`: W004 names it. Then step 4 of `jobs/move.md` |
-| It looks like Django's, and W004 is silent | The page extends `admin/base_site.html` | Extend `backroom/base.html`, return a `TemplateResponse` |
-| A page of the project's own has an empty menu | It's made with `render()` | `TemplateResponse(request, template, context)` |
+| It looks like Django's, and W004 is silent | The page extends `admin/base_site.html` | Extend `backroom/base.html` |
+| A page of the project's own has an empty menu | Its address isn't in `get_urls()` | Add it there, in `admin_view()` |
 | Its fields sit under each other, without a style | Class names were guessed | `{% load backroom %}` and `{% form form %}` |
 | `change_view()` leads to Django's page | `admin.ModelAdmin.change_view(self, …)` | `super().change_view(…)` |
 | No styles or scripts, only on the server | A content security policy, or a proxy that lets some addresses through | Both are in `docs/guides/deploying.md` |

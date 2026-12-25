@@ -94,8 +94,7 @@ its `include()`. Django uses the first address that matches.
   `each_context()`, `has_permission()`, `admin_view()`, `get_urls()` and
   `final_catch_all_view`.
 - **Pages from `get_urls()`,** on models and on sites. They keep their look if they
-  extend `admin/base_site.html`. To match Backroom, extend `backroom/base.html` and
-  return a `TemplateResponse`. With `render()` the menu stays empty.
+  extend `admin/base_site.html`. To match Backroom, extend `backroom/base.html`.
   [How to do it](templates-and-scripts.md#pages-of-your-own)
 - **`Media`:** your stylesheets and scripts load. Open each form that has some, and look at the browser's
   console: "$ is not defined" means that the script [needs jQuery](jquery.md). List columns have Django's

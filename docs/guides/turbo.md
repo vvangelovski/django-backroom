@@ -111,8 +111,8 @@ address that anyone can type, so each view checks who may see or change *this* o
 Only examples with a controller need the script. `defer` makes it run after Stimulus. This
 works on every version of Django.
 
-**Pieces and pages.** A view that answers with a piece uses Django's `render()`. A whole page
-that extends `backroom/base.html` needs a `TemplateResponse`, for
+**Pieces and pages.** A view that answers with a piece has a template of its own. A whole
+page extends `backroom/base.html`, which brings
 [the sidebar](templates-and-scripts.md#pages-of-your-own).
 
 ## Show slow information later

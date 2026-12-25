@@ -10,6 +10,14 @@ from django.utils.safestring import mark_safe
 from treebeard.mp_tree import MP_Node
 
 
+def check_outline(shape):
+    """An area that crosses itself is drawn all right, but can't be measured or searched."""
+    if not shape.valid:
+        raise ValidationError(
+            "The border crosses itself. Move the corners so that it goes around once."
+        )
+
+
 class Place(MP_Node):
     """A region, a park or an area, in one tree."""
 
@@ -22,7 +30,9 @@ class Place(MP_Node):
     kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.AREA)
     summary = models.CharField(max_length=200, blank=True)
     description = models.TextField(blank=True)
-    boundary = models.MultiPolygonField(blank=True, null=True)
+    boundary = models.MultiPolygonField(
+        blank=True, null=True, validators=[check_outline]
+    )
     is_public = models.BooleanField("public", default=False)
     rangers = models.ManyToManyField(
         User,
@@ -46,14 +56,15 @@ class Place(MP_Node):
         return mark_safe(nh3.clean(self.description))  # noqa: S308
 
 
-def check_nearby(place, name, shape):
+def check_nearby(places, name, shape):
     """A new map starts far out, so a line can end up a long way from its park."""
-    for around in reversed([*place.get_ancestors(), place]):
+    for around in reversed(places):
         if around.boundary:
             # Half a degree is some 50 kilometres, and less towards the east and west.
             if not around.boundary.envelope.buffer(0.5).contains(shape):
+                what = "This is" if shape.geom_type == "Point" else "Some of this is"
                 raise ValidationError(
-                    {name: f"Some of this is far from {around}. Zoom in there first."}
+                    {name: f"{what} far from {around}. Zoom in there first."}
                 )
             return
 
@@ -82,6 +93,9 @@ class Trail(models.Model):
         return self.name
 
     def clean(self):
+        if not self.is_closed:
+            # The form hides these, and would bring them back the next time it closes.
+            self.closed_because, self.closed_until = "", None
         if self.is_closed and not self.closed_because:
             raise ValidationError(
                 {"closed_because": "Say why, for the people who planned to go."}
@@ -95,7 +109,7 @@ class Trail(models.Model):
                 {"closed_until": "This day is over. Is the trail open again?"}
             )
         if self.path and self.place_id:
-            check_nearby(self.place, "path", self.path)
+            check_nearby([*self.place.get_ancestors(), self.place], "path", self.path)
 
     @property
     def length(self):
@@ -131,7 +145,9 @@ class Hut(models.Model):
 
     def clean(self):
         if self.location and self.place_id:
-            check_nearby(self.place, "location", self.location)
+            check_nearby(
+                [*self.place.get_ancestors(), self.place], "location", self.location
+            )
 
 
 class Photo(models.Model):

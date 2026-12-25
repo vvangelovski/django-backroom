@@ -8,6 +8,7 @@ they look after and what's below them. They see the rest of the guide.
 from django.contrib import admin
 from django.contrib.contenttypes.admin import GenericTabularInline
 from django.contrib.contenttypes.models import ContentType
+from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.utils import timezone
 from treebeard.admin import TreeAdmin
@@ -16,7 +17,7 @@ from treebeard.forms import movenodeform_factory
 from backroom.actions import action
 from backroom.filters import AutocompleteFilter, MultipleChoiceFilter
 
-from .models import Hut, Notice, Photo, Place, Trail
+from .models import Hut, Notice, Photo, Place, Trail, check_nearby
 
 admin.site.site_header = "Park guide"
 admin.site.site_url = None  # Only places have a page. See views.py.
@@ -41,13 +42,37 @@ def may_change(user, place):
 class PlaceForm(movenodeform_factory(Place)):
     """Only regions stand by themselves, and "root" is what the form starts with."""
 
+    may_move = True
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not self.may_move:
+            self.fields["treebeard_position"].disabled = True
+            self.fields["treebeard_ref_node"].disabled = True
+
     def clean(self):
         data = super().clean()
-        if data.get("kind") != Place.Kind.REGION and not data.get("treebeard_ref_node"):
+        beside = data.get("treebeard_ref_node")
+        if data.get("kind") != Place.Kind.REGION and not beside:
             self.add_error(
                 "treebeard_ref_node",
                 "Only a region stands by itself. Choose where this belongs.",
             )
+            return data
+        above = beside
+        if beside and data.get("treebeard_position") == "sorted-sibling":
+            above = beside.get_parent()
+        others = above.get_children() if above else Place.get_root_nodes()
+        name = data.get("name", "")
+        if others.exclude(pk=self.instance.pk).filter(name__iexact=name).exists():
+            self.add_error("name", f"There’s a {name} here already.")
+        if above and data.get("boundary") and data["boundary"].valid:
+            try:
+                check_nearby(
+                    [*above.get_ancestors(), above], "boundary", data["boundary"]
+                )
+            except ValidationError as error:
+                self.add_error(None, error)
         return data
 
 
@@ -83,11 +108,26 @@ class TextlessFilter(admin.SimpleListFilter):
         return queryset
 
 
+class MissingFilter(admin.SimpleListFilter):
+    title = "missing"
+    parameter_name = "missing"
+
+    def lookups(self, request, model_admin):
+        return [("text", "No text"), ("border", "No border on the map")]
+
+    def queryset(self, request, queryset):
+        if self.value() == "text":
+            return queryset.filter(description="")
+        if self.value() == "border":
+            return queryset.filter(boundary=None)
+        return queryset
+
+
 @admin.register(Place)
 class PlaceAdmin(TreeAdmin):
     form = PlaceForm
     list_display = ["name", "kind", "is_public"]
-    list_filter = ["kind", "is_public", TextlessFilter]
+    list_filter = ["kind", "is_public", MissingFilter, TextlessFilter]
     search_fields = ["name"]
     autocomplete_fields = ["rangers"]
     radio_fields = {"kind": admin.HORIZONTAL}
@@ -112,6 +152,28 @@ class PlaceAdmin(TreeAdmin):
     ]
 
     readonly_fields = ["rangers_above"]
+
+    # The ranger of the sample data can only look. Someone may well give rangers the
+    # permission to change places, and that shouldn't be all of them.
+
+    def has_change_permission(self, request, obj=None):
+        return super().has_change_permission(request, obj) and (
+            obj is None or may_change(request.user, obj)
+        )
+
+    def has_delete_permission(self, request, obj=None):
+        return super().has_delete_permission(request, obj) and (
+            obj is None or may_change(request.user, obj)
+        )
+
+    def get_readonly_fields(self, request, obj=None):
+        fields = super().get_readonly_fields(request, obj)
+        return fields if is_editor(request.user) else [*fields, "rangers"]
+
+    def get_form(self, request, obj=None, **kwargs):
+        form = super().get_form(request, obj, **kwargs)
+        form.may_move = is_editor(request.user)
+        return form
 
     @admin.display(description="Also looked after by")
     def rangers_above(self, place):
@@ -151,11 +213,28 @@ class WithinFilter(AutocompleteFilter):
         )
 
 
+class MineFilter(admin.SimpleListFilter):
+    title = "looked after"
+    parameter_name = "mine"
+
+    def lookups(self, request, model_admin):
+        return [("yes", "By you")]
+
+    def queryset(self, request, queryset):
+        if self.value() == "yes":
+            return queryset.filter(place__in=looked_after(request.user))
+        return queryset
+
+
 class InPlaceAdmin(admin.ModelAdmin):
     """For what belongs to a place."""
 
     autocomplete_fields = ["place"]
     list_select_related = ["place"]
+
+    def get_list_filter(self, request):
+        filters = super().get_list_filter(request)
+        return filters if is_editor(request.user) else [MineFilter, *filters]
 
     def has_change_permission(self, request, obj=None):
         return super().has_change_permission(request, obj) and (
@@ -180,6 +259,7 @@ class TrailAdmin(InPlaceAdmin):
     list_filter = [
         ("grade", MultipleChoiceFilter),
         "is_closed",
+        ("path", admin.EmptyFieldListFilter),
         ("place", WithinFilter),
     ]
     search_fields = ["name", "place__name"]

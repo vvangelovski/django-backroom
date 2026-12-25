@@ -1,3 +1,4 @@
+from django.contrib.auth.models import Permission
 from django.contrib.gis.geos import LineString
 from django.test import override_settings
 from guide.models import Hut, Notice, Photo, Place, Trail
@@ -57,6 +58,12 @@ class ParksTests(ExampleTestCase):
         )
         self.mine.refresh_from_db()
         self.assertEqual((self.mine.is_closed, self.mine.closed_because), (False, ""))
+        self.save(address, **closed)
+        # A date that isn't known is empty on the home page, rather than "None".
+        self.assertNotContains(self.client.get("/admin/"), "None")
+        self.save(address, is_closed=None)
+        self.mine.refresh_from_db()
+        self.assertEqual((self.mine.is_closed, self.mine.closed_because), (False, ""))
 
     def test_a_line_far_from_its_park(self):
         self.log_in("ranger")
@@ -113,6 +120,53 @@ class ParksTests(ExampleTestCase):
             address, name="Inland", kind="region", treebeard_position="sorted-child"
         )
         self.assertEqual(response.status_code, 302)
+
+    def test_two_places_of_one_name(self):
+        self.log_in("editor")
+        park = Place.objects.get(name="Skarn Peaks")
+        data = {"kind": "area", "treebeard_position": "sorted-child"}
+        data["treebeard_ref_node"] = park.pk
+        response = self.save(self.url(Place, "add"), name="eagle valley", **data)
+        self.assertContains(response, "here already", status_code=422)
+        data["treebeard_ref_node"] = Place.objects.get(name="Outer Islands").pk
+        response = self.save(self.url(Place, "add"), name="Eagle Valley", **data)
+        self.assertEqual(response.status_code, 302)
+
+    def test_a_border_that_makes_no_sense(self):
+        self.log_in("editor")
+        area = Place.objects.get(name="Eagle Valley")
+        address = self.url(Place, "change", area.pk)
+        west, south, east, north = area.get_parent().boundary.extent
+        bow = f"{west} {south}, {east} {north}, {east} {south}, {west} {north}"
+        for corners, message in [
+            (f"{bow}, {west} {south}", "crosses itself"),
+            ("30 10, 31 10, 31 11, 30 10", "far from Skarn Peaks"),
+        ]:
+            response = self.save(address, boundary=f"POLYGON (({corners}))")
+            self.assertContains(response, message, status_code=422)
+
+    def test_a_ranger_who_may_change_places(self):
+        self.log_in("ranger")
+        self.user.user_permissions.add(Permission.objects.get(codename="change_place"))
+        islands = Place.objects.get(name="Outer Islands")
+        address = self.url(Place, "change", islands.pk)
+        self.assertEqual(self.client.post(address, {}).status_code, 403)
+        valley = Place.objects.get(name="Eagle Valley")
+        address = self.url(Place, "change", valley.pk)
+        data = {"summary": "Steep.", "rangers": [], "treebeard_ref_node": islands.pk}
+        self.assertEqual(self.save(address, **data).status_code, 302)
+        valley = Place.objects.get(pk=valley.pk)
+        self.assertEqual(valley.summary, "Steep.")
+        self.assertEqual(valley.get_parent().name, "Skarn Peaks")
+        park = Place.objects.get(name="Skarn Peaks")
+        self.save(self.url(Place, "change", park.pk), rangers=[])
+        self.assertEqual(park.rangers.count(), 1)
+
+    def test_rangers_find_their_own(self):
+        self.log_in("ranger")
+        page = self.client.get(self.url(Trail), {"mine": "yes"})
+        self.assertContains(page, "Eagle Valley round")
+        self.assertNotContains(page, "Outer Islands round")
 
     def test_photos_without_alternative_text(self):
         self.log_in("editor")

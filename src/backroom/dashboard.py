@@ -73,7 +73,10 @@ class Chart:
 
 @dataclass
 class Table:
-    """``rows`` are lists of cells. A cell can be a ``(text, url)`` pair."""
+    """
+    ``rows`` are lists of cells. A cell can be a ``(text, url)`` pair, and one with ``None``
+    stays empty.
+    """
 
     title: Any
     headers: Sequence
@@ -87,6 +90,9 @@ class Table:
     @property
     def cells(self):
         return [
-            [cell if isinstance(cell, tuple) else (cell, "") for cell in row]
+            [
+                cell if isinstance(cell, tuple) else ("" if cell is None else cell, "")
+                for cell in row
+            ]
             for row in self.rows
         ]

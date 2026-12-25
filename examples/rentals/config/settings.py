@@ -61,6 +61,7 @@ if django.VERSION >= (5, 1):
 BACKROOM = {
     "ACCENT": "#1f6f78",
     "HOME": "homes.dashboard.home",
+    "HISTORY_VALUES": True,
     "SIDEBAR": [
         {
             "title": "Letting",

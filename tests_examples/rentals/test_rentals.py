@@ -1,6 +1,7 @@
 from datetime import timedelta
 from decimal import Decimal
 
+from django.contrib.auth.models import User
 from django.utils import timezone
 from homes.models import Booking, Cleaning, Guest, Home, Season
 
@@ -82,6 +83,61 @@ class RentalsTests(ExampleTestCase):
         self.save(address, departure=later)
         booking.refresh_from_db()
         self.assertEqual(booking.price, 4 * 120)
+
+    def test_the_cleaning_follows_the_booking(self):
+        booking = self.book()
+        cleaning = booking.cleaning
+        self.assertEqual(cleaning.day, booking.departure)
+        self.assertEqual(cleaning.cleaner.username, "cleaner")
+        self.log_in("bookings")
+        later = booking.departure + timedelta(days=1)
+        address = self.url(Booking, "change", booking.pk)
+        self.save(address, departure=str(later))
+        cleaning.refresh_from_db()
+        self.assertEqual(cleaning.day, later)
+        self.press(booking, "cancel")
+        self.assertFalse(Cleaning.objects.filter(pk=cleaning.pk).exists())
+        # What's been done stays on the record.
+        done = self.book()
+        Cleaning.objects.filter(booking=done).update(is_done=True)
+        self.press(done, "cancel")
+        self.assertTrue(Cleaning.objects.filter(booking=done).exists())
+
+    def test_the_price_is_explained(self):
+        booking = self.book(with_pet=True)
+        self.log_in("bookings")
+        page = self.client.get(self.url(Booking, "change", booking.pk))
+        self.assertContains(page, "3 × 120.00 + 25.00 for the pet = 385.00")
+
+    def test_several_at_once(self):
+        booking = self.book()
+        self.log_in("bookings")
+        ticked = {"action": "confirm_all", "_selected_action": booking.pk}
+        self.client.post(self.url(Booking), ticked)
+        booking.refresh_from_db()
+        self.assertEqual(booking.status, "confirmed")
+        Cleaning.objects.filter(booking=booking).update(cleaner=None)
+        cleaner = User.objects.get(username="cleaner")
+        cleaning = booking.cleaning
+        for name, message in [
+            (f"give_to_{cleaner.pk}", "1 given to cleaner."),
+            ("finish_all", "0 marked as done."),
+        ]:
+            ticked = {"action": name, "_selected_action": cleaning.pk}
+            page = self.client.post(self.url(Cleaning), ticked, follow=True)
+            self.assertContains(page, message)
+
+    def test_the_door_code_only_on_the_day(self):
+        self.log_in("cleaner")
+        Cleaning.objects.filter(home=self.home).delete()
+        cleaning = Cleaning.objects.create(
+            home=self.home, day=self.today, cleaner=self.user
+        )
+        address = self.url(Cleaning, "change", cleaning.pk)
+        code = str(self.home.lock_settings["code"])
+        self.assertContains(self.client.get(address), code)
+        Cleaning.objects.update(day=self.arrival)
+        self.assertNotContains(self.client.get(address), code)
 
     def test_an_agreed_price_stays(self):
         booking = self.book()

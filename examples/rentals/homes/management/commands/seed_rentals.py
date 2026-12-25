@@ -104,6 +104,7 @@ class Command(BaseCommand):
                 size=28 + sleeps * 14.5,
                 description=f"<p>{name} is a short walk from the beach.</p>",
                 nightly_price=price,
+                lock_settings={"code": 4700 + number},
                 pets_allowed=number % 2 == 0,
                 pet_fee=25 if number % 2 == 0 else None,
                 listed_from=today - timedelta(days=400),
@@ -141,16 +142,13 @@ class Command(BaseCommand):
                     booked=timezone.now() - timedelta(days=90),
                 )
                 booking.price = booking.usual_price()
+                booking.paid = booking.price if day < today else 0
                 booking.full_clean()
                 booking.save()
-                if booking.status != "cancelled":
-                    Cleaning.objects.create(
-                        home=home,
-                        day=booking.departure,
-                        cleaner=users["cleaner"],
-                        is_done=booking.departure < today,
-                    )
                 day = booking.departure + timedelta(days=pick.randrange(0, 5))
+        # Saving a booking plans the cleaning after it.
+        Cleaning.objects.update(cleaner=users["cleaner"])
+        Cleaning.objects.filter(day__lt=today).update(is_done=True)
         self.stdout.write(
             f"Added {len(homes)} homes. Log in as {', '.join(users)}, password: example."
         )

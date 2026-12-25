@@ -21,38 +21,25 @@ def home(request):
                 "arrival", "departure"
             )
         )
-        arrivals = booked.filter(
-            arrival__range=(today, today + timedelta(days=6))
-        ).select_related("home", "guest")
+        week = today, today + timedelta(days=6)
         parts += [
             Number(
                 "To confirm", requests.count(), url=f"{page}?status__exact=requested"
             ),
-            Number("Homes", Home.objects.filter(is_listed=True).count(), "listed now"),
+            Number(
+                "Homes",
+                Home.objects.filter(is_listed=True, listed_from__lte=today).count(),
+                "listed now",
+            ),
             Chart(
                 "Homes taken",
                 [f"{day:%a} {day.day}" for day in days],
                 {"Homes": [sum(a <= day < d for a, d in stays) for day in days]},
                 kind="column",
-                note="Each night of the next two weeks.",
+                note="Each night of the next two weeks, with what’s only requested.",
             ),
-            Table(
-                "Arriving this week",
-                ["Day", "Home", "Guest", "Status"],
-                [
-                    [
-                        f"{stay.arrival:%a %d %b}",
-                        stay.home,
-                        (
-                            stay.guest,
-                            reverse("admin:homes_booking_change", args=[stay.pk]),
-                        ),
-                        stay.get_status_display(),
-                    ]
-                    for stay in arrivals.order_by("arrival")
-                ],
-                empty="Nobody arrives this week.",
-            ),
+            stays_on("arrival", "Arriving this week", booked, week),
+            stays_on("departure", "Leaving this week", booked, week),
         ]
     if request.user.has_perm("homes.change_cleaning"):
         cleanings = Cleaning.objects.filter(is_done=False, day__lte=today)
@@ -60,8 +47,8 @@ def home(request):
             cleanings = cleanings.filter(cleaner=request.user)
         parts.append(
             Table(
-                "To clean today",
-                ["Home", "Address"],
+                "To clean",
+                ["Home", "Address", "Planned for"],
                 [
                     [
                         (
@@ -69,6 +56,9 @@ def home(request):
                             reverse("admin:homes_cleaning_change", args=[cleaning.pk]),
                         ),
                         cleaning.home.address,
+                        "Today"
+                        if cleaning.day == today
+                        else f"{cleaning.day:%a %d %b}, overdue",
                     ]
                     for cleaning in cleanings.select_related("home")
                 ],
@@ -76,3 +66,21 @@ def home(request):
             )
         )
     return parts
+
+
+def stays_on(name, title, booked, week):
+    stays = booked.filter(**{f"{name}__range": week}).select_related("home", "guest")
+    return Table(
+        title,
+        ["Day", "Home", "Guest", "Status"],
+        [
+            [
+                f"{getattr(stay, name):%a %d %b}",
+                stay.home,
+                (stay.guest, reverse("admin:homes_booking_change", args=[stay.pk])),
+                stay.get_status_display(),
+            ]
+            for stay in stays.order_by(name)
+        ],
+        empty="Nobody this week.",
+    )

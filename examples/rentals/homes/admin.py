@@ -1,8 +1,12 @@
 """One form with nearly every kind of field, bookings that can't overlap, and a list for a phone."""
 
+from functools import partial
+
 from django import forms
 from django.contrib import admin
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.db.models import Exists, OuterRef
 from django.forms.models import BaseInlineFormSet
 from django.utils import timezone
 
@@ -28,11 +32,31 @@ class AmenityAdmin(admin.ModelAdmin):
     search_fields = ["name"]
 
 
+class StayInline(admin.TabularInline):
+    """What a guest has booked. They're changed on their own pages."""
+
+    model = Booking
+    verbose_name_plural = "stays"
+    fields = ["home", "arrival", "departure", "status", "price"]
+    show_change_link = True
+    extra = 0
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
 @admin.register(Guest)
 class GuestAdmin(admin.ModelAdmin):
     icon = "user"
     list_display = ["name", "email", "phone"]
     search_fields = ["name", "email", "phone"]
+    inlines = [StayInline]
 
 
 class SeasonFormSet(BaseInlineFormSet):
@@ -73,11 +97,13 @@ class HomeForm(forms.ModelForm):
 class HomeAdmin(admin.ModelAdmin):
     icon = "house"
     form = HomeForm
-    list_display = ["name", "kind", "owner", "sleeps", "nightly_price", "is_listed"]
+    list_display = ["name", "kind", "owner", "sleeps", "nightly_price", "on_offer"]
+    save_as = True
     list_editable = ["nightly_price"]
     list_filter = [
         ("kind", MultipleChoiceFilter),
         "is_listed",
+        "pets_allowed",
         ("owner", AutocompleteFilter),
         ("amenities", MultipleChoiceFilter),
     ]
@@ -135,6 +161,10 @@ class HomeAdmin(admin.ModelAdmin):
         ),
     ]
 
+    @admin.display(description="Listed", boolean=True, ordering="is_listed")
+    def on_offer(self, obj):
+        return obj.is_listed and obj.listed_from <= timezone.localdate()
+
     @admin.display(description="Channel ID")
     def channel(self, obj):
         # A new home doesn't have its own yet, only a default that's different each time.
@@ -156,8 +186,11 @@ class BookingAdmin(admin.ModelAdmin):
         ("status", MultipleChoiceFilter),
         ("home", AutocompleteFilter),
         ("arrival", DateRangeFilter),
+        ("departure", DateRangeFilter),
+        "with_pet",
     ]
     list_select_related = ["guest", "home"]
+    actions = ["confirm_all"]
     search_fields = ["guest__name", "home__name"]
     date_hierarchy = "arrival"
     autocomplete_fields = ["home", "guest"]
@@ -170,7 +203,7 @@ class BookingAdmin(admin.ModelAdmin):
             "cancelled": "neutral",
         }
     }
-    row_details = ["booked", "with_pet", "cancelled_because"]
+    row_details = ["booked", "with_pet", "notes", "owed", "cancelled_because"]
     row_actions = ["confirm"]
     object_actions = ["confirm", "cancel"]
     fields = [
@@ -180,9 +213,22 @@ class BookingAdmin(admin.ModelAdmin):
         ("people", "with_pet"),
         "status",
         "cancelled_because",
-        "price",
+        ("price", "worked_out"),
+        ("paid", "owed"),
+        "notes",
         "booked",
     ]
+    readonly_fields = ["worked_out", "owed"]
+
+    @admin.display(description="Usual price")
+    def worked_out(self, obj):
+        if obj.pk is None:
+            return None
+        return f"{obj.explain_price()} = {obj.usual_price()}"
+
+    @admin.display(description="Still to pay")
+    def owed(self, obj):
+        return None if obj.price is None else obj.price - obj.paid
 
     def save_model(self, request, obj, form, change):
         """Work out the price if there's none, or if what it was worked out from changed."""
@@ -221,6 +267,15 @@ class BookingAdmin(admin.ModelAdmin):
         self.log_change(request, obj, "Confirmed.")
         self.message_user(request, f"{obj} is confirmed.")
 
+    @admin.action(description="Confirm selected bookings", permissions=["change"])
+    def confirm_all(self, request, queryset):
+        requests = list(queryset.filter(status=Booking.Status.REQUESTED))
+        for booking in requests:
+            booking.status = Booking.Status.CONFIRMED
+            booking.save()
+            self.log_change(request, booking, "Confirmed.")
+        self.message_user(request, f"{len(requests)} confirmed.")
+
     @action(
         description="Cancel",
         permissions=["cancel"],
@@ -240,18 +295,50 @@ class CleaningAdmin(admin.ModelAdmin):
 
     icon = "clipboard-list"
 
-    list_display = ["home", "day", "address", "cleaner", "is_done"]
+    list_display = ["home", "day", "ready_by", "address", "cleaner", "is_done"]
     list_filter = ["is_done", ("day", DateRangeFilter)]
     list_select_related = ["home", "cleaner"]
+    actions = ["finish_all"]
     autocomplete_fields = ["home"]
     row_actions = ["finish"]
     object_actions = ["finish", "reopen"]
-    fields = ["home", "address", "day", "cleaner", "is_done", "remarks", "picture"]
-    readonly_fields = ["address"]
+    fields = [
+        "home",
+        "address",
+        "door_code",
+        ("day", "ready_by"),
+        "cleaner",
+        "is_done",
+        "remarks",
+        "picture",
+    ]
+    readonly_fields = ["address", "door_code", "ready_by"]
 
     @admin.display(description="Address")
     def address(self, obj):
         return obj.home.address if obj.pk else None
+
+    @admin.display(description="Door code")
+    def door_code(self, obj):
+        # Not before the day. A cleaner sees no other settings of the lock.
+        if obj.pk is None or obj.day > timezone.localdate():
+            return "Shown on the day"
+        if obj.is_done and obj.day < timezone.localdate():
+            return None
+        settings = obj.home.lock_settings
+        return settings.get("code") if isinstance(settings, dict) else None
+
+    @admin.display(description="Ready by")
+    def ready_by(self, obj):
+        if obj.pk is None:
+            return None
+        return obj.home.check_in if obj.is_urgent else "Any time"
+
+    def get_list_filter(self, request):
+        filters = super().get_list_filter(request)
+        if not self.plans(request):
+            return filters
+        return [*filters, ("cleaner", admin.RelatedOnlyFieldListFilter)]
 
     def get_list_display(self, request):
         columns = super().get_list_display(request)
@@ -263,7 +350,10 @@ class CleaningAdmin(admin.ModelAdmin):
         return request.user.has_perm("homes.add_cleaning")
 
     def get_queryset(self, request):
-        cleanings = super().get_queryset(request)
+        arrivals = Booking.objects.exclude(status=Booking.Status.CANCELLED).filter(
+            home=OuterRef("home"), arrival=OuterRef("day")
+        )
+        cleanings = super().get_queryset(request).annotate(is_urgent=Exists(arrivals))
         return (
             cleanings if self.plans(request) else cleanings.filter(cleaner=request.user)
         )
@@ -271,15 +361,41 @@ class CleaningAdmin(admin.ModelAdmin):
     def get_readonly_fields(self, request, obj=None):
         if self.plans(request):
             return self.readonly_fields
-        return ["home", "address", "day", "cleaner", "is_done"]
+        return [*self.readonly_fields, "home", "day", "cleaner", "is_done"]
 
     def has_finish_permission(self, request, obj=None):
         is_due = obj is None or (not obj.is_done and obj.day <= timezone.localdate())
         return is_due and self.has_change_permission(request, obj)
 
     def has_reopen_permission(self, request, obj=None):
-        is_done = obj is None or obj.is_done
-        return is_done and self.has_change_permission(request, obj)
+        if not self.has_change_permission(request, obj):
+            return False
+        if obj is None or self.plans(request):
+            return obj is None or obj.is_done
+        # For a slip of the finger. An old one is history.
+        return obj.is_done and obj.day == timezone.localdate()
+
+    def get_actions(self, request, action_location=None):
+        # Django 6.1 has the second argument, and warns if it's missing here.
+        location = {"action_location": action_location} if action_location else {}
+        actions = super().get_actions(request, **location)
+        if self.plans(request):
+            for cleaner in get_user_model().objects.filter(
+                groups__name="Cleaner", is_active=True
+            ):
+                name = f"give_to_{cleaner.pk}"
+                label = f"Give to {cleaner}".replace("%", "%%")
+                actions[name] = (partial(give, cleaner), name, label)
+        return actions
+
+    @admin.action(description="Mark selected as done", permissions=["change"])
+    def finish_all(self, request, queryset):
+        due = list(queryset.filter(is_done=False, day__lte=timezone.localdate()))
+        for cleaning in due:
+            cleaning.is_done, cleaning.finished = True, timezone.now()
+            cleaning.save()
+            self.log_change(request, cleaning, "Marked as done.")
+        self.message_user(request, f"{len(due)} marked as done.")
 
     @action(description="Mark as done", permissions=["finish"])
     def finish(self, request, obj):
@@ -294,3 +410,12 @@ class CleaningAdmin(admin.ModelAdmin):
         obj.save()
         self.log_change(request, obj, "Not done after all.")
         self.message_user(request, f"{obj} is on the list again.")
+
+
+def give(cleaner, model_admin, request, queryset):
+    cleanings = list(queryset.filter(is_done=False))
+    for cleaning in cleanings:
+        cleaning.cleaner = cleaner
+        cleaning.save()
+        model_admin.log_change(request, cleaning, f"Given to {cleaner}.")
+    model_admin.message_user(request, f"{len(cleanings)} given to {cleaner}.")

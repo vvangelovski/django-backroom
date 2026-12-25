@@ -64,7 +64,12 @@ class Home(models.Model):
     )
     pets_allowed = models.BooleanField(default=False)
     pet_fee = models.DecimalField(
-        "pet fee a stay", max_digits=6, decimal_places=2, blank=True, null=True
+        "pet fee a stay",
+        max_digits=6,
+        decimal_places=2,
+        blank=True,
+        null=True,
+        validators=[MinValueValidator(Decimal(0))],
     )
     minimum_nights = models.PositiveSmallIntegerField(
         default=2, validators=[MinValueValidator(1)]
@@ -101,16 +106,19 @@ class Home(models.Model):
     def __str__(self):
         return self.name
 
-    def price_of(self, arrival, departure):
-        """What the nights cost, each at the price of its season."""
+    def rates_of(self, arrival, departure):
+        """The nights by what they cost: ``{(price, name of the season): nights}``."""
         seasons = list(self.seasons.all())
-        total = Decimal(0)
+        found = {}
         night = arrival
         while night < departure:
-            prices = (s.nightly_price for s in seasons if s.first <= night <= s.last)
-            total += next(prices, self.nightly_price)
+            rates = (
+                (s.nightly_price, s.name) for s in seasons if s.first <= night <= s.last
+            )
+            rate = next(rates, (self.nightly_price, ""))
+            found[rate] = found.get(rate, 0) + 1
             night += timedelta(days=1)
-        return total
+        return found
 
 
 class Season(models.Model):
@@ -172,12 +180,23 @@ class Booking(models.Model):
         null=True,
         help_text="Leave empty to work it out from the nights and the season.",
     )
+    paid = models.DecimalField(
+        max_digits=9,
+        decimal_places=2,
+        default=0,
+        validators=[MinValueValidator(Decimal(0))],
+    )
+    notes = models.TextField(blank=True, help_text="Such as a late arrival, or a cot.")
 
     class Meta:
         ordering = ["-arrival", "-pk"]
 
     def __str__(self):
         return f"{self.guest} at {self.home}, {self.arrival:%d %b %Y}"
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        self.plan_cleaning()
 
     def clean(self):
         errors = {}
@@ -192,7 +211,9 @@ class Booking(models.Model):
                     )
                 other = self.overlapping().first()
                 if other:
-                    errors["arrival"] = f"The home is taken then: {other}."
+                    errors["arrival"] = (
+                        f"The home is taken then: {other}, until {other.departure:%d %b}."
+                    )
         if self.home_id and self.people and self.people > self.home.sleeps:
             errors["people"] = f"{self.home} sleeps {self.home.sleeps}."
         if self.home_id and self.with_pet and not self.home.pets_allowed:
@@ -212,15 +233,58 @@ class Booking(models.Model):
 
     def usual_price(self):
         """For the nights and the pet, at the prices of the home as they are now."""
-        price = self.home.price_of(self.arrival, self.departure)
+        rates = self.home.rates_of(self.arrival, self.departure)
+        price = sum(
+            (price * nights for (price, _), nights in rates.items()), Decimal(0)
+        )
         return price + (self.home.pet_fee or 0) if self.with_pet else price
+
+    def explain_price(self):
+        rates = self.home.rates_of(self.arrival, self.departure)
+        parts = [
+            f"{nights} × {price}{f' ({season})' if season else ''}"
+            for (price, season), nights in rates.items()
+        ]
+        if self.with_pet and self.home.pet_fee:
+            parts.append(f"{self.home.pet_fee} for the pet")
+        return " + ".join(parts)
+
+    def plan_cleaning(self):
+        """
+        Clean on the day they leave. Here rather than in the admin, so it also holds for
+        what else makes or changes a booking.
+        """
+        cleaning = Cleaning.objects.filter(booking=self).first()
+        if cleaning and cleaning.is_done:
+            return
+        if self.status == self.Status.CANCELLED:
+            if cleaning:
+                cleaning.delete()
+            return
+        if cleaning is None:
+            before = self.home.cleanings.exclude(cleaner=None).order_by("day").last()
+            cleaning = Cleaning(booking=self, cleaner=before and before.cleaner)
+        cleaning.home, cleaning.day = self.home, self.departure
+        cleaning.save()
 
 
 class Cleaning(models.Model):
     home = models.ForeignKey(Home, models.CASCADE, related_name="cleanings")
+    booking = models.OneToOneField(
+        Booking,
+        models.CASCADE,
+        blank=True,
+        null=True,
+        editable=False,
+        related_name="cleaning",
+    )
     day = models.DateField()
     cleaner = models.ForeignKey(
-        settings.AUTH_USER_MODEL, models.PROTECT, related_name="cleanings"
+        settings.AUTH_USER_MODEL,
+        models.PROTECT,
+        blank=True,
+        null=True,
+        related_name="cleanings",
     )
     is_done = models.BooleanField("done", default=False)
     finished = models.DateTimeField(blank=True, null=True)

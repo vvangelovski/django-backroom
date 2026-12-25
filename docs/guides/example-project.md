@@ -1,8 +1,16 @@
 # Run the example project
 
 The repository has a small wholesaler's shop with products, customers and orders. It's the
-quickest way to see Backroom, and nearly all pictures in this documentation come from it. A
-[second example](#the-example-with-maps) has maps.
+quickest way to see Backroom, and nearly all pictures in this documentation come from it. There
+are more, each for something else:
+
+| Example | Look here for |
+| --- | --- |
+| [Help desk](#the-help-desk) | Several clients in one admin, each seeing only their own tickets |
+| [Holiday rentals](#holiday-rentals) | Every kind of form field, bookings, and work on a phone |
+| [Online courses](#online-courses) | Content in several levels, put in order by dragging, with a review before it's public |
+| [A parks guide](#a-parks-guide) | A tree, maps, photos and formatted text |
+| [Deliveries](#the-example-with-maps) | Only maps |
 
 ## Start it
 
@@ -101,6 +109,153 @@ export PGDATABASE=shop
 python manage.py migrate
 ```
 
+(the-help-desk)=
+## The help desk
+
+In `example_helpdesk`, an agency answers the questions of the companies it works for. Its own
+people and its clients use the same admin, and see different things in it. If your admin has
+several companies, branches or teams in one database, start here.
+
+![An agent's list of tickets. One is open, and shows its replies and an internal note](../_static/screenshots/helpdesk.webp)
+
+In the same folder and virtual environment as above:
+
+```sh
+python example_helpdesk/manage.py migrate
+python example_helpdesk/manage.py seed_helpdesk
+python example_helpdesk/manage.py runserver
+```
+
+It's at <http://localhost:8000/admin/>. If the shop is still running, add another port, such as
+`8001`, to the last line. The second command made these accounts. The password is `helpdesk` for
+each:
+
+| Name | Who that is | What they see |
+| --- | --- | --- |
+| `admin` | Runs the agency | Everything, and open tickets by client on the home page |
+| `ana`, `ben` | Agents | The tickets of the clients they look after |
+| `lena`, `piet`, `omar`, `greta` | Work for clients | Their own company's tickets, without internal notes |
+
+### Try it as two people
+
+Log in as `ana`, and as `lena` in a private window.
+
+- **A client replies.** Open *Tickets* as Ana. As Lena, open "Wrong VAT on the invoice" and write
+  a reply. Within about ten seconds, the ticket in Ana's list goes from *Answered* to *In
+  progress*.
+- **An internal note.** As Ana, tick *Hidden from client* on a reply. Lena doesn't find it in the
+  ticket, its history or a search, and isn't told that something changed.
+- **Two people in one ticket.** Open the same ticket in both windows. Each says who else has it
+  open. For this, use Django 5.1 or newer.
+- **Hand out several tickets.** As `admin`, tick a few and choose *Assign to Ben Adeyemi*. Those of
+  a client that Ben doesn't look after stay as they were, and a message names them.
+- **Look for a gap.** As Lena, change the number in the address of a ticket.
+
+### How clients are kept apart
+
+Each model has a `visible_to(user)` in `models.py`, and `get_queryset()` in `admin.py` asks it.
+Lists, forms, look-ups, the search box, exports and [live updates](live.md) all start from
+`get_queryset()`, so that covers most of it. It's the same in Django's admin.
+
+These have to be thought of separately. In `admin.py`, look for "Clients:":
+
+| What | How it could tell too much |
+| --- | --- |
+| The choices of a form | The page offers only their own projects, but a browser can send another's number. `formfield_for_foreignkey()` has to refuse it |
+| An ordinary filter for a relation | It lists the projects of every client. `AutocompleteFilter` and Django's `RelatedOnlyFieldListFilter` don't |
+| `search_fields` | Searching replies would find a ticket by a word in an internal note |
+| A computed column | The date of the last reply must not count internal notes |
+| The history | Django writes down each added row, also an internal note |
+| Uploaded files | With `MEDIA_URL`, whoever has the address can open them. Here a view checks first |
+| The [home page](home-page.md) | Its function makes its own queries |
+| Moving a ticket to another client's project | They could read everything said so far, so the project can't be changed |
+
+`tests_helpdesk/test_access.py` logs in as one client and tries all of these. You can use it as a
+start for your own.
+
+Someone who has a ticket open is named to others who may open it, so clients see an agent's name
+there. If yours shouldn't, set [`live = False`](live.md#turning-it-off) on that `ModelAdmin`.
+
+To start again, stop the server, delete `example_helpdesk/db.sqlite3` and `example_helpdesk/uploads`,
+and run the commands once more. The accounts are for your own computer only.
+
+## Holiday rentals
+
+`example_rentals` is for a look at form fields: a home has nearly every kind there is, from a
+colour and a duration to JSON. It also has bookings that can't overlap, and a page for someone who
+works on a phone.
+
+```sh
+python example_rentals/manage.py migrate
+python example_rentals/manage.py seed_rentals
+python example_rentals/manage.py runserver
+```
+
+| Name | Who that is | What to try |
+| --- | --- | --- |
+| `bookings` | Takes bookings | Book a home that's taken. Make a stay longer, and see its price change |
+| `homes` | Looks after the homes | Open a home and go through its tabs. Give it two seasons that overlap |
+| `cleaner` | Cleans them | On a phone, mark today's work as done, and report a dripping tap |
+| `admin` | May do everything | |
+
+The password is `example` for each, here and in the next two examples.
+
+| In `homes/admin.py` | What it shows |
+| --- | --- |
+| `BookingAdmin.save_model()` | A price that's worked out, unless someone typed one |
+| `SeasonFormSet` | A rule about all rows of an inline |
+| `CleaningAdmin` | People who see only their own work, and may change only part of it |
+
+## Online courses
+
+Django has no inlines inside inlines. `example_courses` shows a way around it for content in four
+levels: a course has sections, those have lessons, and a quiz has questions with answers. Each
+level is an inline of the one above it, with a link to a page of its own, and each page links back
+up. One tab of a course shows everything in it.
+
+```sh
+python example_courses/manage.py migrate
+python example_courses/manage.py seed_courses
+python example_courses/manage.py runserver
+```
+
+| Name | Who that is | What to try |
+| --- | --- | --- |
+| `teacher` | Writes two of the courses | Drag the lessons of "Sourdough" into another order. Send it for review |
+| `editor` | Reviews and publishes | Send a course back with a remark, or publish it. Copy one with everything in it |
+| `colleague`, `admin` | Another teacher, and someone who may do everything | |
+
+A teacher can change a course only while it's a draft. Otherwise something could reach students
+that nobody has reviewed. `OwnCoursesMixin` in `school/admin.py` has that rule for all levels.
+
+## A parks guide
+
+`example_parks` brings together a tree of places from
+[django-treebeard](lists.md#trees), maps, photos in an order, and texts
+that are also shown on a page outside the admin. It needs the system libraries of
+[the example with maps](#the-example-with-maps), and two more packages:
+
+```sh
+pip install django-treebeard nh3
+python example_parks/manage.py migrate
+python example_parks/manage.py seed_parks
+python example_parks/manage.py runserver
+```
+
+| Name | Who that is | What to try |
+| --- | --- | --- |
+| `ranger` | Looks after one park | On a phone, close a trail in Eagle Valley and say why. Then look at a trail in another park |
+| `editor` | Writes the guide | Drag an area into another park and undo it. Add an area and draw its border, add photos, and choose *View on site* |
+| `admin` | May do everything | |
+
+| In `guide/` | What it shows |
+| --- | --- |
+| `may_change()` in `admin.py` | A right that holds for a place and everything below it |
+| `WithinFilter` in `admin.py` | A filter that also finds what's further down in the tree |
+| `description_html` in `models.py` | [Rich text](forms.md#rich-text) that's cleaned before it's shown |
+| `check_nearby()` in `models.py` | A line drawn far from its park is refused |
+
+(the-example-with-maps)=
 ## The example with maps
 
 In `example_gis`, the same wholesaler plans its deliveries: depots are points, routes are lines,

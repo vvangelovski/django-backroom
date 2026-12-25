@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import datetime
 import inspect
+import re
 from dataclasses import dataclass
 from decimal import Decimal
+from html import unescape
 from typing import Any
 
 from django.core.exceptions import FieldDoesNotExist, ObjectDoesNotExist
 from django.db import models
+from django.utils.html import strip_tags
 from django.utils.safestring import SafeString, mark_safe
 
 from . import compat
@@ -104,6 +107,20 @@ def label_of(name, value, model_admin):
         return "neutral"
 
 
+def text_of(html):
+    """
+    What rich text says, without its tags. Someone can have sent HTML that the editor would
+    never write, so it's not shown as such.
+    """
+    html = str(html)
+    if not re.search(r"<[a-zA-Z]", html):
+        return html  # From before the field had an editor.
+    html = re.sub(r"\s+", " ", html)
+    html = re.sub(r"(?i)<br\s*/?>|</(p|div|h[1-6]|li|blockquote|pre|tr)>", "\n", html)
+    lines = (line.strip() for line in unescape(strip_tags(html)).split("\n"))
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
+
+
 def display_value(name, obj, model_admin, *, avoid_link=False):
     """
     Resolve ``name`` the way ``list_display`` and ``readonly_fields`` do: a
@@ -155,6 +172,8 @@ def display_found(name, obj, model_admin, avoid_link, field, attr, value):
     if isinstance(field.remote_field, models.ManyToOneRel):
         related = getattr(obj, field.name)
         return Value(empty if related is None else str(related), related=related)
+    if value and field.name in (getattr(model_admin, "rich_text_fields", None) or ()):
+        value = text_of(value)
     content = compat.display_for_field(value, field, empty, avoid_link=avoid_link)
     return Value(
         load_in_full(content), is_date=is_date, is_number=is_amount(value, field)

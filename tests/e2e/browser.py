@@ -5,7 +5,7 @@ import threading
 from unittest import mock
 
 from django.conf import settings
-from django.contrib.auth.models import User
+from django.contrib.auth import get_user_model
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from django.core.handlers.wsgi import WSGIHandler
 from django.test import override_settings, tag
@@ -49,7 +49,7 @@ class BrowserTestCase(StaticLiveServerTestCase):
             changed = override_settings(BACKROOM=own)
             changed.enable()
             self.addCleanup(changed.disable)
-        User.objects.create_superuser("root", password="pw")
+        get_user_model().objects.create_superuser("root", password="pw")
         context = self.new_context()
         self.addCleanup(context.close)
         self.page = context.new_page()

@@ -244,18 +244,42 @@ class RichTextEditor(forms.Textarea):
 # Lists of values
 
 
+class ItemSelect(forms.Select):
+    """
+    Also shows a value that isn't offered any more. A browser would choose the first
+    option instead, and saving would replace the value without a word.
+    """
+
+    def optgroups(self, name, value, attrs=None):
+        groups = super().optgroups(name, value, attrs)
+        offered = {str(o["value"]) for _, options, _ in groups for o in options}
+        for old in value:
+            if old not in offered:
+                index = len(groups)
+                option = self.create_option(
+                    name, old, old or "---------", True, index, attrs=attrs
+                )
+                groups.append((None, [option], index))
+        return groups
+
+
 class ArrayInput(forms.Widget):
     """
     One box for each item of a PostgreSQL ``ArrayField``, instead of a single
     box where the items are split on commas.
+
+    Whatever is stored has a box and is sent back, so that only the field decides
+    what's allowed. Boxes that someone left empty are dropped.
     """
 
     template_name = "backroom/widgets/array.html"
     use_fieldset = True
 
-    def __init__(self, item, attrs=None):
+    def __init__(self, item, attrs=None, prepare=None, stored=()):
         super().__init__(attrs)
         self.item = item
+        self.prepare = prepare or (lambda value: value)
+        self.stored_blanks = sum(value in (None, "") for value in stored)
 
     def __deepcopy__(self, memo):
         clone = super().__deepcopy__(memo)
@@ -266,7 +290,7 @@ class ArrayInput(forms.Widget):
         context = super().get_context(name, value, attrs)
         labelled = {"aria-label": pgettext("backroom", "Item")}
         context["items"] = [
-            self.item.render(name, item, labelled) for item in value or []
+            self.item.render(name, self.prepare(item), labelled) for item in value or []
         ]
         context["blank"] = self.item.render(name, None, labelled)
         return context
@@ -280,7 +304,14 @@ class ArrayInput(forms.Widget):
             # The page's script sends all of them as one, because Django refuses a form
             # with more than a thousand values. Without the script, "" comes first.
             values = read_array(values[0])
-        return [value for value in values if value != ""]
+        elif values and values[0] == "":
+            values = values[1:]
+        found, blanks = [], self.stored_blanks
+        for value in values:
+            if value != "" or blanks > 0:
+                found.append(value)
+            blanks -= value == ""
+        return found
 
 
 def read_array(text):
@@ -300,13 +331,13 @@ class HiddenArrayInput(forms.HiddenInput):
 
     def format_value(self, value):
         # Empty rather than "[]", which a form would take for an item.
-        return json.dumps([str(item) for item in value]) if value else ""
+        return json.dumps(["" if v is None else str(v) for v in value]) if value else ""
 
     def value_from_datadict(self, data, files, name):
         return read_array(super().value_from_datadict(data, files, name))
 
 
-def split_array(field):
+def split_array(form, name, field):
     """Give a ``SimpleArrayField`` one box per item, if its items fit in one."""
     module = type(field).__module__
     # Checked by name, because importing it needs a PostgreSQL driver.
@@ -321,8 +352,16 @@ def split_array(field):
         type(item) not in REPLACEMENTS
     ):
         return
-    make = REPLACEMENTS.get(type(item))
-    field.widget = ArrayInput(make(item) if make else item)
+    if type(item) is forms.Select:
+        item = ItemSelect(item.attrs, item.choices)
+    elif make := REPLACEMENTS.get(type(item)):
+        item = make(item)
+    stored = form.get_initial_for_field(field, name)
+    if not isinstance(stored, (list, tuple)):
+        stored = ()
+    field.widget = ArrayInput(
+        item, prepare=field.base_field.prepare_value, stored=stored
+    )
     # The field joins its items into one string for display. Keep them apart.
     field.prepare_value = lambda value: value
     field.hidden_widget = HiddenArrayInput
@@ -846,7 +885,7 @@ def replace_widgets(form, admin=None, subclasses=False):
     """Swap Django's admin widgets for ours on a form instance."""
     rich_text = getattr(admin, "rich_text_fields", None) or ()
     for name, field in form.fields.items():
-        split_array(field)
+        split_array(form, name, field)
         old = field.widget
         if type(old).__module__ == "modeltranslation.widgets" or "mt" in str(
             old.attrs.get("class", "")

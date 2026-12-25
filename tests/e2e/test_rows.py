@@ -2,9 +2,11 @@
 
 import json
 import re
+from unittest import mock
 
 from django.forms import TextInput
 from django.test import override_settings
+from shop.admin import OrderAdmin
 from shop.models import Category, Customer, Order, Product
 
 from backroom.widgets import ArrayInput
@@ -44,6 +46,14 @@ class RowTests(BrowserTestCase):
         button.press("Enter")
         details.get_by_role("link", name="Tea").click()
         self.expect(self.page).to_have_url(re.compile("/shop/product/"))
+
+    def test_the_arrow_is_in_sight_without_boxes_to_tick(self):
+        self.page.set_viewport_size({"width": 390, "height": 800})
+        with mock.patch.object(OrderAdmin, "actions", None):
+            self.page.goto("/admin/shop/order/")
+        self.expect(self.page.get_by_role("checkbox")).to_have_count(0)
+        arrow = self.page.get_by_role("button", name="Details of").first
+        self.assertGreaterEqual(arrow.bounding_box()["x"], 8)
 
     def test_on_a_phone(self):
         self.page.set_viewport_size({"width": 390, "height": 800})

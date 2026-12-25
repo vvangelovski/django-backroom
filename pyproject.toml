@@ -103,9 +103,11 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S"]
+"tests_examples/**" = ["S"]
 "tests_gis/**" = ["S"]
+"tests_helpdesk/**" = ["S"]
 "tests_packages/**" = ["S"]
-"example*/**" = ["S105", "S311"]
+"example*/**" = ["S105", "S106", "S311"]
 # Django has to be set up before models can be imported.
 "benchmarks/**" = ["E402"]
 
@@ -170,7 +172,7 @@ replacement = '](https://github.com/vvangelovski/django-backroom/blob/v$HFPR_VER
 "docs/tutorial.md" = "backroom/.agents/skills/django-backroom/docs/tutorial.md"
 
 [tool.tox]
-env_list = ["lint", "scripts", "python38", "python39", "python310", "django22", "django30", "django31", "django32", "django40", "django41", "django42", "django50", "django51", "django52", "django60", "django61", "djangomain", "e2e", "gis", "packages", "packages22", "packages32", "packages42", "packages52", "packages60", "packagesmain", "docs"]
+env_list = ["lint", "scripts", "python38", "python39", "python310", "django22", "django30", "django31", "django32", "django40", "django41", "django42", "django50", "django51", "django52", "django60", "django61", "djangomain", "e2e", "helpdesk", "examples", "gis", "packages", "packages22", "packages32", "packages42", "packages52", "packages60", "packagesmain", "docs"]
 
 [tool.tox.env_run_base]
 set_env = { PYTHONWARNINGS = "default" }
@@ -228,6 +230,20 @@ deps = ["Django~=6.1.0"]
 dependency_groups = ["e2e"]
 pass_env = ["PLAYWRIGHT_BROWSERS_PATH", "E2E_*"]
 commands = [["python", "manage.py", "test", "tests", "--tag", "e2e"]]
+# The help desk example: who may see what, and two people at once in a browser.
+[tool.tox.env.helpdesk]
+deps = ["Django~=6.1.0"]
+dependency_groups = ["e2e"]
+pass_env = ["PLAYWRIGHT_BROWSERS_PATH", "E2E_*"]
+commands = [["python", "example_helpdesk/manage.py", "test", "tests_helpdesk"]]
+# The holiday rentals and the online courses. The parks need what "gis" does.
+[tool.tox.env.examples]
+deps = ["Django~=6.1.0", "Pillow"]
+dependency_groups = []
+commands = [
+  ["python", "example_rentals/manage.py", "test", "tests_examples.rentals"],
+  ["python", "example_courses/manage.py", "test", "tests_examples.courses"],
+]
 # What the tests miss, on one version of Django: everything in the environments below, in
 # one go. It needs what "postgres" and "gis" do.
 [tool.tox.env.coverage]
@@ -237,6 +253,7 @@ pass_env = ["PLAYWRIGHT_BROWSERS_PATH", "E2E_*", "PG*", "REDIS_URL"]
 commands = [
   ["coverage", "erase"],
   ["coverage", "run", "manage.py", "test", "tests"],
+  ["coverage", "run", "example_helpdesk/manage.py", "test", "tests_helpdesk"],
   ["coverage", "run", "example_gis/manage.py", "test", "tests_gis"],
   ["coverage", "run", "tests_packages/manage.py", "test", "tests_packages"],
   ["coverage", "combine"],
@@ -250,10 +267,13 @@ pass_env = ["PG*", "REDIS_URL"]
 commands = [["python", "manage.py", "test", "tests.test_stream", "tests.test_live"]]
 # Needs GDAL, GEOS and SpatiaLite. See example_gis/README.md.
 [tool.tox.env.gis]
-deps = ["Django~=6.1.0"]
+deps = ["Django~=6.1.0", "django-treebeard", "nh3"]
 dependency_groups = ["e2e"]
 pass_env = ["PLAYWRIGHT_BROWSERS_PATH", "E2E_*"]
-commands = [["python", "example_gis/manage.py", "test", "tests_gis"]]
+commands = [
+  ["python", "example_gis/manage.py", "test", "tests_gis"],
+  ["python", "example_parks/manage.py", "test", "tests_examples.parks"],
+]
 # The packages that Backroom has pages for.
 [tool.tox.env.packages]
 deps = ["Django~=6.1.0"]
@@ -309,6 +329,7 @@ pass_env = ["PLAYWRIGHT_BROWSERS_PATH", "E2E_*"]
 commands = [
   ["python", "manage.py", "test", "tests.e2e.screenshots"],
   ["python", "manage.py", "test", "tests.e2e.animations"],
+  ["python", "example_helpdesk/manage.py", "test", "tests_helpdesk.screenshots"],
   ["python", "example_gis/manage.py", "test", "tests_gis.screenshots"],
   ["python", "tests_packages/manage.py", "test", "tests_packages.screenshots"],
 ]
@@ -318,7 +339,7 @@ dependency_groups = ["lint"]
 commands = [
   ["ruff", "check", "."],
   ["ruff", "format", "--check", "."],
-  ["djlint", "--lint", "--quiet", "src", "example", "example_gis"],
+  ["djlint", "--lint", "--quiet", "src", "example", "example_gis", "example_helpdesk", "example_parks"],
 ]
 # Our JavaScript and CSS. Needs Node 22 or newer.
 [tool.tox.env.scripts]

@@ -1,0 +1,108 @@
+from django.contrib.gis.geos import LineString
+from django.test import override_settings
+from guide.models import Hut, Notice, Place, Trail
+
+from tests_examples import ExampleTestCase
+
+
+class ParksTests(ExampleTestCase):
+    seed = "seed_parks"
+
+    def setUp(self):
+        self.mine = Trail.objects.get(name="Eagle Valley round")
+        self.other = Trail.objects.get(name="Outer Islands round")
+
+    def test_each_account_opens_what_it_may_see(self):
+        for name in ("ranger", "editor", "admin"):
+            self.assertIn("Place", self.open_everything(name))
+
+    def test_rangers_change_what_they_look_after(self):
+        self.log_in("ranger")
+        address = self.url(Trail, "change", self.other.pk)
+        self.assertEqual(self.client.get(address).status_code, 200)
+        self.assertEqual(self.client.post(address, {}).status_code, 403)
+        address = self.url(Trail, "change", self.mine.pk)
+        self.assertEqual(self.save(address, hours="4").status_code, 302)
+        # Not by moving it somewhere else either.
+        response = self.save(address, place=self.other.place_id)
+        self.assertEqual(response.status_code, 422)
+
+    def test_rangers_are_offered_their_own_places(self):
+        self.log_in("ranger")
+        query = {"app_label": "guide", "model_name": "notice", "field_name": "place"}
+        found = self.client.get("/admin/autocomplete/", {**query, "term": ""}).json()
+        names = {place["text"] for place in found["results"]}
+        self.assertEqual(
+            names,
+            {
+                "Highlands › Skarn Peaks",
+                "Highlands › Skarn Peaks › Eagle Valley",
+                "Highlands › Skarn Peaks › Glacier Lake",
+            },
+        )
+
+    def test_a_closed_trail_says_why(self):
+        self.log_in("ranger")
+        address = self.url(Trail, "change", self.mine.pk)
+        response = self.save(address, is_closed="on")
+        self.assertContains(response, "Say why", status_code=422)
+        self.save(address, is_closed="on", closed_because="The bridge is gone.")
+        Notice.objects.create(place=self.mine.place, title="Bridge out")
+        response = self.press(self.mine, "reopen")
+        self.assertIn(
+            "“Bridge out” for Eagle Valley is still up", self.messages(response)[-1]
+        )
+        self.mine.refresh_from_db()
+        self.assertEqual((self.mine.is_closed, self.mine.closed_because), (False, ""))
+
+    def test_a_line_far_from_its_park(self):
+        self.log_in("ranger")
+        address = self.url(Trail, "change", self.mine.pk)
+        response = self.save(
+            address, path=LineString((12, 60), (13, 60), srid=4326).geojson
+        )
+        self.assertContains(response, "far from Skarn Peaks", status_code=422)
+        self.assertEqual(self.mine.length, 8.7)
+
+    def test_the_filter_finds_what_is_below(self):
+        self.log_in("editor")
+        park = Place.objects.get(name="Skarn Peaks")
+        response = self.client.get(self.url(Trail), {"place__id__exact": park.pk})
+        self.assertContains(response, "Eagle Valley round")
+        self.assertNotContains(response, "Outer Islands round")
+
+    def test_deleting_a_place_names_everything_below(self):
+        self.log_in("editor")
+        region = Place.objects.get(name="Highlands")
+        address = self.url(Place, "delete", region.pk)
+        self.assertContains(self.client.get(address), "Eagle Valley hut")
+        self.client.post(address, {"post": "yes"})
+        self.assertTrue(Hut.objects.filter(name="Eagle Valley hut").exists())
+        Trail.objects.all().delete()
+        Hut.objects.all().delete()
+        self.assertContains(self.client.get(address), "Lower Moor")
+
+    def test_moving_an_area(self):
+        area = Place.objects.get(name="Eagle Valley")
+        islands = Place.objects.get(name="Outer Islands")
+        move = {"_tree_move": area.pk, "place": "inside", "target": islands.pk}
+        self.log_in("ranger")
+        self.assertEqual(self.client.post(self.url(Place), move).status_code, 403)
+        self.log_in("editor")
+        self.assertContains(self.client.get(self.url(Place)), "br-handle")
+        response = self.client.post(self.url(Place), move)
+        self.assertContains(response, "Moved “Eagle Valley” into “Outer Islands”.")
+        area = Place.objects.get(pk=area.pk)
+        self.assertEqual(area.get_parent(), islands)
+
+    def test_the_public_page(self):
+        park = Place.objects.get(name="Skarn Peaks")
+        park.description += "<script>alert(1)</script>"
+        park.save()
+        page = self.client.get(park.get_absolute_url())
+        self.assertContains(page, "<h2>Getting there</h2>")
+        self.assertContains(page, "Snow above 1,200 metres")
+        self.assertNotContains(page, "<script>")
+        Place.objects.update(is_public=False)
+        with override_settings(DEBUG=False):
+            self.assertEqual(self.client.get(park.get_absolute_url()).status_code, 404)

@@ -4,7 +4,8 @@ __pycache__/
 .venv/
 dist/
 db.sqlite3
-example/media/
+example*/media/
+example_helpdesk/uploads/
 node_modules/
 docs/_build/
 .coverage

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ place }}</title>
+    <style>
+      body { max-width: 42rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.6 system-ui, sans-serif; }
+      img { max-width: 100%; height: auto; }
+      figure { margin: 1rem 0; }
+    </style>
+  </head>
+  <body>
+    <h1>{{ place }}</h1>
+    {% if not place.is_public %}<p><strong>Not public yet.</strong></p>{% endif %}
+    {% for notice in notices %}
+      <p><strong>{{ notice.get_level_display }}: {{ notice.title }}.</strong> {{ notice.text }}</p>
+    {% endfor %}
+    <p>{{ place.summary }}</p>
+    {{ place.description_html }}
+    {% for photo in place.photos.all %}
+      <figure>
+        <img src="{{ photo.picture.url }}" alt="{{ photo.caption }}">
+        <figcaption>{{ photo.caption }} Photo: {{ photo.credit }}</figcaption>
+      </figure>
+    {% endfor %}
+    <ul>
+      {% for trail in place.trails.all %}
+        <li>{{ trail }}, {{ trail.get_grade_display }}, {{ trail.hours }} hours{% if trail.is_closed %}. <strong>Closed: {{ trail.closed_because }}</strong>{% endif %}</li>
+      {% endfor %}
+      {% for child in below %}
+        <li><a href="{{ child.get_absolute_url }}">{{ child }}</a></li>
+      {% endfor %}
+    </ul>
+  </body>
+</html>

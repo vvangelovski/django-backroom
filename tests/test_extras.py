@@ -4,6 +4,7 @@ import json
 import re
 from html import unescape
 from unittest import mock
+from urllib.parse import quote
 
 from django import forms
 from django.contrib import admin
@@ -369,3 +370,67 @@ class ArrayTests(SimpleTestCase):
         self.assertEqual(form["names"].value(), [])
         self.assertEqual(list(form.errors), ["sizes"])
         self.assertIn('value="x"', str(form["sizes"]))
+
+    def test_a_choice_that_is_no_longer_offered(self):
+        from django.contrib.postgres.forms import SimpleArrayField
+
+        class Form(forms.Form):
+            rights = SimpleArrayField(
+                forms.ChoiceField(choices=[("view", "View"), ("add", "Add")])
+            )
+
+        start = {"rights": ["view", "old", "add"]}
+        form = Form(initial=start)
+        replace_widgets(form)
+        self.assertEqual(self.sent_by(form["rights"]), ["", "view", "old", "add"])
+        # As in Django's admin, saving names it instead of leaving it out.
+        data = QueryDict("rights=&rights=view&rights=old&rights=add")
+        form = Form(data, initial=start)
+        replace_widgets(form)
+        self.assertIn("old", str(form.errors["rights"]))
+        self.assertEqual(self.sent_by(form["rights"]), ["", "view", "old", "add"])
+        form = Form(QueryDict("rights=&rights=view&rights=add"), initial=start)
+        replace_widgets(form)
+        self.assertTrue(form.is_valid(), form.errors)
+
+    def test_stored_empty_items(self):
+        from django.contrib.postgres.forms import SimpleArrayField
+
+        class Form(forms.Form):
+            names = SimpleArrayField(forms.CharField(required=False))
+
+        start = {"names": ["a", "", "b"]}
+        for sent, expected in [
+            ("names=&names=a&names=&names=b", ["a", "", "b"]),
+            ("names=&names=a&names=&names=c&names=", ["a", "", "c"]),
+            ("names=&names=a&names=b", ["a", "b"]),
+            ("names=" + quote('["a", "", "b"]'), ["a", "", "b"]),
+        ]:
+            with self.subTest(sent):
+                form = Form(QueryDict(sent), initial=start)
+                replace_widgets(form)
+                self.assertTrue(form.is_valid(), form.errors)
+                self.assertEqual(form.cleaned_data["names"], expected)
+
+    def test_lists_in_a_list(self):
+        from django.contrib.postgres.forms import SimpleArrayField
+
+        class Form(forms.Form):
+            pairs = SimpleArrayField(SimpleArrayField(forms.CharField()), delimiter="|")
+
+        start = {"pairs": [["a", "b"], ["c", "d"]]}
+        form = Form(initial=start)
+        replace_widgets(form)
+        self.assertEqual(self.sent_by(form["pairs"]), ["", "a,b", "c,d"])
+        form = Form(QueryDict("pairs=&pairs=a,b&pairs=c,d"), initial=start)
+        replace_widgets(form)
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data, start)
+
+    def sent_by(self, bound_field):
+        """What a browser sends for a field that nobody touched."""
+        html = re.sub(r"(?s)<template.*?</template>", "", str(bound_field))
+        found = re.findall(
+            r'(?s)<input[^>]*value="([^"]*)"|<select.*?value="([^"]*)" selected', html
+        )
+        return [a or b for a, b in found]

@@ -616,6 +616,13 @@ class FormView(ModelView):
         found = []
         for section in sections:
             items = section.items if section.kind == "inline" else [section]
+            if (
+                section.kind == "inline"
+                and section.formset.is_bound
+                and section.formset.non_form_errors()
+            ):
+                target = f"{section.formset.prefix}-group"
+                found.append((plain(section.label), target))
             for index, item in enumerate(items, start=1):
                 if section.kind == "inline" and item.form.non_field_errors():
                     found.append((f"{plain(section.label)} {index}", item.row_id))

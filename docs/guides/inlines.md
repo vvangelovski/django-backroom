@@ -125,6 +125,12 @@ With `"collapse"` in `classes`, the inline is folded instead.
 `conditional_fields` and `rich_text_fields` [work on inlines too](forms.md). Conditions
 look at fields in the same row.
 
+## Rows with things of their own
+
+A section of a course has lessons, and they go when it does. The form doesn't show them, so
+after someone ticks a section to delete it and saves, the form comes back once and says what else would be
+deleted, such as "3 lessons". Saving again does it.
+
 ## Limits and permissions
 
 {attr}`~django.contrib.admin.InlineModelAdmin.min_num`,

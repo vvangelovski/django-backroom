@@ -30,10 +30,19 @@ New:
   [online courses](../guides/example-project.md#online-courses) and
   [a parks guide](../guides/example-project.md#a-parks-guide).
 
+- Maps have *Undo*, a line can go on from its end, and the text box takes a whole GeoJSON file.
+- Coming back to a list after a save puts it where it was, so the next row is at hand.
+
 Changed:
 
 - The example projects are in one folder now, `examples`, with shorter names: `examples/shop`, `maps`,
   `helpdesk`, `rentals`, `courses` and `parks`. The shop still runs with `python manage.py`.
+- Ticking an inline row that has things of its own, such as a section with lessons, asks first and
+  says [what else would go](../guides/inlines.md#rows-with-things-of-their-own).
+- After two people changed different fields, the message says that both changes were kept.
+- Enter in the last row of an inline starts the new one at its first empty field, not in the same column.
+- *Show* on the notice that something changed opens a new tab while there's something unsaved.
+- A stored file is named without its folder in lists and read-only fields.
 
 Fixed:
 
@@ -62,6 +71,18 @@ Fixed:
 - In the dialog that moves a row of a tree, choosing where to put it caused an error in the browser's console.
 - On a phone, the arrow that opens a row was cut off in lists without boxes to tick.
 - [Live updates](../guides/live.md) answered with an error in projects with django-hijack.
+- Editing a [rich text](../guides/forms.md#rich-text) turned headings of other levels, underlining and raised or
+  lowered text into plain text. They stay now, and the form says so if there's something it can't keep.
+- In rich text, a pasted picture from someone's own computer left a broken one behind, and an address that
+  can't be one became a link.
+- On a map, a shape with too few corners or with heights was a server error. The arrow keys moved a corner
+  back to a slightly different place.
+- A message about someone else's change listed the coordinates of a shape, and named a login as a change.
+- The login page said that nothing was saved, though the page had only asked for news.
+- After a row of a tree was dragged, its handle no longer worked with the keyboard.
+- In a two-list picker, the second of two quick taps was lost.
+- With the keyboard, what's reached in a list could be hidden under a column or a bar.
+- An empty cell in a table on the home page said "None".
 
 ## 0.1.0b5
 

@@ -83,6 +83,11 @@ rich_text_fields = ["description"]
 This gives a {class}`~django.db.models.TextField` an editor with headings, lists,
 quotes and links. It stores HTML. Pictures and other files can't be added.
 
+A stored text can have more in it than the editor has buttons for. Headings of every level,
+underlining, and raised or lowered text stay as they are when someone edits it. A table, a
+video or a line across would be lost, so the form says so. Until someone changes the text, it's
+kept as it is.
+
 :::{danger}
 **Clean the HTML before you show it on a page.** Someone can send HTML the editor would
 never write, scripts included. [nh3](https://nh3.readthedocs.io) does this well:

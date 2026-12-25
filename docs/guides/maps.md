@@ -18,8 +18,8 @@ fields get a map from Backroom, on a plain `ModelAdmin` as well as a
 
 People can draw, move and remove points, lines and areas. A field for one point also has
 boxes for latitude and longitude, where a pair such as `53.54, 9.98` can be pasted into the
-first. Under *As text*, every field takes such a pair, GeoJSON or WKT. Read-only fields
-show a map too.
+first. Under *As text*, every field takes such a pair, GeoJSON or WKT. That can be the whole
+content of a GeoJSON file. Heights in it are left out. Read-only fields show a map too.
 
 | To | With the mouse or a finger | With the keyboard |
 | --- | --- | --- |
@@ -27,6 +27,8 @@ show a map too.
 | Move a corner | Drag its handle | Tab to it, then the arrow keys |
 | Add a corner | Drag the smaller dot between two corners | Under *As text* |
 | Remove a corner | Under *As text* | Tab to it, then Delete |
+| Go on with a line from its end | **Continue the line** | **Continue the line** |
+| Take back the last step | **Undo** | **Undo**, or Ctrl Z in the map |
 | Remove the whole shape | **Remove** | **Remove** |
 
 A click places a single point. After that, only dragging, the arrow keys or the boxes move it, so
@@ -55,6 +57,25 @@ BACKROOM = {
 
 `center` and `zoom` are where an empty map starts. Coordinates in `gis_widget_kwargs` on
 a `GISModelAdmin` win for its own fields.
+
+## Check what was drawn
+
+A shape with too few corners is refused. An area whose border crosses itself isn't, because
+some projects have to store those. It can't be measured or searched, though, so refuse it if
+yours has no use for it:
+
+```python
+def check_outline(shape):
+    if not shape.valid:
+        raise ValidationError("The outline crosses itself.")
+
+
+class DeliveryArea(models.Model):
+    area = models.MultiPolygonField(validators=[check_outline])
+```
+
+Two numbers the wrong way round are a place as well, only a very different one. `check_nearby()`
+in `examples/maps/deliveries/models.py` refuses what's far from the depot it belongs to.
 
 ## Where the pictures come from
 

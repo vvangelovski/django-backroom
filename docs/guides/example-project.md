@@ -162,6 +162,7 @@ These have to be thought of separately. In `admin.py`, look for "Clients:":
 | What | How it could tell too much |
 | --- | --- |
 | The choices of a form | The page offers only their own projects, but a browser can send another's number. `formfield_for_foreignkey()` has to refuse it |
+| A project that changes hands | Its new client could read the old one's tickets. `ProjectAdmin` keeps the client once there are any |
 | An ordinary filter for a relation | It lists the projects of every client. `AutocompleteFilter` and Django's `RelatedOnlyFieldListFilter` don't |
 | `search_fields` | Searching replies would find a ticket by a word in an internal note |
 | A computed column | The date of the last reply must not count internal notes |
@@ -195,7 +196,7 @@ python examples/rentals/manage.py runserver
 | --- | --- | --- |
 | `bookings` | Takes bookings | Book a home that's taken. Make a stay longer, and see its price change |
 | `homes` | Looks after the homes | Open a home and go through its tabs. Give it two seasons that overlap |
-| `cleaner` | Cleans them | On a phone, mark today's work as done, and report a dripping tap |
+| `cleaner` | Cleans them | On a phone, find the door code, mark today's work as done, and report a dripping tap |
 | `admin` | May do everything | |
 
 The password is `example` for each, here and in the next two examples.
@@ -204,6 +205,7 @@ The password is `example` for each, here and in the next two examples.
 | --- | --- |
 | `BookingAdmin.save_model()` | A price that's worked out, unless someone typed one |
 | `SeasonFormSet` | A rule about all rows of an inline |
+| `StayInline` | What belongs to a guest, only to look at, with a link to each |
 | `CleaningAdmin` | People who see only their own work, and may change only part of it |
 
 ## Online courses
@@ -227,6 +229,8 @@ python examples/courses/manage.py runserver
 
 A teacher can change a course only while it's a draft. Otherwise something could reach students
 that nobody has reviewed. `OwnCoursesMixin` in `school/admin.py` has that rule for all levels.
+Nobody publishes their own course, and `reopen()` shows [a button that asks for
+more](actions.md#what-happens-next) than a yes or no.
 
 ## A parks guide
 

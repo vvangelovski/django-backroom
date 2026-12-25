@@ -43,9 +43,25 @@ it is, never as a page of the admin, and any other file is downloaded.
 
 If it takes longer than anyone should wait, [show how far it is](progress.md).
 
-To ask for more than a yes or no, return a
-{class}`~django.template.response.TemplateResponse` with a form that sends its answer
-to [an address of your own](templates-and-scripts.md#pages-of-your-own).
+To ask for more than a yes or no, answer with a form. Without an `action`, it comes back to the
+same method, so it needs no address of its own:
+
+```python
+@action(description="Back to draft", danger=True)
+def reopen(self, request, obj):
+    form = RemarksForm(
+        request.POST if "remarks" in request.POST else None, instance=obj
+    )
+    if form.is_valid():
+        ...
+        return None  # Back to the page they were on.
+    context = {"title": "Back to draft", "form": form}
+    return TemplateResponse(request, "school/send_back.html", context, status=422)
+```
+
+The status is 422 because Turbo only shows the answer to a form if it's a redirect or a
+mistake. The template is [a page of your own](templates-and-scripts.md#forms) with
+`{% form form %}` in it. It's all in `examples/courses`.
 
 ## Who may use it
 

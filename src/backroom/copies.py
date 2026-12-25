@@ -124,6 +124,10 @@ def copy_row(row, link, saved):
         if isinstance(field, FileField) and (stored := getattr(row, field.name)):
             files[field.name] = stored.name, stored.storage
     row.pk = None
+    # A model that extends another has a key for each. With one left, saving would take the
+    # row away from the original instead.
+    for parent in row._meta.get_parent_list():
+        setattr(row, parent._meta.pk.attname, None)
     row._state.adding = True
     setattr(row, link.name, saved)
     for name, (path, storage) in files.items():

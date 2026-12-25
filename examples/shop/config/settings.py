@@ -73,6 +73,7 @@ if "PGDATABASE" in os.environ:
 
 # Everything here is optional.
 BACKROOM = {
+    "STYLES": ["shop/shop.css"],
     "ACCENT": "#7a2e3b",
     "HOME": "shop.dashboard.home",
     "HISTORY_VALUES": True,

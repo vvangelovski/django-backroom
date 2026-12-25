@@ -1,0 +1,5 @@
+/* Pictures of any shape look the same in the list. */
+.br-table .field-photo img {
+  object-fit: cover;
+  border-radius: 4px;
+}

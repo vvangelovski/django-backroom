@@ -59,6 +59,7 @@ if django.VERSION >= (5, 1):
     DATABASES["default"]["OPTIONS"] = {"transaction_mode": "IMMEDIATE"}
 
 BACKROOM = {
+    "STYLES": ["school/school.css"],
     "ACCENT": "#5b3f8c",
     "HOME": "school.dashboard.home",
     "SIDEBAR": [

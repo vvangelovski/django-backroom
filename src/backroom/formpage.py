@@ -377,14 +377,6 @@ class Inline:
             item.original and not item.can_delete for item in self.items
         )
 
-    @property
-    def shows_removal(self):
-        return self.can_add or any(item.can_delete for item in self.items)
-
-    @property
-    def max_forms(self):
-        return self.formset.max_num
-
 
 def sent_position(item, ordering):
     """Where the user had put this row before the form came back."""

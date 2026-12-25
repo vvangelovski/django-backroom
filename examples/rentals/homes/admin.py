@@ -176,8 +176,7 @@ class HomeAdmin(admin.ModelAdmin):
             return None
         # The name is beside it, so it needs no text of its own.
         return format_html(
-            '<img src="{}" alt="" width="60" height="40" loading="lazy" '
-            'style="object-fit: cover; border-radius: 4px">',
+            '<img src="{}" alt="" width="60" height="40" loading="lazy">',
             home.picture.url,
         )
 

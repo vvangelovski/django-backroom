@@ -47,6 +47,8 @@ Changed:
 
 Fixed:
 
+- *Save as new* took rows away from the original and gave them to the copy. That happened to the rows of an
+  inline with `per_page` or `lazy` that weren't on the page, if their model extends another one that isn't abstract.
 - If an entry of `SIDEBAR` leads to a page below another entry's address, only the closest one is marked as
   the current page.
 - On paper, a chart as wide as the screen was cut off, and the bars of finished tasks were printed too.

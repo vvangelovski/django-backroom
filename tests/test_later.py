@@ -2,6 +2,7 @@
 
 import json
 import re
+from types import SimpleNamespace
 from unittest import mock
 
 from django import forms
@@ -9,12 +10,14 @@ from django.contrib import admin
 from django.contrib.admin.models import LogEntry
 from django.contrib.auth.models import Permission, User
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import connection
+from django.db import connection, models
 from django.forms.models import BaseInlineFormSet
-from django.test import override_settings
-from django.test.utils import CaptureQueriesContext
+from django.test import SimpleTestCase, override_settings
+from django.test.utils import CaptureQueriesContext, isolate_apps
 from shop.admin import OrderAdmin
 from shop.models import Customer, Order, OrderLine, Product
+
+from backroom.copies import copy_row
 
 from .test_forms import patch_admin
 from .test_views import AdminTestCase
@@ -367,3 +370,31 @@ class LaterTests(AdminTestCase):
     def test_more_values_than_django_takes(self):
         data = self.sent(self.client.get(self.url))
         self.assertEqual(self.client.post(self.url, data).status_code, 302)
+
+
+class CopyRowTests(SimpleTestCase):
+    @isolate_apps("shop")
+    def test_a_model_that_extends_another(self):
+        """With a key left over, the original would lose the row to its copy."""
+
+        class Unit(models.Model):  # noqa: DJ008
+            course = models.ForeignKey("shop.Order", models.CASCADE)
+
+            class Meta:
+                app_label = "shop"
+
+        class Video(Unit):  # noqa: DJ008
+            class Meta:
+                app_label = "shop"
+
+        class Trailer(Video):  # noqa: DJ008
+            class Meta:
+                app_label = "shop"
+
+        row = Trailer(id=5, unit_ptr_id=5, video_ptr_id=5, course_id=1)
+        row._state.adding = False
+        with mock.patch.object(Trailer, "save", autospec=True) as save:
+            copy_row(row, SimpleNamespace(name="course_id"), 2)
+        copied = save.call_args[0][0]
+        keys = (copied.id, copied.unit_ptr_id, copied.video_ptr_id)
+        self.assertEqual((keys, copied.course_id), ((None, None, None), 2))

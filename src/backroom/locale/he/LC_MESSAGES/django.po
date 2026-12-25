@@ -1734,6 +1734,10 @@ msgid "This picture is too large for your browser to edit."
 msgstr "התמונה גדולה מדי לעריכה בדפדפן."
 
 #. _pictures.html
+msgid "Discard what you did to this picture?"
+msgstr "לבטל את השינויים בתמונה הזאת?"
+
+#. _pictures.html
 msgid "This picture moves, so it can’t be edited here."
 msgstr "התמונה הזאת נעה, ולכן אי אפשר לערוך אותה כאן."
 

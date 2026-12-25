@@ -3090,6 +3090,7 @@
   }
   .br-tile .br-file {
     flex-direction: column;
+    flex-wrap: nowrap;
     align-items: stretch;
     row-gap: calc(var(--br-space) * 1.5);
   }
@@ -3131,6 +3132,9 @@
   .br-tile .br-file-side {
     flex-basis: auto;
     gap: var(--br-space);
+  }
+  .br-tile .br-file-picture[hidden] + .br-file-side {
+    padding-top: calc(var(--br-space) * 9);
   }
   .br-tile .br-file-name {
     display: block;

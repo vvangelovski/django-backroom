@@ -21,6 +21,7 @@ const ours = load("pictures.js", [
   "shapeOf",
   "shift",
   "sift",
+  "takes",
   "turn",
   "writeFocus",
 ]);
@@ -52,10 +53,21 @@ test("what a box takes", () => {
   }
 });
 
+test("what the server can't open", () => {
+  const input = { accept: "image/*", dataset: { refuses: ".heic,.svg" } };
+  assert.equal(ours.takes(input, file("IMG_1.HEIC", "image/heic")), false);
+  assert.equal(ours.takes(input, file("a.jpg")), true);
+  assert.equal(ours.takes(input, file("heic", "image/png")), true);
+  assert.equal(ours.takes({ accept: "", dataset: {} }, file("a.heic", "")), true);
+});
+
 test("which of many files are used", () => {
   const files = [file("a.jpg"), file("b.jpg"), file("notes.txt", "text/plain"), file("a.jpg")];
   const sift = (options) => {
-    const { use, left } = ours.sift(files, { accept: "image/*", ...options });
+    const { use, left } = ours.sift(files, {
+      fits: ({ type }) => type.startsWith("image/"),
+      ...options,
+    });
     return [use.map(({ name }) => name), plain(left)];
   };
   const none = { refused: ["notes.txt"], doubles: 1, full: 0, tooMany: 0 };

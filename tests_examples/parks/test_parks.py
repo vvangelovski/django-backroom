@@ -1,6 +1,6 @@
 from django.contrib.gis.geos import LineString
 from django.test import override_settings
-from guide.models import Hut, Notice, Place, Trail
+from guide.models import Hut, Notice, Photo, Place, Trail
 
 from tests_examples import ExampleTestCase
 
@@ -46,7 +46,10 @@ class ParksTests(ExampleTestCase):
         address = self.url(Trail, "change", self.mine.pk)
         response = self.save(address, is_closed="on")
         self.assertContains(response, "Say why", status_code=422)
-        self.save(address, is_closed="on", closed_because="The bridge is gone.")
+        closed = {"is_closed": "on", "closed_because": "The bridge is gone."}
+        response = self.save(address, **closed, closed_until="2020-01-15")
+        self.assertContains(response, "This day is over", status_code=422)
+        self.save(address, **closed)
         Notice.objects.create(place=self.mine.place, title="Bridge out")
         response = self.press(self.mine, "reopen")
         self.assertIn(
@@ -94,6 +97,44 @@ class ParksTests(ExampleTestCase):
         self.assertContains(response, "Moved “Eagle Valley” into “Outer Islands”.")
         area = Place.objects.get(pk=area.pk)
         self.assertEqual(area.get_parent(), islands)
+
+    def test_who_else_looks_after_it(self):
+        self.log_in("editor")
+        area = Place.objects.get(name="Eagle Valley")
+        page = self.client.get(self.url(Place, "change", area.pk))
+        self.assertContains(page, "ranger (Skarn Peaks)")
+
+    def test_an_area_belongs_somewhere(self):
+        self.log_in("editor")
+        address = self.url(Place, "add")
+        response = self.save(address, name="Otter Bay", kind="area")
+        self.assertContains(response, "Only a region stands by itself", status_code=422)
+        response = self.save(
+            address, name="Inland", kind="region", treebeard_position="sorted-child"
+        )
+        self.assertEqual(response.status_code, 302)
+
+    def test_photos_without_alternative_text(self):
+        self.log_in("editor")
+        page = self.client.get(
+            self.url(Place, "change", self.mine.place.get_parent().pk)
+        )
+        self.assertContains(page, 'data-controller="br-gallery"')
+        address = self.url(Place)
+        found = self.client.get(address, {"photos": "textless"})
+        self.assertContains(found, "Skarn Peaks")
+        self.assertNotContains(found, "Eagle Valley")
+        Photo.objects.update(alt_text="Hills.")
+        found = self.client.get(address, {"photos": "textless"})
+        self.assertNotContains(found, "Skarn Peaks")
+
+    def test_the_banner_shows_what_matters(self):
+        park = Place.objects.get(name="Skarn Peaks")
+        Photo.objects.filter(object_id=park.pk, position=0).update(focus="93% 60%")
+        page = self.client.get(park.get_absolute_url())
+        self.assertContains(page, "object-position: 93% 60%", count=1)
+        region = self.client.get(park.get_parent().get_absolute_url())
+        self.assertContains(region, "object-position: 93% 60%", count=1)
 
     def test_the_public_page(self):
         park = Place.objects.get(name="Skarn Peaks")

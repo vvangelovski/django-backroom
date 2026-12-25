@@ -58,6 +58,10 @@ class FormRow:
     is_kept: bool = False
 
     @property
+    def is_required(self):
+        return self.bound is not None and self.bound.field.required
+
+    @property
     def has_errors(self):
         return bool(self.bound is not None and self.bound.errors)
 

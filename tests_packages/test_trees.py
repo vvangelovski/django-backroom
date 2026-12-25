@@ -666,9 +666,14 @@ class BrowserTests(BrowserTestCase):
         self.assertNames("a", "-a1", "-c", "-a2", "-a3", "b")
 
     def test_by_keyboard(self):
+        page = self.page
+        # Stimulus reports what goes wrong in an action there.
+        page.on(
+            "console",
+            lambda told: told.type == "error" and self.problems.append(told.text),
+        )
         for model in [Topic, Genre]:
             plant(model)
-            page = self.page
             page.goto(address(model))
             handle = page.get_by_role("button", name="Move c", exact=True)
             handle.focus()
@@ -700,6 +705,7 @@ class BrowserTests(BrowserTestCase):
             self.expect(
                 page.get_by_role("button", name="Move c", exact=True)
             ).to_be_focused()
+        self.assertEqual(self.problems, [])
 
     def test_ticks_and_refusals(self):
         keys = plant(Topic)

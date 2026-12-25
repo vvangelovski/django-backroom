@@ -179,7 +179,7 @@
     // Moving
 
     // From the dialog. See below.
-    chosen({ detail }) {
+    asked({ detail }) {
       this.move(this.rowOf(detail.key), detail.place, detail.target);
     }
 
@@ -430,7 +430,8 @@
         target: isTop ? "" : this.valueTarget.value,
       };
       this.close();
-      this.dispatch("chosen", { target: window, detail });
+      // Not "chosen", which every search box says when something is picked.
+      this.dispatch("asked", { target: window, detail });
     }
 
     close() {

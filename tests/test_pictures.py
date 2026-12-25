@@ -97,6 +97,21 @@ class GalleryTests(PictureTestCase):
         self.assertContains(page, ">barn.png</a>")
         self.assertContains(page, 'id="br-pictures"', count=1)
 
+    def test_a_required_field_is_not_in_the_fold(self):
+        field = Photo._meta.get_field("credit")
+        with mock.patch.object(field, "blank", False):
+            item = self.client.get(self.url).context["below"][-1].items[0]
+        self.assertEqual([row.name for row in item.shown_rows], ["alt_text", "credit"])
+
+    def test_what_cannot_be_opened(self):
+        self.assertContains(self.client.get(self.url), ".heic")
+        # As with pillow-heif.
+        kinds = ["png", *pictures.OFTEN_REFUSED]
+        with mock.patch.object(
+            pictures, "get_available_image_extensions", return_value=kinds
+        ):
+            self.assertNotContains(self.client.get(self.url), ".heic")
+
     def test_saving(self):
         new = {"picture": image(), "alt_text": "New", "focus": "42% 31.5%"}
         response = self.client.post(self.url, self.data({**new, "position": 2}))

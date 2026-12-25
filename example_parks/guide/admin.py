@@ -7,6 +7,7 @@ they look after and what's below them. They see the rest of the guide.
 
 from django.contrib import admin
 from django.contrib.contenttypes.admin import GenericTabularInline
+from django.contrib.contenttypes.models import ContentType
 from django.db.models import Q
 from django.utils import timezone
 from treebeard.admin import TreeAdmin
@@ -37,18 +38,56 @@ def may_change(user, place):
     return is_editor(user) or looked_after(user).filter(pk=place.pk).exists()
 
 
+class PlaceForm(movenodeform_factory(Place)):
+    """Only regions stand by themselves, and "root" is what the form starts with."""
+
+    def clean(self):
+        data = super().clean()
+        if data.get("kind") != Place.Kind.REGION and not data.get("treebeard_ref_node"):
+            self.add_error(
+                "treebeard_ref_node",
+                "Only a region stands by itself. Choose where this belongs.",
+            )
+        return data
+
+
 class PhotoInline(GenericTabularInline):
     model = Photo
+    fields = ["picture", "caption", "alt_text", "credit", "focus", "position"]
     ordering_field = "position"
-    extra = 0
     tab = True
+    gallery = True
+    picture_fields = {
+        "picture": {
+            "alt": "alt_text",
+            "focus": "focus",
+            "ratios": ["free", ("Banner", "3:1"), ("Card", "4:3")],
+            "max_size": 2400,
+        }
+    }
+
+
+class TextlessFilter(admin.SimpleListFilter):
+    title = "photos"
+    parameter_name = "photos"
+
+    def lookups(self, request, model_admin):
+        return [("textless", "Without alternative text")]
+
+    def queryset(self, request, queryset):
+        if self.value() == "textless":
+            textless = Photo.objects.filter(
+                content_type=ContentType.objects.get_for_model(Place), alt_text=""
+            )
+            return queryset.filter(pk__in=textless.values("object_id"))
+        return queryset
 
 
 @admin.register(Place)
 class PlaceAdmin(TreeAdmin):
-    form = movenodeform_factory(Place)
+    form = PlaceForm
     list_display = ["name", "kind", "is_public"]
-    list_filter = ["kind", "is_public"]
+    list_filter = ["kind", "is_public", TextlessFilter]
     search_fields = ["name"]
     autocomplete_fields = ["rangers"]
     radio_fields = {"kind": admin.HORIZONTAL}
@@ -62,10 +101,29 @@ class PlaceAdmin(TreeAdmin):
             "Where it belongs",
             {
                 "classes": ["tab"],
-                "fields": ["treebeard_position", "treebeard_ref_node", "rangers"],
+                "fields": [
+                    "treebeard_position",
+                    "treebeard_ref_node",
+                    "rangers",
+                    "rangers_above",
+                ],
             },
         ),
     ]
+
+    readonly_fields = ["rangers_above"]
+
+    @admin.display(description="Also looked after by")
+    def rangers_above(self, place):
+        """A right goes down the tree, so moving a place changes who has it."""
+        if not place.pk:
+            return None
+        found = [
+            f"{ranger} ({above})"
+            for above in place.get_ancestors().prefetch_related("rangers")
+            for ranger in above.rangers.all()
+        ]
+        return ", ".join(found) or None
 
     def get_search_results(self, request, queryset, term):
         # Rangers choose from their own places. InPlaceAdmin refuses the others.

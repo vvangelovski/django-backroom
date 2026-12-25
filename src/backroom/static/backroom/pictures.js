@@ -41,6 +41,13 @@
     });
   }
 
+  // The same for a box, which also knows what the server can't open: a photo from an iPhone is
+  // "image/heic", and without this, it would only be refused after everything was sent.
+  function takes(input, file) {
+    const ending = /\.[^.]*$/.exec(file.name.toLowerCase())?.[0];
+    return accepts(input.accept, file) && !input.dataset.refuses?.split(",").includes(ending);
+  }
+
   function sizeOf(bytes) {
     const [size, unit] = bytes < 1e6 ? [bytes / 1e3, "kilobyte"] : [bytes / 1e6, "megabyte"];
     const format = { style: "unit", unit, maximumFractionDigits: size < 10 ? 1 : 0 };
@@ -94,11 +101,11 @@
   }
 
   // Of the files someone chose, those that a form has room for, and why not the others.
-  function sift(files, { accept, taken = [], room = Infinity, limit = Infinity }) {
+  function sift(files, { fits, taken = [], room = Infinity, limit = Infinity }) {
     const seen = new Set(taken);
     const left = { refused: [], doubles: 0, full: 0, tooMany: 0 };
     const fitting = files.filter((file) => {
-      if (!accepts(accept, file)) return void left.refused.push(file.name);
+      if (!fits(file)) return void left.refused.push(file.name);
       const mark = markOf(file);
       if (seen.has(mark)) return void left.doubles++;
       seen.add(mark);
@@ -311,7 +318,7 @@
 
     choose() {
       const { file } = this;
-      this.told(file && !accepts(this.inputTarget.accept, file) && words("refused", file.name));
+      this.told(file && !takes(this.inputTarget, file) && words("refused", file.name));
       if (file && !settled.has(file)) {
         // Another picture, so what mattered in the last one says nothing about it.
         settled.add(file);
@@ -488,7 +495,7 @@
 
     receive([file]) {
       if (!file) return;
-      if (accepts(this.inputTarget.accept, file)) this.take(file);
+      if (takes(this.inputTarget, file)) this.take(file);
       else this.told(words("refused", file.name));
     }
   }
@@ -570,8 +577,9 @@
       );
       const max = this.setting("MAX_NUM_FORMS").value;
       const { filesLimit, fieldsLimit } = viewer()?.dataset ?? {};
+      const blank = this.fileInput(this.blankTarget.content);
       const { use, left } = sift(files, {
-        accept: this.fileInput(this.blankTarget.content).accept,
+        fits: (file) => takes(blank, file),
         taken: chosen.map(markOf),
         room: max === "" ? Infinity : Number(max) - this.total + free.length,
         limit: Math.min(
@@ -673,7 +681,12 @@
       this.missingTarget.hidden = !missing;
       this.barTarget.hidden = tiles.length < 2 && !missing;
       this.missingTarget.textContent = (missing === 1 ? single : several).replace("%s", missing);
-      for (const tile of tiles) tile.toggleAttribute("data-no-alt", this.lacksAlt(tile));
+      for (const tile of tiles) {
+        tile.toggleAttribute("data-no-alt", this.lacksAlt(tile));
+        // Otherwise all the new ones would have the same name.
+        const { name } = this.fileOf(tile)?.file ?? {};
+        if (name && !("saved" in tile.dataset)) tile.setAttribute("aria-label", name);
+      }
     }
 
     lacksAlt(tile) {
@@ -1313,6 +1326,11 @@
     // Escape, "Close" and "Cancel". Leaving the editor goes back to the picture.
     leave(event) {
       event.preventDefault();
+      // Escape is easily pressed by mistake.
+      const isEscape = event.type === "cancel";
+      if (isEscape && this.isEditing && this.past.length) {
+        if (!window.confirm(words("discard"))) return;
+      }
       if (this.isEditing && !this.startedEditing) {
         this.show(this.index);
         this.editorTarget.focus();
@@ -1324,7 +1342,15 @@
     closed() {
       this.stop();
       this.imageTarget.removeAttribute("src");
-      if (this.returnTo?.isConnected) this.returnTo.focus();
+      const { returnTo } = this;
+      if (returnTo?.isConnected) returnTo.focus();
+      if (!this.wantsBox) return;
+      const boxes = [...this.textsHere().values()];
+      const last = boxes.find((box) => box.closest("[data-field]").dataset.field === this.wantsBox);
+      // The button that led here goes away with the last missing text.
+      requestAnimationFrame(() => {
+        if (!returnTo?.checkVisibility?.()) last?.focus();
+      });
     }
 
     // Editing
@@ -1647,8 +1673,12 @@
         if (slider !== document.activeElement || !this.before) slider.value = state[slider.name];
       }
       this.tiltShownTarget.textContent = `${state.tilt.toFixed(1)}°`;
+      const { activeElement: focused } = document;
       this.backTarget.disabled = !this.past.length;
       this.againTarget.disabled = !this.future.length;
+      // A button that's switched off loses the focus, and the keyboard its place.
+      if (focused === this.backTarget && focused.disabled) this.againTarget.focus();
+      else if (focused === this.againTarget && focused.disabled) this.backTarget.focus();
       if (state.focus) this.drawFocus();
     }
 

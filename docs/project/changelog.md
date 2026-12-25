@@ -53,6 +53,7 @@ Fixed:
   it's the text without them, in lists too.
 - The list of mistakes above a form left out those about an inline as a whole, such as "Please submit at
   least 1 form."
+- In the dialog that moves a row of a tree, choosing where to put it caused an error in the browser's console.
 - On a phone, the arrow that opens a row was cut off in lists without boxes to tick.
 - [Live updates](../guides/live.md) answered with an error in projects with django-hijack.
 

@@ -15,6 +15,10 @@ from django.core.exceptions import (
     FieldDoesNotExist,
     ValidationError,
 )
+from django.core.validators import (
+    get_available_image_extensions,
+    validate_image_file_extension,
+)
 from django.db import models
 from django.utils.translation import gettext as _
 
@@ -34,6 +38,10 @@ OPTIONS = {
     "edit": bool,
 }
 RATIO = re.compile(r"(\d+(?:\.\d+)?):(\d+(?:\.\d+)?)")
+
+
+# Kinds that a browser counts as pictures, and that Pillow can't open without help.
+OFTEN_REFUSED = ("heic", "heif", "avif", "jxl", "svg")
 
 
 def options_of(admin):
@@ -56,6 +64,14 @@ def file_fields(form):
     ]
 
 
+def refused_by(field):
+    """Endings that Django's own check for pictures is going to refuse."""
+    if validate_image_file_extension not in field.validators:
+        return ""
+    known = get_available_image_extensions()
+    return ",".join(f".{kind}" for kind in OFTEN_REFUSED if kind not in known)
+
+
 def prepare(form, admin):
     """Tell the widgets of a form what the editor needs. After ``replace_widgets()``."""
     options = options_of(admin)
@@ -64,6 +80,7 @@ def prepare(form, admin):
         if not widget.is_image:
             continue
         mine = options.get(name, {})
+        widget.refuses = refused_by(form.fields[name])
         widget.can_edit = mine.get("edit", True)
         widget.max_size = mine.get("max_size")
         if ratios := mine.get("ratios"):
@@ -73,6 +90,8 @@ def prepare(form, admin):
             other = mine.get(kind)
             if other in form.fields:
                 setattr(widget, f"{kind}_name", form.add_prefix(other))
+        if mine.get("alt") in form.fields:
+            widget.alt_text = form.initial.get(mine["alt"]) or ""
         if (focus := mine.get("focus")) in form.fields:
             hide_focus(form, focus)
             widget.focus_point = form.initial.get(focus) or ""
@@ -149,10 +168,13 @@ def picture_field(inline):
 
 def shown_names(inline, item, picture):
     """The fields under a picture in a gallery. The others are in a fold."""
-    others = [row.name for row in item.rows if row.name != picture]
+    others = [row for row in item.rows if row.name != picture]
     alt = options_of(inline).get(picture, {}).get("alt")
-    # The alternative text is the one that's easily forgotten.
-    return (*others[:1], *(name for name in others[1:] if name == alt))
+    # The alternative text is easily forgotten, and without a required one nothing is saved.
+    return (
+        *(row.name for row in others[:1]),
+        *(row.name for row in others[1:] if row.name == alt or row.is_required),
+    )
 
 
 def takes_many(form, picture=""):

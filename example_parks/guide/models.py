@@ -46,14 +46,14 @@ class Place(MP_Node):
         return mark_safe(nh3.clean(self.description))  # noqa: S308
 
 
-def check_nearby(place, shape):
+def check_nearby(place, name, shape):
     """A new map starts far out, so a line can end up a long way from its park."""
     for around in reversed([*place.get_ancestors(), place]):
         if around.boundary:
             # Half a degree is some 50 kilometres, and less towards the east and west.
             if not around.boundary.envelope.buffer(0.5).contains(shape):
                 raise ValidationError(
-                    f"On the map, some of this is far from {around}. Zoom in there first."
+                    {name: f"Some of this is far from {around}. Zoom in there first."}
                 )
             return
 
@@ -86,8 +86,16 @@ class Trail(models.Model):
             raise ValidationError(
                 {"closed_because": "Say why, for the people who planned to go."}
             )
+        if (
+            self.is_closed
+            and self.closed_until
+            and self.closed_until < timezone.localdate()
+        ):
+            raise ValidationError(
+                {"closed_until": "This day is over. Is the trail open again?"}
+            )
         if self.path and self.place_id:
-            check_nearby(self.place, self.path)
+            check_nearby(self.place, "path", self.path)
 
     @property
     def length(self):
@@ -123,7 +131,7 @@ class Hut(models.Model):
 
     def clean(self):
         if self.location and self.place_id:
-            check_nearby(self.place, self.location)
+            check_nearby(self.place, "location", self.location)
 
 
 class Photo(models.Model):
@@ -134,7 +142,16 @@ class Photo(models.Model):
     subject = GenericForeignKey()
     picture = models.ImageField(upload_to="photos")
     caption = models.CharField(max_length=200, blank=True)
-    credit = models.CharField(max_length=100)
+    alt_text = models.CharField(
+        "alternative text",
+        max_length=200,
+        blank=True,
+        help_text="What's in it, for people who can't see it.",
+    )
+    credit = models.CharField(
+        max_length=100, help_text="Only the name. The page puts “Photo:” before it."
+    )
+    focus = models.CharField(max_length=20, blank=True)
     position = models.PositiveIntegerField(default=0)
 
     class Meta:

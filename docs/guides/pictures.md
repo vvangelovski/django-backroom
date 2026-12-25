@@ -30,13 +30,18 @@ nothing to clean up.
 A file that the field's `accept` doesn't allow is refused with a message. That's for
 convenience: what may be stored is still for your form's validators to decide.
 
+Photos from an iPhone are often HEIC, which Django's `ImageField` refuses, since Pillow can't open them.
+Backroom says so at once, not after everything was sent. If you install
+[pillow-heif](https://pypi.org/project/pillow-heif/) and register it with Pillow, they're taken.
+
 ## Many files at once
 
 On an inline whose form has exactly one file field, people can drop as many files as they like,
 or press *Add several files*. Each gets a row of its own. Rows that are still empty are filled
 first. A whole folder works too.
 
-It respects `max_num`, and leaves out what was added already. One form can't send more than
+It respects `max_num`, and leaves out what was added already since the page was opened. It can't tell
+that a photo was saved before. One form can't send more than
 [`DATA_UPLOAD_MAX_NUMBER_FILES`](https://docs.djangoproject.com/en/stable/ref/settings/#data-upload-max-number-files)
 files, which is 100 unless you change it, nor more than
 [`DATA_UPLOAD_MAX_NUMBER_FIELDS`](https://docs.djangoproject.com/en/stable/ref/settings/#data-upload-max-number-fields)
@@ -73,8 +78,8 @@ class PhotoInline(admin.TabularInline):
     picture_fields = {"picture": {"alt": "alt_text", "focus": "focus"}}
 ```
 
-- It shows the first `ImageField` of the model that's in `fields`. The first other field is below each picture, and
-  the rest is behind *More*.
+- It shows the first `ImageField` of the model that's in `fields`. The first other field is below each picture, with
+  the alternative text and those that are required. The rest is behind *More*.
 - With an [`ordering_field`](inlines.md#rows-that-can-be-dragged), pictures can be dragged by
   their handle with a mouse or a finger, or moved with the arrow keys. *Sort by file name* helps
   with a folder from a camera.

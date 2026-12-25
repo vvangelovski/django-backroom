@@ -1287,7 +1287,7 @@
     @apply border-error;
   }
   .br-tile .br-file {
-    @apply flex-col items-stretch gap-y-1.5;
+    @apply flex-col flex-nowrap items-stretch gap-y-1.5;
   }
   .br-tile .br-file-picture {
     @apply -mx-2.5 -mt-2.5 block overflow-hidden rounded-t-[calc(var(--radius-lg)-1px)] bg-panel;
@@ -1304,6 +1304,10 @@
   }
   .br-tile .br-file-side {
     @apply basis-auto gap-1;
+  }
+  /* Without a picture, the box to tick and the handle would lie on the button. */
+  .br-tile .br-file-picture[hidden] + .br-file-side {
+    @apply pt-9;
   }
   .br-tile .br-file-name {
     @apply block truncate text-sm text-muted;

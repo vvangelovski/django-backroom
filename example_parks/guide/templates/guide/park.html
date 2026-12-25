@@ -8,9 +8,19 @@
       body { max-width: 42rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.6 system-ui, sans-serif; }
       img { max-width: 100%; height: auto; }
       figure { margin: 1rem 0; }
+      .banner { width: 100%; aspect-ratio: 3 / 1; object-fit: cover; }
+      .card { display: block; width: 12rem; aspect-ratio: 4 / 3; object-fit: cover; }
     </style>
   </head>
   <body>
+    {# The point that matters comes from the photo, so it has to be a style. #}
+    {# djlint:off H021 #}
+    {% for photo in place.photos.all|slice:":1" %}
+      <figure>
+        <img class="banner" src="{{ photo.picture.url }}" alt="{{ photo.alt_text }}" style="object-position: {{ photo.focus|default:'50% 50%' }}">
+        <figcaption>{{ photo.caption }} <small>Photo: {{ photo.credit }}</small></figcaption>
+      </figure>
+    {% endfor %}
     <h1>{{ place }}</h1>
     {% if not place.is_public %}<p><strong>Not public yet.</strong></p>{% endif %}
     {% for notice in notices %}
@@ -18,10 +28,10 @@
     {% endfor %}
     <p>{{ place.summary }}</p>
     {{ place.description_html }}
-    {% for photo in place.photos.all %}
+    {% for photo in place.photos.all|slice:"1:" %}
       <figure>
-        <img src="{{ photo.picture.url }}" alt="{{ photo.caption }}">
-        <figcaption>{{ photo.caption }} Photo: {{ photo.credit }}</figcaption>
+        <img src="{{ photo.picture.url }}" alt="{{ photo.alt_text }}">
+        <figcaption>{{ photo.caption }} <small>Photo: {{ photo.credit }}</small></figcaption>
       </figure>
     {% endfor %}
     <ul>
@@ -29,8 +39,16 @@
         <li>{{ trail }}, {{ trail.get_grade_display }}, {{ trail.hours }} hours{% if trail.is_closed %}. <strong>Closed: {{ trail.closed_because }}</strong>{% endif %}</li>
       {% endfor %}
       {% for child in below %}
-        <li><a href="{{ child.get_absolute_url }}">{{ child }}</a></li>
+        <li>
+          <a href="{{ child.get_absolute_url }}">
+            {% for photo in child.photos.all|slice:":1" %}
+              <img class="card" src="{{ photo.picture.url }}" alt="" style="object-position: {{ photo.focus|default:'50% 50%' }}">
+            {% endfor %}
+            {{ child }}
+          </a>
+        </li>
       {% endfor %}
     </ul>
+    {# djlint:on #}
   </body>
 </html>

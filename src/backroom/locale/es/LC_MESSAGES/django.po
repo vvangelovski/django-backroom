@@ -1734,6 +1734,10 @@ msgid "This picture is too large for your browser to edit."
 msgstr "Esta imagen es demasiado grande para editarla en su navegador."
 
 #. _pictures.html
+msgid "Discard what you did to this picture?"
+msgstr "¿Descartar lo que ha cambiado en esta imagen?"
+
+#. _pictures.html
 msgid "This picture moves, so it can’t be edited here."
 msgstr "Esta imagen se mueve, así que no se puede editar aquí."
 

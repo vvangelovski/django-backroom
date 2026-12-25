@@ -56,7 +56,7 @@
             {% if list.has_actions %}<th class="br-row-buttons"><span class="sr-only">{% translate "Actions" context "backroom" %}</span></th>{% endif %}
           </tr>
         </thead>
-        <tbody{% if list.is_tree %} id="tree-rows" data-controller="br-tree" data-action="br-move:chosen@window->br-tree#chosen" data-br-tree-sorts-value="{{ list.tree.tree.sorts|yesno:'true,false' }}" data-br-tree-page-value="{{ list.changelist.page_num|unlocalize }}"{% endif %}>
+        <tbody{% if list.is_tree %} id="tree-rows" data-controller="br-tree" data-action="br-move:asked@window->br-tree#asked" data-br-tree-sorts-value="{{ list.tree.tree.sorts|yesno:'true,false' }}" data-br-tree-page-value="{{ list.changelist.page_num|unlocalize }}"{% endif %}>
           {% for row in list.rows %}
           {% include "backroom/_row.html" %}
           {% endfor %}

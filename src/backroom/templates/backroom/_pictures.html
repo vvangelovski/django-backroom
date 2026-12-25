@@ -1,6 +1,6 @@
 {% load i18n backroom %}{# What pictures.js shows: a picture in full size, and the editor. #}
 <dialog class="br-viewer" id="br-pictures" aria-label="{% translate 'Picture' context "backroom" %}" data-controller="br-viewer" data-action="keydown->br-viewer#key cancel->br-viewer#leave close->br-viewer#closed pointermove->br-viewer#drag pointerup->br-viewer#drop pointercancel->br-viewer#drop" data-unsaved-ignore{% if files_limit is not None %} data-files-limit="{{ files_limit }}"{% endif %}{% if fields_limit is not None %} data-fields-limit="{{ fields_limit }}"{% endif %}
-  data-refused="{% translate '“%s” can’t go here.' %}" data-refused-many="{% translate 'Left out, because they can’t go here: %s.' %}" data-doubles="{% translate 'Left out, because they’re already here: %s.' %}" data-full="{% translate 'Left out, because there’s no room for more: %s.' %}" data-too-many="{% translate 'Left out, because one form can’t send more files: %s. Save, then add the rest.' %}" data-added="{% translate 'Files added: %s' %}" data-preparing="{% translate 'Preparing pictures, %s to go' %}" data-sending="{% translate 'Sending files, %s' %}" data-unreadable="{% translate 'This picture can’t be opened here. It may be stored on another site that doesn’t allow it, or be of a kind that your browser can’t show.' %}" data-moving="{% translate 'This picture moves, so it can’t be edited here.' %}" data-no-room="{% translate 'This picture is too large for your browser to edit.' %}" data-files="{% translate '%s files' %}" data-shape="{% translate 'This should be %s. Crop it?' %}">
+  data-refused="{% translate '“%s” can’t go here.' %}" data-refused-many="{% translate 'Left out, because they can’t go here: %s.' %}" data-doubles="{% translate 'Left out, because they’re already here: %s.' %}" data-full="{% translate 'Left out, because there’s no room for more: %s.' %}" data-too-many="{% translate 'Left out, because one form can’t send more files: %s. Save, then add the rest.' %}" data-added="{% translate 'Files added: %s' %}" data-preparing="{% translate 'Preparing pictures, %s to go' %}" data-sending="{% translate 'Sending files, %s' %}" data-unreadable="{% translate 'This picture can’t be opened here. It may be stored on another site that doesn’t allow it, or be of a kind that your browser can’t show.' %}" data-discard="{% translate 'Discard what you did to this picture?' %}" data-moving="{% translate 'This picture moves, so it can’t be edited here.' %}" data-no-room="{% translate 'This picture is too large for your browser to edit.' %}" data-files="{% translate '%s files' %}" data-shape="{% translate 'This should be %s. Crop it?' %}">
   <header class="br-viewer-bar">
     <span class="br-viewer-title" data-br-viewer-target="title"></span>
     <span class="br-viewer-facts" data-br-viewer-target="facts"></span>
@@ -33,7 +33,7 @@
     <fieldset>
       <legend>{% translate "Shape" %}</legend>
       <div class="br-viewer-choices" data-br-viewer-target="ratios" data-free="{% translate 'Free' context "backroom" %}" data-whole="{% translate 'As it is' %}"></div>
-      <p class="br-viewer-size" data-br-viewer-target="size"></p>
+      <p class="br-viewer-size" aria-live="polite" data-br-viewer-target="size"></p>
     </fieldset>
     <fieldset>
       <legend>{% translate "Turn" context "backroom" %}</legend>
@@ -42,7 +42,7 @@
         <button type="button" data-action="br-viewer#turnRight">{% translate "Right" context "backroom" %}</button>
         <button type="button" data-action="br-viewer#flip">{% translate "Mirror" context "backroom" %}</button>
       </div>
-      <label>{% translate "Straighten" %} <output data-br-viewer-target="tiltShown"></output><input type="range" min="-15" max="15" step="0.1" name="tilt" data-br-viewer-target="slider" data-action="input->br-viewer#slide change->br-viewer#settle"></label>
+      <label>{% translate "Straighten" %} <output data-br-viewer-target="tiltShown"></output><input type="range" min="-15" max="15" step="0.1" name="tilt" aria-label="{% translate 'Straighten' %}" data-br-viewer-target="slider" data-action="input->br-viewer#slide change->br-viewer#settle"></label>
     </fieldset>
     <fieldset>
       <legend>{% translate "Light and colour" %}</legend>

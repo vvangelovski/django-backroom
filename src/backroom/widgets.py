@@ -214,6 +214,8 @@ class FileInput(forms.ClearableFileInput):
     alt_name = focus_name = ""
     focus_point = ""
     thumbnail = ""
+    alt_text = ""
+    refuses = ""
 
     def value_from_datadict(self, data, files, name):
         # A new file replaces the old one, whether or not "Remove" is ticked.
@@ -231,6 +233,8 @@ class FileInput(forms.ClearableFileInput):
             "focus_name": self.focus_name,
             "focus_point": self.focus_point,
             "thumbnail": self.thumbnail,
+            "alt_text": self.alt_text,
+            "refuses": self.refuses,
             # Without its folder, which may be longer than there's room for.
             "stored_name": str(value).rpartition("/")[2] if value else "",
         }

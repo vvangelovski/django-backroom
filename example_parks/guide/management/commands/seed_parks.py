@@ -37,11 +37,20 @@ ROLES = {
 }
 
 
-def drawing(colour):
+# What's drawn, the colour of the hills, the height of the peak and the point that has to stay
+# visible. The last one has no alternative text, so that there's something left to do.
+PHOTOS = [
+    ("from the south", "#6f8f7f", 180, "Two hills under a clear sky.", "29% 35%"),
+    ("in autumn", "#b07a45", 60, "A steep brown peak beside a green one.", "29% 15%"),
+    ("in winter", "#e8eef2", 260, "", ""),
+]
+
+
+def drawing(colour, peak):
     """A picture of mountains, so that there's no photo to download."""
     image = Image.new("RGB", (900, 600), "#cfe3ee")
     draw = ImageDraw.Draw(image)
-    draw.polygon([(0, 600), (260, 180), (520, 600)], fill=colour)
+    draw.polygon([(0, 600), (260, peak), (520, 600)], fill=colour)
     draw.polygon([(300, 600), (640, 260), (900, 600)], fill="#5c7a6b")
     data = BytesIO()
     image.save(data, "JPEG", quality=80)
@@ -91,13 +100,18 @@ class Command(BaseCommand):
                         srid=4326,
                     ),
                 )
-                Photo.objects.create(
-                    subject=park,
-                    picture=drawing("#6f8f7f"),
-                    caption=f"{name} from the south",
-                    credit="Park office",
-                    position=1,
-                )
+                for position, (when, colour, peak, alt_text, focus) in enumerate(
+                    PHOTOS
+                ):
+                    Photo.objects.create(
+                        subject=park,
+                        picture=drawing(colour, peak),
+                        caption=f"{name} {when}",
+                        alt_text=alt_text,
+                        credit="Park office",
+                        focus=focus,
+                        position=position,
+                    )
                 for number, area_name in enumerate(areas):
                     self.fill_area(park, area_name, x - 0.12 + 0.24 * number, y)
         skarn = Place.objects.get(name="Skarn Peaks")

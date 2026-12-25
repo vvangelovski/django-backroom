@@ -166,6 +166,12 @@ class GalleryTests(PictureTestCase):
         with override_settings(DATA_UPLOAD_MAX_NUMBER_FILES=2):
             self.page.goto(self.url)
         a, b = self.dropped("a.jpg"), self.dropped("b.jpg")
+        # Pillow can't read what an iPhone makes, so don't wait for the server to say so.
+        self.drop(".br-gallery", self.dropped("IMG_1.HEIC", "image/heic"))
+        self.expect(
+            self.page.get_by_text("“IMG_1.HEIC” can’t go here.")
+        ).to_be_visible()
+        self.expect(self.tiles).to_have_count(0)
         self.drop(".br-gallery", a, a, self.dropped("notes.txt", "text/plain"))
         self.expect(self.tiles).to_have_count(1)
         told = self.page.locator(".br-inline > .br-problem")
@@ -265,6 +271,9 @@ class GalleryTests(PictureTestCase):
         # The last one, so it's done.
         self.page.keyboard.press("Enter")
         self.expect(self.viewer).to_be_hidden()
+        # The button is gone, so the keyboard goes on from the picture.
+        last = self.tiles.last.get_by_label("Alternative text")
+        self.expect(last).to_be_focused()
         self.save()
         texts = list(self.supplier.photos.values_list("alt_text", flat=True))
         self.assertEqual(texts, ["Known", "Second", "Third"])
@@ -404,10 +413,33 @@ class EditorTests(PictureTestCase):
         before = self.supplier.photos.first().picture.name
         self.open()
         self.button("Right", self.viewer).click()
+        asked = []
+
+        def answer(dialog):
+            asked.append(dialog.message)
+            dialog.accept() if len(asked) > 1 else dialog.dismiss()
+
+        self.page.on("dialog", answer)
+        self.page.keyboard.press("Escape")
+        self.expect(self.button("Use this", self.viewer)).to_be_visible()
+        # Browsers close it at the second one, unless something was done in between.
+        self.viewer.locator(".br-crop").press("ArrowRight")
         self.page.keyboard.press("Escape")
         self.expect(self.viewer).to_be_hidden()
+        self.assertEqual(asked, ["Discard what you did to this picture?"] * 2)
         self.stored()
         self.assertEqual(self.supplier.photos.first().picture.name, before)
+
+    def test_undoing_by_keyboard(self):
+        self.open()
+        self.button("Right", self.viewer).click()
+        undo, redo = self.button("Undo", self.viewer), self.button("Redo", self.viewer)
+        # It's drawn a moment later, and a button that's off can't take the key.
+        self.expect(undo).to_be_enabled()
+        undo.press("Enter")
+        self.expect(redo).to_be_focused()
+        redo.press("Enter")
+        self.expect(undo).to_be_focused()
 
     def test_light(self):
         self.open()

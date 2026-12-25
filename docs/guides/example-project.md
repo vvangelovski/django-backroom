@@ -245,7 +245,7 @@ python example_parks/manage.py runserver
 | Name | Who that is | What to try |
 | --- | --- | --- |
 | `ranger` | Looks after one park | On a phone, close a trail in Eagle Valley and say why. Then look at a trail in another park |
-| `editor` | Writes the guide | Drag an area into another park and undo it. Add an area and draw its border, add photos, and choose *View on site* |
+| `editor` | Writes the guide | Drag an area into another park and undo it. Add an area and draw its border. Drop a folder of photos on it, set the point that matters in the first one, and choose *View on site* |
 | `admin` | May do everything | |
 
 | In `guide/` | What it shows |
@@ -253,6 +253,9 @@ python example_parks/manage.py runserver
 | `may_change()` in `admin.py` | A right that holds for a place and everything below it |
 | `WithinFilter` in `admin.py` | A filter that also finds what's further down in the tree |
 | `description_html` in `models.py` | [Rich text](forms.md#rich-text) that's cleaned before it's shown |
+| `PhotoInline` in `admin.py` | [A gallery](pictures.md#a-gallery) for places, trails and huts, by way of a generic relation |
+| `park.html` | The first photo as a banner, cut around [the point that matters](pictures.md#the-point-that-matters-most) |
+| `rangers_above()` in `admin.py` | Who else may change a place, because of what's above it |
 | `check_nearby()` in `models.py` | A line drawn far from its park is refused |
 
 (the-example-with-maps)=

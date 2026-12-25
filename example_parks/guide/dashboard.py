@@ -18,12 +18,13 @@ def home(request):
         Number("Notices today", now.count(), url=f"{notices}?when=now"),
         Table(
             "Closed trails",
-            ["Trail", "Where", "Why"],
+            ["Trail", "Where", "Why", "Until"],
             [
                 [
                     (trail, reverse("admin:guide_trail_change", args=[trail.pk])),
                     trail.place,
                     trail.closed_because,
+                    trail.closed_until,
                 ]
                 for trail in closed[:8]
             ],

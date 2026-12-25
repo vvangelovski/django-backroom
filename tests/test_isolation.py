@@ -49,13 +49,25 @@ class IsolationTests(SimpleTestCase):
         media = third_party_media(
             forms.Media(
                 css={"all": ["admin/css/base.css", "shop/form.css"]},
-                js=["admin/js/core.js", "shop/form.js", "https://cdn.example/a.js"],
+                js=[
+                    "admin/js/core.js",
+                    "admin/js/inlines.min.js",
+                    "shop/form.js",
+                    "https://cdn.example/a.js",
+                    "admin/tool/tool.js",
+                ],
             )
         )
         html, needs_load = media
         self.assertTrue(needs_load)
-        self.assertNotIn("admin/", html)
-        for kept in ["shop/form.css", "shop/form.js", "https://cdn.example/a.js"]:
+        for left_out in ["base.css", "core.js", "inlines"]:
+            self.assertNotIn(left_out, html)
+        for kept in [
+            "shop/form.css",
+            "shop/form.js",
+            "https://cdn.example/a.js",
+            "admin/tool/tool.js",  # The project's own, in Django's folder.
+        ]:
             self.assertIn(kept, html)
 
 

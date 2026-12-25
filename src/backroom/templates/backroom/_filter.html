@@ -1,7 +1,7 @@
 {% load i18n %}<div class="br-filter{% if filter.is_active %} br-filter-active{% endif %}">
   <details data-controller="br-popover" data-action="keydown.esc->br-popover#close click@window->br-popover#closeOutside toggle->br-popover#opened focusout->br-popover#left">
     <summary id="filter-button-{{ filter.params.0|slugify }}">{{ filter.title|capfirst }}{% if filter.summary %}: <strong class="max-w-64 truncate font-semibold">{{ filter.summary }}</strong>{% endif %}</summary>
-    <div class="br-filter-panel">
+    <div class="br-filter-panel" tabindex="-1">
       {% if filter.kind == "own" %}
       {{ filter.html }}
       {% elif filter.kind == "choices" %}

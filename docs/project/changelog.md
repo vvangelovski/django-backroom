@@ -33,6 +33,9 @@ Fixed:
 - Drop-downs, search boxes, two-list pickers and the like also show a stored value that isn't offered any more,
   and saving asks for another. Before, it got lost, as it does in Django's admin.
   [More about this](../guides/forms.md#choosing-related-objects)
+- In a filter with several choices, clicking a choice's name closed the filter and ticked nothing.
+- A list with the other side of a `OneToOneField` in `list_display` was a server error.
+- A project's own files under `static/admin/` were left out of the page. Now only Django's are.
 - If a project's own `get_deleted_objects()` said that something protects an object, the page before
   deleting didn't, and the object could be deleted.
 - Someone who may only look at a [rich text field](../guides/forms.md#rich-text) saw its HTML tags. Now

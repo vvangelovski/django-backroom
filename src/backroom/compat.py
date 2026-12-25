@@ -668,7 +668,6 @@ def path_of(asset):
 
 # Our pages do what the scripts of these packages do.
 REPLACED_MEDIA = (
-    "admin/",
     "import_export/",
     "adminsortable2/",
     "hijack/",
@@ -676,10 +675,22 @@ REPLACED_MEDIA = (
 )
 
 
+def is_djangos_file(path):
+    """
+    A project can have files of its own under ``admin/``. Django's have had ".min"
+    beside them in some versions, and packages still ask for those.
+    """
+    if not path.startswith("admin/"):
+        return False
+    folder = Path(admin_widgets.__file__).parent / "static"
+    return (folder / path.replace(".min.", ".")).exists() or (folder / path).exists()
+
+
 def is_kept(asset):
     path = path_of(asset)
     return (
         not path.startswith(REPLACED_MEDIA)
+        and not is_djangos_file(path)
         and path not in packages.scripts_we_replace()
     )
 

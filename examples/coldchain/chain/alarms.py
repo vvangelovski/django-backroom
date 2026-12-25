@@ -72,10 +72,9 @@ def watch(now=None):
             settle(place, sensor, Alarm.Kind.SILENT, is_silent, now, since=sensor.seen)
         # One for the whole room, or everyone would be asked once for each sensor.
         heard = [s for s in sensors if s.is_heard(now)]
-        for kind, state in (
-            (Alarm.Kind.WARM, State.WARM),
-            (Alarm.Kind.COLD, State.COLD),
-        ):
+        kinds = [(Alarm.Kind.WARM, State.WARM), (Alarm.Kind.COLD, State.COLD)]
+        # Without a word from any of them, nobody knows whether it's back to normal.
+        for kind, state in kinds if heard else []:
             outside = [s for s in heard if State.of(s.value, place.range) == state]
             find = max if kind == Alarm.Kind.WARM else min
             worst = find(outside, key=lambda s: s.value, default=None)

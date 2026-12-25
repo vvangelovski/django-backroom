@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest import mock
 
 from chain import alarms, exports, reports
-from chain.admin import AlarmAdmin
+from chain.admin.alarms import AlarmAdmin
 from chain.models import (
     Alarm,
     Customer,
@@ -57,7 +57,7 @@ class ColdChainTestCase(ExampleTestCase):
 
     def work(self):
         """Run what an action starts once its transaction ends."""
-        self.enterContext(mock.patch("chain.admin.Thread", NowThread))
+        self.enterContext(mock.patch("chain.admin.common.Thread", NowThread))
         self.enterContext(mock.patch.object(connection, "close"))
         return self.captureOnCommitCallbacks(execute=True)
 
@@ -295,6 +295,20 @@ class AlarmTests(ColdChainTestCase):
         alarms.watch(later)
         alarm.refresh_from_db()
         self.assertEqual(alarm.ended, later)
+
+    def test_a_warm_room_falls_silent(self):
+        room = Place.objects.get(name="Cold room 1")
+        sensors = room.sensors.select_related("place__range")
+        since = self.now - timedelta(minutes=5)
+        alarms.record(dict.fromkeys(sensors, 10), since)
+        alarms.watch(self.now)
+        alarm = room.alarms.unsolved().get()
+        alarms.watch(self.now + timedelta(minutes=20))
+        alarm.refresh_from_db()
+        # Nobody knows whether it's back to normal.
+        self.assertIsNone(alarm.ended)
+        kinds = room.alarms.unsolved().values_list("kind", flat=True)
+        self.assertEqual(set(kinds), {"warm", "silent"})
 
     def test_a_sensor_that_says_nothing(self):
         Alarm.objects.all().delete()

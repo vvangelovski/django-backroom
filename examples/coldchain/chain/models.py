@@ -197,6 +197,11 @@ class Place(HasState, MP_Node):
         return max(heard, key=lambda sensor: abs(sensor.value - middle), default=None)
 
     @property
+    def temperature(self):
+        sensor = self.worst_sensor
+        return degrees(sensor.value) if sensor else ""
+
+    @property
     def state(self):
         if not self.is_cooled:
             return ""
@@ -522,8 +527,7 @@ class Goods(HasState, models.Model):
 
     @property
     def temperature(self):
-        sensor = self.here and self.here.place.worst_sensor
-        return degrees(sensor.value) if sensor else ""
+        return self.here.place.temperature if self.here else ""
 
 
 class Stay(models.Model):

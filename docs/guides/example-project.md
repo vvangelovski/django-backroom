@@ -302,11 +302,11 @@ printed where the server or the simulator runs.
 | --- | --- |
 | `Board` in `charts.py` | [A part of the home page of its own](home-page.md#your-own), with a small line for each room |
 | `Place` in `models.py` | [A tree](lists.md#trees) of sites, buildings, rooms and trucks. `PlaceManager.move()` refuses to put a room into a truck, also when it's dragged |
-| `PlaceAdmin.get_queryset()` in `admin.py` | A column that counts what's further down in the tree |
-| `AlarmAdmin` in `admin.py` | An object that's changed with [buttons](actions.md) only. Two of them [ask for more](actions.md#what-happens-next) first |
-| `live_chart()` in `admin.py`, `again` in `chain.js` | A piece of a form that's loaded again every few seconds |
-| `TruckAdmin.map_view()` in `admin.py` | A map on [a page of its own](templates-and-scripts.md#pages-of-your-own), without GeoDjango. Its markers follow the table below it |
-| `ReadingPaginator` in `admin.py` | A list of millions that isn't counted each time |
+| `PlaceAdmin.get_queryset()` in `admin/places.py` | A column that counts what's further down in the tree |
+| `AlarmAdmin` in `admin/alarms.py` | An object that's changed with [buttons](actions.md) only. Two of them [ask for more](actions.md#what-happens-next) first |
+| `live_chart()` in `admin/common.py`, `again` in `chain.js` | A piece of a form that's loaded again every few seconds |
+| `TruckAdmin.map_view()` in `admin/places.py` | A map on [a page of its own](templates-and-scripts.md#pages-of-your-own), without GeoDjango. Its markers follow the table below it |
+| `ReadingPaginator` in `admin/sensors.py` | A list of millions that isn't counted each time |
 | `exports.py`, `draft_many()` in `reports.py` | Work that [shows how far it is](progress.md), and a file that only the person who asked can download |
 | `Report` in `models.py` | A signed report can't be changed or deleted, and shows if somebody did it in the database |
 

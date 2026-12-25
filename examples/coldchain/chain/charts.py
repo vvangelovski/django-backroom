@@ -8,7 +8,7 @@ from django.utils import timezone
 
 from backroom.dashboard import Chart
 
-from .models import Place, Reading, State, degrees
+from .models import Place, Reading, State
 
 
 def averages(places, hours, points, until=None):
@@ -62,9 +62,8 @@ class Tile:
     HEIGHT = 36
 
     def __post_init__(self):
-        sensor = self.place.worst_sensor
         self.state = State(self.place.state)
-        self.now = degrees(sensor.value) if sensor else "–"
+        self.now = self.place.temperature or "–"
         lowest, highest = (
             float(self.place.range.lowest),
             float(self.place.range.highest),

@@ -220,7 +220,7 @@ As shop staff, they worked through the example shop in eleven roles, such as ord
 speed, a phone on bad Wi-Fi, and the keyboard only. We fix the serious problems they find after
 each round.
 
-**Packages:** we test 30 that extend the admin, such as import-export, simple-history,
+**Packages:** we test 29 that extend the admin, such as import-export, simple-history,
 reversion, guardian, allauth, taggit, constance, celery-beat, money, modeltranslation and otp.
 [See the list](docs/guides/packages.md)
 

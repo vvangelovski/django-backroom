@@ -37,6 +37,8 @@ Each step can be tried before the next.
            return self.filter(client__people=user)
    ```
 
+   Someone who has no client yet has to see nothing, not everything. Test that.
+
    Lists, forms, look-ups, search and live updates all go through `get_queryset()`, so call it
    there. **A form's choices don't:** limit them too, or a browser can send another client's number.
 
@@ -113,7 +115,7 @@ installed package. Take the idea, not the file.
 | --- | --- | --- |
 | Several companies in one admin | `visible_to()`, as above | `helpdesk`: `tickets/models.py`, `admin.py` |
 | Everyone sees only their own work | `get_queryset()`, and `get_readonly_fields()` for what they may only read | `rentals`: `CleaningAdmin` |
-| A right for a whole branch of a tree | One function that asks whether anything above is theirs | `parks`: `may_change()` |
+| A right for a whole branch of a tree | One function that asks whether anything above is theirs | `parks`: `may_change()`. `has_move_permission()` for dragging |
 | Inlines inside inlines | A page for each level, `show_change_link` down, `get_object_links()` up, `response_post_save_change()` back | `courses`: `LevelAdmin` |
 | Review before it's public | Change permission only while it's a draft. Another role publishes | `courses`: `OwnCoursesMixin` |
 | A rule over all rows of an inline | `clean()` on the formset. Skip ticked `DELETE` rows | `rentals`: `SeasonFormSet` |
@@ -129,7 +131,7 @@ installed package. Take the idea, not the file.
 | A chart in a form that keeps up | A frame that's loaded again | `coldchain`: `live_chart()` |
 | Trucks on a map | A page from `get_urls()`, with a small script | `coldchain`: `TruckAdmin.map_view()` |
 | Millions of rows | An index for each filter and sort order, a paginator that doesn't count, no `date_hierarchy` | `coldchain`: `ReadingPaginator` |
-| An export that takes minutes | A job that says how far it is | `coldchain`: `exports.py` |
+| An export that takes minutes | A job that says how far it is. Text that starts with `=`, `+`, `-` or `@` gets a `'`, or a spreadsheet runs it | `coldchain`: `exports.py` |
 | Cards on a board, notes without saving, totals as you type | `jobs/turbo.md` | `shop`: `desk/` |
 
 ## 5. When a pattern is missing

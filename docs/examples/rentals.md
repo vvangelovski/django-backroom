@@ -52,6 +52,6 @@ theirs:
 Stop the server, delete `examples/rentals/db.sqlite3` and `examples/rentals/media`, and run the
 commands once more.
 
-The accounts and settings are for your own computer only. On a real site, contracts would need more than
-this: here they're under `MEDIA_URL`, like the pictures, so whoever has the address can open them.
-[The help desk](helpdesk.md) shows how to check who's asking.
+The accounts and settings are for your own computer only. On a real site, contracts would need more
+than this. Here they're under `MEDIA_URL`, like the pictures, so whoever has the address can open
+them. [The help desk](helpdesk.md#how-clients-are-kept-apart) shows how to check who's asking.

@@ -63,6 +63,8 @@ printed where the server or the simulator runs.
 | `TruckAdmin.map_view()` in `admin/places.py` | A map on [a page of its own](../guides/templates-and-scripts.md#pages-of-your-own), without GeoDjango. Its markers follow the table below it |
 | `ReadingPaginator` in `admin/sensors.py` | A list of millions that isn't counted each time |
 | `exports.py`, `draft_many()` in `reports.py` | Work that [shows how far it is](../guides/progress.md), and a file that only the person who asked can download |
+| `as_text()` in `exports.py` | A name that starts with `=` doesn't become a formula in a spreadsheet |
+| `visible_to()` in `models.py` | A customer sees their own goods. Someone whose company was forgotten sees none, not all |
 | `Report` in `models.py` | A signed report can't be changed or deleted, and shows if somebody did it in the database |
 
 ## With millions of rows

@@ -43,6 +43,7 @@ The page outside the admin uses the first photo as a banner, and the text as it 
 | In `guide/` | What it shows |
 | --- | --- |
 | `may_change()` in `admin.py` | A right that holds for a place and everything below it |
+| `PlaceAdmin.has_move_permission()` | A ranger changes a park, but [doesn't move it](../guides/lists.md#trees) in the tree |
 | `WithinFilter` in `admin.py` | A filter that also finds what's further down in the tree |
 | `description_html` in `models.py` | [Rich text](../guides/forms.md#rich-text) that's cleaned before it's shown |
 | `PhotoInline` in `admin.py` | [A gallery](../guides/pictures.md#a-gallery) for places, trails and huts, by way of a generic relation |

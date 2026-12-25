@@ -19,7 +19,7 @@ install or build.
 | [Tabs that load when they're opened](#tabs-that-load-when-opened) | A frame | None |
 | [A running total, a character counter, a copy button](#small-helpers) | A controller | A few lines each |
 
-All of it works in the example project, on the pages of *Desk orders*. The code is in the
+All of it works in [the example shop](../examples/shop.md), on the pages of *Desk orders*. The code is in the
 folder `examples/shop/desk`, and what's below is from there.
 
 First see if Backroom does it already: [rows that open](lists.md),

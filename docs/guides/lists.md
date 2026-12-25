@@ -258,8 +258,9 @@ To move a row, someone needs the permission to change it and the row it goes int
 `get_queryset()` hides a row, those inside it are shown at the top level, and nothing can be put next
 to them.
 
-The list doesn't look at `readonly_fields` or at what a form does with the field for the parent. If someone may
-change a row but not move it, say so with `has_move_permission()`. It can only take the right away:
+If someone may change a row but not move it, say so with `has_move_permission()`. Making the parent
+read-only in the form isn't enough, because dragging doesn't go through the form. The method can only
+take the right away:
 
 ```python
 class PlaceAdmin(TreeAdmin):

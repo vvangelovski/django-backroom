@@ -435,6 +435,7 @@ filters for dates, times and numbers work, with our own boxes. So you can keep t
 [django-nested-inline](https://github.com/s-block/django-nested-inline)'s forms stay
 Django's, because inlines inside inlines need its template and scripts. To move such a form,
 give the middle model a page of its own with ordinary inlines, and link the two.
+[The online courses](../examples/courses.md) do that over four levels.
 
 [django-polymorphic](https://django-polymorphic.readthedocs.io/)'s inlines of mixed types
 keep Django's form. To move such a form, use one ordinary inline for each type. Its lists and

@@ -169,10 +169,10 @@ class GalleryTests(PictureTestCase):
         self.expect(self.tiles).to_have_count(1)
         told = self.page.locator(".br-inline > .br-problem")
         self.expect(told).to_contain_text("“notes.txt” can’t go here.")
-        self.expect(told).to_contain_text("1 files were already here")
+        self.expect(told).to_contain_text("because they’re already here: 1.")
         self.drop(".br-gallery", b, self.dropped("c.jpg"))
         self.expect(self.tiles).to_have_count(2)
-        self.expect(told).to_contain_text("1 files were left out, because one form")
+        self.expect(told).to_contain_text("because one form can’t send more files: 1.")
         with override_settings(DATA_UPLOAD_MAX_NUMBER_FILES=2):
             self.save()
         self.assertEqual(self.names(), ["a.jpg", "b.jpg"])

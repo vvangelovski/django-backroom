@@ -88,9 +88,7 @@ msgstr "gelöscht, daher entfällt, was Sie dort eingegeben haben"
 msgid "Nothing has changed yet. Save to bring this version back."
 msgstr "Noch wurde nichts geändert. Speichern Sie, um diese Version wiederherzustellen."
 
-#: formview.py templates/backroom/form.html
-#: templates/backroom/packages/constance.html
-#: templates/backroom/packages/permissions_edit.html
+#: formview.py templates/backroom/form.html templates/backroom/packages/constance.html templates/backroom/packages/permissions_edit.html
 #, fuzzy
 #| msgctxt "backroom"
 #| msgid "Saved"
@@ -152,8 +150,7 @@ msgstr "Zurücksetzen"
 msgid "Change history"
 msgstr "Änderungsgeschichte"
 
-#: packages.py templates/backroom/form.html
-#: templates/backroom/packages/constance.html
+#: packages.py templates/backroom/form.html templates/backroom/packages/constance.html
 msgid "History"
 msgstr ""
 
@@ -212,8 +209,7 @@ msgstr "Sie sind angemeldet"
 msgid "Close this tab and carry on where you were."
 msgstr "Schließen Sie diesen Tab und machen Sie dort weiter, wo Sie waren."
 
-#: site.py templates/backroom/login.html
-#: templates/backroom/packages/otp_login.html
+#: site.py templates/backroom/login.html templates/backroom/packages/otp_login.html
 #, fuzzy
 #| msgctxt "backroom"
 #| msgid "Logging in as"
@@ -277,8 +273,7 @@ msgctxt "backroom"
 msgid "Apply"
 msgstr "Anwenden"
 
-#: templates/backroom/_filter.html templates/backroom/base.html
-#: templates/backroom/widgets/autocomplete.html
+#: templates/backroom/_filter.html templates/backroom/base.html templates/backroom/widgets/autocomplete.html
 msgid "No results found"
 msgstr "Keine Ergebnisse gefunden"
 
@@ -286,8 +281,7 @@ msgstr "Keine Ergebnisse gefunden"
 msgid "The search failed here. Open the list"
 msgstr "Die Suche ist hier fehlgeschlagen. Liste öffnen"
 
-#: templates/backroom/_filter.html templates/backroom/base.html
-#: templates/backroom/widgets/autocomplete.html
+#: templates/backroom/_filter.html templates/backroom/base.html templates/backroom/widgets/autocomplete.html
 msgid "The search failed. Try again."
 msgstr "Die Suche ist fehlgeschlagen. Versuchen Sie es noch einmal."
 
@@ -295,9 +289,7 @@ msgstr "Die Suche ist fehlgeschlagen. Versuchen Sie es noch einmal."
 msgid "Your account can’t look these up."
 msgstr "Mit Ihrem Konto können Sie hier nicht suchen."
 
-#: templates/backroom/_filter.html templates/backroom/base.html
-#: templates/backroom/list.html templates/backroom/widgets/autocomplete.html
-#: templates/backroom/widgets/picker.html
+#: templates/backroom/_filter.html templates/backroom/base.html templates/backroom/list.html templates/backroom/widgets/autocomplete.html templates/backroom/widgets/picker.html
 msgid "Search"
 msgstr ""
 
@@ -327,8 +319,7 @@ msgctxt "backroom"
 msgid "Actions"
 msgstr "Aktionen"
 
-#: templates/backroom/_inline.html
-#: templates/backroom/packages/_permissions.html
+#: templates/backroom/_inline.html templates/backroom/packages/_permissions.html
 msgid "None yet."
 msgstr "Noch keine."
 
@@ -382,14 +373,12 @@ msgstr "Wird geladen …"
 msgid "Show %(name)s"
 msgstr "%(name)s anzeigen"
 
-#: templates/backroom/_item_actions.html
-#: templates/backroom/widgets/related.html
+#: templates/backroom/_item_actions.html templates/backroom/widgets/related.html
 msgctxt "backroom"
 msgid "Edit"
 msgstr "Bearbeiten"
 
-#: templates/backroom/_item_actions.html
-#: templates/backroom/widgets/related.html
+#: templates/backroom/_item_actions.html templates/backroom/widgets/related.html
 msgid "View"
 msgstr ""
 
@@ -397,14 +386,11 @@ msgstr ""
 msgid "View on site"
 msgstr ""
 
-#: templates/backroom/_item_actions.html templates/backroom/form.html
-#: templates/backroom/packages/import.html
+#: templates/backroom/_item_actions.html templates/backroom/form.html templates/backroom/packages/import.html
 msgid "Delete"
 msgstr ""
 
-#: templates/backroom/_item_actions.html templates/backroom/widgets/array.html
-#: templates/backroom/widgets/autocomplete.html
-#: templates/backroom/widgets/file.html templates/backroom/widgets/map.html
+#: templates/backroom/_item_actions.html templates/backroom/widgets/array.html templates/backroom/widgets/autocomplete.html templates/backroom/widgets/file.html templates/backroom/widgets/map.html
 #, fuzzy
 #| msgid "Remove all"
 msgid "Remove"
@@ -433,9 +419,7 @@ msgctxt "backroom"
 msgid "Open"
 msgstr "Öffnen"
 
-#: templates/backroom/_progress.html templates/backroom/base.html
-#: templates/backroom/widgets/raw_id.html
-#: templates/backroom/widgets/related.html
+#: templates/backroom/_progress.html templates/backroom/base.html templates/backroom/widgets/raw_id.html templates/backroom/widgets/related.html
 msgid "Close"
 msgstr ""
 
@@ -668,8 +652,7 @@ msgstr ""
 msgid "No, take me back"
 msgstr "Nein, zurück"
 
-#: templates/backroom/form.html templates/backroom/list.html
-#: templates/backroom/packages/constance.html
+#: templates/backroom/form.html templates/backroom/list.html templates/backroom/packages/constance.html
 msgid "You have unsaved changes. Leave this page?"
 msgstr "Sie haben ungespeicherte Änderungen. Diese Seite verlassen?"
 
@@ -677,9 +660,7 @@ msgstr "Sie haben ungespeicherte Änderungen. Diese Seite verlassen?"
 msgid "Nothing was saved yet. Please correct:"
 msgstr "Es wurde noch nichts gespeichert. Bitte korrigieren:"
 
-#: templates/backroom/form.html templates/backroom/list.html
-#: templates/backroom/packages/export.html
-#: templates/backroom/packages/import.html templates/backroom/password.html
+#: templates/backroom/form.html templates/backroom/list.html templates/backroom/packages/export.html templates/backroom/packages/import.html templates/backroom/password.html
 msgid "Please correct the errors below."
 msgstr "Bitte korrigieren Sie die Fehler unten."
 
@@ -738,35 +719,22 @@ msgstr ""
 msgid "Save and add another"
 msgstr "Weitere hinzufügen"
 
-#: templates/backroom/history.html
-#: templates/backroom/packages/constance_history.html
-#: templates/backroom/packages/otp_device.html
-#: templates/backroom/packages/reversion_history.html
-#: templates/backroom/packages/simple_history.html
+#: templates/backroom/history.html templates/backroom/packages/constance_history.html templates/backroom/packages/otp_device.html templates/backroom/packages/reversion_history.html templates/backroom/packages/simple_history.html
 msgctxt "backroom"
 msgid "Back"
 msgstr "Zurück"
 
-#: templates/backroom/history.html
-#: templates/backroom/packages/constance_history.html
-#: templates/backroom/packages/reversion_history.html
-#: templates/backroom/packages/simple_history_list.html
+#: templates/backroom/history.html templates/backroom/packages/constance_history.html templates/backroom/packages/reversion_history.html templates/backroom/packages/simple_history_list.html
 msgctxt "backroom"
 msgid "When"
 msgstr "Wann"
 
-#: templates/backroom/history.html
-#: templates/backroom/packages/constance_history.html
-#: templates/backroom/packages/reversion_history.html
-#: templates/backroom/packages/simple_history_list.html
+#: templates/backroom/history.html templates/backroom/packages/constance_history.html templates/backroom/packages/reversion_history.html templates/backroom/packages/simple_history_list.html
 msgctxt "backroom"
 msgid "Who"
 msgstr "Wer"
 
-#: templates/backroom/history.html
-#: templates/backroom/packages/constance_history.html
-#: templates/backroom/packages/reversion_history.html
-#: templates/backroom/packages/simple_history_list.html
+#: templates/backroom/history.html templates/backroom/packages/constance_history.html templates/backroom/packages/reversion_history.html templates/backroom/packages/simple_history_list.html
 msgctxt "backroom"
 msgid "What"
 msgstr "Was"
@@ -776,36 +744,27 @@ msgctxt "backroom"
 msgid "empty"
 msgstr "leer"
 
-#: templates/backroom/history.html
-#: templates/backroom/packages/simple_history_list.html
+#: templates/backroom/history.html templates/backroom/packages/simple_history_list.html
 msgctxt "backroom"
 msgid "became"
 msgstr "wurde zu"
 
-#: templates/backroom/history.html templates/backroom/list.html
-#: templates/backroom/packages/constance_history.html
-#: templates/backroom/packages/simple_history_list.html
+#: templates/backroom/history.html templates/backroom/list.html templates/backroom/packages/constance_history.html templates/backroom/packages/simple_history_list.html
 msgctxt "backroom"
 msgid "Pagination"
 msgstr "Seitennavigation"
 
-#: templates/backroom/history.html
-#: templates/backroom/packages/constance_history.html
-#: templates/backroom/packages/simple_history_list.html
+#: templates/backroom/history.html templates/backroom/packages/constance_history.html templates/backroom/packages/simple_history_list.html
 msgctxt "backroom"
 msgid "Newer"
 msgstr "Neuere"
 
-#: templates/backroom/history.html
-#: templates/backroom/packages/constance_history.html
-#: templates/backroom/packages/simple_history_list.html
+#: templates/backroom/history.html templates/backroom/packages/constance_history.html templates/backroom/packages/simple_history_list.html
 msgctxt "backroom"
 msgid "Older"
 msgstr "Ältere"
 
-#: templates/backroom/history.html
-#: templates/backroom/packages/reversion_history.html
-#: templates/backroom/packages/simple_history.html
+#: templates/backroom/history.html templates/backroom/packages/reversion_history.html templates/backroom/packages/simple_history.html
 msgid "Nothing has been recorded. It was probably created outside this admin."
 msgstr "Es wurde nichts aufgezeichnet. Wahrscheinlich wurde es außerhalb dieser Verwaltung angelegt."
 
@@ -961,8 +920,7 @@ msgstr[1] "%(looking)s haben dies geöffnet"
 msgid "You are authenticated as %(username)s, but are not authorized to access this page. Would you like to login to a different account?"
 msgstr ""
 
-#: templates/backroom/packages/_columns.html
-#: templates/backroom/packages/export.html
+#: templates/backroom/packages/_columns.html templates/backroom/packages/export.html
 msgctxt "backroom"
 msgid "Columns"
 msgstr "Spalten"
@@ -1018,8 +976,7 @@ msgstr "Als %(name)s anmelden"
 msgid "Nothing is stored yet. Check what will change, then confirm."
 msgstr "Es wurde noch nichts gespeichert. Prüfen Sie, was sich ändert, und bestätigen Sie dann."
 
-#: templates/backroom/packages/import.html
-#: templates/backroom/packages/otp_login.html
+#: templates/backroom/packages/import.html templates/backroom/packages/otp_login.html
 msgctxt "backroom"
 msgid "Continue"
 msgstr "Weiter"
@@ -1441,6 +1398,227 @@ msgstr "Währung"
 #: widgets.py
 msgid "Hold down “Control”, or “Command” on a Mac, to select more than one."
 msgstr ""
+
+#. _pictures.html
+msgctxt "backroom"
+msgid "Free"
+msgstr "Frei"
+
+#. _pictures.html
+msgctxt "backroom"
+msgid "Left"
+msgstr "Links"
+
+#. _pictures.html
+msgctxt "backroom"
+msgid "Right"
+msgstr "Rechts"
+
+#. _pictures.html
+msgctxt "backroom"
+msgid "Mirror"
+msgstr "Spiegeln"
+
+#. _gallery_tile.html
+msgctxt "backroom"
+msgid "More"
+msgstr "Mehr"
+
+#. _pictures.html
+msgctxt "backroom"
+msgid "Picture"
+msgstr "Bild"
+
+#. widgets/file.html
+msgctxt "backroom"
+msgid "Replace"
+msgstr "Ersetzen"
+
+#. _pictures.html
+msgctxt "backroom"
+msgid "Turn"
+msgstr "Drehen"
+
+#. _pictures.html
+#, python-format
+msgid "%%s files"
+msgstr "%%s Dateien"
+
+#. _gallery.html
+#, python-format
+msgid "%%s picture"
+msgstr "%%s Bild"
+
+#. _gallery.html
+#, python-format
+msgid "%%s pictures"
+msgstr "%%s Bilder"
+
+#. _gallery.html
+#, python-format
+msgid "%%s without alternative text"
+msgstr "%%s ohne Alternativtext"
+
+#. _inline.html
+msgid "Add several files"
+msgstr "Mehrere Dateien hinzufügen"
+
+#. _pictures.html
+msgid "As it is"
+msgstr "Wie es ist"
+
+#. _pictures.html
+msgid "Brightness"
+msgstr "Helligkeit"
+
+#. widgets/file.html
+msgid "Choose a file"
+msgstr "Datei auswählen"
+
+#. widgets/file.html
+msgid "Choose a picture"
+msgstr "Bild auswählen"
+
+#. _pictures.html
+msgid "Colour strength"
+msgstr "Farbstärke"
+
+#. _pictures.html
+msgid "Contrast"
+msgstr "Kontrast"
+
+#. _gallery.html
+msgid "Crop alike"
+msgstr "Gleich zuschneiden"
+
+#. _pictures.html
+msgid "Drag the dot to it. It stays visible when a page shows the picture in another shape."
+msgstr "Ziehen Sie den Punkt dorthin. Diese Stelle bleibt sichtbar, wenn eine Seite das Bild in einem anderen Format zeigt."
+
+#. _pictures.html
+#, python-format
+msgid "Files added: %%s"
+msgstr "Hinzugefügte Dateien: %%s"
+
+#. _gallery.html
+msgid "Fill in"
+msgstr "Ausfüllen"
+
+#. widgets/file.html
+msgid "Keep the old one"
+msgstr "Das alte behalten"
+
+#. _pictures.html
+#, python-format
+msgid "Left out, because one form can’t send more files: %%s. Save, then add the rest."
+msgstr "Weggelassen, weil ein Formular nicht mehr Dateien senden kann: %%s. Speichern Sie, und fügen Sie dann den Rest hinzu."
+
+#. _pictures.html
+#, python-format
+msgid "Left out, because there’s no room for more: %%s."
+msgstr "Weggelassen, weil kein Platz für mehr ist: %%s."
+
+#. _pictures.html
+#, python-format
+msgid "Left out, because they can’t go here: %%s."
+msgstr "Weggelassen, weil sie hier nicht hingehören: %%s."
+
+#. _pictures.html
+#, python-format
+msgid "Left out, because they’re already here: %%s."
+msgstr "Weggelassen, weil sie schon hier sind: %%s."
+
+#. _pictures.html
+msgid "Light and colour"
+msgstr "Licht und Farbe"
+
+#. _gallery.html
+msgid "Move to the start"
+msgstr "An den Anfang"
+
+#. _gallery_tile.html
+msgid "Move. Use the arrow keys."
+msgstr "Verschieben. Benutzen Sie die Pfeiltasten."
+
+#. _gallery.html
+msgid "Or drop them here. Whole folders too."
+msgstr "Oder hier ablegen. Auch ganze Ordner."
+
+#. _pictures.html
+#, python-format
+msgid "Preparing pictures, %%s to go"
+msgstr "Bilder werden vorbereitet, noch %%s"
+
+#. _pictures.html
+msgid "Redo"
+msgstr "Wiederholen"
+
+#. _pictures.html
+#, python-format
+msgid "Sending files, %%s"
+msgstr "Dateien werden gesendet, %%s"
+
+#. _pictures.html
+msgid "Shape"
+msgstr "Format"
+
+#. _gallery.html
+msgid "Sort by file name"
+msgstr "Nach Dateiname sortieren"
+
+#. _pictures.html
+msgid "Start over"
+msgstr "Von vorn beginnen"
+
+#. _pictures.html
+msgid "Straighten"
+msgstr "Gerade richten"
+
+#. _pictures.html
+msgid "The part to keep. Arrow keys move it, and change its size together with Shift."
+msgstr "Der Ausschnitt, der bleibt. Pfeiltasten verschieben ihn und ändern zusammen mit der Umschalttaste seine Größe."
+
+#. _pictures.html
+msgid "The point that matters most. Arrow keys move it."
+msgstr "Die wichtigste Stelle. Pfeiltasten verschieben sie."
+
+#. pictures.py
+msgid "This isn’t a point on the picture."
+msgstr "Das ist keine Stelle auf dem Bild."
+
+#. _pictures.html
+msgid "This picture can’t be opened here. It may be stored on another site that doesn’t allow it, or be of a kind that your browser can’t show."
+msgstr "Dieses Bild kann hier nicht geöffnet werden. Vielleicht liegt es auf einer anderen Website, die das nicht erlaubt, oder Ihr Browser kann diese Art von Bild nicht anzeigen."
+
+#. _pictures.html
+msgid "This picture is too large for your browser to edit."
+msgstr "Dieses Bild ist zu groß, um es in Ihrem Browser zu bearbeiten."
+
+#. _pictures.html
+msgid "This picture moves, so it can’t be edited here."
+msgstr "Dieses Bild bewegt sich, deshalb kann es hier nicht bearbeitet werden."
+
+#. _pictures.html
+#, python-format
+msgid "This should be %%s. Crop it?"
+msgstr "Das sollte %%s sein. Zuschneiden?"
+
+#. _pictures.html
+msgid "Undo"
+msgstr "Rückgängig"
+
+#. _pictures.html
+msgid "Use this"
+msgstr "Übernehmen"
+
+#. _pictures.html
+msgid "What matters most"
+msgstr "Das Wichtigste"
+
+#. _pictures.html
+#, python-format
+msgid "“%%s” can’t go here."
+msgstr "„%%s“ gehört nicht hierher."
 
 #~ msgid "object"
 #~ msgstr "Objekt"

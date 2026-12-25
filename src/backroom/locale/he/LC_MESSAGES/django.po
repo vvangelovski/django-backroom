@@ -88,9 +88,7 @@ msgstr "נמחק, ולכן מה שהקלדת שם הושמט"
 msgid "Nothing has changed yet. Save to bring this version back."
 msgstr "עדיין לא השתנה דבר. יש לשמור כדי לשחזר את הגרסה הזאת."
 
-#: formview.py templates/backroom/form.html
-#: templates/backroom/packages/constance.html
-#: templates/backroom/packages/permissions_edit.html
+#: formview.py templates/backroom/form.html templates/backroom/packages/constance.html templates/backroom/packages/permissions_edit.html
 #, fuzzy
 #| msgctxt "backroom"
 #| msgid "Saved"
@@ -152,8 +150,7 @@ msgstr "שחזור"
 msgid "Change history"
 msgstr "היסטוריית שינויים"
 
-#: packages.py templates/backroom/form.html
-#: templates/backroom/packages/constance.html
+#: packages.py templates/backroom/form.html templates/backroom/packages/constance.html
 msgid "History"
 msgstr ""
 
@@ -212,8 +209,7 @@ msgstr "התחברת"
 msgid "Close this tab and carry on where you were."
 msgstr "אפשר לסגור את הלשונית הזאת ולהמשיך מאותו מקום."
 
-#: site.py templates/backroom/login.html
-#: templates/backroom/packages/otp_login.html
+#: site.py templates/backroom/login.html templates/backroom/packages/otp_login.html
 #, fuzzy
 #| msgctxt "backroom"
 #| msgid "Logging in as"
@@ -278,8 +274,7 @@ msgctxt "backroom"
 msgid "Apply"
 msgstr "החלה"
 
-#: templates/backroom/_filter.html templates/backroom/base.html
-#: templates/backroom/widgets/autocomplete.html
+#: templates/backroom/_filter.html templates/backroom/base.html templates/backroom/widgets/autocomplete.html
 msgid "No results found"
 msgstr "לא נמצאו תוצאות"
 
@@ -287,8 +282,7 @@ msgstr "לא נמצאו תוצאות"
 msgid "The search failed here. Open the list"
 msgstr "החיפוש נכשל כאן. פתיחת הרשימה"
 
-#: templates/backroom/_filter.html templates/backroom/base.html
-#: templates/backroom/widgets/autocomplete.html
+#: templates/backroom/_filter.html templates/backroom/base.html templates/backroom/widgets/autocomplete.html
 msgid "The search failed. Try again."
 msgstr "החיפוש נכשל. יש לנסות שוב."
 
@@ -296,9 +290,7 @@ msgstr "החיפוש נכשל. יש לנסות שוב."
 msgid "Your account can’t look these up."
 msgstr "החשבון שלך אינו מורשה לחפש כאן."
 
-#: templates/backroom/_filter.html templates/backroom/base.html
-#: templates/backroom/list.html templates/backroom/widgets/autocomplete.html
-#: templates/backroom/widgets/picker.html
+#: templates/backroom/_filter.html templates/backroom/base.html templates/backroom/list.html templates/backroom/widgets/autocomplete.html templates/backroom/widgets/picker.html
 msgid "Search"
 msgstr ""
 
@@ -328,8 +320,7 @@ msgctxt "backroom"
 msgid "Actions"
 msgstr "פעולות"
 
-#: templates/backroom/_inline.html
-#: templates/backroom/packages/_permissions.html
+#: templates/backroom/_inline.html templates/backroom/packages/_permissions.html
 msgid "None yet."
 msgstr "עדיין אין."
 
@@ -383,14 +374,12 @@ msgstr "בטעינה…"
 msgid "Show %(name)s"
 msgstr "הצגת %(name)s"
 
-#: templates/backroom/_item_actions.html
-#: templates/backroom/widgets/related.html
+#: templates/backroom/_item_actions.html templates/backroom/widgets/related.html
 msgctxt "backroom"
 msgid "Edit"
 msgstr "עריכה"
 
-#: templates/backroom/_item_actions.html
-#: templates/backroom/widgets/related.html
+#: templates/backroom/_item_actions.html templates/backroom/widgets/related.html
 msgid "View"
 msgstr ""
 
@@ -398,14 +387,11 @@ msgstr ""
 msgid "View on site"
 msgstr ""
 
-#: templates/backroom/_item_actions.html templates/backroom/form.html
-#: templates/backroom/packages/import.html
+#: templates/backroom/_item_actions.html templates/backroom/form.html templates/backroom/packages/import.html
 msgid "Delete"
 msgstr ""
 
-#: templates/backroom/_item_actions.html templates/backroom/widgets/array.html
-#: templates/backroom/widgets/autocomplete.html
-#: templates/backroom/widgets/file.html templates/backroom/widgets/map.html
+#: templates/backroom/_item_actions.html templates/backroom/widgets/array.html templates/backroom/widgets/autocomplete.html templates/backroom/widgets/file.html templates/backroom/widgets/map.html
 #, fuzzy
 #| msgid "Remove all"
 msgid "Remove"
@@ -434,9 +420,7 @@ msgctxt "backroom"
 msgid "Open"
 msgstr "פתיחה"
 
-#: templates/backroom/_progress.html templates/backroom/base.html
-#: templates/backroom/widgets/raw_id.html
-#: templates/backroom/widgets/related.html
+#: templates/backroom/_progress.html templates/backroom/base.html templates/backroom/widgets/raw_id.html templates/backroom/widgets/related.html
 msgid "Close"
 msgstr ""
 
@@ -669,8 +653,7 @@ msgstr ""
 msgid "No, take me back"
 msgstr "לא, לחזור"
 
-#: templates/backroom/form.html templates/backroom/list.html
-#: templates/backroom/packages/constance.html
+#: templates/backroom/form.html templates/backroom/list.html templates/backroom/packages/constance.html
 msgid "You have unsaved changes. Leave this page?"
 msgstr "יש שינויים שלא נשמרו. לעזוב את הדף?"
 
@@ -678,9 +661,7 @@ msgstr "יש שינויים שלא נשמרו. לעזוב את הדף?"
 msgid "Nothing was saved yet. Please correct:"
 msgstr "עדיין דבר לא נשמר. יש לתקן:"
 
-#: templates/backroom/form.html templates/backroom/list.html
-#: templates/backroom/packages/export.html
-#: templates/backroom/packages/import.html templates/backroom/password.html
+#: templates/backroom/form.html templates/backroom/list.html templates/backroom/packages/export.html templates/backroom/packages/import.html templates/backroom/password.html
 msgid "Please correct the errors below."
 msgstr "יש לתקן את השגיאות שלהלן."
 
@@ -740,35 +721,22 @@ msgstr ""
 msgid "Save and add another"
 msgstr "הוספת עוד"
 
-#: templates/backroom/history.html
-#: templates/backroom/packages/constance_history.html
-#: templates/backroom/packages/otp_device.html
-#: templates/backroom/packages/reversion_history.html
-#: templates/backroom/packages/simple_history.html
+#: templates/backroom/history.html templates/backroom/packages/constance_history.html templates/backroom/packages/otp_device.html templates/backroom/packages/reversion_history.html templates/backroom/packages/simple_history.html
 msgctxt "backroom"
 msgid "Back"
 msgstr "חזרה"
 
-#: templates/backroom/history.html
-#: templates/backroom/packages/constance_history.html
-#: templates/backroom/packages/reversion_history.html
-#: templates/backroom/packages/simple_history_list.html
+#: templates/backroom/history.html templates/backroom/packages/constance_history.html templates/backroom/packages/reversion_history.html templates/backroom/packages/simple_history_list.html
 msgctxt "backroom"
 msgid "When"
 msgstr "מתי"
 
-#: templates/backroom/history.html
-#: templates/backroom/packages/constance_history.html
-#: templates/backroom/packages/reversion_history.html
-#: templates/backroom/packages/simple_history_list.html
+#: templates/backroom/history.html templates/backroom/packages/constance_history.html templates/backroom/packages/reversion_history.html templates/backroom/packages/simple_history_list.html
 msgctxt "backroom"
 msgid "Who"
 msgstr "מי"
 
-#: templates/backroom/history.html
-#: templates/backroom/packages/constance_history.html
-#: templates/backroom/packages/reversion_history.html
-#: templates/backroom/packages/simple_history_list.html
+#: templates/backroom/history.html templates/backroom/packages/constance_history.html templates/backroom/packages/reversion_history.html templates/backroom/packages/simple_history_list.html
 msgctxt "backroom"
 msgid "What"
 msgstr "מה"
@@ -778,36 +746,27 @@ msgctxt "backroom"
 msgid "empty"
 msgstr "ריק"
 
-#: templates/backroom/history.html
-#: templates/backroom/packages/simple_history_list.html
+#: templates/backroom/history.html templates/backroom/packages/simple_history_list.html
 msgctxt "backroom"
 msgid "became"
 msgstr "השתנה ל־"
 
-#: templates/backroom/history.html templates/backroom/list.html
-#: templates/backroom/packages/constance_history.html
-#: templates/backroom/packages/simple_history_list.html
+#: templates/backroom/history.html templates/backroom/list.html templates/backroom/packages/constance_history.html templates/backroom/packages/simple_history_list.html
 msgctxt "backroom"
 msgid "Pagination"
 msgstr "דפדוף"
 
-#: templates/backroom/history.html
-#: templates/backroom/packages/constance_history.html
-#: templates/backroom/packages/simple_history_list.html
+#: templates/backroom/history.html templates/backroom/packages/constance_history.html templates/backroom/packages/simple_history_list.html
 msgctxt "backroom"
 msgid "Newer"
 msgstr "חדשים יותר"
 
-#: templates/backroom/history.html
-#: templates/backroom/packages/constance_history.html
-#: templates/backroom/packages/simple_history_list.html
+#: templates/backroom/history.html templates/backroom/packages/constance_history.html templates/backroom/packages/simple_history_list.html
 msgctxt "backroom"
 msgid "Older"
 msgstr "ישנים יותר"
 
-#: templates/backroom/history.html
-#: templates/backroom/packages/reversion_history.html
-#: templates/backroom/packages/simple_history.html
+#: templates/backroom/history.html templates/backroom/packages/reversion_history.html templates/backroom/packages/simple_history.html
 msgid "Nothing has been recorded. It was probably created outside this admin."
 msgstr "דבר לא תועד. כנראה הפריט נוצר מחוץ לממשק הניהול הזה."
 
@@ -965,8 +924,7 @@ msgstr[2] "הדף פתוח גם אצל %(looking)s"
 msgid "You are authenticated as %(username)s, but are not authorized to access this page. Would you like to login to a different account?"
 msgstr ""
 
-#: templates/backroom/packages/_columns.html
-#: templates/backroom/packages/export.html
+#: templates/backroom/packages/_columns.html templates/backroom/packages/export.html
 msgctxt "backroom"
 msgid "Columns"
 msgstr "עמודות"
@@ -1023,8 +981,7 @@ msgstr "התחזות אל %(name)s"
 msgid "Nothing is stored yet. Check what will change, then confirm."
 msgstr "עדיין דבר לא נשמר. יש לבדוק מה ישתנה ואז לאשר."
 
-#: templates/backroom/packages/import.html
-#: templates/backroom/packages/otp_login.html
+#: templates/backroom/packages/import.html templates/backroom/packages/otp_login.html
 msgctxt "backroom"
 msgid "Continue"
 msgstr "המשך"
@@ -1447,6 +1404,227 @@ msgstr "מטבע"
 #: widgets.py
 msgid "Hold down “Control”, or “Command” on a Mac, to select more than one."
 msgstr ""
+
+#. _pictures.html
+msgctxt "backroom"
+msgid "Free"
+msgstr "חופשי"
+
+#. _pictures.html
+msgctxt "backroom"
+msgid "Left"
+msgstr "שמאלה"
+
+#. _pictures.html
+msgctxt "backroom"
+msgid "Right"
+msgstr "ימינה"
+
+#. _pictures.html
+msgctxt "backroom"
+msgid "Mirror"
+msgstr "היפוך מראה"
+
+#. _gallery_tile.html
+msgctxt "backroom"
+msgid "More"
+msgstr "עוד"
+
+#. _pictures.html
+msgctxt "backroom"
+msgid "Picture"
+msgstr "תמונה"
+
+#. widgets/file.html
+msgctxt "backroom"
+msgid "Replace"
+msgstr "החלפה"
+
+#. _pictures.html
+msgctxt "backroom"
+msgid "Turn"
+msgstr "סיבוב"
+
+#. _pictures.html
+#, python-format
+msgid "%%s files"
+msgstr "%%s קבצים"
+
+#. _gallery.html
+#, python-format
+msgid "%%s picture"
+msgstr "תמונה %%s"
+
+#. _gallery.html
+#, python-format
+msgid "%%s pictures"
+msgstr "%%s תמונות"
+
+#. _gallery.html
+#, python-format
+msgid "%%s without alternative text"
+msgstr "%%s ללא טקסט חלופי"
+
+#. _inline.html
+msgid "Add several files"
+msgstr "הוספת כמה קבצים"
+
+#. _pictures.html
+msgid "As it is"
+msgstr "כמו שהיא"
+
+#. _pictures.html
+msgid "Brightness"
+msgstr "בהירות"
+
+#. widgets/file.html
+msgid "Choose a file"
+msgstr "בחירת קובץ"
+
+#. widgets/file.html
+msgid "Choose a picture"
+msgstr "בחירת תמונה"
+
+#. _pictures.html
+msgid "Colour strength"
+msgstr "עוצמת הצבע"
+
+#. _pictures.html
+msgid "Contrast"
+msgstr "ניגודיות"
+
+#. _gallery.html
+msgid "Crop alike"
+msgstr "חיתוך אחיד"
+
+#. _pictures.html
+msgid "Drag the dot to it. It stays visible when a page shows the picture in another shape."
+msgstr "גררו את הנקודה אליו. הוא יישאר גלוי כשדף יציג את התמונה בצורה אחרת."
+
+#. _pictures.html
+#, python-format
+msgid "Files added: %%s"
+msgstr "קבצים שנוספו: %%s"
+
+#. _gallery.html
+msgid "Fill in"
+msgstr "מילוי"
+
+#. widgets/file.html
+msgid "Keep the old one"
+msgstr "להשאיר את הישן"
+
+#. _pictures.html
+#, python-format
+msgid "Left out, because one form can’t send more files: %%s. Save, then add the rest."
+msgstr "לא נוספו, כי טופס אחד לא יכול לשלוח עוד קבצים: %%s. שמרו, ואז הוסיפו את השאר."
+
+#. _pictures.html
+#, python-format
+msgid "Left out, because there’s no room for more: %%s."
+msgstr "לא נוספו, כי אין מקום לעוד: %%s."
+
+#. _pictures.html
+#, python-format
+msgid "Left out, because they can’t go here: %%s."
+msgstr "לא נוספו, כי הם לא מתאימים לכאן: %%s."
+
+#. _pictures.html
+#, python-format
+msgid "Left out, because they’re already here: %%s."
+msgstr "לא נוספו, כי הם כבר כאן: %%s."
+
+#. _pictures.html
+msgid "Light and colour"
+msgstr "אור וצבע"
+
+#. _gallery.html
+msgid "Move to the start"
+msgstr "העברה להתחלה"
+
+#. _gallery_tile.html
+msgid "Move. Use the arrow keys."
+msgstr "הזזה. השתמשו במקשי החיצים."
+
+#. _gallery.html
+msgid "Or drop them here. Whole folders too."
+msgstr "או שחררו אותם כאן. גם תיקיות שלמות."
+
+#. _pictures.html
+#, python-format
+msgid "Preparing pictures, %%s to go"
+msgstr "התמונות בהכנה, נותרו %%s"
+
+#. _pictures.html
+msgid "Redo"
+msgstr "ביצוע חוזר"
+
+#. _pictures.html
+#, python-format
+msgid "Sending files, %%s"
+msgstr "הקבצים נשלחים, %%s"
+
+#. _pictures.html
+msgid "Shape"
+msgstr "צורה"
+
+#. _gallery.html
+msgid "Sort by file name"
+msgstr "מיון לפי שם הקובץ"
+
+#. _pictures.html
+msgid "Start over"
+msgstr "להתחיל מחדש"
+
+#. _pictures.html
+msgid "Straighten"
+msgstr "יישור"
+
+#. _pictures.html
+msgid "The part to keep. Arrow keys move it, and change its size together with Shift."
+msgstr "החלק שיישאר. מקשי החיצים מזיזים אותו, ויחד עם Shift משנים את גודלו."
+
+#. _pictures.html
+msgid "The point that matters most. Arrow keys move it."
+msgstr "הנקודה החשובה ביותר. מקשי החיצים מזיזים אותה."
+
+#. pictures.py
+msgid "This isn’t a point on the picture."
+msgstr "זו אינה נקודה על התמונה."
+
+#. _pictures.html
+msgid "This picture can’t be opened here. It may be stored on another site that doesn’t allow it, or be of a kind that your browser can’t show."
+msgstr "אי אפשר לפתוח את התמונה כאן. ייתכן שהיא שמורה באתר אחר שאינו מאפשר זאת, או שהדפדפן אינו יכול להציג תמונות מסוג זה."
+
+#. _pictures.html
+msgid "This picture is too large for your browser to edit."
+msgstr "התמונה גדולה מדי לעריכה בדפדפן."
+
+#. _pictures.html
+msgid "This picture moves, so it can’t be edited here."
+msgstr "התמונה הזאת נעה, ולכן אי אפשר לערוך אותה כאן."
+
+#. _pictures.html
+#, python-format
+msgid "This should be %%s. Crop it?"
+msgstr "זה אמור להיות %%s. לחתוך?"
+
+#. _pictures.html
+msgid "Undo"
+msgstr "ביטול פעולה"
+
+#. _pictures.html
+msgid "Use this"
+msgstr "להשתמש בזו"
+
+#. _pictures.html
+msgid "What matters most"
+msgstr "הדבר החשוב ביותר"
+
+#. _pictures.html
+#, python-format
+msgid "“%%s” can’t go here."
+msgstr "„%%s” לא מתאים לכאן."
 
 #~ msgid "object"
 #~ msgstr "אובייקט"

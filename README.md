@@ -121,6 +121,9 @@ Type part of a name, on any page, and press Enter. [More](docs/guides/search.md)
   price." One setting turns it on. [More](docs/guides/forms.md#history)
 - **Maps for GeoDjango that people can use:** handles on the corners, boxes for latitude and
   longitude, and a map for those who may only look. [More](docs/guides/maps.md)
+- **The packages you have:** we test 29 that extend the admin, such as import-export, simple-history,
+  reversion, guardian, allauth, taggit, constance, celery-beat, money, modeltranslation and otp.
+  [See the list](docs/guides/packages.md)
 
 ## What a line or two adds
 
@@ -202,27 +205,6 @@ same database.
 already. Pages you leave to Django, and packages with admin templates of their own, still
 depend on Django's pages. And a new version of Django can need a new version of Backroom first.
 [How it works](docs/project/how-it-works.md) has the details.
-
-## Does it work with real projects?
-
-Nobody uses it in production yet. Until then, AI agents play the people who would. As
-developers, they moved these four over completely with our documentation, and ran them with
-Backroom as the only admin:
-
-| Project | What had to change |
-| --- | --- |
-| [MDN's Local Library](https://github.com/mdn/django-locallibrary-tutorial) | 9 lines of settings, URLs and one test. Nothing in `admin.py` |
-| [linkding](https://github.com/sissbruecker/linkding) | 4 lines of settings and URLs, 2 in `admin.py`, and the template of its own admin page |
-| [Healthchecks](https://github.com/healthchecks/healthchecks) | Settings and URLs, permissions for its bulk actions, and the styles and templates it had changed |
-| [django-helpdesk](https://github.com/django-helpdesk/django-helpdesk) | Settings and URLs. The rest of its changes were to try our extras |
-
-As shop staff, they worked through the example shop in eleven roles, such as order entry at full
-speed, a phone on bad Wi-Fi, and the keyboard only. We fix the serious problems they find after
-each round.
-
-**Packages:** we test 29 that extend the admin, such as import-export, simple-history,
-reversion, guardian, allauth, taggit, constance, celery-beat, money, modeltranslation and otp.
-[See the list](docs/guides/packages.md)
 
 ## Try it
 

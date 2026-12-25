@@ -26,6 +26,8 @@ New:
   can't be deleted if something inside it may not be.
 - A second example project, [a help desk](../guides/example-project.md#the-help-desk) with several
   clients in one admin, and tests that try to get from one client's account to another's data.
+- [A cold chain](../guides/example-project.md#a-cold-chain), the largest example: a control room with live
+  charts, alarms that go from one person to the next, trucks on a map, and millions of readings.
 - Three small ones: [holiday rentals](../guides/example-project.md#holiday-rentals),
   [online courses](../guides/example-project.md#online-courses) and
   [a parks guide](../guides/example-project.md#a-parks-guide).
@@ -46,6 +48,8 @@ Changed:
 
 Fixed:
 
+- If an entry of `SIDEBAR` leads to a page below another entry's address, only the closest one is marked as
+  the current page.
 - `manage.py check` said that `ordering_field` isn't in `fields` (E005) if it stood on one line with another.
 - What someone typed was lost if the project led to another page during a save, such as one that
   asks for the password again. Now the form [stays as it is](../guides/forms.md#a-save-that-cant-get-through)

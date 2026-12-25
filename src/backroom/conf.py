@@ -109,11 +109,16 @@ def add_icons(app_list, model_admins):
 def sidebar(request, app_list):
     """Resolve the sidebar for this user; ``app_list`` is already filtered."""
     sections = _sections(request, app_list)
-    for section in sections:
-        for item in section["items"]:
-            item["is_current"] = request.path.startswith(str(item["url"])) and (
-                item["url"] != "/"
-            )
+    items = [item for section in sections for item in section["items"]]
+    around = [
+        str(item["url"])
+        for item in items
+        if item["url"] != "/" and request.path.startswith(str(item["url"]))
+    ]
+    # A map of the trucks can have a link of its own, below the address of their list.
+    closest = max(around, key=len, default=None)
+    for item in items:
+        item["is_current"] = str(item["url"]) == closest
     return sections
 
 

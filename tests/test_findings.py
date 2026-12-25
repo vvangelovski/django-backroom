@@ -641,6 +641,18 @@ class MapProjectTests(AdminTestCase):
         ):
             self.assertFalse(changes.is_stored_openly(supplier, "name"))
 
+    def test_a_link_below_the_address_of_another(self):
+        items = ["shop.Order", {"label": "Map", "url": "/admin/shop/order/add/"}]
+        sections = [{"title": "Sales", "items": items}]
+        with override_settings(BACKROOM={"SIDEBAR": sections}):
+            page = self.client.get("/admin/shop/order/add/")
+        current = [
+            item["label"]
+            for item in page.context["sidebar"][0]["items"]
+            if item["is_current"]
+        ]
+        self.assertEqual(current, ["Map"])
+
     def test_a_sidebar_from_a_function(self):
         with override_settings(BACKROOM={"SIDEBAR": f"{__name__}.sidebar_for"}):
             self.assertEqual(check_settings(None), [])

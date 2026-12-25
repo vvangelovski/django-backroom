@@ -69,8 +69,9 @@
 
     move(event) {
       const button = event.target.closest("button");
-      // The next choice slides under the second click of a double-click.
-      if (!button || event.detail > 1) return;
+      // The next choice slides under the second click of a double-click. Two quick taps are
+      // meant for two choices.
+      if (!button || (event.detail > 1 && event.pointerType !== "touch")) return;
       const list = event.currentTarget;
       const buttons = [...list.querySelectorAll("li:not([hidden]) button")];
       const index = buttons.indexOf(button);

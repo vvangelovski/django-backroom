@@ -3,6 +3,33 @@
   const { Controller } = window.Stimulus;
   const { application, arrows, changed, remark } = window.Backroom;
 
+  // Trix knows one level of heading, and would turn the others in a stored text into plain
+  // lines once someone corrects a word. There are no buttons for these, but they stay.
+  document.addEventListener("trix-before-initialize", () => {
+    const { blockAttributes, textAttributes } = window.Trix.config;
+    for (const level of [2, 3, 4, 5, 6]) {
+      blockAttributes[`heading${level}`] ??= {
+        ...blockAttributes.heading1,
+        tagName: `h${level}`,
+      };
+    }
+    for (const tagName of ["u", "sub", "sup"]) {
+      textAttributes[tagName] ??= { tagName, inheritable: true };
+    }
+  });
+
+  // What it can't show, and leaves out of a text that's changed.
+  const LOST = "table, iframe, video, audio, object, embed, hr, dl";
+
+  // An address as people type it, as one for a link. Empty if it can't be one.
+  function linkFrom(text) {
+    if (/^(mailto|tel):/i.test(text)) return text;
+    if (/\s/.test(text)) return "";
+    if (/^([a-z][a-z\d+.-]*:|[/#?])/i.test(text)) return text;
+    if (/^[^@/]+@[^@/]+$/.test(text)) return `mailto:${text}`;
+    return /^[^/]+[.:][^/]/.test(text) ? `https://${text}` : "";
+  }
+
   class RichTextController extends Controller {
     static targets = ["value"];
     static values = { toolbar: String };
@@ -38,6 +65,7 @@
       const toolbar = this.element.querySelector("trix-toolbar");
       if (toolbar.role) return;
       toolbar.role = "toolbar";
+      this.warn();
       toolbar.setAttribute("aria-label", this.toolbarValue);
       const row = toolbar.querySelector(".trix-button-row");
       const usable = () =>
@@ -86,15 +114,39 @@
       });
       this.stepPastLinks(editor);
       this.rememberCursor(editor);
-      // "example.com" is refused without a word, so complete it first.
-      const address = toolbar.querySelector("input[name=href]");
+      this.completeLinks(toolbar.querySelector("input[name=href]"));
+    }
+
+    // "example.com" is refused without a word, so complete it first, and say what's wrong
+    // with what can't be a link. As an address, "/parks/4/" would be refused too.
+    completeLinks(address) {
+      address.type = "text";
+      address.inputMode = "url";
+      const { badLink } = document.getElementById("br-notice")?.dataset ?? {};
       const complete = () => {
         const text = address.value.trim();
-        if (!text || /^([a-z][a-z\d+.-]*:|[/#?])/i.test(text)) return;
-        address.value = text.includes("@") ? `mailto:${text}` : `https://${text}`;
+        const link = linkFrom(text);
+        if (link) address.value = link;
+        address.setCustomValidity(text && !link ? badLink || text : "");
       };
       address.addEventListener("change", complete);
+      address.addEventListener("input", () => address.setCustomValidity(""));
       address.addEventListener("keydown", (event) => event.key === "Enter" && complete(), true);
+      let isTelling = false;
+      // Trix asks whether it's valid, and only colours it.
+      address.addEventListener("invalid", () => {
+        if (isTelling) return;
+        setTimeout(() => {
+          isTelling = true;
+          address.reportValidity();
+          isTelling = false;
+        });
+      });
+    }
+
+    warn() {
+      const page = new DOMParser().parseFromString(this.original, "text/html");
+      if (page.querySelector(LOST)) remark(this.element, "losesParts");
     }
 
     // A link that was added where nothing was selected keeps the cursor in front of it,
@@ -144,11 +196,17 @@
       editor.addEventListener("keydown", () => restore?.(), true);
     }
 
-    // The editor has no tables, and would run their cells together.
+    // The editor has no tables, and would run their cells together. A picture from Word is
+    // a file on their computer, which nobody else would see.
     pasted(event) {
       const { paste } = event;
-      if (!paste?.html?.includes("<table")) return;
+      if (!/<(table|img)\b/i.test(paste?.html ?? "")) return;
       const page = new DOMParser().parseFromString(paste.html, "text/html");
+      for (const picture of page.querySelectorAll("img")) {
+        if (/^(https?|data):/i.test(picture.getAttribute("src") ?? "")) continue;
+        picture.remove();
+        remark(event.target, "noFiles");
+      }
       for (const table of page.querySelectorAll("table")) {
         const lines = [...table.rows].map((row) => {
           const line = page.createElement("div");

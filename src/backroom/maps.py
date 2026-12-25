@@ -11,6 +11,7 @@ import re
 import sys
 
 from django import forms
+from django.utils.translation import gettext as _
 
 from . import conf
 
@@ -84,7 +85,7 @@ class MapInput(forms.Textarea):
     def deserialize(self, value):
         """Called by GeoDjango's form field, for which None means invalid."""
         from django.contrib.gis.gdal import GDALException
-        from django.contrib.gis.geos import GEOSException, GEOSGeometry
+        from django.contrib.gis.geos import GEOSException, GEOSGeometry, WKTWriter
 
         # Converting to degrees and back would move a shape that nobody touched, by less
         # than a millimetre, but each time. Then neighbours no longer share a border.
@@ -101,6 +102,12 @@ class MapInput(forms.Textarea):
             geometry = GEOSGeometry(value, **options)
             if self.geom_type == f"MULTI{geometry.geom_type.upper()}":
                 geometry = self.make_multiple(geometry)
+            # The database would refuse these, with an error that nobody expects.
+            if not geometry.valid and "Too few points" in geometry.valid_reason:
+                return None
+            if geometry.hasz and not (self.stored is not None and self.stored.hasz):
+                # Django has no maps for fields with heights, so this one hasn't any.
+                geometry = GEOSGeometry(WKTWriter(dim=2).write(geometry), geometry.srid)
             return geometry
         except (GDALException, GEOSException, TypeError, ValueError):
             return None
@@ -148,6 +155,20 @@ def make_for(widget):
     ):
         return MapInput.from_django
     return None
+
+
+def explain(field):
+    """Say what's wrong with a shape in words, unless the project does so itself."""
+    django_fields = sys.modules["django.contrib.gis.forms.fields"]
+    usual = django_fields.GeometryField.default_error_messages
+    for code, text in {
+        "required": _("There’s nothing on the map yet."),
+        "invalid_geom": _(
+            "This couldn’t be read as a place or a shape, or it has too few corners."
+        ),
+    }.items():
+        if field.error_messages.get(code) == usual[code]:
+            field.error_messages[code] = text
 
 
 def render_read_only(model_field, value):

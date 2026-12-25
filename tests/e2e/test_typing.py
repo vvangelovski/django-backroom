@@ -140,7 +140,10 @@ class TypingTests(BrowserTestCase):
         quantities.last.fill("7")
         quantities.last.press("Enter")
         self.expect(quantities).to_have_count(count + 1)
-        self.expect(quantities.last).to_be_focused()
+        # A new row begins with what it's about.
+        self.expect(
+            self.page.get_by_role("combobox", name="Product").last
+        ).to_be_focused()
         self.page.get_by_label("Quantity").nth(count - 1).focus()
         self.page.keyboard.press("Enter")
         self.expect(quantities.last).to_be_focused()
@@ -150,6 +153,62 @@ class TypingTests(BrowserTestCase):
     def test_a_new_form_is_ready_to_type_in(self):
         self.add_product()
         self.expect(self.page.get_by_label("Name")).to_be_focused()
+
+    # Rich text
+
+    def open_text(self, html):
+        product = Product.objects.get(name="Ajvar")
+        Product.objects.filter(pk=product.pk).update(description=html)
+        self.page.goto(f"/admin/shop/product/{product.pk}/change/")
+        editor = self.page.locator("trix-editor")
+        self.expect(editor).to_be_visible()
+        return editor
+
+    def stored_text(self):
+        self.save()
+        self.expect(self.page.get_by_text("changed successfully")).to_be_visible()
+        return Product.objects.get(name="Ajvar").description
+
+    def test_editing_keeps_headings_it_has_no_button_for(self):
+        editor = self.open_text("<h2>Taste</h2><h3>Heat</h3><div>H<sub>2</sub>O</div>")
+        self.expect(editor.locator("h3")).to_have_text("Heat")
+        editor.press("Control+End")
+        self.page.keyboard.type(" and salt")
+        text = self.stored_text()
+        for part in ("<h2>Taste</h2>", "<h3>Heat</h3>", "<sub>2</sub>", "and salt"):
+            self.assertIn(part, text)
+
+    def test_says_what_editing_would_lose(self):
+        self.open_text("<table><tr><td>1</td></tr></table>")
+        self.expect(self.page.locator("[data-remark]")).to_contain_text("table")
+
+    def test_links_as_people_type_them(self):
+        editor = self.open_text("<div>Ajvar</div>")
+        address = self.page.locator("input[name=href]")
+        for typed, stored in [
+            ("see page 4", None),
+            ("example.com/a", "https://example.com/a"),
+            ("ana@example.com", "mailto:ana@example.com"),
+            ("/parks/4/", "/parks/4/"),
+        ]:
+            editor.press("Control+A")
+            editor.press("Control+k")
+            address.fill(typed)
+            address.press("Enter")
+            if stored:
+                link = editor.locator("a")
+                self.expect(link).to_have_attribute("href", stored)
+            else:
+                self.expect(address).to_be_visible()
+                self.assertTrue(address.evaluate("el => el.validationMessage"))
+                address.press("Escape")
+
+    def test_pasted_files_are_left_out(self):
+        editor = self.open_text("<div>Ajvar</div>")
+        html = 'Hot<img src="file:///C:/a.png"> stuff'
+        editor.evaluate(PASTE, ["text/html", html])
+        self.expect(editor).to_contain_text("stuff")
+        self.expect(editor.locator("img")).to_have_count(0)
 
     # Pop-ups
 

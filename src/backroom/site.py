@@ -491,7 +491,8 @@ class BackroomSite:
             response["X-Frame-Options"] = "SAMEORIGIN"
             return response
         path = request.get_full_path()
-        if request.method == "POST":
+        # A page also asks for news, and says when it's left. Nobody typed that.
+        if request.method == "POST" and live.HEADER not in request.headers:
             # What was sent is lost, and its address may only accept POST. Pages
             # check first with session(), so this is for the rest.
             path = request.META.get("HTTP_REFERER", "")

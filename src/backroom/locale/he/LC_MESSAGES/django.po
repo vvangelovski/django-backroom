@@ -73,10 +73,6 @@ msgid "To"
 msgstr "עד"
 
 #: formview.py
-msgid "Someone else changed this while you had it open. Stored now:"
-msgstr "מישהו אחר שינה את זה בזמן שזה היה פתוח אצלך. שמור עכשיו:"
-
-#: formview.py
 msgid "in another order"
 msgstr "בסדר אחר"
 
@@ -1295,10 +1291,6 @@ msgid "Click the map to place the point. With the keyboard, move the map with th
 msgstr "יש ללחוץ על המפה כדי למקם את הנקודה. במקלדת, מזיזים את המפה עם מקשי החצים ולוחצים על Enter."
 
 #: templates/backroom/widgets/map.html
-msgid "Drag the pin to move it."
-msgstr "גרירת הסמן מזיזה אותו."
-
-#: templates/backroom/widgets/map.html
 msgid "Click a shape to change it."
 msgstr "לחיצה על צורה מאפשרת לשנות אותה."
 
@@ -1762,6 +1754,48 @@ msgstr "הדבר החשוב ביותר"
 #, python-format
 msgid "“%%s” can’t go here."
 msgstr "„%%s” לא מתאים לכאן."
+
+msgid "This text has a table or something else that this editor can’t show. It’s kept until you change the text here."
+msgstr "בטקסט הזה יש טבלה או משהו אחר שהעורך הזה לא יכול להציג. זה נשמר כל עוד הטקסט לא משתנה כאן."
+
+msgid "That isn’t an address, such as www.example.com."
+msgstr "זו לא כתובת, כמו www.example.com."
+
+msgid "The alternative text is still the one for the old picture."
+msgstr "הטקסט החלופי הוא עדיין זה של התמונה הישנה."
+
+msgid "Continue the line"
+msgstr "המשך הקו"
+
+msgid "Drag the pin to move it, or go to it with Tab and use the arrow keys."
+msgstr "גרירת הסמן מזיזה אותו. אפשר גם להגיע אליו עם Tab ולהשתמש במקשי החצים."
+
+msgid "The map can’t show this. It knows positions such as 53.55, 9.99, and shapes as GeoJSON or WKT."
+msgstr "המפה לא יכולה להציג את זה. היא מכירה מיקומים כמו 53.55, 9.99, וצורות בתור GeoJSON או WKT."
+
+msgid "There’s nothing on the map yet."
+msgstr "עדיין אין כלום על המפה."
+
+msgid "This couldn’t be read as a place or a shape, or it has too few corners."
+msgstr "לא ניתן היה לקרוא את זה כמקום או כצורה, או שיש מעט מדי פינות."
+
+msgid "another shape"
+msgstr "צורה אחרת"
+
+msgid "Someone else changed this while you had it open. Your changes were saved, and theirs kept:"
+msgstr "מישהו אחר שינה את זה בזמן שזה היה פתוח אצלך. השינויים שלך נשמרו, וגם אלה נשארו:"
+
+msgid "Nothing was saved yet. This would also delete what belongs to:"
+msgstr "עדיין לא נשמר כלום. זה ימחק גם את מה ששייך אל:"
+
+msgid "Delete all of it"
+msgstr "למחוק הכול"
+
+msgid "Enter a date as well."
+msgstr "יש להזין גם תאריך."
+
+msgid "Enter a time as well."
+msgstr "יש להזין גם שעה."
 
 #~ msgid "object"
 #~ msgstr "אובייקט"

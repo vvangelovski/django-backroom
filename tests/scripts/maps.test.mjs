@@ -2,13 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { load, plain } from "./load.mjs";
 
-const { shapesFrom, geometryFrom, positionFrom, geometryFromWKT, combine } = load("maps.js", [
-  "shapesFrom",
-  "geometryFrom",
-  "positionFrom",
-  "geometryFromWKT",
-  "combine",
-]);
+const { shapesFrom, geometryFrom, positionFrom, geometryFromWKT, combine, unwrap, flatten } = load(
+  "maps.js",
+  ["shapesFrom", "geometryFrom", "positionFrom", "geometryFromWKT", "combine", "unwrap", "flatten"],
+);
 
 const POINT = { type: "Point", coordinates: [9.98, 53.54] };
 const LINE = {
@@ -77,4 +74,13 @@ test("shapes are stored as the kind that the field holds", () => {
   assert.equal(combine([point], "MULTIPOINT").type, "MultiPoint");
   assert.equal(combine([point, point], "GEOMETRY").type, "MultiPoint");
   assert.equal(combine([point], "GEOMETRYCOLLECTION").type, "GeometryCollection");
+});
+
+test("a whole file, and heights", () => {
+  const high = { type: "Point", coordinates: [9.98, 53.54, 12] };
+  const feature = { type: "Feature", properties: {}, geometry: high };
+  assert.deepEqual(plain(flatten(shapesFrom(unwrap(feature)))), plain(shapesFrom(POINT)));
+  const all = { type: "FeatureCollection", features: [feature, feature] };
+  assert.equal(shapesFrom(unwrap(all)).length, 2);
+  assert.throws(() => flatten(shapesFrom({ type: "Point", coordinates: ["a", 1] })));
 });

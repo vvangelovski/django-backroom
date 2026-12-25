@@ -806,6 +806,17 @@ if hasattr(admin_widgets, "BaseAdminDateWidget"):
     REPLACEMENTS[admin_widgets.BaseAdminTimeWidget] = simple(TimeInput)
 
 
+def explain_moment(field):
+    """With only a date, Django says "Enter a valid time" about an empty box."""
+    usual = forms.SplitDateTimeField.default_error_messages
+    for code, text in {
+        "invalid_date": _("Enter a date as well."),
+        "invalid_time": _("Enter a time as well."),
+    }.items():
+        if field.error_messages.get(code) == usual[code]:
+            field.error_messages[code] = text
+
+
 def refuses_negatives(field):
     return any(
         isinstance(validator, MinValueValidator)
@@ -1019,9 +1030,12 @@ def replace_widgets(form, admin=None, subclasses=False):
                 "Hold down “Control”, or “Command” on a Mac, to select more than one."
             )
             field.help_text = str(field.help_text).replace(hint, "").strip()
+        if isinstance(new, SplitDateTimeInput):
+            explain_moment(field)
         if isinstance(new, maps.MapInput):
             stored = form.get_initial_for_field(field, name)
             new.stored = stored if hasattr(stored, "srid") else None
+            maps.explain(field)
         put(field, new, wrapper)
 
 

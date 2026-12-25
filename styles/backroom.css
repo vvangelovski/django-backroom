@@ -462,6 +462,9 @@
   .br-table th {
     @apply py-2 text-[0.8125rem] font-medium whitespace-nowrap text-muted;
   }
+  .br-table tbody th {
+    @apply border-t border-line py-2.5;
+  }
   .br-table td {
     /* Room for ordinary words, but not for a hundred letters without a space. */
     @apply max-w-md border-t border-line break-words tabular-nums;
@@ -567,6 +570,9 @@
   }
   .br-table-wrap:has(.br-row-buttons) {
     scroll-padding-inline-end: 9rem;
+  }
+  .br-table-wrap.br-has-name {
+    scroll-padding-inline-start: min(29rem, 37vw);
   }
   .br-table .br-check {
     @apply w-px pe-1;
@@ -867,6 +873,11 @@
   @media (max-height: 30rem) {
     .br-form-buttons {
       position: static !important;
+    }
+  }
+  @media (max-height: 30rem) {
+    html:has(.br-selection-bar:not([hidden])) {
+      scroll-padding-bottom: 9.5rem;
     }
   }
   @media (max-height: 20rem) {
@@ -1820,8 +1831,18 @@
 .br-rich-text :is(trix-editor, trix-toolbar) {
   display: block;
 }
+/* In view for as long as the text is, or formatting its end means scrolling there and back. */
 .br-rich-text trix-toolbar {
+  @apply sticky top-0 z-2 bg-surface pt-1.5;
   white-space: nowrap;
+}
+@media (pointer: coarse) {
+  .br-rich-text trix-toolbar .trix-button-row {
+    @apply overflow-x-auto;
+  }
+  .br-rich-text trix-toolbar .trix-button-row .trix-button {
+    @apply h-10 min-w-10;
+  }
 }
 .br-rich-text [data-trix-dialog]:not([data-trix-active]) {
   display: none;
@@ -1870,6 +1891,9 @@
 }
 .br-rich-text trix-editor h1 {
   @apply text-lg font-semibold;
+}
+.br-rich-text trix-editor :is(h2, h3, h4, h5, h6) {
+  @apply font-semibold;
 }
 .br-rich-text trix-editor blockquote {
   @apply border-s-3 border-line ps-3;

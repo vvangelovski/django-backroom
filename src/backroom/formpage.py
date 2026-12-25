@@ -431,6 +431,8 @@ def build_inline(view, inline, formset, obj, can_edit_parent):
     skip = {foreign_key.name} if foreign_key else set()
     ordering = packages.ordering_field(inline)
     can_sort = bool(ordering and can_change and ordering not in readonly)
+    if ordering and not can_change and ordering not in readonly:
+        skip.add(ordering)  # Only the place of the row, which it's in already.
     all_names = compat.flatten_fieldsets(fieldsets)
     picture = pictures.picture_field(inline) if pictures.is_gallery(inline) else ""
     is_gallery = picture in all_names

@@ -848,7 +848,7 @@ class ConflictTests(AdminTestCase):
         self.assertEqual(self.product.tags.count(), 2)
         history = self.client.get(self.url.replace("change", "history"))
         # Told once that it was kept, but not as a change of this user's.
-        self.assertContains(history, "Stored now:", 1)
+        self.assertContains(history, "theirs kept:", 1)
         self.assertContains(history, "Units in stock: 77", 1)
         self.assertNotContains(history, "<li>Units in stock")
 

@@ -73,10 +73,6 @@ msgid "To"
 msgstr "Bis"
 
 #: formview.py
-msgid "Someone else changed this while you had it open. Stored now:"
-msgstr "Jemand anderes hat dies geändert, während Sie es geöffnet hatten. Jetzt gespeichert:"
-
-#: formview.py
 msgid "in another order"
 msgstr "in anderer Reihenfolge"
 
@@ -1290,10 +1286,6 @@ msgid "Click the map to place the point. With the keyboard, move the map with th
 msgstr "Klicken Sie auf die Karte, um den Punkt zu setzen. Mit der Tastatur bewegen Sie die Karte mit den Pfeiltasten und drücken die Eingabetaste."
 
 #: templates/backroom/widgets/map.html
-msgid "Drag the pin to move it."
-msgstr "Ziehen Sie die Markierung, um sie zu verschieben."
-
-#: templates/backroom/widgets/map.html
 msgid "Click a shape to change it."
 msgstr "Klicken Sie auf eine Form, um sie zu ändern."
 
@@ -1756,6 +1748,48 @@ msgstr "Das Wichtigste"
 #, python-format
 msgid "“%%s” can’t go here."
 msgstr "„%%s“ gehört nicht hierher."
+
+msgid "This text has a table or something else that this editor can’t show. It’s kept until you change the text here."
+msgstr "Dieser Text enthält eine Tabelle oder etwas anderes, das dieser Editor nicht anzeigen kann. Es bleibt erhalten, bis Sie den Text hier ändern."
+
+msgid "That isn’t an address, such as www.example.com."
+msgstr "Das ist keine Adresse wie www.example.com."
+
+msgid "The alternative text is still the one for the old picture."
+msgstr "Der Alternativtext ist noch der des alten Bildes."
+
+msgid "Continue the line"
+msgstr "Linie fortsetzen"
+
+msgid "Drag the pin to move it, or go to it with Tab and use the arrow keys."
+msgstr "Ziehen Sie die Markierung, um sie zu verschieben, oder gehen Sie mit der Tabulatortaste zu ihr und benutzen Sie die Pfeiltasten."
+
+msgid "The map can’t show this. It knows positions such as 53.55, 9.99, and shapes as GeoJSON or WKT."
+msgstr "Die Karte kann das nicht anzeigen. Sie kennt Positionen wie 53.55, 9.99 und Formen als GeoJSON oder WKT."
+
+msgid "There’s nothing on the map yet."
+msgstr "Auf der Karte ist noch nichts."
+
+msgid "This couldn’t be read as a place or a shape, or it has too few corners."
+msgstr "Das konnte nicht als Ort oder Form gelesen werden, oder es hat zu wenige Ecken."
+
+msgid "another shape"
+msgstr "eine andere Form"
+
+msgid "Someone else changed this while you had it open. Your changes were saved, and theirs kept:"
+msgstr "Jemand anderes hat dies geändert, während Sie es geöffnet hatten. Ihre Änderungen wurden gespeichert, und diese bleiben erhalten:"
+
+msgid "Nothing was saved yet. This would also delete what belongs to:"
+msgstr "Es wurde noch nichts gespeichert. Damit würde auch gelöscht, was hierzu gehört:"
+
+msgid "Delete all of it"
+msgstr "Alles löschen"
+
+msgid "Enter a date as well."
+msgstr "Geben Sie auch ein Datum ein."
+
+msgid "Enter a time as well."
+msgstr "Geben Sie auch eine Uhrzeit ein."
 
 #~ msgid "object"
 #~ msgstr "Objekt"

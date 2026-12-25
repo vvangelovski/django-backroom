@@ -20,7 +20,10 @@
     const template = document.getElementById("br-notice");
     if (!template) return;
     const { dataset } = template;
-    document.querySelector(`[data-notice="${name}"]`)?.remove();
+    // An older one may not be true any more, such as that there's no connection.
+    for (const old of document.querySelectorAll("[data-notice]:not([data-notice=tree])")) {
+      old.remove();
+    }
     const message = template.content.firstElementChild.cloneNode(true);
     message.dataset.notice = name;
     const text = message.querySelector("span");
@@ -600,6 +603,15 @@
       this.toggleTarget.setAttribute("aria-expanded", open);
     }
 
+    // On a wide screen it's always there, without a button.
+    escape(event) {
+      if (event.defaultPrevented || !this.toggleTarget.checkVisibility()) return;
+      if (this.toggleTarget.getAttribute("aria-expanded") !== "true") return;
+      event.preventDefault();
+      this.toggle();
+      this.toggleTarget.focus();
+    }
+
     search() {
       document.querySelector(".br-palette").dispatchEvent(new Event("palette:open"));
     }
@@ -637,10 +649,16 @@
         const summary = active.closest(".br-filter")?.querySelector("summary");
         this.focusId = summary?.id || active.id;
       };
+      // Sorting by a column off to the side would hide it again.
+      this.leave = () => {
+        this.aside = this.element.querySelector(".br-table-wrap")?.scrollLeft;
+      };
       this.restore = () => {
         const target = document.getElementById(this.focusId || "");
         target?.focus({ preventScroll: true });
         this.focusId = null;
+        const wrap = this.element.querySelector(".br-table-wrap");
+        if (wrap && this.aside) wrap.scrollLeft = this.aside;
         // The next page of a long list starts at its top.
         if (this.element.getBoundingClientRect().top < 0) {
           this.element.scrollIntoView();
@@ -648,11 +666,13 @@
         document.getElementById("list-status").textContent = this.totalTarget.textContent;
       };
       this.element.addEventListener("turbo:before-frame-render", this.remember);
+      this.element.addEventListener("turbo:before-frame-render", this.leave);
       this.element.addEventListener("turbo:frame-load", this.restore);
     }
 
     disconnect() {
       this.element.removeEventListener("turbo:before-frame-render", this.remember);
+      this.element.removeEventListener("turbo:before-frame-render", this.leave);
       this.element.removeEventListener("turbo:frame-load", this.restore);
     }
   }
@@ -824,6 +844,10 @@
         this.isAcross ? this.acrossLabelValue : this.labelValue
       ).replace("%s", shown);
       if (this.hasAcrossTarget) this.acrossTarget.hidden = !full || this.isAcross;
+      const { activeElement: row } = document;
+      if (count && row?.matches(".br-check input:focus-visible")) {
+        row.scrollIntoView({ block: "nearest" });
+      }
     }
   }
 
@@ -1095,17 +1119,61 @@
     try {
       const place = JSON.parse(sessionStorage.getItem(PLACE));
       sessionStorage.removeItem(PLACE);
-      if (place?.address !== window.location.href) return;
-      if (!place.top) return;
-      window.scrollTo(0, place.top);
-      // The outcome is told at the top, so bring that along.
-      for (const message of document.querySelectorAll("main > .br-message")) {
-        message.classList.add("br-message-floating");
-      }
+      if (place?.address === window.location.href) goTo(place.top);
     } catch {
       // Nothing was stored.
     }
   }
+
+  function goTo(top) {
+    if (!top) return;
+    window.scrollTo(0, top);
+    // The outcome is told at the top, so bring that along.
+    for (const message of document.querySelectorAll("main > .br-message")) {
+      message.classList.add("br-message-floating");
+    }
+  }
+
+  // Someone who goes through a list opens a row, saves it, and goes on with the next.
+  const LIST = "backroom-list";
+  let list = null;
+  let here = document.referrer.startsWith(`${window.location.origin}/`)
+    ? new URL(document.referrer).pathname
+    : "";
+  try {
+    list = JSON.parse(sessionStorage.getItem(LIST));
+  } catch {
+    // The list opens at its top.
+  }
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!document.getElementById("list")) return;
+      list = { address: window.location.href, top: window.scrollY };
+    },
+    { passive: true },
+  );
+  window.addEventListener("pagehide", () => {
+    try {
+      sessionStorage.setItem(LIST, JSON.stringify(list));
+    } catch {
+      // The same.
+    }
+  });
+  document.addEventListener("turbo:load", () => {
+    const { href, pathname } = window.location;
+    const isBack = here !== pathname && here.startsWith(pathname);
+    here = pathname;
+    if (isBack && document.getElementById("list") && list?.address === href) goTo(list.top);
+  });
+
+  // With the keyboard, what's reached in a table may be under a column or a bar that stays
+  // in view. Those count for this, and not when the browser moves by itself.
+  document.addEventListener("focusin", ({ target }) => {
+    if (!target.matches(":focus-visible") || !target.closest(".br-table-wrap, .br-dates")) return;
+    if (target.matches(".br-table-wrap, textarea, trix-editor")) return;
+    target.scrollIntoView({ block: "nearest", inline: "nearest" });
+  });
 
   // Escape closes the pop-up this page is in, once nothing on the page wants it.
   window.addEventListener("keydown", (event) => {

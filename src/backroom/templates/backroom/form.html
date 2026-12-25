@@ -2,7 +2,7 @@
 {# Turbo would briefly show an old copy of the form when going back to it. #}
 {% block head %}{{ block.super }}<meta name="turbo-cache-control" content="no-cache">{% if needs_load %}<meta name="turbo-visit-control" content="reload">{% endif %}{{ form_media }}{% endblock %}
 {% block content %}
-{% if live %}<div class="br-object-news" role="status" id="object-news" data-controller="br-live" data-br-live-url-value="{% url 'admin:backroom_live' %}" data-br-live-note-value="{{ live.note }}" data-br-live-page-value="{{ live.page }}"{% if live.topic %} data-br-live-stream-value="{% url 'admin:backroom_live_stream' %}?topic={{ live.topic|urlencode }}"{% endif %}></div>{% endif %}
+{% if live %}<div class="br-object-news" role="status" id="object-news" data-controller="br-live" data-br-live-url-value="{% url 'admin:backroom_live' %}" data-br-live-note-value="{{ live.note }}" data-br-live-page-value="{{ live.page }}" data-action="click->br-live#look"{% if live.topic %} data-br-live-stream-value="{% url 'admin:backroom_live_stream' %}?topic={{ live.topic|urlencode }}"{% endif %}></div>{% endif %}
 {% if not is_popup %}<p class="mb-0.5">{% if can_list %}<a class="br-up" href="{{ list_url }}">{{ opts.verbose_name_plural|capfirst }}</a>{% else %}<span class="text-muted">{{ opts.verbose_name_plural|capfirst }}</span>{% endif %}</p>{% endif %}
 <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
   <h1>{% if object_name %}<span class="font-medium text-muted">{{ title }}:</span> {{ object_name }}{% else %}{{ title }}{% endif %}</h1>
@@ -36,6 +36,12 @@
   <div class="br-message br-message-error mt-4 block" role="alert" tabindex="-1" data-controller="br-notice">
     <p>{% translate "Nothing was saved, because your account can’t change this any more:" %} {{ refused|join:", " }}.</p>
     <p class="mb-0">{% translate "The rest of what you typed is still here. Save again to go on without it." %}</p>
+  </div>
+  {% elif confirm_cascade %}
+  <div class="br-message br-message-error mt-4 block" role="alert" tabindex="-1" data-controller="br-notice">
+    <p>{% translate "Nothing was saved yet. This would also delete what belongs to:" %}</p>
+    <ul>{% for name, counts in confirm_cascade %}<li>{{ name }} ({{ counts }})</li>{% endfor %}</ul>
+    <label class="flex items-center gap-2"><input type="checkbox" name="_cascade" value="1"> {% translate "Delete all of it" %}</label>
   </div>
   {% elif confirm_lockout %}
   <div class="br-message br-message-error mt-4 block" role="alert" tabindex="-1" data-controller="br-notice">

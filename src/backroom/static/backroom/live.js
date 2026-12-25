@@ -202,6 +202,12 @@
       this.isAskedAgain = false;
     }
 
+    // What they typed would be gone with the page.
+    look({ target }) {
+      const link = target.closest("a");
+      if (link) link.target = this.isEditing ? "_blank" : "";
+    }
+
     // One of the things they started, once it's over.
     close({ currentTarget }) {
       this.send(this.question({ close: currentTarget.dataset.key }), {

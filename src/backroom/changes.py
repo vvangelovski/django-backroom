@@ -134,6 +134,8 @@ def as_told(name, form_field, value, admin):
     """For a message about someone else's change, which only names a secret."""
     if is_secret(name, form_field, admin):
         return HIDDEN if value not in form_field.empty_values else ""
+    if isinstance(form_field.widget, MapInput):
+        return _("another shape")  # Coordinates tell nobody what changed.
     return as_text(form_field, value)
 
 

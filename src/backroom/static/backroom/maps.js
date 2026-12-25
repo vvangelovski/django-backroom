@@ -6,6 +6,8 @@
   const LEAST = { Point: 1, LineString: 2, Polygon: 3 };
   // Beyond this many corners on the screen the page would crawl. Zoom in for those.
   const MOST_HANDLES = 1000;
+  // How far back someone can go.
+  const MOST_STEPS = 100;
   let library;
 
   // Leaflet is only fetched by pages that have a map.
@@ -40,6 +42,25 @@
     if (type === "Point") return [{ kind: type, rings: [[coordinates]] }];
     if (type === "LineString") return [{ kind: type, rings: [coordinates] }];
     return [{ kind: type, rings: coordinates.map((ring) => ring.slice(0, -1)) }];
+  }
+
+  // What people are sent is often a whole file, and this is the shape in it.
+  function unwrap(found) {
+    if (found?.type === "Feature") return unwrap(found.geometry);
+    if (found?.type !== "FeatureCollection") return found;
+    return { type: "GeometryCollection", geometries: found.features.map(unwrap) };
+  }
+
+  // Without heights, and nothing that isn't a shape.
+  function flatten(shapes) {
+    for (const shape of shapes) {
+      shape.rings = shape.rings.map((ring) => ring.map((corner) => corner.slice(0, 2)));
+      const corners = shape.rings.flat();
+      if (!corners.every((corner) => corner.length === 2 && corner.every(Number.isFinite))) {
+        throw new TypeError("Not a position");
+      }
+    }
+    return shapes;
   }
 
   function geometryFrom({ kind, rings }) {
@@ -90,6 +111,11 @@
     return { type, coordinates };
   }
 
+  // For people: latitude first, and to about a metre.
+  function positionOf([lng, lat]) {
+    return `${Number(lat.toFixed(5))}, ${Number(lng.toFixed(5))}`;
+  }
+
   function combine(shapes, type) {
     const parts = shapes.map(geometryFrom);
     if (type === "GEOMETRYCOLLECTION") {
@@ -111,8 +137,11 @@
       "add",
       "finish",
       "cancel",
+      "continue",
+      "undo",
       "remove",
       "status",
+      "unreadable",
       "problem",
       "unfinished",
       "latitude",
@@ -184,6 +213,7 @@
       this.map.on("moveend", () => this.isDetailed && this.render());
       this.map.on("click", (event) => this.click(event.latlng));
       box.addEventListener("keydown", (event) => this.key(event));
+      this.past = [];
       this.read();
       // It has no size while it's in a closed tab or section.
       this.sizes = new ResizeObserver(() => this.resize());
@@ -232,17 +262,22 @@
 
     read(event) {
       if (event && this.isWriting) return;
+      if (event) this.note();
       let shapes = [];
       const text = this.sourceTarget.value.trim();
-      const typed = positionFrom(text) ?? geometryFromWKT(text);
+      let typed = positionFrom(text) ?? geometryFromWKT(text);
       try {
-        shapes = shapesFrom(typed ?? (text ? JSON.parse(text) : null));
+        const found = typed ?? (text ? JSON.parse(text) : null);
+        if (event) typed = unwrap(found);
+        shapes = flatten(shapesFrom(event ? typed : found));
       } catch {
         // Other notations are left for the server to understand.
-        this.textTarget.open = true;
       }
+      const isUnread = text !== "" && !shapes.length;
+      if (isUnread) this.textTarget.open = true;
+      if (this.hasUnreadableTarget) this.unreadableTarget.hidden = !isUnread;
       this.shapes = shapes;
-      if (typed && shapes.every(({ kind }) => this.accepts(kind))) this.write();
+      if (typed && shapes.length && shapes.every(({ kind }) => this.accepts(kind))) this.write();
       this.drawing = null;
       this.selected = this.isSingle ? shapes[0] : null;
       this.render();
@@ -259,6 +294,27 @@
       this.isWriting = false;
     }
 
+    // Taking back
+
+    // Called before anything changes.
+    note() {
+      const { shapes, drawing, selected } = this;
+      const state = { shapes, drawing, chosen: shapes.indexOf(selected) };
+      this.past.push(JSON.stringify(state));
+      if (this.past.length > MOST_STEPS) this.past.shift();
+    }
+
+    undo() {
+      if (!this.past.length) return;
+      const { shapes, drawing, chosen } = JSON.parse(this.past.pop());
+      const isSame = JSON.stringify(shapes) === JSON.stringify(this.shapes);
+      Object.assign(this, { shapes, drawing, selected: shapes[chosen] ?? null });
+      if (!isSame) this.write();
+      this.render();
+      // The button may be gone now.
+      this.map.getContainer().focus();
+    }
+
     // Changing the shapes
 
     click(latlng) {
@@ -268,10 +324,12 @@
       if (this.typeValue === "POINT") {
         // Too easy to do without noticing, for example when only looking around.
         if (this.shapes.length) return;
+        this.note();
         this.put([{ kind: "Point", rings: [[corner]] }]);
       } else if (this.drawing) {
+        this.note();
         this.drawing.rings[0].push(corner);
-        if (this.drawing.kind === "Point") this.finish();
+        if (this.drawing.kind === "Point") this.complete();
         else this.render();
       } else if (!this.isSingle) {
         this.selected = null;
@@ -298,23 +356,43 @@
       this.map.getContainer().focus();
     }
 
+    // From the end of a line that's there already. "from" is which one.
+    continue() {
+      const { kind, rings } = this.selected;
+      const from = this.shapes.indexOf(this.selected);
+      this.drawing = { kind, rings: [[...rings[0]]], from };
+      this.selected = null;
+      this.render();
+      this.map.getContainer().focus();
+    }
+
     finish() {
       const { drawing } = this;
       if (!drawing || drawing.rings[0].length < LEAST[drawing.kind]) return;
+      this.note();
+      this.complete();
+    }
+
+    complete() {
+      const { kind, rings, from } = this.drawing;
+      const shape = { kind, rings };
       this.drawing = null;
-      this.shapes.push(drawing);
-      this.selected = drawing;
+      this.shapes.splice(from ?? this.shapes.length, 1, shape);
+      this.selected = shape;
       this.save();
       this.map.getContainer().focus();
     }
 
     cancel() {
+      if (this.drawing.rings[0].length) this.note();
+      this.selected = this.shapes[this.drawing.from] ?? null;
       this.drawing = null;
       this.render();
       this.map.getContainer().focus();
     }
 
     remove() {
+      this.note();
       this.shapes = this.shapes.filter((shape) => shape !== this.selected);
       this.selected = null;
       this.save();
@@ -322,11 +400,22 @@
     }
 
     key(event) {
-      if (this.lockedValue || event.target !== this.map.getContainer()) return;
+      if (this.lockedValue) return;
+      if (event.key.toLowerCase() === "z" && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault();
+        this.undo();
+        return;
+      }
+      if (event.target !== this.map.getContainer()) return;
       const isPoint = this.typeValue === "POINT";
       if (event.key === "Enter" && (isPoint || this.drawing)) {
         event.preventDefault();
         this.click(this.map.getCenter());
+      } else if (event.key === "Backspace" && this.drawing?.rings[0].length) {
+        event.preventDefault();
+        this.note();
+        this.drawing.rings[0].pop();
+        this.render();
       } else if (event.key === "Escape" && this.drawing) {
         event.preventDefault();
         event.stopPropagation();
@@ -344,10 +433,14 @@
       }
       const texts = [this.longitudeTarget.value.trim(), this.latitudeTarget.value.trim()];
       this.complain(false);
-      if (texts.every((text) => !text)) return this.put([]);
+      if (texts.every((text) => !text)) {
+        this.note();
+        return this.put([]);
+      }
       if (!texts.every(Boolean)) return undefined;
       const [lng, lat] = texts.map((text) => Number(text.replace(",", ".")));
       if (!(Math.abs(lng) <= 180 && Math.abs(lat) <= 90)) return this.complain(true);
+      this.note();
       this.put([{ kind: "Point", rings: [[[lng, lat]]] }]);
       return this.fit();
     }
@@ -387,7 +480,10 @@
       if (!this.map) return;
       this.layer.clearLayers();
       this.handles.clearLayers();
-      for (const shape of this.shapes) this.layer.addLayer(this.layerFor(shape));
+      this.shapes.forEach((shape, index) => {
+        // Its corners are in the drawing.
+        if (index !== this.drawing?.from) this.layer.addLayer(this.layerFor(shape));
+      });
       this.isDetailed = false;
       if (this.drawing) this.sketch();
       else if (this.selected && !this.lockedValue) this.edit(this.selected);
@@ -415,10 +511,14 @@
           alt: this.label,
         });
         layer.on("add", () => {
-          layer.getElement().setAttribute("aria-label", this.label);
+          const where = positionOf(shape.rings[0][0]);
+          layer.getElement().setAttribute("aria-label", `${this.label}, ${where}`);
           layer.getElement().dataset.corner = `point-${this.shapes.indexOf(shape)}`;
         });
-        layer.on("dragend", () => this.moved(shape, 0, 0, layer.getLatLng()));
+        layer.on("dragend", () => {
+          this.note();
+          this.moved(shape, 0, 0, layer.getLatLng());
+        });
         layer.on("keydown", ({ originalEvent }) => this.nudge(originalEvent, shape, 0, 0, layer));
       } else if (shape.kind === "LineString") {
         layer = L.polyline(points[0], { className, fill: false });
@@ -502,19 +602,25 @@
         ring.forEach(([lng, lat], c) => {
           if (this.isDetailed && !isSeen([lng, lat])) return;
           const corner = this.handle([lat, lng], "br-corner", true);
-          corner.on("dragend", () => this.moved(shape, r, c, corner.getLatLng()));
+          corner.on("dragend", () => {
+            this.note();
+            this.moved(shape, r, c, corner.getLatLng());
+          });
           corner.on("keydown", ({ originalEvent }) =>
             this.nudge(originalEvent, shape, r, c, corner),
           );
           corner.getElement().dataset.corner = before + c;
           const { corner: named, between: adds } = this.statusTarget.dataset;
-          corner.getElement().setAttribute("aria-label", named.replace("%s", c + 1));
+          // With where it is, so that moving it with the keyboard is announced.
+          const name = `${named.replace("%s", c + 1)}, ${positionOf([lng, lat])}`;
+          corner.getElement().setAttribute("aria-label", name);
           const next = ring[c + 1] || (shape.kind === "Polygon" ? ring[0] : null);
           if (!next) return;
           const middle = [(lat + next[1]) / 2, (lng + next[0]) / 2];
           const between = this.handle(middle, "br-between", true);
           between.getElement().setAttribute("aria-label", adds.replace("%s", c + 1));
           const add = () => {
+            this.note();
             ring.splice(c + 1, 0, []);
             this.moved(shape, r, c + 1, between.getLatLng());
           };
@@ -550,6 +656,7 @@
           this.selected = shape;
           this.remove();
         } else if (ring.length > LEAST[shape.kind]) {
+          this.note();
           ring.splice(c, 1);
           this.save();
           const before = shape.rings.slice(0, r).reduce((sum, { length }) => sum + length, 0);
@@ -558,9 +665,11 @@
       } else if (ways[event.key]) {
         event.preventDefault();
         event.stopPropagation();
-        const at = this.map.latLngToContainerPoint(marker.getLatLng()).add(ways[event.key]);
+        // Positions on the screen are whole, and there and back wouldn't be the same place.
+        const at = this.map.project(marker.getLatLng()).add(ways[event.key]);
         const { corner } = marker.getElement().dataset;
-        this.moved(shape, r, c, this.map.containerPointToLatLng(at));
+        this.note();
+        this.moved(shape, r, c, this.map.unproject(at));
         this.focusCorner(corner);
       }
     }
@@ -583,6 +692,10 @@
       }
       if (!drawing) this.unfinishedTarget.hidden = true;
       this.removeTarget.hidden = Boolean(drawing) || !selected;
+      this.undoTarget.hidden = !this.past.length;
+      if (this.hasContinueTarget) {
+        this.continueTarget.hidden = Boolean(drawing) || selected?.kind !== "LineString";
+      }
       const {
         point,
         placed,

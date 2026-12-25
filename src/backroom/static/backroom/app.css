@@ -1614,6 +1614,12 @@
     white-space: nowrap;
     color: var(--br-muted);
   }
+  .br-table tbody th {
+    border-top-style: var(--tw-border-style);
+    border-top-width: 1px;
+    border-color: var(--br-line);
+    padding-block: calc(var(--br-space) * 2.5);
+  }
   .br-table td {
     max-width: var(--container-md);
     border-top-style: var(--tw-border-style);
@@ -1760,6 +1766,9 @@
   }
   .br-table-wrap:has(.br-row-buttons) {
     scroll-padding-inline-end: 9rem;
+  }
+  .br-table-wrap.br-has-name {
+    scroll-padding-inline-start: min(29rem, 37vw);
   }
   .br-table .br-check {
     width: 1px;
@@ -2279,6 +2288,9 @@
   @media (max-height: 30rem) {
     .br-form-buttons {
       position: static !important;
+    }
+    html:has(.br-selection-bar:not([hidden])) {
+      scroll-padding-bottom: 9.5rem;
     }
   }
   @media (max-height: 20rem) {
@@ -4227,7 +4239,21 @@
   display: block;
 }
 .br-rich-text trix-toolbar {
+  position: sticky;
+  top: 0px;
+  z-index: 2;
+  background-color: var(--br-surface);
+  padding-top: calc(var(--br-space) * 1.5);
   white-space: nowrap;
+}
+@media (pointer: coarse) {
+  .br-rich-text trix-toolbar .trix-button-row {
+    overflow-x: auto;
+  }
+  .br-rich-text trix-toolbar .trix-button-row .trix-button {
+    height: calc(var(--br-space) * 10);
+    min-width: calc(var(--br-space) * 10);
+  }
 }
 .br-rich-text [data-trix-dialog]:not([data-trix-active]) {
   display: none;
@@ -4314,6 +4340,10 @@
 .br-rich-text trix-editor h1 {
   font-size: var(--text-lg);
   line-height: var(--tw-leading, var(--text-lg--line-height));
+  --tw-font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-semibold);
+}
+.br-rich-text trix-editor :is(h2, h3, h4, h5, h6) {
   --tw-font-weight: var(--font-weight-semibold);
   font-weight: var(--font-weight-semibold);
 }

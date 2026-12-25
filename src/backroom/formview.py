@@ -20,6 +20,7 @@ from . import (
     copies,
     later,
     live,
+    maps,
     packages,
     pictures,
 )
@@ -162,6 +163,12 @@ class FormView(ModelView):
             # Still compare with what the user first saw.
             self.opened = opened or self.opened
             return self.show(form, formsets, obj, name=name, status=422)
+        if lost := self.lost_with_rows(sets):
+            transaction.savepoint_rollback(savepoint, using)
+            self.opened = opened or self.opened
+            return self.show(
+                form, formsets, obj, name=name, status=422, confirm_cascade=lost
+            )
         if opened is not None:
             rows = [
                 (inline, item, names)
@@ -234,6 +241,8 @@ class FormView(ModelView):
             for name in names:
                 if name not in item.fields or item.fields[name].widget.is_hidden:
                     continue
+                if name == "last_login":
+                    continue  # Changes by itself, and isn't anybody's work.
                 value = changes.as_told(
                     name,
                     item.fields[name],
@@ -246,7 +255,10 @@ class FormView(ModelView):
         if not found:
             return
         more = ["…"] if len(found) > 8 else []
-        told = _("Someone else changed this while you had it open. Stored now:")
+        told = _(
+            "Someone else changed this while you had it open. "
+            "Your changes were saved, and theirs kept:"
+        )
         messages.warning(self.request, f"{told} {'; '.join(found[:8] + more)}")
 
     def describe_conflicts(self, form, fields, rows, object_id):
@@ -260,9 +272,7 @@ class FormView(ModelView):
         found = [
             (
                 compat.label_for_field(name, type(stored), self.model_admin),
-                Value(changes.HIDDEN)
-                if changes.is_secret(name, form.fields[name], self.model_admin)
-                else display_value(name, stored, self.model_admin),
+                self.stored_value(form, name, stored),
             )
             for name in fields
         ]
@@ -282,6 +292,14 @@ class FormView(ModelView):
                 label = f"{capfirst(inline.verbose_name)} {original}"
                 found.append((label, Value(", ".join(values))))
         return [*found, *moved.items(), *self.gone]
+
+    def stored_value(self, form, name, stored):
+        field = form.fields[name]
+        if changes.is_secret(name, field, self.model_admin):
+            return Value(changes.HIDDEN)
+        if isinstance(field.widget, maps.MapInput):
+            return Value(_("another shape"))
+        return display_value(name, stored, self.model_admin)
 
     def refused(self, form):
         """
@@ -348,6 +366,23 @@ class FormView(ModelView):
         kwargs["data"] = conflicts.without_rows(formset.data, formset.prefix, gone)
         kwargs["files"] = conflicts.without_rows(formset.files, formset.prefix, gone)
         return formset_class(**kwargs)
+
+    def lost_with_rows(self, sets):
+        """
+        ``(row, counts)`` for rows ticked to be deleted that have something of their own,
+        such as a chapter with its pages. The form doesn't show those, so ask first.
+        """
+        if "_cascade" in self.request.POST:
+            return []
+        found = []
+        for formset in sets:
+            for form in getattr(formset, "deleted_forms", ()):
+                if form.instance.pk is None:
+                    continue
+                counts = compat.cascaded(form.instance)
+                if counts:
+                    found.append((str(form.instance), ", ".join(counts)))
+        return found
 
     def locks_out(self, saved):
         """Whether this takes away the user's own access to the admin."""
@@ -509,6 +544,7 @@ class FormView(ModelView):
         request, model_admin = self.request, self.model_admin
         extra = self.extra_context or {}
         has_errors = status != 200 and not notices.keys() & {
+            "confirm_cascade",
             "confirm_lockout",
             "conflicts",
             "refused",
@@ -567,7 +603,7 @@ class FormView(ModelView):
             "title": title % self.opts.verbose_name,
             "object_name": name or (str(obj) if obj is not None else None),
             "intro": compat.add_intro(model_admin) if obj is None else "",
-            # "confirm_lockout" or "conflicts": questions rather than mistakes.
+            # "confirm_cascade", "confirm_lockout" or "conflicts": questions rather than mistakes.
             **notices,
         }
         if self.is_version:

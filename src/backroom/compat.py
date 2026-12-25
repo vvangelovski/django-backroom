@@ -889,6 +889,22 @@ def protected_objects(objects):
     return collector.protected
 
 
+def cascaded(obj):
+    """What goes along when this is deleted, such as ``["3 lessons", "1 question"]``."""
+    from django.contrib.admin.utils import NestedObjects, model_ngettext
+
+    collector = NestedObjects(using=router.db_for_write(type(obj)))
+    collector.collect([obj])
+    # A model that inherits from another has a part of itself there.
+    parents = type(obj)._meta.get_parent_list()
+    found = []
+    for model, instances in collector.data.items():
+        count = len(set(instances) - {obj})
+        if count and model not in parents and not model._meta.auto_created:
+            found.append(f"{count} {model_ngettext(model._meta, count)}")
+    return found
+
+
 def recent_changes(user, limit=10):
     from django.contrib.admin.models import LogEntry
 

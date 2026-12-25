@@ -236,8 +236,9 @@
       });
     }
 
-    press({ currentTarget }) {
-      if (this.wasDragged) return;
+    press({ currentTarget, detail }) {
+      // The click at the end of a drag. One from the keyboard has no count.
+      if (this.wasDragged && detail) return;
       const row = currentTarget.closest("tr");
       const name = currentTarget.dataset.name;
       this.dispatch("move", { target: window, detail: { key: row.dataset.key, name } });

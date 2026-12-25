@@ -269,6 +269,15 @@ class AccessTests(LiveTestCase):
     def test_logged_out(self):
         self.ask(self.open(self.address), Client(), status=302)
 
+    def test_a_page_that_asks_for_news_lost_nothing(self):
+        sent = self.open(f"/admin/shop/product/{self.product.pk}/change/")
+        address = f"/admin/shop/product/{self.product.pk}/change/"
+        self.client.logout()
+        self.client.post(address, sent, headers={"X-Backroom-Live": "1"})
+        self.assertNotContains(self.client.get("/admin/login/"), "nothing was saved")
+        self.client.post(address, sent)
+        self.assertContains(self.client.get("/admin/login/"), "nothing was saved")
+
     def test_someone_else_logged_in(self):
         mine = self.open(self.address)
         self.ask(mine, self.colleague(), status=404)

@@ -41,7 +41,7 @@ export function load(
   const globals = {
     window,
     found,
-    document: listens,
+    document: { ...listens, referrer: "" },
     navigator: { language },
     sessionStorage: { getItem: () => null, removeItem() {} },
     CSS: { escape: (text) => text },

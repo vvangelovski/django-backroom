@@ -82,14 +82,12 @@
       this.insert();
     }
 
-    insert(field) {
+    insert() {
       const item = this.append();
-      const index = this.total - 1;
-      // The same column as before, or else the first one with nothing in it yet.
+      // Where filling it in begins.
       const fields = [...item.querySelectorAll(FIELDS)].filter((el) => !el.disabled);
       const isFree = (el) => el.matches("select, [type=checkbox], [type=radio]") || !el.value;
-      const same = field && this.boxOf(`${index}-${field}`);
-      (same || fields.find(isFree) || fields[0])?.focus();
+      (fields.find(isFree) || fields[0])?.focus();
     }
 
     // A new row at the end.
@@ -193,7 +191,7 @@
         (below ?? next.querySelector(FIELDS))?.focus();
         if (below?.select) below.select();
       } else if ("saved" in item.dataset || "touched" in item.dataset) {
-        if (this.hasAddTarget && !this.addTarget.hidden) this.insert(field);
+        if (this.hasAddTarget && !this.addTarget.hidden) this.insert();
       }
     }
 

@@ -73,10 +73,6 @@ msgid "To"
 msgstr "Hasta"
 
 #: formview.py
-msgid "Someone else changed this while you had it open. Stored now:"
-msgstr "Otra persona cambió esto mientras usted lo tenía abierto. Guardado ahora:"
-
-#: formview.py
 msgid "in another order"
 msgstr "en otro orden"
 
@@ -1295,10 +1291,6 @@ msgid "Click the map to place the point. With the keyboard, move the map with th
 msgstr "Haga clic en el mapa para colocar el punto. Con el teclado, mueva el mapa con las flechas y pulse Intro."
 
 #: templates/backroom/widgets/map.html
-msgid "Drag the pin to move it."
-msgstr "Arrastre el marcador para moverlo."
-
-#: templates/backroom/widgets/map.html
 msgid "Click a shape to change it."
 msgstr "Haga clic en una forma para modificarla."
 
@@ -1762,6 +1754,48 @@ msgstr "Lo más importante"
 #, python-format
 msgid "“%%s” can’t go here."
 msgstr "«%%s» no puede ir aquí."
+
+msgid "This text has a table or something else that this editor can’t show. It’s kept until you change the text here."
+msgstr "Este texto tiene una tabla u otra cosa que este editor no puede mostrar. Se conserva hasta que cambie el texto aquí."
+
+msgid "That isn’t an address, such as www.example.com."
+msgstr "Eso no es una dirección, como www.example.com."
+
+msgid "The alternative text is still the one for the old picture."
+msgstr "El texto alternativo sigue siendo el de la imagen anterior."
+
+msgid "Continue the line"
+msgstr "Continuar la línea"
+
+msgid "Drag the pin to move it, or go to it with Tab and use the arrow keys."
+msgstr "Arrastre el marcador para moverlo, o vaya a él con el tabulador y use las teclas de flecha."
+
+msgid "The map can’t show this. It knows positions such as 53.55, 9.99, and shapes as GeoJSON or WKT."
+msgstr "El mapa no puede mostrar esto. Conoce posiciones como 53.55, 9.99 y formas en GeoJSON o WKT."
+
+msgid "There’s nothing on the map yet."
+msgstr "Todavía no hay nada en el mapa."
+
+msgid "This couldn’t be read as a place or a shape, or it has too few corners."
+msgstr "Esto no se pudo leer como un lugar o una forma, o tiene muy pocas esquinas."
+
+msgid "another shape"
+msgstr "otra forma"
+
+msgid "Someone else changed this while you had it open. Your changes were saved, and theirs kept:"
+msgstr "Otra persona cambió esto mientras usted lo tenía abierto. Se guardaron sus cambios y se conservan los de la otra persona:"
+
+msgid "Nothing was saved yet. This would also delete what belongs to:"
+msgstr "Todavía no se guardó nada. Esto eliminaría también lo que pertenece a:"
+
+msgid "Delete all of it"
+msgstr "Eliminar todo"
+
+msgid "Enter a date as well."
+msgstr "Introduzca también una fecha."
+
+msgid "Enter a time as well."
+msgstr "Introduzca también una hora."
 
 #~ msgid "object"
 #~ msgstr "objeto"

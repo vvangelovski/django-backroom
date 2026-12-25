@@ -337,6 +337,8 @@
         // Another picture, so what mattered in the last one says nothing about it.
         settled.add(file);
         setFocus(this, "");
+        const [alt] = this.altValue ? document.getElementsByName(this.altValue) : [];
+        if (alt?.value.trim() && this.hasCurrentTarget) this.told(words("oldAlt"));
       }
       this.draw();
       if (file && this.maxValue && !fitted.has(file)) this.shrink(file);

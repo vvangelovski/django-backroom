@@ -25,6 +25,11 @@ class TogetherTests(HelpDesk, BrowserTestCase):
         super().setUp()
         self.set_up_people()
         self.page.goto("about:blank")
+        # Before any page is open: those ask the server for news, and SQLite
+        # refuses to write while another thread reads.
+        for user in (self.ana, self.lena, self.root):
+            user.set_password("pw")
+            user.save()
         self.page = self.sign_in(self.ana)
         self.theirs = self.sign_in(self.lena)
 
@@ -35,8 +40,6 @@ class TogetherTests(HelpDesk, BrowserTestCase):
         super().tearDown()
 
     def sign_in(self, user):
-        user.set_password("pw")
-        user.save()
         context = self.new_context()
         self.addCleanup(context.close)
         page = context.new_page()

@@ -6,7 +6,7 @@
 
   const changed = (element) => element.dispatchEvent(new Event("change", { bubbles: true }));
   const viewer = () => document.getElementById("br-pictures");
-  const words = (name, value) => (viewer()?.dataset[name] ?? "").replace("%s", value);
+  const words = (name, value) => (viewer()?.dataset[name] ?? "").replace("%s", () => value);
 
   // Says something in a line below an element. Without words, takes the line away.
   function tell(element, lines) {
@@ -23,9 +23,9 @@
 
   // Files
 
-  function put(input, file) {
+  function put(input, ...files) {
     const holder = new DataTransfer();
-    if (file) holder.items.add(file);
+    for (const file of files) holder.items.add(file);
     input.files = holder.files;
   }
 
@@ -85,8 +85,13 @@
   const collator = new Intl.Collator(undefined, { numeric: true });
   const byName = (a, b) => collator.compare(a.name, b.name);
 
-  // The same file chosen again, which is easily done with a folder full of them.
-  const markOf = ({ name, size, lastModified }) => `${name}/${size}/${lastModified}`;
+  // The same file chosen again, which is easily done with a folder full of them. What we made
+  // of one still counts as that one.
+  const marks = new WeakMap();
+  function markOf(file) {
+    const { name, size, lastModified } = file;
+    return marks.get(file) ?? `${name}/${size}/${lastModified}`;
+  }
 
   // Of the files someone chose, those that a form has room for, and why not the others.
   function sift(files, { accept, taken = [], room = Infinity, limit = Infinity }) {
@@ -168,9 +173,9 @@
   document.addEventListener("turbo:submit-start", ({ target }) => {
     kept = new Map();
     for (const input of own(target).elements) {
-      if (input.type === "file" && input.files.length) kept.set(input.name, input.files[0]);
+      if (input.type === "file" && input.files.length) kept.set(input.name, [...input.files]);
     }
-    const files = [...kept.values()];
+    const files = [...kept.values()].flat();
     const total = files.reduce((sum, { size }) => sum + size, 0);
     if (total < 2e6) return;
     const count = files.length > 1 ? [words("files", files.length)] : [];
@@ -185,21 +190,22 @@
   document.addEventListener("turbo:render", () => {
     for (const line of document.querySelectorAll("[data-kept]")) putBack(line);
     kept = null;
+    forgetAddresses();
   });
 
   function putBack(line) {
-    const { kept: name, size } = line.dataset;
+    const { kept: name, file, size } = line.dataset;
     const input = document.getElementsByName(name)[0];
-    const fits = (file) => file && file.size === Number(size);
+    // A box for several files gives Django the last one.
+    const fits = (files) => files?.at(-1).name === file && files.at(-1).size === Number(size);
     // Rows get other numbers if someone else deleted one meanwhile.
-    const found = [...(kept ?? [])].find(([_, file]) => fits(file));
-    const file = fits(kept?.get(name)) ? kept.get(name) : found?.[1];
-    if (!file || !input) {
+    const files = [kept?.get(name), ...(kept?.values() ?? [])].find(fits);
+    if (!files || !input) {
       line.hidden = false;
       return;
     }
     line.remove();
-    put(input, file);
+    put(input, ...files);
     changed(input);
   }
 
@@ -209,11 +215,31 @@
   // Files that were made small enough, or are being made so.
   const fitted = new WeakSet();
 
-  // The picture of a file, once for each.
-  const addresses = new WeakMap();
+  // Files whose point is known: what we made of another, and what someone chose before.
+  const settled = new WeakSet();
+
+  // For what we make of a file, so that it's still taken for the same picture.
+  function follows(made, file) {
+    marks.set(made, markOf(file));
+    fitted.add(made);
+    settled.add(made);
+  }
+
+  // The picture of a file, once for each. The browser holds on to it until it's told.
+  const addresses = new Map();
   function addressOf(file) {
     if (!addresses.has(file)) addresses.set(file, URL.createObjectURL(file));
     return addresses.get(file);
+  }
+
+  function forgetAddresses() {
+    const inputs = [...document.querySelectorAll("input[type=file]")];
+    const inUse = new Set(inputs.flatMap((input) => [...input.files]));
+    for (const [file, address] of addresses) {
+      if (inUse.has(file)) continue;
+      URL.revokeObjectURL(address);
+      addresses.delete(file);
+    }
   }
 
   class FileController extends Controller {
@@ -238,6 +264,8 @@
       ratios: String,
       alt: String,
       focus: String,
+      // What's stored for it, or nothing.
+      point: String,
     };
 
     connect() {
@@ -284,6 +312,11 @@
     choose() {
       const { file } = this;
       this.told(file && !accepts(this.inputTarget.accept, file) && words("refused", file.name));
+      if (file && !settled.has(file)) {
+        // Another picture, so what mattered in the last one says nothing about it.
+        settled.add(file);
+        setFocus(this, "");
+      }
       this.draw();
       if (file && this.maxValue && !fitted.has(file)) this.shrink(file);
     }
@@ -294,14 +327,31 @@
 
     // Takes a file from anywhere: dropped, pasted or made by the editor.
     take(file) {
-      put(this.inputTarget, file);
+      put(this.inputTarget, ...(file ? [file] : []));
       changed(this.inputTarget);
     }
 
     undo() {
       this.take(null);
+      setFocus(this, this.pointValue);
+      this.leaveRow();
       this.openTarget.focus();
       if (this.hasInputTarget) this.inputTarget.focus();
+    }
+
+    // A new row with nothing in it any more isn't sent, as if nobody had touched it.
+    leaveRow() {
+      const row = this.element.closest("[data-br-inline-target=item]:not([data-saved])");
+      const isAsItWas = (box) => {
+        if (box.options)
+          return [...box.options].every((one) => one.selected === one.defaultSelected);
+        return box.type === "file"
+          ? !box.files.length
+          : box.value === box.defaultValue && box.checked === box.defaultChecked;
+      };
+      if ([...(row?.querySelectorAll("input, select, textarea") ?? [])].every(isAsItWas)) {
+        delete row?.dataset.touched;
+      }
     }
 
     draw() {
@@ -337,7 +387,7 @@
         const smaller = await fit(file, limit);
         // Someone may have chosen another one meanwhile.
         if (smaller === file || this.file !== file) return;
-        fitted.add(smaller);
+        follows(smaller, file);
         this.take(smaller);
       });
     }
@@ -452,7 +502,9 @@
   for (const name of ["dragover", "drop"]) {
     document.addEventListener(name, (event) => {
       if (!hasFiles(event) || event.defaultPrevented) return;
-      if (event.target.closest?.("trix-editor, input[type=file]") || !viewer()) return;
+      if (event.target.closest?.("input[type=file]") || !viewer()) return;
+      // An editor of a project's own may take it.
+      if (event.target.isContentEditable) return;
       event.preventDefault();
       event.dataTransfer.dropEffect = "none";
     });
@@ -500,6 +552,16 @@
       );
     },
 
+    // How many more rows a form can have before Django refuses it for its many fields.
+    roomFor(limit) {
+      const count = (elements) =>
+        [...elements].filter(
+          ({ name, type }) => name && !["file", "submit", "button"].includes(type),
+        ).length;
+      const each = count(this.blankTarget.content.querySelectorAll("input, select, textarea"));
+      return Math.max(Math.floor((limit - count(own(this.form).elements)) / (each || 1)), 0);
+    },
+
     addFiles(files) {
       const chosen = chosenIn(this.form);
       // Rows that nobody has filled in yet come first.
@@ -507,12 +569,15 @@
         (item) => !("saved" in item.dataset || "touched" in item.dataset),
       );
       const max = this.setting("MAX_NUM_FORMS").value;
-      const { filesLimit } = viewer()?.dataset ?? {};
+      const { filesLimit, fieldsLimit } = viewer()?.dataset ?? {};
       const { use, left } = sift(files, {
         accept: this.fileInput(this.blankTarget.content).accept,
         taken: chosen.map(markOf),
         room: max === "" ? Infinity : Number(max) - this.total + free.length,
-        limit: filesLimit ? Number(filesLimit) - chosen.length : Infinity,
+        limit: Math.min(
+          filesLimit ? Number(filesLimit) - chosen.length : Infinity,
+          fieldsLimit ? free.length + this.roomFor(Number(fieldsLimit)) : Infinity,
+        ),
       });
       for (const file of use) {
         const input = this.fileInput(free.shift() ?? this.append());
@@ -548,7 +613,7 @@
       "ask",
       "cropper",
       "filler",
-      "sorter",
+      "remover",
     ];
 
     connect() {
@@ -593,7 +658,6 @@
       if (!this.hasBarTarget) return;
       const tiles = this.tileTargets;
       const { ticked } = this;
-      this.barTarget.hidden = tiles.length < 2;
       this.allTarget.checked = ticked.length > 0 && ticked.length === tiles.length;
       this.allTarget.indeterminate = ticked.length > 0 && ticked.length < tiles.length;
       const { one, many, ticked: chosen } = this.countTarget.dataset;
@@ -602,10 +666,12 @@
       this.toolsTarget.hidden = !ticked.length;
       this.cropperTarget.hidden = !ticked.some((tile) => this.fileOf(tile)?.isEditable);
       this.fillerTarget.hidden = !ticked.some((tile) => this.textsOf(tile).size);
+      this.removerTarget.hidden = !ticked.some((tile) => this.removerOf(tile));
       if (!ticked.length) this.askTarget.hidden = true;
       const missing = tiles.filter((tile) => this.lacksAlt(tile)).length;
       const { one: single, many: several } = this.missingTarget.dataset;
       this.missingTarget.hidden = !missing;
+      this.barTarget.hidden = tiles.length < 2 && !missing;
       this.missingTarget.textContent = (missing === 1 ? single : several).replace("%s", missing);
       for (const tile of tiles) tile.toggleAttribute("data-no-alt", this.lacksAlt(tile));
     }
@@ -659,13 +725,16 @@
       changed(tiles[0]);
     }
 
+    // The box to delete a stored one, or the button to take away a new one.
+    removerOf(tile) {
+      return tile.querySelector(".br-delete input, [data-action*='br-inline#remove']");
+    }
+
     remove() {
       for (const tile of this.ticked) {
         tile.querySelector(".br-tile-tick").checked = false;
-        const box = tile.querySelector(".br-delete input");
-        const button = tile.querySelector("[data-action*='br-inline#remove']");
-        if (box && !box.checked) box.click();
-        else if (!box) button?.click();
+        const remover = this.removerOf(tile);
+        if (!remover?.checked) remover?.click();
       }
       this.update();
     }
@@ -742,8 +811,10 @@
 
     // Goes through the pictures without a text, one after the other.
     showMissing() {
-      const tile = this.tileTargets.find((one) => this.lacksAlt(one));
-      if (tile) open(this.fileOf(tile), false, this.altOf(tile));
+      const tiles = this.tileTargets.filter((one) => this.lacksAlt(one));
+      if (!tiles.length) return;
+      const files = tiles.map((tile) => this.fileOf(tile));
+      open(files[0], false, { box: this.altOf(tiles[0]), files });
     }
   }
 
@@ -917,7 +988,7 @@
     if (file.type === "image/gif") return true;
     if (!["image/webp", "image/png"].includes(file.type)) return false;
     const start = new Uint8Array(await file.slice(0, 65536).arrayBuffer());
-    const text = String.fromCharCode(...start.slice(0, 4096));
+    const text = new TextDecoder("latin1").decode(start);
     return /ANIM|acTL/.test(text);
   }
 
@@ -961,12 +1032,15 @@
   async function sourceOf(controller) {
     const { file } = controller;
     const edit = file && edits.get(file);
-    if (edit) return { file: edit.source, state: edit.state };
+    if (edit) return { file: edit.source, state: edit.state, isStored: edit.isStored };
     if (file) return { file, state: START };
-    const response = await fetch(controller.address);
+    // From another site, the browser may have kept it without the permission to read it.
+    const isOurs = new URL(controller.address, location.href).origin === location.origin;
+    const response = await fetch(controller.address, { cache: isOurs ? "default" : "no-store" });
     if (!response.ok) throw new Error(response.statusText);
     const blob = await response.blob();
-    return { file: new File([blob], controller.name, { type: blob.type }), state: START };
+    const stored = new File([blob], controller.name, { type: blob.type });
+    return { file: stored, state: START, isStored: true };
   }
 
   // The point that matters most: from what's stored to a point of the original, and back.
@@ -1007,19 +1081,21 @@
   }
 
   // Puts what was done to a picture into its box, and says if that didn't work.
-  async function apply(controller, { file, state, bitmap, focus }) {
+  async function apply(controller, { file, state, isStored, bitmap, focus }) {
     const point = focus && writeFocus(focus, bitmap, state);
-    const previous = controller.file && (edits.get(controller.file)?.source ?? controller.file);
+    const before = controller.file;
     if (isUnchanged(state)) {
       // Back to the original, or it was never touched. Then don't write it anew.
-      if (previous && previous !== controller.file) controller.take(previous);
+      if (edits.has(before)) controller.take(isStored ? null : file);
     } else {
       const canvas = document.createElement("canvas");
       paint(canvas, bitmap, state, outputSize(bitmap, state, controller.maxValue));
       const made = await save(canvas, file);
       if (!made) return false;
-      edits.set(made, { source: file, state });
-      fitted.add(made);
+      // Someone may have chosen another one meanwhile.
+      if (controller.file !== before) return true;
+      edits.set(made, { source: file, state, isStored });
+      follows(made, before ?? file);
       controller.take(made);
     }
     if (focus) setFocus(controller, point);
@@ -1029,16 +1105,19 @@
   // Several pictures to one shape, each around the point that matters.
   async function cropAlike(controller, shape) {
     controller.told("");
+    const before = controller.file;
     let bitmap;
     try {
-      const { file, state } = await sourceOf(controller);
+      const { file, state, isStored } = await sourceOf(controller);
       if (await isMoving(file)) return controller.told(words("moving"));
       bitmap = await createImageBitmap(file);
+      if (controller.file !== before) return;
       const focus = readFocus(controller.focusInput?.value, bitmap, state);
       const { crop: old } = state;
       const middle = focus ? placeOf(focus, bitmap, state) : [old.x + old.w / 2, old.y + old.h / 2];
       const crop = largest(frameOf(bitmap, state), shape, middle);
-      const done = await apply(controller, { file, state: { ...state, crop }, bitmap, focus });
+      const next = { ...state, crop };
+      const done = await apply(controller, { file, state: next, isStored, bitmap, focus });
       if (!done) controller.told(words("noRoom"));
     } catch {
       controller.told(words("unreadable"));
@@ -1052,10 +1131,10 @@
 
   // The viewer, which is also the editor
 
-  function open(controller, isEditing, box) {
+  function open(controller, isEditing, options) {
     const dialog = viewer();
     const found = application.getControllerForElementAndIdentifier(dialog, "br-viewer");
-    found?.open(controller, isEditing, box);
+    found?.open(controller, isEditing, options);
   }
 
   class ViewerController extends Controller {
@@ -1097,11 +1176,11 @@
       this.release();
     }
 
-    open(controller, isEditing, box) {
+    open(controller, isEditing, { box, files } = {}) {
       this.returnTo = document.activeElement;
       const gallery = controller.element.closest(".br-gallery");
-      const files = gallery ? [...gallery.querySelectorAll(".br-file")] : [controller.element];
-      this.files = files.map((element) => element.brFile).filter((file) => file?.address);
+      const all = gallery ? [...gallery.querySelectorAll(".br-file")] : [controller.element];
+      this.files = files ?? all.map(({ brFile }) => brFile).filter((file) => file?.address);
       this.wantsBox = box?.closest("[data-field]")?.dataset.field;
       this.startedEditing = isEditing;
       this.element.showModal();
@@ -1169,8 +1248,8 @@
       const texts = [...this.textsHere().values()].filter((box) => box.checkVisibility?.() ?? true);
       const lines = texts.map((box) => {
         const label = document.createElement("label");
-        const copy = document.createElement("input");
-        copy.type = "text";
+        const copy = document.createElement(box.localName);
+        if (box.localName === "input") copy.type = "text";
         copy.value = box.value;
         copy.disabled = box.disabled;
         copy.readOnly = box.readOnly;
@@ -1212,14 +1291,15 @@
 
     key(event) {
       const { key, target } = event;
-      const isTyping = target.matches("input[type=text]");
+      const isTyping = target.matches("input[type=text], textarea");
       if (this.isEditing) return this.editKey(event);
-      if (isTyping && key === "Enter") {
+      if (key === "Enter" && target.matches("input[type=text]")) {
         // On to the same text of the next picture.
         event.preventDefault();
         this.wantsBox = target.dataset.field;
         changed(target);
-        if (this.files.length > 1) this.next();
+        if (this.index < this.files.length - 1) this.next();
+        else this.element.close();
         return;
       }
       if (isTyping || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -1264,7 +1344,7 @@
       }
       // Someone was quicker, and closed it or went on.
       if (!this.element.open || this.file !== controller) return bitmap.close();
-      this.source = source.file;
+      this.source = source;
       this.bitmap = bitmap;
       // Moving a slider draws the picture again each time, so do that with a small one.
       const scale = Math.min(1, 1400 / Math.max(bitmap.width, bitmap.height));
@@ -1598,11 +1678,12 @@
       if (this.applyTarget.disabled) return;
       this.applyTarget.disabled = true;
       const { file: controller, source, bitmap, state } = this;
+      const { file, isStored } = source;
       // Without the point, if the project has nowhere to put it or nobody chose one.
       const { focus: point, shape: _, ...edit } = state;
       const focus = point && this.hasOwnFocus ? point : null;
       try {
-        const isDone = await apply(controller, { file: source, state: edit, bitmap, focus });
+        const isDone = await apply(controller, { file, isStored, state: edit, bitmap, focus });
         if (!isDone) return this.say("noRoom");
       } finally {
         this.applyTarget.disabled = false;

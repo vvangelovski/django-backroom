@@ -212,6 +212,7 @@ class FileInput(forms.ClearableFileInput):
     max_size = None
     ratios = ""
     alt_name = focus_name = ""
+    focus_point = ""
     thumbnail = ""
 
     def value_from_datadict(self, data, files, name):
@@ -228,6 +229,7 @@ class FileInput(forms.ClearableFileInput):
             "ratios": self.ratios,
             "alt_name": self.alt_name,
             "focus_name": self.focus_name,
+            "focus_point": self.focus_point,
             "thumbnail": self.thumbnail,
             # Without its folder, which may be longer than there's room for.
             "stored_name": str(value).rpartition("/")[2] if value else "",

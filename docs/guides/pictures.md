@@ -17,11 +17,14 @@ nothing to clean up.
 
 ## Every file field
 
-- Drop a file on it, paste one, or choose one. A picture is shown before it's sent.
+- Drop a file on it, paste one, or choose one. A picture is shown before it's sent. (In a gallery,
+  dropping always adds.)
 - **Replace**, **Remove** and **Edit** are buttons. If someone changes their mind, **Keep the
-  old one** goes back.
+  old one** goes back, also to the old [point](#the-point-that-matters-most).
 - A click on a picture shows it in full size.
-- If something else in the form needs correcting, the chosen files are still there afterwards.
+- If something else in the form needs correcting, the chosen files are still there afterwards. Only
+  in a pop-up window, and in forms with scripts that need the page to load in full, people are asked
+  to choose them again.
 - While large files are sent, a line beside the buttons says how many and how large they are.
 
 A file that the field's `accept` doesn't allow is refused with a message. That's for
@@ -35,8 +38,10 @@ first. A whole folder works too.
 
 It respects `max_num`, and leaves out what was added already. One form can't send more than
 [`DATA_UPLOAD_MAX_NUMBER_FILES`](https://docs.djangoproject.com/en/stable/ref/settings/#data-upload-max-number-files)
-files, which is 100 unless you change it. Django answers a form with more by an error page, so
-Backroom stops before that and says so.
+files, which is 100 unless you change it, nor more than
+[`DATA_UPLOAD_MAX_NUMBER_FIELDS`](https://docs.djangoproject.com/en/stable/ref/settings/#data-upload-max-number-fields)
+fields. That's 1000, and a photo with its texts has some eight. Django answers a form with more by an
+error page, so Backroom stops before that and says so.
 
 ```{tip}
 Your web server has a limit of its own for the size of a whole form. In nginx it's
@@ -68,7 +73,7 @@ class PhotoInline(admin.TabularInline):
     picture_fields = {"picture": {"alt": "alt_text", "focus": "focus"}}
 ```
 
-- It shows the first `ImageField` of the model. The first other field is below each picture, and
+- It shows the first `ImageField` of the model that's in `fields`. The first other field is below each picture, and
   the rest is behind *More*.
 - With an [`ordering_field`](inlines.md#rows-that-can-be-dragged), pictures can be dragged by
   their handle with a mouse or a finger, or moved with the arrow keys. *Sort by file name* helps
@@ -76,10 +81,10 @@ class PhotoInline(admin.TabularInline):
 - Tick several, with {kbd}`Shift` for a whole range, to move them to the start, crop them alike,
   write the same photographer into all of them, or delete them.
 - If you name the field for the alternative text, the page says how many pictures don't have
-  one yet. That's a button: it goes through them one by one, and {kbd}`Enter` leads to the next.
+  one yet. That's a button: it goes through those, and {kbd}`Enter` leads to the next.
 
 Everything else about [inlines](inlines.md) stays the same, such as `tab`, `lazy`, permissions and
-`max_num`. Only `extra` isn't used: there are no empty tiles. Generic inlines work too.
+`max_num`. Only `extra` isn't used: the only empty tiles are those that `min_num` asks for. Generic inlines work too.
 
 ## What the editor offers
 
@@ -158,14 +163,14 @@ class PhotoInline(admin.TabularInline):
 ```
 
 It can be a field, a property or a method, on the inline or on the model, and give an address or
-anything with a `url`. So django-imagekit's `ImageSpecField` works, and for easy-thumbnails:
+anything with a `url`. It's shown for the first `ImageField`. So django-imagekit's `ImageSpecField` works, and for easy-thumbnails:
 
 ```python
     def small(self, photo):
         return photo.picture["small"]
 ```
 
-If there's none yet, the picture itself is shown. Pictures further down the page load when someone
+If there's none yet, or making it fails, the picture itself is shown, and the log says why. Pictures further down the page load when someone
 gets there, in any case.
 
 ## What it doesn't do

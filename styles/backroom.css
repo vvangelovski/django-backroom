@@ -1423,7 +1423,7 @@
   .br-viewer-texts label {
     @apply flex w-full max-w-104 flex-col gap-1 text-sm;
   }
-  .br-viewer-texts input {
+  .br-viewer-texts :is(input, textarea) {
     @apply max-w-none text-base;
   }
   .br-viewer-frame {

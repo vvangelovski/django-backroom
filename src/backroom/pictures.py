@@ -6,19 +6,21 @@ nothing here opens a picture, and any storage and any ``ImageField`` will do.
 """
 
 import json
+import logging
 import re
 
 from django import forms
 from django.conf import settings
 from django.core.exceptions import (
     FieldDoesNotExist,
-    ObjectDoesNotExist,
     ValidationError,
 )
 from django.db import models
 from django.utils.translation import gettext as _
 
 from .widgets import FileInput
+
+logger = logging.getLogger(__name__)
 
 # Works as it is in CSS: "object-position: 42% 31%".
 FOCUS = re.compile(r"(100|\d{1,2}(\.\d)?)% (100|\d{1,2}(\.\d)?)%")
@@ -73,7 +75,8 @@ def prepare(form, admin):
                 setattr(widget, f"{kind}_name", form.add_prefix(other))
         if (focus := mine.get("focus")) in form.fields:
             hide_focus(form, focus)
-        if not form.instance._state.adding:
+            widget.focus_point = form.initial.get(focus) or ""
+        if not form.instance._state.adding and name == picture_field(admin):
             widget.thumbnail = thumbnail_of(admin, form.instance)
 
 
@@ -116,12 +119,18 @@ def thumbnail_of(admin, obj):
     # Many projects have a method by this name already, for a column of their list.
     if not isinstance(name, str) or not name:
         return ""
-    if method := getattr(type(admin), name, None):
-        return address_of(getattr(admin, name)(obj) if callable(method) else method)
+    # A new file that isn't stored yet, because something else needs correcting.
+    if not getattr(getattr(obj, picture_field(admin), None), "_committed", True):
+        return ""
     try:
+        if hasattr(type(admin), name):
+            value = getattr(admin, name)
+            return address_of(value(obj) if callable(value) else value)
         value = getattr(obj, name, None)
         return address_of(value() if callable(value) else value)
-    except (ObjectDoesNotExist, OSError, ValueError):
+    except Exception:
+        # Whatever makes it may stumble over a file that's gone. The picture itself will do.
+        logger.warning("No small version of %r", obj, exc_info=True)
         return ""
 
 
@@ -131,11 +140,11 @@ def is_gallery(inline):
 
 def picture_field(inline):
     """The name of the field a gallery shows: the first picture of the model."""
-    shown = getattr(inline, "fields", None)
+    shown = list(flat(getattr(inline, "fields", None) or []))
     for field in inline.model._meta.fields:
         if isinstance(field, models.ImageField) and (not shown or field.name in shown):
             return field.name
-    return None
+    return ""
 
 
 def shown_names(inline, item, picture):
@@ -146,18 +155,24 @@ def shown_names(inline, item, picture):
     return (*others[:1], *(name for name in others[1:] if name == alt))
 
 
-def takes_many(form):
+def takes_many(form, picture=""):
     """
     The field that several files at once go to, with a row for each. With two of them it
-    wouldn't be clear which one is meant.
+    wouldn't be clear which one is meant, except in a gallery.
     """
     names = [name for name in file_fields(form) if not form.fields[name].disabled]
+    if picture:
+        return picture if picture in names else ""
     return names[0] if len(names) == 1 else ""
 
 
 def files_limit():
     """How many files Django accepts in one form. Old versions don't count them."""
     return getattr(settings, "DATA_UPLOAD_MAX_NUMBER_FILES", None)
+
+
+def fields_limit():
+    return settings.DATA_UPLOAD_MAX_NUMBER_FIELDS
 
 
 def problems(admin, model):

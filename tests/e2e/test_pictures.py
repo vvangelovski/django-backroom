@@ -7,6 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import mock
 
+from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from django.core.files.base import ContentFile
@@ -177,6 +178,38 @@ class GalleryTests(PictureTestCase):
             self.save()
         self.assertEqual(self.names(), ["a.jpg", "b.jpg"])
 
+    def test_no_more_fields_than_django_takes(self):
+        self.store("a.jpg")
+        with override_settings(DATA_UPLOAD_MAX_NUMBER_FIELDS=40):
+            self.page.goto(self.url)
+            self.choose(*(f"{number}.jpg" for number in range(9)))
+            self.expect(
+                self.page.get_by_text("one form can’t send more")
+            ).to_be_visible()
+            self.assertGreater(self.tiles.count(), 2)
+            self.save()
+
+    def test_texts_with_several_lines(self):
+        self.store("a.jpg", alt_text="one\ntwo")
+        field = Photo._meta.get_field("alt_text")
+        with mock.patch.object(field, "formfield", self.text_area(field)):
+            self.page.goto(self.url)
+            self.tiles.first.locator(".br-file-picture a").click()
+            box = self.viewer.get_by_label("Alternative text")
+            self.expect(box).to_have_value("one\ntwo")
+            box.press("Control+End")
+            box.press("Enter")
+            box.press_sequentially("three")
+            self.page.keyboard.press("Escape")
+            self.save()
+        text = self.supplier.photos.get().alt_text.replace("\r", "")
+        self.assertEqual(text, "one\ntwo\nthree")
+
+    @staticmethod
+    def text_area(field):
+        make = field.formfield
+        return lambda **kwargs: make(**{**kwargs, "widget": forms.Textarea})
+
     def test_order_by_mouse_and_keys(self):
         self.store("a.jpg", "b.jpg", "c.jpg")
         self.page.goto(self.url)
@@ -223,13 +256,14 @@ class GalleryTests(PictureTestCase):
         Photo.objects.filter(position=1).update(alt_text="Known")
         self.page.goto(self.url)
         self.button("2 without alternative text").click()
-        self.expect(self.viewer).to_contain_text("2 / 3")
+        self.expect(self.viewer).to_contain_text("1 / 2")
         self.expect(self.viewer).to_contain_text("600 × 400")
         self.page.keyboard.type("Second")
         self.page.keyboard.press("Enter")
-        self.expect(self.viewer).to_contain_text("3 / 3")
+        self.expect(self.viewer).to_contain_text("2 / 2")
         self.page.keyboard.type("Third")
-        self.page.keyboard.press("Escape")
+        # The last one, so it's done.
+        self.page.keyboard.press("Enter")
         self.expect(self.viewer).to_be_hidden()
         self.save()
         texts = list(self.supplier.photos.values_list("alt_text", flat=True))
@@ -436,6 +470,68 @@ class EditorTests(PictureTestCase):
         self.button("Edit", self.tiles.first).click()
         self.expect(self.viewer).to_contain_text("This picture can’t be opened here.")
 
+    def test_going_back_to_the_old_one(self):
+        Photo.objects.update(focus="80% 25%")
+        before = self.supplier.photos.first().picture.name
+        self.page.goto(self.url)
+        self.open()
+        self.button("Banner", self.viewer).click()
+        self.use()
+        point = self.page.locator("[name=photos-0-focus]")
+        self.expect(point).to_have_value("80% 50%")
+        self.button("Keep the old one", self.tiles.first).click()
+        self.expect(point).to_have_value("80% 25%")
+        # In the editor too, without sending the same picture again.
+        self.open()
+        self.button("Right", self.viewer).click()
+        self.use()
+        self.open()
+        self.button("Start over", self.viewer).click()
+        self.use()
+        self.stored()
+        photo = self.supplier.photos.first()
+        self.assertEqual((photo.picture.name, photo.focus), (before, "80% 25%"))
+
+    def test_another_picture_has_another_point(self):
+        Photo.objects.update(focus="80% 25%")
+        self.page.goto(self.url)
+        self.tiles.first.locator("input[type=file]").set_input_files(
+            self.files("b.jpg")
+        )
+        self.expect(self.page.locator("[name=photos-0-focus]")).to_have_value("")
+
+    def test_the_same_photo_after_it_was_made_smaller(self):
+        large = self.dropped("large.jpg", content=picture(3000, 1500))
+        for _ in range(2):
+            self.drop(".br-gallery", large)
+            self.expect(self.tiles).to_have_count(2)
+            self.page.wait_for_timeout(500)
+        self.expect(
+            self.page.get_by_text("because they’re already here")
+        ).to_be_visible()
+
+    def test_another_one_chosen_during_a_crop(self):
+        # Decoding takes as long as the test wants it to.
+        self.page.evaluate(
+            """() => {
+              const decode = window.createImageBitmap;
+              window.createImageBitmap = async (file) => {
+                await new Promise((done) => { window.goOn = done; });
+                return decode(file);
+              };
+            }"""
+        )
+        self.page.get_by_role("checkbox", name="Select", exact=True).check()
+        self.button("Crop alike").click()
+        self.page.keyboard.press("Enter")
+        self.page.wait_for_function("() => Boolean(window.goOn)")
+        self.tiles.first.locator("input[type=file]").set_input_files(
+            self.files("b.jpg")
+        )
+        self.page.evaluate("window.goOn()")
+        self.page.wait_for_timeout(300)
+        self.assertEqual(self.shown(), ["b.jpg"])
+
 
 class FieldTests(PictureTestCase):
     def setUp(self):
@@ -469,6 +565,16 @@ class FieldTests(PictureTestCase):
         self.save()
         self.product.refresh_from_db()
         self.assertFalse(self.product.image)
+
+    def test_a_row_that_is_empty_again(self):
+        with mock.patch.object(PhotoInline, "gallery", False):
+            self.page.goto(self.url)
+            self.drop(".br-inline", self.dropped("b.jpg"))
+            row = self.page.locator(".br-inline tbody").first
+            self.expect(row).to_contain_text("b.jpg")
+            row.locator("[data-br-file-target=undo]").click()
+            self.save()
+        self.assertEqual(self.names(), [])
 
     def test_beside_the_box(self):
         self.page.goto(self.product_url)

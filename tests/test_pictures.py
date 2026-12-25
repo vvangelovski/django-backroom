@@ -1,11 +1,13 @@
 """Galleries and picture fields, as far as the server has a part in them."""
 
 import json
+import logging
 import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import mock
 
+from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from django.core.files.base import ContentFile
@@ -16,6 +18,7 @@ from shop.models import Photo, Product, Supplier
 
 from backroom import pictures
 from backroom.conf import check_model_admins
+from backroom.widgets import FileInput
 
 from .test_forms import PIXEL
 from .test_views import AdminTestCase
@@ -141,6 +144,24 @@ class GalleryTests(PictureTestCase):
             self.assertFalse(pictures.is_gallery(OrderLineInline))
             self.assertEqual(len(problems()), 1)
 
+    def test_fields_beside_each_other(self):
+        self.set(fields=[("picture", "alt_text"), "focus", "position"])
+        self.assertTrue(pictures.is_gallery(PhotoInline))
+        self.assertEqual(problems(), [])
+
+    def test_a_gallery_with_another_file(self):
+        form = forms.modelform_factory(Photo, fields=["picture", "alt_text"])
+        form.base_fields["contract"] = forms.FileField(required=False)
+        for name in ("picture", "contract"):
+            widget = FileInput()
+            form.base_fields[name].widget = widget
+        self.assertEqual(pictures.takes_many(form()), "")
+        self.assertEqual(pictures.takes_many(form(), "picture"), "picture")
+
+    def test_a_picture_that_nobody_may_choose(self):
+        self.set(readonly_fields=["picture"])
+        self.assertNotContains(self.client.get(self.url), "br-tile-add")
+
     def test_several_files_need_one_field_to_go_to(self):
         page = self.client.get(self.url)
         self.assertContains(page, 'data-br-inline-files-value="picture"')
@@ -156,7 +177,7 @@ class KeptFileTests(PictureTestCase):
         data = self.data({"picture": image(), "position": 2}, name="")
         page = self.client.post(self.url, data, **self.headers)
         found = re.search(
-            r'<p class="br-problem" data-kept="([^"]+)" data-size="(\d+)" hidden>',
+            r'<p class="br-problem" data-kept="([^"]+)" data-file="new.png" data-size="(\d+)" hidden>',
             page.content.decode(),
         )
         self.assertEqual(found.groups(), ("photos-1-picture", str(len(PIXEL))))
@@ -206,10 +227,20 @@ class OptionTests(PictureTestCase):
         def fail(photo):
             raise ValueError("No picture")
 
+        logging.disable(logging.WARNING)
+        self.addCleanup(logging.disable, logging.NOTSET)
         for small in (fail, lambda photo: None, lambda photo: "<img src=x>"):
             self.set(Photo, small=small)
             page = self.client.get(self.url)
             self.assertContains(page, f'<img src="{self.photo.picture.url}"')
+
+    def test_a_small_version_of_a_file_that_is_not_stored_yet(self):
+        asked = mock.Mock(return_value="/small.jpg")
+        self.set(thumbnail="small", small=lambda inline, photo: asked())
+        data = self.data(name="", **{"photos-0-picture": image()})
+        page = self.client.post(self.url, data)
+        self.assertEqual(page.status_code, 422)
+        asked.assert_not_called()
 
     def test_a_column_named_thumbnail(self):
         column = lambda admin, obj: "<img>"  # noqa: E731

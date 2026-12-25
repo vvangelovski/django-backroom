@@ -6,11 +6,11 @@
       {% if inline.ordering_name %}<button type="button" class="br-link-button" data-action="br-gallery#toStart">{% translate "Move to the start" %}</button>{% endif %}
       <button type="button" class="br-link-button" data-br-gallery-target="cropper" data-action="br-gallery#crop">{% translate "Crop alike" %}</button>
       <button type="button" class="br-link-button" data-br-gallery-target="filler" data-action="br-gallery#fill">{% translate "Fill in" %}</button>
-      <button type="button" class="br-link-button" data-action="br-gallery#remove">{% translate "Delete" %}</button>
+      <button type="button" class="br-link-button" data-br-gallery-target="remover" data-action="br-gallery#remove">{% translate "Delete" %}</button>
     </span>
     <span class="ms-auto flex flex-wrap items-center gap-x-4">
       <button type="button" class="br-link-button" data-br-gallery-target="missing" data-action="br-gallery#showMissing" data-one="{% translate '%s without alternative text' %}" data-many="{% translate '%s without alternative text' %}" hidden></button>
-      {% if inline.ordering_name %}<button type="button" class="br-link-button" data-br-gallery-target="sorter" data-action="br-gallery#sort">{% translate "Sort by file name" %}</button>{% endif %}
+      {% if inline.ordering_name %}<button type="button" class="br-link-button" data-action="br-gallery#sort">{% translate "Sort by file name" %}</button>{% endif %}
     </span>
   </div>{% endif %}
   <div class="br-gallery-ask" data-br-gallery-target="ask" data-unsaved-ignore hidden></div>
@@ -18,7 +18,7 @@
     {% for item in inline.items %}{% include "backroom/_gallery_tile.html" %}{% endfor %}
     {% if inline.blank %}<template data-br-inline-target="blank">{% include "backroom/_gallery_tile.html" with item=inline.blank %}</template>{% endif %}
     <div data-br-inline-target="end" hidden></div>
-    {% if inline.can_add %}<button type="button" class="br-tile-add" data-br-inline-target="add" data-action="br-inline#askFiles">{% icon "plus" %}<strong>{% blocktranslate with name=inline.label|striptags|lower %}Add {{ name }}{% endblocktranslate %}</strong><span>{% translate "Or drop them here. Whole folders too." %}</span></button>
+    {% if inline.can_add and inline.files_name %}<button type="button" class="br-tile-add" data-br-inline-target="add" data-action="br-inline#askFiles">{% icon "plus" %}<strong>{% blocktranslate with name=inline.label|striptags|lower %}Add {{ name }}{% endblocktranslate %}</strong><span>{% translate "Or drop them here. Whole folders too." %}</span></button>
     {% elif not inline.items %}<p class="mb-0 text-muted">{% translate "None yet." %}</p>{% endif %}
   </div>
 </div>

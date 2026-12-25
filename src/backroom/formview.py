@@ -590,6 +590,7 @@ class FormView(ModelView):
             )
             or form.is_multipart(),
             files_limit=pictures.files_limit(),
+            fields_limit=pictures.fields_limit(),
             needs_load=needs_load,
             is_multipart=form.is_multipart()
             or any(formset.is_multipart() for _inline, formset in formsets),

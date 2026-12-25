@@ -493,7 +493,7 @@ def build_inline(view, inline, formset, obj, can_edit_parent):
         items=items,
         blank=blank,
         is_gallery=is_gallery,
-        files_name=pictures.takes_many(blank.form) if blank else "",
+        files_name=pictures.takes_many(blank.form, picture) if blank else "",
     )
 
 

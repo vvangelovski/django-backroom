@@ -1,5 +1,17 @@
 # Changelog
 
+## Not released yet
+
+The three names from before 0.1.0b3 that still worked, with a warning, are gone. If
+`manage.py check` shows `backroom.W007`, rename `detail_actions` before you update: without the new name, the
+buttons disappear.
+
+| Before 0.1.0b3 | Now |
+| --- | --- |
+| `detail_actions` on a `ModelAdmin` | [`object_actions`](../guides/actions.md) |
+| `backroom.hints.changed()` | [`backroom.live.changed()`](../guides/instant-updates.md#what-sends-the-news) |
+| `backroom.widgets.Picker` | [`backroom.widgets.TwoListSelect`](../reference/widgets.md) |
+
 ## 0.1.0b5
 
 2026-12-25. If you use django-admin-sortable2, have `USE_TZ = False`, or have secrets such as API tokens in your forms, update
@@ -92,7 +104,7 @@ Fixed:
 2026-12-24. Some names have changed, so that they can stay the same from 0.1.0 on. If you used
 0.1.0b2, search your project for the names on the left.
 
-These still work, with a warning, and stop working in 0.1.0:
+These still work in the betas up to 0.1.0b5, with a warning:
 
 | In 0.1.0b2 | Now |
 | --- | --- |

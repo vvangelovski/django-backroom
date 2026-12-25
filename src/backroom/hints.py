@@ -14,7 +14,6 @@ import asyncio
 import json
 import logging
 import secrets
-import warnings
 from contextlib import suppress
 from functools import partial
 from time import monotonic
@@ -74,17 +73,6 @@ def saved(sender, instance, using, raw=False, **kwargs):
 def relations_changed(sender, instance, action, using, **kwargs):
     if action.startswith("post_"):
         announce(instance, using=using)
-
-
-def changed(what, using=None):
-    """The name of ``backroom.live.changed()`` before 0.1.0."""
-    warnings.warn(
-        "backroom.hints.changed() is now backroom.live.changed(). The old name stops "
-        "working in 0.1.0.",
-        FutureWarning,
-        stacklevel=2,
-    )
-    announce(what, using=using)
 
 
 def announce(what, using=None):

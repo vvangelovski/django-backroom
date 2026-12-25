@@ -64,7 +64,7 @@ A project that uses Backroom sees none of them.
 - `tests/test_isolation.py` fails if any other file of ours imports Django's admin, if one of
   our templates uses one of Django's, or if a script mentions jQuery.
 - The tests run on every version from Django 2.2 to 6.1.
-- They also run on Django's development version. What will break shows up there months before
+- They also run on Django's development version once a week, with the packages we support. What will break shows up there months before
   a release.
 - `tests_upgrade/journey.sh` takes one shop through all the released versions in a browser.
   The code stays the same, and so does the database.

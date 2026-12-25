@@ -12,7 +12,7 @@ from django.test import SimpleTestCase, override_settings
 from shop.admin import OrderAdmin, OrderLineInline, SupplierAdmin
 from shop.models import Customer, Order, OrderLine, Product, Supplier
 
-from backroom import search, widgets
+from backroom import search
 from backroom.conf import check_model_admins
 from backroom.dashboard import Chart, Number, Table
 from backroom.widgets import ArrayInput, replace_widgets
@@ -75,13 +75,6 @@ class ActionTests(AdminTestCase):
         patch_admin(self, OrderAdmin, row_actions=["nope"])
         ids = [problem.id for problem in check_model_admins(None)]
         self.assertEqual(ids, ["backroom.E007"])
-
-    def test_the_old_name_of_object_actions_still_works(self):
-        patch_admin(self, OrderAdmin, object_actions=None, detail_actions=["refund"])
-        response = self.run_action("object", "refund")
-        self.assertRedirects(response, f"{self.base}/{self.order.pk}/change/")
-        ids = [problem.id for problem in check_model_admins(None)]
-        self.assertEqual(ids, ["backroom.W007"])
 
 
 class HomeTests(AdminTestCase):
@@ -293,14 +286,6 @@ class PagedInlineTests(AdminTestCase):
         patch_admin(self, OrderAdmin, inlines=[OrderLineInline])
         ids = [problem.id for problem in check_model_admins(None)]
         self.assertEqual(ids, ["backroom.E006"])
-
-
-class WidgetNameTests(SimpleTestCase):
-    def test_the_old_name_still_works(self):
-        with self.assertWarns(FutureWarning):
-            self.assertIs(widgets.Picker, widgets.TwoListSelect)
-        with self.assertRaises(AttributeError):
-            _ = widgets.Pick
 
 
 class ArrayTests(SimpleTestCase):

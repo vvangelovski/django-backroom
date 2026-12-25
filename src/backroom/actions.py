@@ -81,11 +81,7 @@ def label(function):
 
 def names(model_admin, place):
     """The methods listed for a place: row or object."""
-    found = getattr(model_admin, f"{place}_actions", None)
-    if found is None and place == "object":
-        # Its name before 0.1.0. See backroom.W007.
-        found = getattr(model_admin, "detail_actions", None)
-    return list(found or [])
+    return list(getattr(model_admin, f"{place}_actions", None) or [])
 
 
 def visible_fields(view):

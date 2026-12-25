@@ -453,15 +453,6 @@ def check_model_admins(app_configs, **kwargs):
                             id="backroom.E006",
                         )
                     )
-                if getattr(admin, "detail_actions", None) is not None:
-                    problems.append(
-                        checks.Warning(
-                            "detail_actions is now called object_actions.",
-                            hint="Rename it. The old name stops working in 0.1.0.",
-                            obj=admin,
-                            id="backroom.W007",
-                        )
-                    )
                 for name in actions.names(admin, "row") + actions.names(
                     admin, "object"
                 ):

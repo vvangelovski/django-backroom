@@ -170,7 +170,7 @@ replacement = '](https://github.com/vvangelovski/django-backroom/blob/v$HFPR_VER
 "docs/tutorial.md" = "backroom/.agents/skills/django-backroom/docs/tutorial.md"
 
 [tool.tox]
-env_list = ["lint", "scripts", "python38", "python39", "python310", "django22", "django30", "django31", "django32", "django40", "django41", "django42", "django50", "django51", "django52", "django60", "django61", "djangomain", "e2e", "gis", "packages", "packages22", "packages32", "packages42", "packages52", "packages60", "docs"]
+env_list = ["lint", "scripts", "python38", "python39", "python310", "django22", "django30", "django31", "django32", "django40", "django41", "django42", "django50", "django51", "django52", "django60", "django61", "djangomain", "e2e", "gis", "packages", "packages22", "packages32", "packages42", "packages52", "packages60", "packagesmain", "docs"]
 
 [tool.tox.env_run_base]
 set_env = { PYTHONWARNINGS = "default" }
@@ -294,6 +294,12 @@ commands = [["python", "tests_packages/manage.py", "test", "tests_packages"]]
 deps = ["Django~=6.0.0", "django-celery-beat"]
 dependency_groups = ["packages"]
 pass_env = ["PLAYWRIGHT_BROWSERS_PATH", "E2E_*"]
+commands = [["python", "tests_packages/manage.py", "test", "tests_packages"]]
+# Django comes last and without its dependencies, because many packages ask for an older one.
+[tool.tox.env.packagesmain]
+dependency_groups = ["packages"]
+pass_env = ["PLAYWRIGHT_BROWSERS_PATH", "E2E_*"]
+commands_pre = [["python", "-m", "pip", "install", "--no-deps", "--force-reinstall", "https://github.com/django/django/archive/main.tar.gz"]]
 commands = [["python", "tests_packages/manage.py", "test", "tests_packages"]]
 # Retakes the pictures in the documentation.
 [tool.tox.env.screenshots]

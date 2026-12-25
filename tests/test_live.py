@@ -379,9 +379,6 @@ class StreamTests(AdminTestCase):
         self.assertNotContains(response, "data-br-live-stream-value")
         with self.captureOnCommitCallbacks(execute=True) as callbacks:
             live.changed(self.product)
-            # Its name before 0.1.0.
-            with self.assertWarns(FutureWarning):
-                hints.changed(self.product)
         self.assertEqual(callbacks, [])
 
 

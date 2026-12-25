@@ -18,6 +18,9 @@ the oldest Django, the browser tests, and the packages on Django 5.2. All versio
 week and for each release. To run them sooner, start *All versions* under *Actions* on GitHub, or
 run `git push -f origin HEAD:full-tests`.
 
+Once a week, *Django's development version* runs as well. It's a workflow of its own, so that it can
+fail without holding up a release. A failure there is something to fix before Django's next version.
+
 For one test while you work, there's no need for tox:
 
 ```sh
@@ -34,7 +37,7 @@ python manage.py test tests.test_forms --exclude-tag e2e
 | `tox -e e2e` | The example shop in a real browser, with Playwright |
 | `tox -e gis` | Maps. Needs [GeoDjango's system libraries](../guides/example-project.md#the-example-with-maps) |
 | `tox -e postgres` | [Instant updates](../guides/instant-updates.md). Needs a PostgreSQL, named by variables such as `PGHOST`, and a Redis at `REDIS_URL`. Not part of `tox` |
-| `tox -e packages` | The [packages](../guides/packages.md) that Backroom has pages for. `packages22` to `packages60` do so on older versions of Django |
+| `tox -e packages` | The [packages](../guides/packages.md) that Backroom has pages for. `packages22` to `packages60` do so on older versions of Django, and `packagesmain` on the next one |
 | `tox -e screenshots` | Retakes the pictures in these pages, also the moving ones. Not part of `tox` |
 | `tox -e coverage` | Which lines no test runs, with all of the above on one version of Django. Fails under 92%. Not part of `tox`, because it needs PostgreSQL, Redis and GeoDjango's libraries |
 | `tox -e lint` | [Ruff](https://docs.astral.sh/ruff/) for Python, and [djLint](https://djlint.com) for the templates. To fix Python: `ruff check --fix . && ruff format .` |
@@ -62,6 +65,19 @@ code as well.
 
 Actions in the workflows are named by commit, with the version in a comment. Dependabot suggests
 newer ones once a month.
+
+## What belongs in the code
+
+Backroom should stay small enough for one person to look after. A problem gets fixed in the code if:
+
+- someone could lose data,
+- someone could see or change what they shouldn't, or
+- many projects would run into it.
+
+For anything else, say in the guides how to get around it.
+
+`compat.py` has a few tricks that rely on how Django works inside, such as reading a view's compiled
+code. Don't add more of them, unless doing without would lose data or let someone in.
 
 ## Other packages
 

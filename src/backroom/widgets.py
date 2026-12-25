@@ -9,7 +9,6 @@ import copy
 import json
 import re
 import unicodedata
-import warnings
 from datetime import datetime
 
 import django
@@ -327,18 +326,6 @@ def split_array(field):
     # The field joins its items into one string for display. Keep them apart.
     field.prepare_value = lambda value: value
     field.hidden_widget = HiddenArrayInput
-
-
-def __getattr__(name):
-    if name != "Picker":
-        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-    warnings.warn(
-        "backroom.widgets.Picker is now TwoListSelect. The old name stops working in "
-        "0.1.0.",
-        FutureWarning,
-        stacklevel=2,
-    )
-    return TwoListSelect
 
 
 # Choosing related objects

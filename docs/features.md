@@ -38,6 +38,7 @@ the last column says what to write.
 | [Filters](guides/lists.md#filters) | Links in a column at the side | Dropdowns that show what they're set to | By itself |
 | Filter by a range, a text or several choices | A filter class of your own, or a package | Ready to use | A name in `list_filter` |
 | A status | Text | [A coloured label](guides/lists.md#coloured-labels) | `status_labels` |
+| Rows inside other rows | A flat list, or a package's own script | [A tree](guides/lists.md#trees) to open and drag, with django-treebeard or django-mptt | By itself |
 | Looking into a row | Open its page | [It opens in place](guides/lists.md#rows-that-open) | `row_details` |
 | [A button on a row](guides/actions.md) | HTML and a view of your own | One method, with permissions and a question first if you like | `row_actions` |
 

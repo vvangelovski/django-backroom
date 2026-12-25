@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: django-backroom 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:49+0000\n"
+"POT-Creation-Date: 2026-12-25 11:09+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: django-backroom\n"
 "Language-Team: he\n"
@@ -39,7 +39,7 @@ msgstr "ועוד %s"
 msgid "All dates"
 msgstr ""
 
-#: filters.py templates/backroom/packages/export.html
+#: filters.py listing.py templates/backroom/packages/export.html
 msgid "All"
 msgstr ""
 
@@ -166,6 +166,10 @@ msgid "Object permissions"
 msgstr "הרשאות לאובייקט"
 
 #: search.py
+msgid "The search failed here. Open the list"
+msgstr "החיפוש נכשל כאן. פתיחת הרשימה"
+
+#: search.py
 #, python-format
 msgid "All %(name)s that match"
 msgstr "כל ה%(name)s המתאימים"
@@ -191,10 +195,6 @@ msgstr "נותקת מהמערכת"
 #: site.py
 msgid "Log in again, then close this box and open it again."
 msgstr "יש להתחבר שוב, ואז לסגור את החלון הזה ולפתוח אותו מחדש."
-
-#: templates/backroom/login.html
-msgid "Forgotten your password?"
-msgstr "שכחת את הסיסמה?"
 
 #: site.py templates/backroom/base.html
 msgid "Log in in a new tab"
@@ -246,6 +246,20 @@ msgstr[2] "הפעולה מוחקת גם %(total)s רשומות מהיסטורי�
 msgid "To keep it, don’t delete the account but untick “Active” on it. They can’t log in then."
 msgstr "כדי לשמור אותה, אין למחוק את החשבון אלא לבטל בו את הסימון „פעיל”. כך אי אפשר יהיה להתחבר אליו."
 
+#: templates/backroom/_branch.html
+msgid "Drag, or press to choose a place"
+msgstr "גררו, או לחצו כדי לבחור מקום"
+
+#: templates/backroom/_branch.html
+#, python-format
+msgid "Move %(object)s"
+msgstr "העברת %(object)s"
+
+#: templates/backroom/_branch.html
+#, python-format
+msgid "What’s inside %(object)s"
+msgstr "מה יש בתוך %(object)s"
+
 #: templates/backroom/_details.html templates/backroom/dashboard/table.html
 msgid "Nothing to show."
 msgstr "אין מה להציג."
@@ -278,17 +292,13 @@ msgctxt "backroom"
 msgid "Apply"
 msgstr "החלה"
 
-#: templates/backroom/_filter.html templates/backroom/base.html
-#: templates/backroom/widgets/autocomplete.html
+#: templates/backroom/_filter.html templates/backroom/_move.html
+#: templates/backroom/base.html templates/backroom/widgets/autocomplete.html
 msgid "No results found"
 msgstr "לא נמצאו תוצאות"
 
-#: search.py
-msgid "The search failed here. Open the list"
-msgstr "החיפוש נכשל כאן. פתיחת הרשימה"
-
-#: templates/backroom/_filter.html templates/backroom/base.html
-#: templates/backroom/widgets/autocomplete.html
+#: templates/backroom/_filter.html templates/backroom/_move.html
+#: templates/backroom/base.html templates/backroom/widgets/autocomplete.html
 msgid "The search failed. Try again."
 msgstr "החיפוש נכשל. יש לנסות שוב."
 
@@ -296,8 +306,9 @@ msgstr "החיפוש נכשל. יש לנסות שוב."
 msgid "Your account can’t look these up."
 msgstr "החשבון שלך אינו מורשה לחפש כאן."
 
-#: templates/backroom/_filter.html templates/backroom/base.html
-#: templates/backroom/list.html templates/backroom/widgets/autocomplete.html
+#: templates/backroom/_filter.html templates/backroom/_move.html
+#: templates/backroom/base.html templates/backroom/list.html
+#: templates/backroom/widgets/autocomplete.html
 #: templates/backroom/widgets/picker.html
 msgid "Search"
 msgstr ""
@@ -411,6 +422,54 @@ msgstr ""
 msgid "Remove"
 msgstr "הסרת הכול"
 
+#: templates/backroom/_move.html
+#, python-format
+msgid "Move “%(name)s”"
+msgstr "העברת „%(name)s”"
+
+#: templates/backroom/_move.html
+msgctxt "backroom"
+msgid "Where"
+msgstr "לאן"
+
+#: templates/backroom/_move.html
+msgctxt "backroom"
+msgid "Inside"
+msgstr "לתוך"
+
+#: templates/backroom/_move.html
+msgctxt "backroom"
+msgid "Above"
+msgstr "מעל"
+
+#: templates/backroom/_move.html
+msgctxt "backroom"
+msgid "Below"
+msgstr "מתחת"
+
+#: templates/backroom/_move.html
+msgid "To the top level"
+msgstr "לרמה העליונה"
+
+#: templates/backroom/_move.html
+msgid "Which row"
+msgstr "איזו שורה"
+
+#: templates/backroom/_move.html templates/backroom/base.html
+msgctxt "backroom"
+msgid "Results"
+msgstr "תוצאות"
+
+#: templates/backroom/_move.html
+msgctxt "backroom"
+msgid "Move"
+msgstr "העברה"
+
+#: templates/backroom/_move.html templates/backroom/widgets/map.html
+msgctxt "backroom"
+msgid "Cancel"
+msgstr "ביטול"
+
 #: templates/backroom/_progress.html
 #, python-format
 msgid "%(done)s of %(total)s"
@@ -435,7 +494,7 @@ msgid "Open"
 msgstr "פתיחה"
 
 #: templates/backroom/_progress.html templates/backroom/base.html
-#: templates/backroom/widgets/raw_id.html
+#: templates/backroom/tree_message.html templates/backroom/widgets/raw_id.html
 #: templates/backroom/widgets/related.html
 msgid "Close"
 msgstr ""
@@ -449,6 +508,11 @@ msgstr "בחירה"
 #, python-format
 msgid "Details of %(object)s"
 msgstr "פרטים על %(object)s"
+
+#: templates/backroom/_row.html
+#, python-format
+msgid "%(count)s inside"
+msgstr "%(count)s בפנים"
 
 #: templates/backroom/_value.html
 msgid "Unknown"
@@ -585,11 +649,6 @@ msgstr "אין חיבור, ולכן זו עדיין הרשימה הישנה."
 msgid "Search pages and records"
 msgstr "חיפוש דפים ורשומות"
 
-#: templates/backroom/base.html
-msgctxt "backroom"
-msgid "Results"
-msgstr "תוצאות"
-
 #: templates/backroom/dashboard/chart.html
 msgid "Show the numbers"
 msgstr "הצגת המספרים"
@@ -610,13 +669,13 @@ msgstr "אי אפשר למחוק את „%(name)s” כל עוד אלה משתמ
 
 #: templates/backroom/delete.html
 #, python-format
-msgid "Delete “%(name)s” and everything that belongs to it?"
-msgstr "למחוק את „%(name)s” ואת כל מה ששייך לו?"
+msgid "Delete “%(name)s” and everything that belongs to it? This can’t be undone."
+msgstr "למחוק את „%(name)s” ואת כל מה ששייך לו? אי אפשר לבטל את הפעולה."
 
 #: templates/backroom/delete.html
 #, python-format
-msgid "Delete “%(name)s” and everything that belongs to it? This can’t be undone."
-msgstr "למחוק את „%(name)s” ואת כל מה ששייך לו? אי אפשר לבטל את הפעולה."
+msgid "Delete “%(name)s” and everything that belongs to it?"
+msgstr "למחוק את „%(name)s” ואת כל מה ששייך לו?"
 
 #: templates/backroom/delete.html templates/backroom/delete_selected.html
 msgid "Show every object"
@@ -647,13 +706,13 @@ msgstr ""
 
 #: templates/backroom/delete_selected.html
 #, python-format
-msgid "Are you sure you want to delete the selected %(objects_name)s?"
-msgstr "למחוק את ה%(objects_name)s שנבחרו?"
+msgid "Are you sure you want to delete the selected %(objects_name)s? This can’t be undone."
+msgstr "למחוק את ה%(objects_name)s שנבחרו? אי אפשר לבטל את הפעולה."
 
 #: templates/backroom/delete_selected.html
 #, python-format
-msgid "Are you sure you want to delete the selected %(objects_name)s? This can’t be undone."
-msgstr "למחוק את ה%(objects_name)s שנבחרו? אי אפשר לבטל את הפעולה."
+msgid "Are you sure you want to delete the selected %(objects_name)s?"
+msgstr "למחוק את ה%(objects_name)s שנבחרו?"
 
 #: templates/backroom/delete_selected.html
 msgid "In total:"
@@ -842,6 +901,10 @@ msgid "Clear all"
 msgstr "ניקוי הכול"
 
 #: templates/backroom/list.html
+msgid "Show as a tree"
+msgstr "הצגה כעץ"
+
+#: templates/backroom/list.html
 #, python-format
 msgid "%%s selected on this page"
 msgstr "%%s נבחרו בדף הזה"
@@ -964,6 +1027,10 @@ msgstr[2] "הדף פתוח גם אצל %(looking)s"
 #, python-format
 msgid "You are authenticated as %(username)s, but are not authorized to access this page. Would you like to login to a different account?"
 msgstr ""
+
+#: templates/backroom/login.html
+msgid "Forgotten your password?"
+msgstr "שכחת את הסיסמה?"
 
 #: templates/backroom/packages/_columns.html
 #: templates/backroom/packages/export.html
@@ -1195,6 +1262,15 @@ msgstr "נשמר"
 msgid "Saved. You can close this window."
 msgstr "נשמר. אפשר לסגור את החלון."
 
+#: templates/backroom/tree_message.html
+msgctxt "backroom"
+msgid "Undo"
+msgstr "ביטול הפעולה"
+
+#: templates/backroom/tree_rows.html
+msgid "Show more"
+msgstr "הצגת עוד"
+
 #: templates/backroom/widgets/array.html
 msgid "Add another"
 msgstr "הוספת עוד"
@@ -1239,11 +1315,6 @@ msgstr "ציור שטח"
 msgctxt "backroom"
 msgid "Finish"
 msgstr "סיום"
-
-#: templates/backroom/widgets/map.html
-msgctxt "backroom"
-msgid "Cancel"
-msgstr "ביטול"
 
 #: templates/backroom/widgets/map.html
 #, python-format
@@ -1348,6 +1419,61 @@ msgstr "עריכת הבחירה: %(model)s"
 msgctxt "backroom"
 msgid "Formatting"
 msgstr "עיצוב"
+
+#: trees.py
+#, python-format
+msgid "Moved into “%s”."
+msgstr "הועבר לתוך „%s”."
+
+#: trees.py
+msgid "Moved to the top level."
+msgstr "הועבר לרמה העליונה."
+
+#: treeview.py
+msgid "This tree is sorted by itself."
+msgstr "העץ הזה ממוין מעצמו."
+
+#: treeview.py
+#, python-format
+msgid "You may not move “%s”."
+msgstr "אין לכם הרשאה להעביר את „%s”."
+
+#: treeview.py
+msgid "You may not move anything there."
+msgstr "אין לכם הרשאה להעביר לשם דבר."
+
+#: treeview.py
+#, python-format
+msgid "“%s” is back where it was."
+msgstr "„%s” חזר למקומו."
+
+#: treeview.py
+#, python-format
+msgid "Moved “%s” to the top level."
+msgstr "„%s” הועבר לרמה העליונה."
+
+#: treeview.py
+#, python-format
+msgid "Moved “%(name)s” into “%(other)s”."
+msgstr "„%(name)s” הועבר לתוך „%(other)s”."
+
+#: treeview.py
+#, python-format
+msgid "Moved “%(name)s” above “%(other)s”."
+msgstr "„%(name)s” הועבר מעל „%(other)s”."
+
+#: treeview.py
+#, python-format
+msgid "Moved “%(name)s” below “%(other)s”."
+msgstr "„%(name)s” הועבר מתחת „%(other)s”."
+
+#: treeview.py
+msgid "One of these rows is gone. Nothing was moved."
+msgstr "אחת השורות האלה כבר לא קיימת. דבר לא הועבר."
+
+#: treeview.py
+msgid "Someone else has changed this part of the tree. Nothing was moved."
+msgstr "מישהו אחר שינה את החלק הזה של העץ. דבר לא הועבר."
 
 #: views.py
 #, python-format

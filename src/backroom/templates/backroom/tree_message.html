@@ -1,0 +1,5 @@
+{% load i18n backroom %}<div class="br-message br-message-{% if problem %}error{% else %}success{% endif %} br-message-floating" data-notice="tree" role="{% if problem %}alert{% else %}status{% endif %}" data-controller="br-message" data-turbo-temporary>
+  {% if problem %}{% icon "circle-alert" %}{% else %}{% icon "circle-check" %}{% endif %}
+  <span>{% if problem %}{{ problem }}{% else %}{{ text }}{% if undo %} <button type="button" class="br-link-button" data-undo{% for name, value in undo.items %} data-{{ name }}="{{ value }}"{% endfor %}>{% translate "Undo" context "backroom" %}</button>{% endif %}{% endif %}</span>
+  <button type="button" class="cursor-pointer px-1 text-xl/none" data-action="br-message#dismiss" aria-label="{% translate 'Close' %}">×</button>
+</div>

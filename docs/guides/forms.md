@@ -223,7 +223,7 @@ you and a colleague have the same order open, and they save first:
 Rows of an inline work the same way, and the message names the row. Rows they added stay.
 If they deleted one that you had changed, it stays deleted, and you're told so first.
 
-A node in a tree of [django-treebeard](packages.md#lists-that-stay-with-django) that they moved
+A node in a tree of [django-treebeard](lists.md#trees) that they moved
 stays where they put it, unless you move it too. Then it goes where you say, without a
 question.
 

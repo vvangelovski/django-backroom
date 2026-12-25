@@ -34,7 +34,6 @@ from library.models import (
     Opening,
     Parcel,
     Record,
-    Shelf,
     Topic,
     Track,
 )
@@ -110,7 +109,7 @@ class CheckTests(TestCase):
         self.assertEqual({p.id for p in problems}, {"backroom.W004"})
         self.assertEqual(
             {p.obj.__name__ for p in problems},
-            {"TrackAdmin", "ShelfAdmin", "TopicAdmin"},
+            {"TrackAdmin"},
         )
         self.assertTrue(all("The list page" in p.msg for p in problems))
 
@@ -401,20 +400,13 @@ class TogetherTests(PackageTestCase):
 
 
 class TreeAndSortingTests(PackageTestCase):
-    def test_lists_stay_with_the_package(self):
+    def test_a_sortable_list_stays_with_the_package(self):
         record = Record.objects.create(name="Record")
         Track.objects.create(record=record, title="One", place=1)
-        Shelf.objects.create(name="Shelf", parent=Shelf.objects.create(name="Room"))
-        Topic.add_root(name="Topic")
-        for name, script in [
-            ("track", "adminsortable2/js"),
-            ("shelf", "mptt/draggable-admin.js"),
-            ("topic", "treebeard/"),
-        ]:
-            response = self.client.get(f"/admin/library/{name}/")
-            self.assertContains(response, script)
-            self.assertContains(response, "/static/admin/")
-            self.assertOurs(self.client.get(f"/admin/library/{name}/add/"))
+        response = self.client.get("/admin/library/track/")
+        self.assertContains(response, "adminsortable2/js")
+        self.assertContains(response, "/static/admin/")
+        self.assertOurs(self.client.get("/admin/library/track/add/"))
 
     def test_a_stale_form_leaves_a_moved_node_alone(self):
         first = Topic.add_root(name="First")

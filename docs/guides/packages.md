@@ -27,7 +27,7 @@ version named here. The last column says where the package itself supports less 
 | [django-import-export](#pages-that-backroom-replaces) | 4.4 | 6.0 and 6.1 work in our tests, but aren't in its own list yet |
 | [django-modeltranslation](#django-modeltranslation) | 0.20 | |
 | [django-money](#django-money) | 3.6 | 6.0 and 6.1 work in our tests, but aren't in its own list yet |
-| [django-mptt](#lists-that-stay-with-django) | 0.25 | Lists stay with Django |
+| [django-mptt](lists.md#trees) | 0.25 | The tree, with rows to drag |
 | [django-oauth-toolkit](#django-oauth-toolkit) | 3.4 | 6.1 works in our tests, but isn't in its own list yet |
 | [django-ordered-model](#fields-tokens-and-the-rest) | 3.7 | Doesn't say which it supports. All work in our tests |
 | [django-otp](#django-otp) | 1.8 | |
@@ -37,7 +37,7 @@ version named here. The last column says where the package itself supports less 
 | [django-simple-history](#pages-that-backroom-replaces) | 3.13 | 6.1 works in our tests, but isn't in its own list yet |
 | [django-solo](#django-solo) | 2.8 | Python 3.11 or later |
 | [django-taggit](#django-taggit) | 7.0 | |
-| [django-treebeard](#lists-that-stay-with-django) | 7.0 | Lists stay with Django |
+| [django-treebeard](lists.md#trees) | 7.0 | The tree, with rows to drag |
 | [django-waffle](#django-waffle) | 6.0 | Python 3.11 or later |
 | [djangorestframework-api-key](#fields-tokens-and-the-rest) | 3.1 | 6.0 and 6.1 work in our tests, but aren't in its own list yet |
 
@@ -404,18 +404,20 @@ used. A change to a package's template by its path, such as
 
 ## Lists that stay with Django
 
-A list that people reorder by dragging is drawn by the package's own scripts, which need
-Django's page. So that nobody loses the dragging, these lists stay Django's, and
-everything else on the model is Backroom's:
+Lists that need the package's own scripts, or do something that ours would skip, stay Django's.
+Everything else on the model is Backroom's:
 
-- `SortableAdminMixin` of django-admin-sortable2
-- `TreeAdmin` of [django-treebeard](https://django-treebeard.readthedocs.io/)
-- `MPTTModelAdmin` and `DraggableMPTTAdmin` of
-  [django-mptt](https://django-mptt.readthedocs.io/)
+- `SortableAdminMixin` of django-admin-sortable2, whose rows are dragged by its script.
+- A `TreeAdmin` of [django-treebeard](https://django-treebeard.readthedocs.io/) with a
+  `move_node()` or `try_to_move_node()` of your own, or for trees of the kind `LT_Node`. The others
+  have [Backroom's tree](lists.md#trees).
+- An `MPTTModelAdmin` of [django-mptt](https://django-mptt.readthedocs.io/) with
+  `list_editable`.
+- Either of them with a list template of your own.
 
-Set `django_pages = []` on the class for a plain Backroom list, without the dragging. For
-the draggable tree of django-mptt, give it a `list_display` too, because its usual columns
-are drawn by the script. [More about this choice](moving-over.md#pages-with-templates-of-your-own)
+Set `django_pages = []` on the class for Backroom's list. The rows can't be dragged there, and
+with `list_editable` it isn't a tree.
+[More about this choice](moving-over.md#pages-with-templates-of-your-own)
 
 An inline of django-admin-sortable2 that counts down, with `ordering = ["-place"]`, shows its
 rows in the right order, but they can't be dragged. Count up, or use

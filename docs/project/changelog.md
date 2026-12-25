@@ -12,6 +12,20 @@ buttons disappear.
 | `backroom.hints.changed()` | [`backroom.live.changed()`](../guides/instant-updates.md#what-sends-the-news) |
 | `backroom.widgets.Picker` | [`backroom.widgets.TwoListSelect`](../reference/widgets.md) |
 
+New:
+
+- [Trees](../guides/lists.md#trees). The lists of django-treebeard and django-mptt are Backroom's own
+  now: branches that open, rows to drag or to move with the keyboard, *Undo*, and a history of moves.
+  They were Django's until now. To keep that, set `django_pages = ["list"]`.
+- Before deleting a node of django-treebeard, the page counts what's inside it, which goes too. It
+  can't be deleted if something inside it may not be.
+
+Fixed:
+
+- If a project's own `get_deleted_objects()` named something that forbids deleting, and Django knew
+  nothing of it, the page let people delete anyway.
+- [Live updates](../guides/live.md) answered with an error in projects with django-hijack.
+
 ## 0.1.0b5
 
 2026-12-25. If you use django-admin-sortable2, have `USE_TZ = False`, or have secrets such as API tokens in your forms, update

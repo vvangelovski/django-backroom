@@ -32,6 +32,8 @@ from treebeard.admin import TreeAdmin
 from treebeard.forms import movenodeform_factory
 
 from .models import (
+    Aisle,
+    Area,
     Article,
     Book,
     Branch,
@@ -39,9 +41,11 @@ from .models import (
     Desk,
     Everything,
     Folder,
+    Genre,
     Invoice,
     InvoiceLine,
     Leaflet,
+    Lesson,
     Opening,
     Parcel,
     Record,
@@ -49,6 +53,7 @@ from .models import (
     Step,
     Topic,
     Track,
+    Zone,
 )
 
 
@@ -117,12 +122,37 @@ class TrackAdmin(SortableAdminMixin, admin.ModelAdmin):
 
 @admin.register(Shelf)
 class ShelfAdmin(DraggableMPTTAdmin):
-    pass
+    search_fields = ["name"]
 
 
 @admin.register(Topic)
 class TopicAdmin(TreeAdmin):
     form = movenodeform_factory(Topic)
+    list_display = ["name", "depth"]
+    search_fields = ["name"]
+
+
+@admin.register(Zone)
+class ZoneAdmin(TreeAdmin):
+    form = movenodeform_factory(Zone)
+
+
+@admin.register(Area)
+class AreaAdmin(TreeAdmin):
+    form = movenodeform_factory(Area)
+
+
+@admin.register(Genre)
+class GenreAdmin(TreeAdmin):
+    form = movenodeform_factory(Genre)
+
+
+@admin.register(Aisle)
+class AisleAdmin(DraggableMPTTAdmin):
+    pass
+
+
+admin.site.register(Lesson)
 
 
 class InvoiceLineInline(admin.TabularInline):

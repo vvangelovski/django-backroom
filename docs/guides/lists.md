@@ -191,6 +191,38 @@ An action runs for everyone who can see the list, unless it names a permission. 
 
 For one object at a time, use a [row action](actions.md).
 
+(trees)=
+## Trees
+
+A model whose rows are inside each other, with
+[django-treebeard](https://django-treebeard.readthedocs.io/) or
+[django-mptt](https://django-mptt.readthedocs.io/), gets a list that's a tree. There's nothing
+to set: it's what `TreeAdmin`, `DraggableMPTTAdmin` and `MPTTModelAdmin` show in Backroom.
+
+![A list of topics as a tree. Two branches are open, and each row has a handle to drag it by](../_static/screenshots/list-tree.webp)
+
+- **Branches** load when they're opened, 100 rows at a time. The open ones stay open for as long
+  as the browser's tab does.
+- **To move a row,** drag it by its handle: between two rows, or onto one to put it inside. A
+  closed branch opens when a row is held over it. With the keyboard, on a phone, or to go far,
+  press the handle and choose the place.
+- **It's saved at once,** with *Undo* in the message. A move goes into the history, and is
+  refused if someone else has moved one of the rows since the page was drawn.
+- **Searching, filtering or sorting** finds rows in the whole tree, and shows each with what
+  it's inside of.
+
+A tree with `node_order_by` (treebeard) or `order_insertion_by` (mptt) sorts itself. There, a row
+can only go inside another one or to the top level. `MPTTModelAdmin` shows the tree without
+handles, as in Django's admin. Use `DraggableMPTTAdmin` to move rows.
+
+To move a row, someone needs the permission to change it and the row it goes into. If
+`get_queryset()` hides a row, those inside it are shown at the top level, and nothing can be put next
+to them.
+
+Moves go through the package: `move()` for treebeard, and the class's own `move_node()` for
+mptt. A treebeard class with a `move_node()` or `try_to_move_node()` of its own keeps
+[Django's list](packages.md#lists-that-stay-with-django), because Backroom doesn't call those.
+
 ## Counts
 
 Django counts all objects as well as the ones that match. On a very large table, set

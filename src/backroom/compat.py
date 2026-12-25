@@ -305,7 +305,6 @@ CUSTOM_PAGES = {
         [
             "change_list_template",
             "import_export_change_list_template",
-            "_move_node",  # django-mptt's tree
         ],
         [
             "change_list",
@@ -384,6 +383,8 @@ def django_page_reasons(model_admin, page):
     paths = [path for path in paths if path not in replaced]
     if page == "form":
         found += pages_of_their_own(type(model_admin))
+    if page == "list":
+        found += packages.tree_reasons(model_admin)
     return found + replaced_templates(paths)
 
 
@@ -787,7 +788,24 @@ def is_registered(model):
     return any(model in site._registry for site in all_sites)
 
 
-def open_list(model_admin, request):
+def open_list(model_admin, request, narrow=None):
+    """
+    ``narrow`` gets the rows that the filters leave, and returns those to list. Facets
+    count the rest too.
+    """
+    if narrow is not None:
+        plain = model_admin
+
+        def narrowed(request, **kwargs):
+            class NarrowChangeList(plain.get_changelist(request, **kwargs)):
+                def get_queryset(self, request, **kwargs):
+                    found = super().get_queryset(request, **kwargs)
+                    return found if "exclude_parameters" in kwargs else narrow(found)
+
+            return NarrowChangeList
+
+        model_admin = copy.copy(model_admin)
+        model_admin.get_changelist = narrowed
     if django.VERSION < (3, 2):
         # It counted pages from 0, and had them in addresses that way.
         def get_changelist(request, **kwargs):

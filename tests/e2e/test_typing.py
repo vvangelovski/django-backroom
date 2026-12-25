@@ -331,6 +331,23 @@ class TypingTests(BrowserTestCase):
         self.expect(self.page.get_by_text("changed successfully")).to_be_in_viewport()
         self.assertGreater(self.page.evaluate("window.scrollY"), 50)
 
+    def test_the_list_moves_just_before_the_next_page_shows(self):
+        self.page.set_viewport_size({"width": 1100, "height": 400})
+        self.page.goto("/admin/shop/product/")
+        # As when a picture above arrives while the next page's styles are loading.
+        self.page.evaluate(
+            """() => addEventListener("turbo:before-render", (event) => {
+              event.preventDefault();
+              scrollBy(0, -20);
+              setTimeout(event.detail.resume, 200);
+            }, { once: true })"""
+        )
+        self.page.locator("#list tbody a").last.click()
+        self.expect(self.page.get_by_label("Name", exact=True)).to_be_visible()
+        self.save()
+        self.expect(self.page.get_by_text("changed successfully")).to_be_in_viewport()
+        self.assertGreater(self.page.evaluate("window.scrollY"), 50)
+
     # Rounds with faster typing and more pasting
 
     def test_date_without_zeros(self):

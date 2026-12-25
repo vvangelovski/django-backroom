@@ -1138,6 +1138,7 @@
   // Someone who goes through a list opens a row, saves it, and goes on with the next.
   const LIST = "backroom-list";
   let list = null;
+  let isLeaving = false;
   let here = document.referrer.startsWith(`${window.location.origin}/`)
     ? new URL(document.referrer).pathname
     : "";
@@ -1149,11 +1150,13 @@
   window.addEventListener(
     "scroll",
     () => {
-      if (!document.getElementById("list")) return;
+      if (isLeaving || !document.getElementById("list")) return;
       list = { address: window.location.href, top: window.scrollY };
     },
     { passive: true },
   );
+  // The address is the next page's from here on, but the list is there until its styles are.
+  document.addEventListener("turbo:before-render", () => (isLeaving = true));
   window.addEventListener("pagehide", () => {
     try {
       sessionStorage.setItem(LIST, JSON.stringify(list));
@@ -1163,6 +1166,7 @@
   });
   document.addEventListener("turbo:load", () => {
     const { href, pathname } = window.location;
+    isLeaving = false;
     const isBack = here !== pathname && here.startsWith(pathname);
     here = pathname;
     if (isBack && document.getElementById("list") && list?.address === href) goTo(list.top);

@@ -267,7 +267,16 @@
       this.listTarget.hidden = false;
       const invalid = this.tabTargets.find((tab) => "invalid" in tab.dataset);
       const last = this.tabTargets.find((tab) => tab.id === this.recall());
-      this.select(invalid || last || this.tabTargets[0]);
+      const linked = this.linked();
+      const tab = this.tabTargets[this.panelTargets.findIndex((panel) => panel.contains(linked))];
+      this.select(invalid || tab || last || this.tabTargets[0]);
+      if (tab && !invalid) linked.scrollIntoView();
+    }
+
+    // What the address leads to, such as a field or an inline.
+    linked() {
+      const id = window.location.hash.slice(1);
+      return id ? document.getElementById(id) : null;
     }
 
     get storageKey() {

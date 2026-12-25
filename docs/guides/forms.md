@@ -38,6 +38,9 @@ Sections before the first tab stay above the tabs, and later ones without `"tab"
 `"collapse"` folds a section, as in Django. After a mistake,
 each tab shows in red how many there are in it, and the first of those tabs opens. [Inlines](inlines.md) can be tabs too.
 
+To link to a tab, end the address with the id of something in it: `…/12/change/#id_unit_price`, or
+`#lines-group` for an inline.
+
 ## Fields that appear when needed
 
 A reason only matters for a refund. With `conditional_fields`, it's out of the way until

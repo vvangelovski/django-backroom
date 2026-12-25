@@ -60,6 +60,7 @@ And these are different:
 | `.readonly` | `.br-value` |
 | `#lines-0`, a row of an inline | `#lines-0-row` |
 | `.submit-row` | `.br-form-buttons` |
+| `.file-upload a`, the stored file | `.br-file a` |
 | `.inline-group` | `.br-inline` |
 | `#changelist-form`, `#result_list` | The table is `.br-table`. A search replaces it without loading the page |
 | `.empty-form` | In a `<template>`, so a selector doesn't find it |

@@ -221,7 +221,7 @@ package's, a link to its page.
   scripts, which get in the way of ours. Use `{% form form %}`, which
   [brings what it needs](templates-and-scripts.md).
 - **A subclass of `ForeignKeyRawIdWidget`** gets our look-up button, and keeps its own
-  `url_parameters()` and `format_value()`. If it has a template, `Media` or `get_context()` of its own,
+  `url_parameters()`, `format_value()` and `label_and_url_for_value()`. If it has a template, `Media` or `get_context()` of its own,
   it stays as it is, and its button needs Django's scripts.
 
 ## What people will notice
@@ -229,11 +229,15 @@ package's, a link to its page.
 - Numbers can be typed with a comma or a point, and scrolling doesn't change them.
 - If someone else saved an object while it was open, saving asks before undoing
   their change.
+- The *Documentation* link of `django.contrib.admindocs` isn't there. Its pages work, so you can add a
+  link to [the menu](../reference/settings.md#sidebar).
 - Before you take away your own access, the page asks you to confirm.
 - A file has to be chosen again when another field had a mistake. Browsers don't
   let a page keep it.
 - Backroom is translated into German, Spanish, French and Hebrew. In other languages, some
-  of its text is in English. [You can add yours](../project/contributing.md#translations).
+  of its text is in English. [You can add yours](../project/contributing.md#translations),
+  or only in your project: copy one of our `django.po` files to a folder in `LOCALE_PATHS`, such as
+  `locale/fi/LC_MESSAGES/`, translate it and run `compilemessages`.
 
 ## Your tests
 

@@ -61,7 +61,7 @@ class SearchView(View):
         request = self.request
         wanted = conf.get("SEARCH")
         labels = None if wanted is None else {label.lower() for label in wanted}
-        found = []
+        best, found = [], []
         started = monotonic()
         for model, model_admin in compat.model_admins(self.framework.site):
             opts = model._meta
@@ -92,10 +92,17 @@ class SearchView(View):
             finally:
                 if monotonic() - before > SLOW:
                     slow[opts.label_lower] = before
-            found += [self.result(text, url, group) for text, url in shown]
+            exact = [link for link in shown if link[0].lower() == term.lower()]
+            others = [link for link in shown if link not in exact]
+            results = [self.result(text, url, group) for text, url in exact + others]
             if has_more:
-                found.append(self.more(opts, term, group))
-        return found
+                results.append(self.more(opts, term, group))
+            # What someone typed in full is most likely what they look for.
+            if exact:
+                best += results
+            else:
+                found += results
+        return best + found
 
     def find(self, model_admin, term):
         """The names and addresses of the first records, and whether there are more."""

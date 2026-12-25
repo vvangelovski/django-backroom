@@ -1,5 +1,14 @@
 # Changelog
 
+## Not released yet
+
+- A text field shown in a box for numbers made its form a server error.
+- A subclass of `ForeignKeyRawIdWidget` keeps its own `label_and_url_for_value()`, with what it fetched
+  ahead.
+- The search with Ctrl K lists a record first if its name is just what you typed.
+- An address such as `#lines-group` or `#id_price` opens [the tab](../guides/forms.md#tabs-and-folded-sections)
+  that it's in.
+
 ## 0.1.0b5
 
 2026-12-24. If you use django-admin-sortable2, have `USE_TZ = False`, or have secrets such as API tokens in your forms, update

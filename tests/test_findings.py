@@ -13,6 +13,7 @@ from unittest import mock
 from django import forms
 from django.contrib import admin
 from django.contrib.admin.models import LogEntry
+from django.contrib.admin.widgets import ForeignKeyRawIdWidget
 from django.contrib.auth.models import Permission, User
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.sessions.backends.db import SessionStore
@@ -42,6 +43,7 @@ from backroom.conf import check_model_admins, check_settings
 from backroom.dashboard import Chart
 from backroom.display import display_found
 from backroom.filters import TextFilter
+from backroom.widgets import replace_widgets
 
 from . import logged
 from .test_forms import PIXEL, patch_admin
@@ -286,6 +288,39 @@ class SkillTests(AdminTestCase):
         patch_admin(self, ProductAdmin, list_filter=[Stock, Plain])
         view = self.client.get("/admin/shop/product/").context_data["list"].filters
         self.assertEqual([one.summary for one in view], ["On sale", ""])
+
+    def test_text_in_a_box_for_numbers(self):
+        class CodeForm(forms.ModelForm):
+            class Meta:
+                model = Supplier
+                fields = ["name"]
+                widgets = {"name": forms.NumberInput}
+
+        patch_admin(self, SupplierAdmin, form=CodeForm, fieldsets=None)
+        page = self.client.get("/admin/shop/supplier/add/")
+        self.assertContains(page, 'name="name"')
+
+    def test_raw_id_with_a_label_of_its_own(self):
+        class Mine(ForeignKeyRawIdWidget):
+            def label_and_url_for_value(self, value):
+                return f"Number {value}", "/mine/"
+
+        rel = Product._meta.get_field("category").remote_field
+        form = forms.Form()
+        form.fields["category"] = forms.CharField(widget=Mine(rel, admin.site))
+        replace_widgets(form)
+        widget = form.fields["category"].widget
+        self.assertIn("Number 7", widget.render("category", 7))
+        self.assertNotIn("/mine/", widget.render("category", 7))
+        widget.links_names = True
+        self.assertInHTML('<a href="/mine/">Number 7</a>', widget.render("category", 7))
+
+    def test_exact_match_comes_first(self):
+        for name in ["Tea house", "House of tea", "Tea"]:
+            Supplier.objects.create(name=name)
+        Customer.objects.create(company="Tea and more")
+        answer = self.client.get("/admin/search/?term=tea").json()["results"]
+        self.assertEqual(answer[0]["text"], "Tea")
 
     def test_way_to_a_new_password(self):
         self.client.logout()

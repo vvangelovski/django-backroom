@@ -276,6 +276,14 @@ class ShopTests(BrowserTestCase):
         link.click()
         self.expect(self.page.get_by_label("Unit price")).to_be_focused()
 
+    def test_an_address_opens_a_tab(self):
+        self.open_product("Ajvar")
+        self.expect(self.page.get_by_label("Unit price")).to_be_hidden()
+        address = self.page.url
+        self.page.goto("about:blank")
+        self.page.goto(f"{address}#id_unit_price")
+        self.expect(self.page.get_by_label("Unit price")).to_be_visible()
+
     def test_tab_is_remembered_after_saving(self):
         self.open_product("Ajvar")
         self.tab("Selling")

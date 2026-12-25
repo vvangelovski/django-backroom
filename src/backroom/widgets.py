@@ -166,8 +166,9 @@ class NumberInput(forms.TextInput):
 
 def explain_number(field, is_whole):
     """Say what a number has to look like, unless the project has its own message."""
-    if field.error_messages["invalid"] != type(field).default_error_messages["invalid"]:
-        return
+    own, usual = field.error_messages, type(field).default_error_messages
+    if "invalid" not in own or own["invalid"] != usual.get("invalid"):
+        return  # Without one, it's text in a box for numbers.
     field.error_messages["invalid"] = (
         _("Enter a whole number, with only digits in it, such as 1250.")
         if is_whole
@@ -518,6 +519,10 @@ class RawIdInput(forms.TextInput):
         values = [v for v in values if v not in (None, "")]
         if not values or not self.shows_names:
             return []
+        if self.source and has_own_label(self.source):
+            # Django asks for all of them at once.
+            text, url = self.source.label_and_url_for_value(value)
+            return [{"text": text, "url": url if self.links_names else None}]
         try:
             known = self.nameable
             if known is None:
@@ -770,6 +775,17 @@ def check_names(form, request):
                 if may_open:
                     # Not all of them, if the related admin hides some.
                     widget.nameable = related.get_queryset(request)
+
+
+def has_own_label(widget):
+    name = "label_and_url_for_value"
+    return all(
+        getattr(type(widget), name) is not getattr(cls, name)
+        for cls in (
+            admin_widgets.ForeignKeyRawIdWidget,
+            admin_widgets.ManyToManyRawIdWidget,
+        )
+    )
 
 
 def is_own_raw_id(widget):

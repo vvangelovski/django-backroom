@@ -95,7 +95,13 @@ def set_up(settings):
         settings = found[1]
     if settings:
         os.environ["DJANGO_SETTINGS_MODULE"] = settings
-    django.setup()
+    try:
+        django.setup()
+    except ModuleNotFoundError as error:
+        sys.exit(
+            f"{error}. If manage.py adds folders to Python's path, name them in "
+            "PYTHONPATH and try again."
+        )
 
 
 def root_urlconf():

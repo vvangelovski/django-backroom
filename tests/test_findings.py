@@ -1,6 +1,7 @@
 """Smaller things that came up while trying the admin out."""
 
 import datetime
+import gc
 import html
 import json
 import re
@@ -882,6 +883,8 @@ class LargeProjectTests(AdminTestCase):
 class HashedFilesTests(SimpleTestCase):
     def test_check_before_collectstatic(self):
         """Asking for a hashed file's address fails until there's a list of them."""
+        # An admin site of another test is there until Python tidies up.
+        gc.collect()
         with mock.patch.object(
             staticfiles_storage, "url", side_effect=ValueError("Missing entry")
         ):

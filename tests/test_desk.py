@@ -37,6 +37,19 @@ class DeskTests(TestCase):
             with self.subTest(address):
                 self.assertEqual(self.client.get(DESK + address).status_code, 200)
 
+    def test_a_long_column_on_the_board_says_so(self):
+        self.log_in("root")
+        Order.objects.update(status="shipped")
+        page = self.client.get(f"{DESK}board/")
+        count = Order.objects.count()
+        self.assertContains(page, f">All {count}</a>", count=1)
+
+    def test_a_percentage_that_is_too_high(self):
+        self.log_in("root")
+        page = self.client.get(f"{DESK}raise-prices/", {"percent": "500"})
+        self.assertContains(page, "less than or equal to 100")
+        self.assertNotContains(page, "<li>percent")
+
     def test_someone_who_may_only_look(self):
         order = Order.objects.filter(status="shipped").first()
         line = order.lines.first()

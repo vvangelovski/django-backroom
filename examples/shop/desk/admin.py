@@ -245,10 +245,10 @@ class DeskOrderAdmin(admin.ModelAdmin):
         if not self.has_change_permission(request):
             raise PermissionDenied
         orders = self.get_queryset(request).select_related("customer")
-        columns = [
-            (value, label, orders.filter(status=value)[:5])
-            for value, label in Order.Status.choices
-        ]
+        columns = []
+        for value, label in Order.Status.choices:
+            found = orders.filter(status=value)
+            columns.append((value, label, found[:5], found.count()))
         return TemplateResponse(
             request,
             "desk/board.html",

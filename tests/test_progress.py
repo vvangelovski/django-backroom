@@ -163,11 +163,11 @@ class ProgressTests(ProgressTestCase):
                 {"action": "check", "_selected_action": [self.product.pk]},
                 follow=True,
             )
-        self.assertContains(response, "Checking products")
+        self.assertContains(response, "Product check")
         thread.return_value.start.assert_called_once_with()
         with mock.patch("shop.work.connection"):
             check_products(*thread.call_args[1]["args"], pause=0)
-        self.assertContains(self.client.get("/admin/"), "have no description.")
+        self.assertContains(self.client.get("/admin/"), "have no description: ")
 
 
 def home(request):

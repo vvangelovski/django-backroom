@@ -311,6 +311,15 @@ class TypingTests(BrowserTestCase):
         self.expect(self.page.get_by_text("is marked as shipped")).to_be_in_viewport()
         self.assertGreater(self.page.evaluate("window.scrollY"), 50)
 
+    def test_the_list_is_where_it_was_after_a_save(self):
+        self.page.set_viewport_size({"width": 1100, "height": 400})
+        self.page.goto("/admin/shop/product/")
+        self.page.locator("#list tbody th a, #list tbody a").last.click()
+        self.expect(self.page.get_by_label("Name", exact=True)).to_be_visible()
+        self.save()
+        self.expect(self.page.get_by_text("changed successfully")).to_be_in_viewport()
+        self.assertGreater(self.page.evaluate("window.scrollY"), 50)
+
     # Rounds with faster typing and more pasting
 
     def test_date_without_zeros(self):

@@ -537,6 +537,36 @@ class PopupTests(AdminTestCase):
         self.assertEqual(response.status_code, 400)
 
 
+class ShopTests(AdminTestCase):
+    """What the example says about its own data."""
+
+    def test_an_order_for_more_than_there_is(self):
+        Product.objects.update(units_in_stock=2, status="published")
+        customer = Customer.objects.create(company="Bistro Lumen")
+        data = {"customer": customer.pk, "status": "open", "ordered": "2026-12-01"}
+        data |= {"lines-TOTAL_FORMS": 1, "lines-INITIAL_FORMS": 0}
+        data |= {"lines-0-product": self.product.pk, "lines-0-unit_price": "1"}
+        data |= {"lines-0-quantity": 5, "lines-0-position": 0}
+        page = self.client.post("/admin/shop/order/add/", data, follow=True)
+        self.assertContains(page, "in stock, for 5 on this order.")
+
+    def test_an_offer_that_is_over(self):
+        address = f"/admin/shop/product/{self.product.pk}/change/"
+        data = self.product_data(offer_ends_0="2020-01-01")
+        self.assertContains(
+            self.client.post(address, data, follow=True), "is over already"
+        )
+
+    def test_move_to_a_category(self):
+        other = Category.objects.create(name="Tea", slug="tea")
+        ticked = {"action": f"move_to_{other.pk}", "_selected_action": self.product.pk}
+        page = self.client.post("/admin/shop/product/", ticked, follow=True)
+        self.assertContains(page, "1 moved to Tea.")
+        self.login_with("view_product")
+        page = self.client.get("/admin/shop/product/")
+        self.assertNotContains(page, "Move to Tea")
+
+
 class DeleteAndHistoryTests(AdminTestCase):
     def setUp(self):
         super().setUp()
@@ -852,6 +882,23 @@ class ConflictTests(AdminTestCase):
         self.assertContains(history, "Units in stock: 77", 1)
         self.assertNotContains(history, "<li>Units in stock")
 
+    def test_someone_who_only_logged_in(self):
+        url = f"/admin/auth/user/{self.user.pk}/change/"
+        page = self.client.get(url)
+        data = {
+            name: value
+            for name, value in page.context["form"].initial.items()
+            if isinstance(value, (str, bool)) and value
+        }
+        joined = timezone.localtime(self.user.date_joined)
+        data["date_joined_0"] = f"{joined:%Y-%m-%d}"
+        data["date_joined_1"] = f"{joined:%H:%M:%S}"
+        User.objects.update(last_login=timezone.now())
+        data |= {"_opened": page.context["opened"], "first_name": "Ana"}
+        page = self.client.post(url, data, follow=True)
+        self.assertContains(page, "changed successfully")
+        self.assertNotContains(page, "Someone else changed")
+
     def test_saving_again_keeps_what_the_user_never_touched(self):
         Product.objects.update(units_in_stock=77, name="Theirs")
         mine = {"name": "Mine", "units_in_stock": 3}
@@ -1148,6 +1195,12 @@ class StaffFindingsTests(AdminTestCase):
         # A thousand, or one and a quarter? Ask rather than guess.
         response = self.client.post(url, self.product_data(unit_price="1,250"))
         self.assertContains(response, "Enter a number such as", status_code=422)
+
+    def test_a_date_without_a_time(self):
+        response = self.client.post(
+            "/admin/shop/product/add/", self.product_data(offer_ends_1="")
+        )
+        self.assertContains(response, "Enter a time as well.", status_code=422)
 
     def test_errors_link_to_their_fields(self):
         response = self.client.post(

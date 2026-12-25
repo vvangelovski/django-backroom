@@ -1,6 +1,7 @@
 """Projects that change more of Django's admin than its options."""
 
 import functools
+import gc
 import re
 from contextlib import contextmanager
 from pathlib import Path
@@ -610,6 +611,10 @@ class PatchedSiteTests(OverrideTestCase):
 
 
 class CheckTests(OverrideTestCase):
+    def setUp(self):
+        super().setUp()
+        gc.collect()  # Sites of other tests, which the checks would look at too.
+
     def test_replaced_templates(self):
         self.assertEqual(check_templates(None), [])
         with own_templates({"admin/change_list.html": "mine"}):

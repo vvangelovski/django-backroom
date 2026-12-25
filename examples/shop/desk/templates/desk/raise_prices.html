@@ -30,7 +30,7 @@
         <button class="br-button br-button-primary">Change {{ products|length }} prices</button>
       </form>
     {% else %}
-      {{ form.errors }}
+      {% for field in form %}{% for error in field.errors %}<p class="br-problem" role="alert">{{ error }}</p>{% endfor %}{% endfor %}
       <p>Type a number to see the new prices. Nothing is saved yet.</p>
     {% endif %}
   </turbo-frame>

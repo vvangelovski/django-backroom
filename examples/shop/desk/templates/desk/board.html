@@ -4,7 +4,7 @@
   <h1>{{ title }}</h1>
   <turbo-frame id="board" data-controller="board">
     <div class="desk-board">
-      {% for value, label, orders in columns %}
+      {% for value, label, orders, count in columns %}
         <section data-status="{{ value }}" data-action="dragover->board#allow drop->board#drop">
           <h2>{{ label }}</h2>
           {% for order in orders %}
@@ -14,7 +14,7 @@
               <form method="post" action="{% url 'admin:desk_move' order.pk %}">
                 {% csrf_token %}
                 <select name="status" aria-label="Move {{ order }} to"{% if moved == order.pk|stringformat:"d" %} autofocus{% endif %}>
-                  {% for value, label, orders in columns %}
+                  {% for value, label, orders, count in columns %}
                     <option value="{{ value }}"{% if value == order.status %} selected{% endif %}>{{ label }}</option>
                   {% endfor %}
                 </select>
@@ -22,6 +22,7 @@
               </form>
             </div>
           {% endfor %}
+          {% if count > 5 %}<p><a href="{% url 'admin:desk_deskorder_changelist' %}?status__exact={{ value }}" data-turbo-frame="_top">All {{ count }}</a></p>{% endif %}
         </section>
       {% endfor %}
     </div>

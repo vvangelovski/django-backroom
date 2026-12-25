@@ -6,6 +6,8 @@ ProductAdmin, and the sortable order lines, and the row and detail actions on
 OrderAdmin. Django's admin ignores them.
 """
 
+from functools import partial
+
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import User
@@ -162,6 +164,11 @@ publish.short_description = "Publish selected products"
 publish.allowed_permissions = ["change"]
 
 
+def move_to(category, model_admin, request, queryset):
+    count = queryset.exclude(category=category).update(category=category)
+    model_admin.message_user(request, f"{count} moved to {category}.")
+
+
 def check(model_admin, request, queryset):
     start_check(request, list(queryset.values_list("pk", flat=True)))
 
@@ -231,6 +238,24 @@ class ProductAdmin(admin.ModelAdmin):
         ),
         ("Record", {"classes": ["collapse"], "fields": ["created"]}),
     ]
+
+    def get_actions(self, request, action_location=None):
+        # Django 6.1 has the second argument, and warns if it's missing here.
+        location = {"action_location": action_location} if action_location else {}
+        actions = super().get_actions(request, **location)
+        if self.has_change_permission(request):
+            for category in Category.objects.all():
+                name = f"move_to_{category.pk}"
+                label = f"Move to {category}".replace("%", "%%")
+                actions[name] = (partial(move_to, category), name, label)
+        return actions
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        ends = obj.offer_ends
+        if "offer_ends" in form.changed_data and ends and ends < timezone.now():
+            text = f"The offer for {obj} is over already. Is the date right?"
+            self.message_user(request, text, "warning")
 
     def needs_restock(self, obj):
         return None if obj.units_in_stock is None else obj.units_in_stock < 10
@@ -312,6 +337,20 @@ class OrderAdmin(admin.ModelAdmin):
             F("lines__unit_price") * F("lines__quantity"), output_field=DecimalField()
         )
         return super().get_queryset(request).annotate(total=total)
+
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+        if form.instance.status != Order.Status.OPEN:
+            return
+        for line in form.instance.lines.select_related("product"):
+            product, left = line.product, line.product.units_in_stock
+            text = ""
+            if product.status == Product.Status.DRAFT:
+                text = f"{product} is a draft, so it isn’t in the catalogue."
+            elif left is not None and left < line.quantity:
+                text = f"There are {left} of {product} in stock, for {line.quantity} on this order."
+            if text:
+                self.message_user(request, text, "warning")
 
     def total(self, obj):
         total = getattr(obj, "total", None)

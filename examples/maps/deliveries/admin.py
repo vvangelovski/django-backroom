@@ -75,7 +75,9 @@ class RouteAdmin(admin.ModelAdmin):
     inlines = [StopInline]
 
     def get_queryset(self, request):
-        return super().get_queryset(request).annotate(count=Count("stops", distinct=True))
+        return (
+            super().get_queryset(request).annotate(count=Count("stops", distinct=True))
+        )
 
     @admin.display(description="Stops", ordering="count")
     def stop_count(self, route):

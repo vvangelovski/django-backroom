@@ -528,7 +528,7 @@ class FileTests(OverrideTestCase):
         for page in ("", f"{self.product.pk}/change/"):
             response = self.client.get(f"/admin/shop/product/{page}")
             self.assertContains(
-                response, '<a data-turbo="false" href="/media/products/a.html">'
+                response, '<a data-turbo="false" href="/media/products/a.html" '
             )
             self.assertContains(response, '<meta name="turbo-root" content="/admin/">')
 

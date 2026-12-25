@@ -633,7 +633,7 @@ works with a keyboard and on phones, where browsers don't drag:
 {# desk/templates/desk/board.html #}
   <turbo-frame id="board" data-controller="board">
     <div class="desk-board">
-      {% for value, label, orders in columns %}
+      {% for value, label, orders, count in columns %}
         <section data-status="{{ value }}" data-action="dragover->board#allow drop->board#drop">
           <h2>{{ label }}</h2>
           {% for order in orders %}

@@ -689,6 +689,18 @@ class MapProjectTests(AdminTestCase):
         self.assertEqual(len(found), 1, found)
         self.assertIn("name", found[0].msg)
 
+    def test_models_without_a_class_of_their_own_are_all_looked_at(self):
+        def problems(model_admin):
+            return ["name"] if model_admin.model is Supplier else []
+
+        site = admin.AdminSite()
+        site.register([Category, Supplier])
+        with mock.patch.multiple(
+            checks, registered_sites=lambda: [site], boxes_without_jquery=problems
+        ):
+            (found,) = check_model_admins(None)
+        self.assertEqual((found.id, found.obj), ("backroom.W008", Supplier))
+
     def test_scripts_that_need_the_jquery_of_the_admin(self):
         def found(*scripts):
             media = type("Media", (), {"js": scripts})
@@ -915,7 +927,7 @@ class LargeProjectTests(AdminTestCase):
         sites = [admin.AdminSite()]
         for model in (Shipper, Order, Product, Customer):
             sites[0].register(model, type(f"{model.__name__}Admin", (Base,), {}))
-        with mock.patch.object(compat, "registered_sites", return_value=sites):
+        with mock.patch.object(checks, "registered_sites", return_value=sites):
             (problem,) = check_model_admins(None)
         self.assertEqual(problem.obj, Base)
         self.assertIn("OrderAdmin", problem.msg)

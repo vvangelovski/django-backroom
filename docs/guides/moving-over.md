@@ -159,11 +159,12 @@ class OrderAdmin(admin.ModelAdmin):
 ```
 
 `django_pages = ["form"]` does the opposite: it keeps Django's form, for whatever reason you
-have, and silences the check. Pop-ups always use Backroom's form.
+have, and silences the check. This form is Django's in pop-ups too. Other pop-ups are always Backroom's.
 
 For a class that comes from a package, set it from your own `admin.py`:
 `TreeAdmin.django_pages = ["form"]`. If dozens of classes share a base class, set it there
-once. W004 names that class.
+once. W004 names that class. If a class below it adds an option or a method from the table above, W004
+says that the page leaves it out, until that class has its own `django_pages`.
 
 On an `AdminSite`, `index_template`, `app_index_template`, `login_template` and
 `password_change_template` leave those pages to Django too, and W004 lists them. There's
@@ -227,7 +228,7 @@ package's, a link to its page.
 
 - Numbers can be typed with a comma or a point, and scrolling doesn't change them.
 - If someone else saved an object while it was open, saving asks before undoing
-  their change.
+  their change. That goes for the model's fields, not for a box that only your form has.
 - A drop-down whose stored value is no longer offered shows it, and saving asks for another.
   Django's admin [loses it without a word](forms.md#choosing-related-objects).
 - The *Documentation* link of `django.contrib.admindocs` isn't there. Its pages work, so you can add a

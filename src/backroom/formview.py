@@ -259,7 +259,35 @@ class FormView(ModelView):
             "Someone else changed this while you had it open. "
             "Your changes were saved, and theirs kept:"
         )
-        messages.warning(self.request, f"{told} {'; '.join(found[:8] + more)}")
+        told = f"{told} {'; '.join(found[:8] + more)}"
+        if unknown := self.incomparable(form, sets):
+            also = _("Check these too, a change to them can't be noticed:")
+            told = f"{told}. {also} {', '.join(unknown)}"
+        messages.warning(self.request, told)
+
+    def incomparable(self, form, sets):
+        """
+        Labels of boxes that only the form has, such as the members of a group. Where it
+        gets their values from isn't known, so someone else's change there may be undone.
+        """
+        labels = []
+        for item in [form, *(row for formset in sets for row in formset.forms)]:
+            model, places = item._meta.model, packages.tree_fields(item)
+            labels += [
+                plain(item[name].label)
+                for name in item.base_fields
+                if name in item.fields
+                and name not in places
+                and not conflicts.has_field(model, name)
+                and not item.fields[name].disabled
+                and not item.fields[name].widget.is_hidden
+                # Empty then and now, such as a box to tick for sending an email.
+                and (
+                    item.get_initial_for_field(item.fields[name], name)
+                    or item.cleaned_data.get(name)
+                )
+            ]
+        return list(dict.fromkeys(labels))
 
     def describe_conflicts(self, form, fields, rows, object_id):
         """``(label, stored value)`` for whatever this user and someone else changed."""

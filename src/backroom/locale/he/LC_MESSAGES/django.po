@@ -1785,6 +1785,9 @@ msgstr "צורה אחרת"
 msgid "Someone else changed this while you had it open. Your changes were saved, and theirs kept:"
 msgstr "מישהו אחר שינה את זה בזמן שזה היה פתוח אצלך. השינויים שלך נשמרו, וגם אלה נשארו:"
 
+msgid "Check these too, a change to them can't be noticed:"
+msgstr "כדאי לבדוק גם את השדות האלה, כי אי אפשר לזהות בהם שינוי:"
+
 msgid "Nothing was saved yet. This would also delete what belongs to:"
 msgstr "עדיין לא נשמר כלום. זה ימחק גם את מה ששייך אל:"
 

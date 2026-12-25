@@ -20,6 +20,7 @@ from .compat import (
     CUSTOM_PAGES,
     SITE_TEMPLATES,
     FieldListFilter,
+    ModelAdmin,
     django_page_reasons,
     has_template,
     ignored_overrides,
@@ -180,27 +181,35 @@ def check_engines(app_configs, **kwargs):
 
 def check_model_admins(app_configs, **kwargs):
     """Point out customisations that Backroom can't use, or that are mistyped."""
-    problems, admins = [], {}
+    problems, admins = [], []
     for site in registered_sites():
         problems += check_site(site)
-        for _model, model_admin in model_admins(site):
-            admins.setdefault(type(model_admin), model_admin)
-    for cls, model_admin in admins.items():
+        admins += [model_admin for _model, model_admin in model_admins(site)]
+    for model_admin in admins:
+        cls = type(model_admin)
         problems += unused(model_admin)
         if icon_is_bad(icon := getattr(model_admin, "icon", None)):
             problems.append(unknown_icon(cls.__name__, icon, cls))
         problems += check_boxes(model_admin)
         for admin in [cls, *model_admin.inlines]:
             problems += check_options(admin, model_admin)
+    # A class can be registered for several models, and not all of it depends on them.
+    problems = [p for i, p in enumerate(problems) if p not in problems[:i]]
     # One message for all the classes that something is true of. Often a package's base
     # class has the reason, for dozens of others.
-    admins = list(admins.values())
     return [
         *problems,
         *check_scripts(admins),
         *check_filters(admins),
         *check_pages(admins),
+        *check_inherited_pages(admins),
     ]
+
+
+def named(model_admin):
+    """What to call it in a message: its class, or its model if it has none of its own."""
+    cls = type(model_admin)
+    return model_admin.model if cls is ModelAdmin else cls
 
 
 def unused(thing):
@@ -232,10 +241,10 @@ def check_boxes(model_admin):
     for name in boxes_without_jquery(model_admin):
         yield checks.Warning(
             f"The box {name} won't work, because its scripts need the "
-            "jQuery of Django's admin.",
+            "jQuery of Django's admin. Saving the form may lose what the box holds.",
             hint="Use another widget for it, such as autocomplete_fields. "
-            "Or keep Django's page, with django_pages = ['form'].",
-            obj=type(model_admin),
+            "Or keep Django's page, with django_pages = ['form'] on a ModelAdmin class.",
+            obj=named(model_admin),
             id="backroom.W008",
         )
 
@@ -330,7 +339,9 @@ def check_pages(admins):
         for page in CUSTOM_PAGES:
             if names := django_page_reasons(model_admin, page):
                 sources = tuple(source_of(cls, name) for name in names)
-                left.setdefault((page, tuple(names), sources), []).append(cls)
+                classes = left.setdefault((page, tuple(names), sources), [])
+                if named(model_admin) not in classes:
+                    classes.append(named(model_admin))
     for (page, names, sources), classes in left.items():
         pages, cls = f"The {page} page is", classes[0]
         if len(classes) > 1:
@@ -341,6 +352,40 @@ def check_pages(admins):
             f"{pages} Django's own, because Backroom's can't show {', '.join(names)}.",
             hint=DJANGO_PAGE % (page, page),
             obj=cls,
+            id="backroom.W004",
+        )
+
+
+def check_inherited_pages(admins):
+    """
+    Whoever set ``django_pages`` on a base class can't have looked at what the classes
+    below it add, now or later.
+    """
+    hidden = {}
+    for model_admin in admins:
+        cls = type(model_admin)
+        chosen = getattr(model_admin, "django_pages", None)
+        base = source_of(cls, "django_pages")
+        if chosen is None or base in (None, cls):
+            continue
+        nearer = cls.__mro__[: cls.__mro__.index(base)]
+        for page in [page for page in CUSTOM_PAGES if page not in chosen]:
+            names = [
+                name
+                for name in django_page_reasons(model_admin, page)
+                if source_of(cls, name) in nearer
+            ]
+            if names:
+                key = (page, tuple(names), base)
+                hidden.setdefault(key, {})[cls] = None
+    for (page, names, base), classes in hidden.items():
+        some = first_three([cls.__name__ for cls in classes])
+        yield checks.Warning(
+            f"The {page} page of {some} is Backroom's and leaves out {', '.join(names)}, "
+            f"because django_pages is inherited from {base.__name__}.",
+            hint="Set django_pages on the class itself: [] if nothing is missing on the "
+            f"page, or ['{page}'] to keep Django's.",
+            obj=next(iter(classes)),
             id="backroom.W004",
         )
 

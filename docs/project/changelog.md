@@ -1,5 +1,17 @@
 # Changelog
 
+## Not released yet
+
+Fixed:
+
+- `manage.py check` only looked at the first of the models that are registered without a `ModelAdmin` class. For the
+  others, it didn't say that a box can't work here (`backroom.W008`). One example is django-sortedm2m's, which
+  loses rows when the form is saved.
+- `django_pages = ["form"]` also counts in pop-ups. They showed Backroom's form, where such a box lost rows.
+- If `django_pages` is inherited, `backroom.W004` says what a page leaves out of a class below the one that sets it.
+- After two people changed the same object, the message says which boxes to check, if a form has some that
+  aren't fields of the model. It sounded as if the other person's changes there were kept.
+
 ## 0.1.0b6
 
 2026-12-25. Some faults of earlier versions could lose data. Update soon if you have one of these:

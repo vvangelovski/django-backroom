@@ -812,6 +812,20 @@ class ConflictTests(AdminTestCase):
         self.product.refresh_from_db()
         self.assertEqual(self.product.units_in_stock, 4)
 
+    def test_a_box_that_only_the_form_has(self):
+        class OwnBoxes(ProductAdmin.form):
+            shelves = forms.CharField(required=False, initial="A1")
+            send_email = forms.BooleanField(required=False)
+
+        patch_admin(self, ProductAdmin, form=OwnBoxes)
+        Product.objects.update(units_in_stock=77)
+        mine = {"name": "New", "units_in_stock": 3, "shelves": "B2"}
+        self.assertEqual(self.save(**mine).status_code, 302)
+        page = self.client.get(self.url)
+        self.assertContains(page, "Units in stock: 77. Check these too")
+        self.assertContains(page, "be noticed: Shelves")
+        self.assertNotContains(page, "Shelves, Send")
+
     def test_change_that_saving_would_keep(self):
         Product.objects.update(units_in_stock=77)
         self.assertEqual(self.save(units_in_stock=77).status_code, 302)

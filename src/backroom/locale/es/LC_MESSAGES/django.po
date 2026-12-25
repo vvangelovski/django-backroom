@@ -1785,6 +1785,9 @@ msgstr "otra forma"
 msgid "Someone else changed this while you had it open. Your changes were saved, and theirs kept:"
 msgstr "Otra persona cambió esto mientras usted lo tenía abierto. Se guardaron sus cambios y se conservan los de la otra persona:"
 
+msgid "Check these too, a change to them can't be noticed:"
+msgstr "Compruebe también estos campos, porque no se puede detectar si cambiaron:"
+
 msgid "Nothing was saved yet. This would also delete what belongs to:"
 msgstr "Todavía no se guardó nada. Esto eliminaría también lo que pertenece a:"
 

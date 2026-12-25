@@ -639,6 +639,26 @@ class CheckTests(OverrideTestCase):
         self.assertEqual(problem.id, "backroom.W004")
         self.assertIn("admin/shop/product/change_list.html", problem.msg)
 
+    def test_a_setting_of_a_base_class_does_not_hide_what_others_add(self):
+        class Base(admin.ModelAdmin):
+            change_form_template = "crm/form.html"
+            django_pages = []
+
+        class Fees(Base):
+            change_list_template = "crm/fees.html"
+
+        class Settled(Fees):
+            django_pages = []
+
+        with own_templates({"crm/form.html": "", "crm/fees.html": ""}):
+            self.mount((Category, Fees), (Supplier, Settled), (Customer, Base))
+            (problem,) = check_model_admins(None)
+            self.assertEqual((problem.id, problem.obj), ("backroom.W004", Fees))
+            self.assertIn("leaves out change_list_template, because", problem.msg)
+            self.assertIn("inherited from Base", problem.msg)
+            Fees.django_pages = ["list"]
+            self.assertEqual(check_model_admins(None), [])
+
     def test_overridden_views_need_no_warning(self):
         self.assertEqual(check_model_admins(None), [])
 
@@ -676,6 +696,20 @@ class DjangoPageTests(OverrideTestCase):
             self.assertOwnPage(self.client.get(f"{form_url}?_popup=1"))
             Converted.django_pages = []
             self.assertOwnPage(self.client.get(form_url))
+
+    def test_a_form_left_to_django_is_so_in_a_popup(self):
+        class Left(admin.ModelAdmin):
+            django_pages = ["list", "form"]
+
+        self.mount((Category, Left))
+        list_url, form_url = self.urls()
+        page = self.client.get(f"{form_url}?_popup=1")
+        self.assertTemplateUsed(page, "admin/change_form.html")
+        self.assertEqual(page["X-Frame-Options"], "SAMEORIGIN")
+        data = {"name": "Renamed", "slug": "renamed", "_popup": "1"}
+        saved = self.client.post(form_url, data)
+        self.assertTemplateUsed(saved, "backroom/popup_response.html")
+        self.assertOwnPage(self.client.get(f"{list_url}?_popup=1"))
 
     def test_a_template_for_one_model(self):
         self.mount((Category, admin.ModelAdmin), (Supplier, admin.ModelAdmin))

@@ -280,6 +280,18 @@ The one object of a `SingletonModelAdmin` of
 [django-solo](https://github.com/lazybird/django-solo) opens straight from the menu, without
 a list in between. It has its history, and no buttons to add or delete.
 
+### django-sortedm2m
+
+The box of [django-sortedm2m](https://github.com/jazzband/django-sortedm2m) needs the jQuery of Django's
+admin. **Without it, saving keeps only one of the chosen rows**, so leave the forms that have it to Django:
+
+```python
+class PlaylistAdmin(admin.ModelAdmin):
+    django_pages = ["form"]
+```
+
+System check W008 finds these forms. Pop-ups that open one show Django's form too.
+
 ### django-taggit
 
 Tags of [django-taggit](https://django-taggit.readthedocs.io/) are typed with commas between

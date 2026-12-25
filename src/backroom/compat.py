@@ -107,6 +107,7 @@ __all__ = [
     "DisallowedModelAdminToField",
     "FieldListFilter",
     "IncorrectLookupParameters",
+    "ModelAdmin",
     "RelatedFieldListFilter",
     "SimpleListFilter",
     "action_form",
@@ -423,10 +424,11 @@ def pages_of_their_own(cls):
 
 
 def uses_django_page(model_admin, page, request):
-    if POPUP_VAR in request.GET or POPUP_VAR in request.POST:
-        # Django's pop-ups are windows, which don't fit in ours.
-        return False
     chosen = getattr(model_admin, "django_pages", None)
+    if POPUP_VAR in request.GET or POPUP_VAR in request.POST:
+        # Django's pop-ups are windows, which don't fit well in ours. A form is asked for
+        # by name if ours would lose something, and that goes for a pop-up too.
+        return page == "form" and chosen is not None and page in chosen
     if chosen is not None:
         return page in chosen
     if settings.DEBUG:

@@ -31,7 +31,7 @@ from .compat import (
 )
 from .conf import DEFAULTS, LABELS
 from .packages import is_autocomplete_filter
-from .widgets import replacement_for
+from .replacing import replacement_for
 
 
 def check_settings(app_configs, **kwargs):

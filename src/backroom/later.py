@@ -10,7 +10,7 @@ input is still the mistake that Django takes it for.
 from django.http import Http404
 
 from . import compat, conflicts
-from .widgets import replace_widgets
+from .replacing import replace_widgets
 
 # Hidden inputs, after the prefix of the inline. An underscore, like Django's own.
 CLOSED = "_closed"

@@ -8,7 +8,7 @@ from django.contrib import messages
 from django.urls import reverse
 
 from .. import compat, icons, live
-from ..widgets import dress_up, replace_widgets
+from ..replacing import dress_up, replace_widgets
 
 register = template.Library()
 

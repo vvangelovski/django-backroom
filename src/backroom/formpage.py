@@ -16,7 +16,7 @@ from django.utils.text import capfirst
 from . import compat, conditions, later, maps, older, packages, pictures
 from .copies import SOURCE, CopiedFile
 from .display import Value, display_value
-from .widgets import check_names, keep_unoffered, replace_widgets
+from .replacing import check_names, keep_unoffered, replace_widgets
 
 
 def safe_capfirst(label):

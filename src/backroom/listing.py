@@ -19,7 +19,7 @@ from . import actions, compat, details, older, packages
 from .display import Value, display_value
 from .drilldown import date_drilldown
 from .filters import FormFilter
-from .widgets import replace_widgets
+from .replacing import replace_widgets
 
 # Dropdowns longer than this get a box to narrow their choices.
 LONG_FILTER = 10

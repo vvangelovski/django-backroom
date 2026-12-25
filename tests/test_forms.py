@@ -35,12 +35,8 @@ from shop.models import Category, Customer, Order, OrderLine, Product, Shipper
 
 from backroom import changes, compat, copies, site_urls
 from backroom.checks import check_model_admins
-from backroom.widgets import (
-    NumberInput,
-    RawIdInput,
-    RawIdListInput,
-    replace_widgets,
-)
+from backroom.replacing import replace_widgets
+from backroom.widgets import NumberInput, RawIdInput, RawIdListInput
 
 from . import logged, since
 from .test_views import AdminTestCase
@@ -441,7 +437,7 @@ class FormFeatureTests(AdminTestCase):
             and widget.__module__ == "django.contrib.admin.widgets"
             and hasattr(widget, "render")
         }
-        from backroom.widgets import REPLACEMENTS
+        from backroom.replacing import REPLACEMENTS
 
         self.assertEqual(
             {w.__name__ for w in built_in - set(REPLACEMENTS)},

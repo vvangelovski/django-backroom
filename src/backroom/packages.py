@@ -24,7 +24,8 @@ from django.urls import reverse
 from django.utils.translation import get_language_info, gettext_lazy, pgettext
 from django.utils.translation import gettext as _
 
-from .widgets import RawIdListInput, raw_id, replace_widgets
+from .replacing import raw_id, replace_widgets
+from .widgets import RawIdListInput
 
 FOLDER = "backroom/packages/"
 

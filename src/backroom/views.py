@@ -21,7 +21,7 @@ from django.views import View
 from . import actions, changes, compat, conflicts, details, live, packages, treeview
 from .listing import ListPage
 from .older import BadRequest
-from .widgets import keep_unoffered, replace_widgets
+from .replacing import keep_unoffered, replace_widgets
 
 
 def known_effects(model_admin, method, objects):

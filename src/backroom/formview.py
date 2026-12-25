@@ -27,8 +27,8 @@ from . import (
 from .display import Value, display_value
 from .formpage import RowBuilder, build_inline, plain, split_tabs
 from .older import BadRequest
+from .replacing import replace_widgets
 from .views import ModelView, as_links
-from .widgets import replace_widgets
 
 
 def keep_line_breaks(form):

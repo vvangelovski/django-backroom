@@ -45,8 +45,8 @@ from backroom.checks import check_model_admins, check_settings
 from backroom.dashboard import Chart
 from backroom.display import display_found, display_value
 from backroom.filters import TextFilter
+from backroom.replacing import replace_widgets
 from backroom.trees import Tree
-from backroom.widgets import replace_widgets
 
 from . import logged
 from .test_forms import PIXEL, patch_admin

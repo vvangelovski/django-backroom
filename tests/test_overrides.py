@@ -275,6 +275,49 @@ class ModelViewTests(OverrideTestCase):
         self.assertContains(response, "own list")
         self.assertContains(response, "<aside")
 
+    def test_variables_on_pages_of_others(self):
+        """django CMS, for one, has a "sidebar" of its own."""
+        plain = "sidebar: {{ sidebar }}, opts: {{ opts }}."
+        ours = (
+            '{% extends "backroom/base.html" %}'
+            "{% block content %}{{ opts.model_name }}, {{ title }}.{% endblock %}"
+        )
+
+        def page(source, make):
+            def view(self, request):
+                context = {**self.admin_site.each_context(request), "title": "Mine"}
+                return make(request, engines["django"].from_string(source), context)
+
+            return view
+
+        def at_once(request, template, context):
+            return HttpResponse(template.render(context, request))
+
+        class Pages(admin.ModelAdmin):
+            plain_later = page(plain, TemplateResponse)
+            plain_at_once = page(plain, at_once)
+            ours_later = page(ours, TemplateResponse)
+            ours_at_once = page(ours, at_once)
+
+            def get_urls(self):
+                wrap = self.admin_site.admin_view
+                return [
+                    path("a/", wrap(self.plain_later)),
+                    path("b/", wrap(self.plain_at_once)),
+                    path("c/", wrap(self.ours_later)),
+                    path("d/", wrap(self.ours_at_once)),
+                    *super().get_urls(),
+                ]
+
+        self.mount((Category, Pages))
+        for name in "ab":
+            page = self.client.get(f"/admin/shop/category/{name}/")
+            self.assertEqual(page.content.decode(), "sidebar: , opts: .")
+        for name in "cd":
+            page = self.client.get(f"/admin/shop/category/{name}/")
+            self.assertContains(page, "category, Mine.")
+            self.assertContains(page, 'href="/admin/shop/category/"')
+
 
 @override_settings(BACKROOM={})
 class SiteTests(OverrideTestCase):

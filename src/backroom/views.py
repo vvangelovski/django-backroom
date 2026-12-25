@@ -310,7 +310,6 @@ class ListView(ModelView):
         if isinstance(response, TemplateResponse) and not response.is_rendered:
             # A confirmation page.
             self.describe_deletion(response)
-            self.framework.complete_context(request, response, opts=self.opts)
         return response
 
     def deletes_self(self):
@@ -693,8 +692,6 @@ class ActionView(ModelView):
             response = function(request, obj)
         if response is None:
             return self.go_back(place, obj)
-        if isinstance(response, TemplateResponse) and not response.is_rendered:
-            self.framework.complete_context(request, response, opts=self.opts)
         return response
 
     def is_outdated(self, place, obj):

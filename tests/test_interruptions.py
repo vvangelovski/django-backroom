@@ -12,6 +12,18 @@ class LoggedOutTests(AdminTestCase):
         self.assertTrue(response.json()["token"])
         self.assertEqual(Client().get("/admin/session/").status_code, 401)
 
+    def test_a_form_asks_at_its_own_address(self):
+        asks = {"x-backroom-check": "1"}
+        page = "/admin/shop/category/add/"
+        response = self.client.get(page, headers=asks)
+        self.assertTrue(response.json()["token"])
+        self.assertEqual(response["X-Backroom-Check"], "1")
+        self.assertRedirects(
+            Client().get(page, headers=asks),
+            f"/admin/login/?next={page}",
+            fetch_redirect_response=False,
+        )
+
     def test_a_lost_post_leads_back_to_the_page_it_came_from(self):
         page = "/admin/shop/order/?status__exact=open"
         for referer, target in [

@@ -54,7 +54,14 @@ from .older import (
     url_has_allowed_host_and_scheme,
 )
 from .search import SearchView
-from .turbo import keep_messages, mark, tell_location, tell_outdated, version
+from .turbo import (
+    CHECK_HEADER,
+    keep_messages,
+    mark,
+    tell_location,
+    tell_outdated,
+    version,
+)
 from .views import ActionView, DeleteView, DetailsView, HistoryView, ListView, is_popup
 
 logger = logging.getLogger("backroom")
@@ -347,23 +354,12 @@ class BackroomSite:
 
         def inner(request, *args, **kwargs):
             request.current_app = self.name
+            # For templates that extend backroom/base.html. See fill_page().
+            request.backroom_page = (self, extra)
             # A package's page may answer a form of ours, whose script needs to know.
-            response = mark(tell_location(request, view(request, *args, **kwargs)))
-            if (
-                isinstance(response, TemplateResponse)
-                and not response.is_rendered
-                and "sidebar" not in (response.context_data or {})
-            ):
-                self.complete_context(request, response, **extra)
-            return response
+            return mark(tell_location(request, view(request, *args, **kwargs)))
 
         return update_wrapper(inner, view)
-
-    def complete_context(self, request, response, **extra):
-        response.context_data = {
-            **self.context(request, **extra),
-            **(response.context_data or {}),
-        }
 
     def live(self, request):
         """What changed on a page since it was opened. See ``live.py``."""
@@ -417,6 +413,7 @@ class BackroomSite:
     def protect(self, view):
         """Wrap a view that needs the site's ``has_permission()``."""
 
+        view = self.checkable(view)
         if "admin_view" in vars(self.site) or compat.is_overridden(
             type(self.site), "admin_view"
         ):
@@ -437,6 +434,20 @@ class BackroomSite:
             return response
 
         return self.public(update_wrapper(inner, view))
+
+    def checkable(self, view):
+        """
+        Before a form is sent, its page asks at the form's own address if it would get
+        through. The project may have a step before it, such as asking for the password
+        again, and following a redirect there would lose what was typed.
+        """
+
+        def inner(request, *args, **kwargs):
+            if request.method == "GET" and CHECK_HEADER in request.headers:
+                return self.session(request)
+            return view(request, *args, **kwargs)
+
+        return update_wrapper(inner, view)
 
     def refuse(self, request):
         """Say that this isn't allowed on a page that still has the menu, if it can."""
@@ -499,14 +510,17 @@ class BackroomSite:
         forms need, so a page that stayed open gets the current one.
         """
         if not self.site.has_permission(request):
-            return JsonResponse({}, status=401)
-        return JsonResponse(
-            {
-                "token": get_token(request),
-                "user": user_key(request.user),
-                "name": request.user.get_username(),
-            }
-        )
+            response = JsonResponse({}, status=401)
+        else:
+            response = JsonResponse(
+                {
+                    "token": get_token(request),
+                    "user": user_key(request.user),
+                    "name": request.user.get_username(),
+                }
+            )
+        response[CHECK_HEADER] = "1"
+        return response
 
     def logged_in(self, request):
         """Where a login in a second tab ends. See session()."""
@@ -599,8 +613,7 @@ class BackroomSite:
         context["sections"] = context["app_list"]
         parts = live.home_parts(request)
         if isinstance(parts, HttpResponseBase):
-            if isinstance(parts, TemplateResponse) and not parts.is_rendered:
-                self.complete_context(request, parts, title=self.site.index_title)
+            request.backroom_page = (self, {"title": self.site.index_title})
             return parts
         context["parts"] = parts
         context["live"] = live.follow_home(request, parts)

@@ -32,6 +32,12 @@ New:
 
 Fixed:
 
+- What someone typed was lost if the project led to another page during a save, such as one that
+  asks for the password again. Now the form [stays as it is](../guides/forms.md#a-save-that-cant-get-through)
+  and links to that page.
+- Backroom's own variables, such as `sidebar` and `opts`, reached every page in the admin and could
+  replace those of a package, such as django CMS. Now only pages that extend `backroom/base.html` get
+  them, also if they're made with `render()`.
 - Saving a form dropped items of a PostgreSQL `ArrayField` that its boxes couldn't show, without saying so:
   one that's no longer among the `choices`, and an empty one. Now they're shown, and as in Django's admin, one that
   isn't allowed is named instead of saved.

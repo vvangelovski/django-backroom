@@ -25,6 +25,27 @@ def model_url(context, name, *args):
 
 
 @register.simple_tag(takes_context=True)
+def fill_page(context):
+    """
+    What ``backroom/base.html`` needs, for a page that isn't ours. What its view passed
+    stays, but not what a context processor happens to call the same.
+    """
+    request = getattr(context, "request", None) or context.get("request")
+    page = getattr(request, "backroom_page", None) or context.get("backroom_page")
+    if "backroom_version" in context or not page or not request:
+        return ""
+    processors = getattr(context, "_processors_index", None)
+    given = set()
+    for index, layer in enumerate(context.dicts):
+        if index not in (0, processors):
+            given.update(layer)
+    framework, extra = page
+    ours = framework.context(request, **extra)
+    context.dicts[-1].update({k: v for k, v in ours.items() if k not in given})
+    return ""
+
+
+@register.simple_tag(takes_context=True)
 def home_part(context, part, index):
     return live.draw_part(context["request"], part, index)
 

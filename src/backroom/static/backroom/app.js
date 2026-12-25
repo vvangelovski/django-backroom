@@ -66,13 +66,23 @@
 
   async function check(form, submitter, release) {
     const { sessionUrl, user } = document.getElementById("br-notice").dataset;
-    let response;
-    try {
-      response = await fetch(sessionUrl, {
+    const address = addressOf(form, submitter);
+    const ask = (url) =>
+      fetch(url, {
         cache: "no-store",
         redirect: "manual",
+        headers: { "X-Backroom-Check": "1" },
         signal: AbortSignal.timeout(20000),
       });
+    let response;
+    let isTurnedAway = false;
+    try {
+      // The project may have a step of its own before this page.
+      if ("checkable" in own(form).dataset && !submitter?.hasAttribute("formaction")) {
+        response = await ask(address);
+        isTurnedAway = response.type === "opaqueredirect";
+      }
+      if (!response?.headers.has("X-Backroom-Check")) response = await ask(sessionUrl);
     } catch {
       say("offline");
       return;
@@ -80,6 +90,10 @@
     // A redirect is a login page of the project's own.
     if (response.status === 401 || response.type === "opaqueredirect") {
       say("loggedOut", "logIn");
+      return;
+    }
+    if (isTurnedAway) {
+      say("elsewhere", "openElsewhere", { url: address });
       return;
     }
     if (response.ok) {

@@ -569,6 +569,14 @@ msgid "You were logged out, so nothing was saved. What you typed is still here. 
 msgstr "Se ha cerrado su sesión, así que no se ha guardado nada. Lo que escribió sigue aquí. Inicie sesión en otra pestaña e inténtelo de nuevo."
 
 #: templates/backroom/base.html
+msgid "This site asks for something else first, such as your password, so nothing was saved. What you typed is still here. Do that in another tab, then try again."
+msgstr "Este sitio pide antes otra cosa, como su contraseña, así que no se ha guardado nada. Lo que escribió sigue aquí. Hágalo en otra pestaña y vuelva a intentarlo."
+
+#: templates/backroom/base.html
+msgid "Open it in a new tab"
+msgstr "Abrirlo en una pestaña nueva"
+
+#: templates/backroom/base.html
 msgid "The connection broke while this was being sent, so it may or may not have been saved. What you typed is still here. Look at the stored version in another tab before you save again."
 msgstr "La conexión se cortó durante el envío, así que puede que se haya guardado o no. Lo que escribió sigue aquí. Mire la versión guardada en otra pestaña antes de volver a guardar."
 

@@ -568,6 +568,14 @@ msgid "You were logged out, so nothing was saved. What you typed is still here. 
 msgstr "Sie wurden abgemeldet, daher wurde nichts gespeichert. Ihre Eingaben sind noch da. Melden Sie sich in einem anderen Tab wieder an und versuchen Sie es dann noch einmal."
 
 #: templates/backroom/base.html
+msgid "This site asks for something else first, such as your password, so nothing was saved. What you typed is still here. Do that in another tab, then try again."
+msgstr "Diese Website fragt zuerst nach etwas anderem, zum Beispiel nach Ihrem Passwort. Deshalb wurde nichts gespeichert. Ihre Eingaben sind noch hier. Erledigen Sie das in einem anderen Tab und versuchen Sie es dann noch einmal."
+
+#: templates/backroom/base.html
+msgid "Open it in a new tab"
+msgstr "In einem neuen Tab öffnen"
+
+#: templates/backroom/base.html
 msgid "The connection broke while this was being sent, so it may or may not have been saved. What you typed is still here. Look at the stored version in another tab before you save again."
 msgstr "Die Verbindung brach beim Senden ab. Vielleicht wurde gespeichert, vielleicht nicht. Ihre Eingaben sind noch da. Sehen Sie sich die gespeicherte Version in einem anderen Tab an, bevor Sie noch einmal speichern."
 

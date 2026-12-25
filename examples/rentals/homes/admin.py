@@ -379,7 +379,8 @@ class CleaningAdmin(admin.ModelAdmin):
         # Django 6.1 has the second argument, and warns if it's missing here.
         location = {"action_location": action_location} if action_location else {}
         actions = super().get_actions(request, **location)
-        if self.plans(request):
+        # None in a pop-up, where a row is only picked.
+        if actions and self.plans(request):
             for cleaner in get_user_model().objects.filter(
                 groups__name="Cleaner", is_active=True
             ):

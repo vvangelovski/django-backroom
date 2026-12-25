@@ -195,8 +195,9 @@ class Booking(models.Model):
         return f"{self.guest} at {self.home}, {self.arrival:%d %b %Y}"
 
     def save(self, *args, **kwargs):
+        before = Booking.objects.filter(pk=self.pk).first()
         super().save(*args, **kwargs)
-        self.plan_cleaning()
+        self.plan_cleaning(before and before.departure)
 
     def clean(self):
         errors = {}
@@ -249,10 +250,11 @@ class Booking(models.Model):
             parts.append(f"{self.home.pet_fee} for the pet")
         return " + ".join(parts)
 
-    def plan_cleaning(self):
+    def plan_cleaning(self, left=None):
         """
-        Clean on the day they leave. Here rather than in the admin, so it also holds for
-        what else makes or changes a booking.
+        Clean on the day they leave, or later if someone chose that. Here rather than in
+        the admin, so it also holds for what else makes or changes a booking. ``left`` is
+        the departure as it was before.
         """
         cleaning = Cleaning.objects.filter(booking=self).first()
         if cleaning and cleaning.is_done:
@@ -264,7 +266,9 @@ class Booking(models.Model):
         if cleaning is None:
             before = self.home.cleanings.exclude(cleaner=None).order_by("day").last()
             cleaning = Cleaning(booking=self, cleaner=before and before.cleaner)
-        cleaning.home, cleaning.day = self.home, self.departure
+        if not cleaning.day or cleaning.day == left or cleaning.day < self.departure:
+            cleaning.day = self.departure
+        cleaning.home = self.home
         cleaning.save()
 
 

@@ -605,7 +605,8 @@
 
     // On a wide screen it's always there, without a button.
     escape(event) {
-      if (event.defaultPrevented || !this.toggleTarget.checkVisibility()) return;
+      if (event.defaultPrevented || !this.hasToggleTarget) return;
+      if (!this.toggleTarget.offsetParent) return;
       if (this.toggleTarget.getAttribute("aria-expanded") !== "true") return;
       event.preventDefault();
       this.toggle();

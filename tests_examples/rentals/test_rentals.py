@@ -95,6 +95,13 @@ class RentalsTests(ExampleTestCase):
         self.save(address, departure=str(later))
         cleaning.refresh_from_db()
         self.assertEqual(cleaning.day, later)
+        # A day that someone chose stays, unless they'd still be there.
+        chosen = later + timedelta(days=1)
+        Cleaning.objects.filter(pk=cleaning.pk).update(day=chosen)
+        booking.refresh_from_db()
+        booking.save()
+        cleaning.refresh_from_db()
+        self.assertEqual(cleaning.day, chosen)
         self.press(booking, "cancel")
         self.assertFalse(Cleaning.objects.filter(pk=cleaning.pk).exists())
         # What's been done stays on the record.

@@ -18,7 +18,25 @@ OURS = b"backroom/vendor/turbo."
 
 
 # The files whose addresses change with their content. See base.html.
-FILES = ["app.css", "app.js", "forms.js", "live.js", "tree.js", "vendor/turbo.js"]
+FILES = [
+    "early.js",
+    "fonts.css",
+    "app.css",
+    "vendor/turbo.js",
+    "vendor/stimulus.js",
+    "app.js",
+    "live.js",
+    "tree.js",
+    "forms.js",
+    "choosing.js",
+    "editor.js",
+    "inlines.js",
+    "cropping.js",
+    "pictures.js",
+    "viewer.js",
+    "maps.js",
+    "chart.js",
+]
 
 
 def version():

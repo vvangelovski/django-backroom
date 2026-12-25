@@ -243,7 +243,8 @@ class ProductAdmin(admin.ModelAdmin):
         # Django 6.1 has the second argument, and warns if it's missing here.
         location = {"action_location": action_location} if action_location else {}
         actions = super().get_actions(request, **location)
-        if self.has_change_permission(request):
+        # None in a pop-up, where a row is only picked.
+        if actions and self.has_change_permission(request):
             for category in Category.objects.all():
                 name = f"move_to_{category.pk}"
                 label = f"Move to {category}".replace("%", "%%")

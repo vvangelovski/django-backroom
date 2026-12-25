@@ -10,7 +10,8 @@
   function linkFrom(text) {
     if (/^(mailto|tel):/i.test(text)) return text;
     if (/\s/.test(text)) return "";
-    if (/^([a-z][a-z\d+.-]*:|[/#?])/i.test(text)) return text;
+    // "example.com:8000" has a port, not a scheme.
+    if (/^([a-z][a-z\d+.-]*:(?!\d)|[/#?])/i.test(text)) return text;
     if (/^[^@/]+@[^@/]+$/.test(text)) return `mailto:${text}`;
     return /^[^/]+[.:][^/]/.test(text) ? `https://${text}` : "";
   }

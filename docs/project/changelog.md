@@ -83,6 +83,8 @@ Fixed:
 - In a two-list picker, the second of two quick taps was lost.
 - With the keyboard, what's reached in a list could be hidden under a column or a bar.
 - An empty cell in a table on the home page said "None".
+- A form that was sent back with mistakes just after an upgrade could lose what was typed, if only some of
+  Backroom's scripts were new.
 
 ## 0.1.0b5
 

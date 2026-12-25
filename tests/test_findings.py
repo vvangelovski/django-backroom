@@ -440,6 +440,33 @@ class LastRoundTests(AdminTestCase):
         self.assertEqual(copies.shown_keys(data, "r", Product), "4,6")
         self.assertEqual(copies.shown_keys({"r-_shown": "1,2"}, "r", Product), "1,2")
 
+    def test_every_script_of_a_page_counts_as_its_version(self):
+        base = (
+            Path(turbo.__file__).parent / "templates/backroom/base.html"
+        ).read_text()
+        files = set(
+            re.findall(r"'backroom/([^']+\.(?:js|css))'[^>]*data-turbo-track", base)
+        )
+        self.assertGreater(len(files), 10)
+        self.assertEqual(files, set(turbo.FILES))
+
+    def test_new_rows_from_someone_who_may_not_change_them(self):
+        """What orders the rows is only left out where nobody can add one."""
+        user = self.client.get("/admin/").wsgi_request.user
+        user.is_superuser = False
+        user.save()
+        codes = ["change_order", "view_orderline", "add_orderline"]
+        user.user_permissions.set(Permission.objects.filter(codename__in=codes))
+        order = Order.objects.filter(lines__isnull=False).first()
+        if order is None:
+            order = Order.objects.create(
+                customer=Customer.objects.create(company="Bar")
+            )
+        address = f"/admin/shop/order/{order.pk}/change/"
+        self.assertContains(self.client.get(address), "lines-__prefix__-position")
+        user.user_permissions.remove(Permission.objects.get(codename="add_orderline"))
+        self.assertNotContains(self.client.get(address), "Position")
+
     def test_refused_form_after_an_upgrade(self):
         url = "/admin/shop/product/add/"
         old = self.client.post(url, {}, headers={"X-Backroom-Version": "old"})

@@ -64,6 +64,11 @@ Pages normally change without a full load, so such a script runs only once. If y
 run each time the page is shown, add `<meta name="turbo-visit-control" content="reload">` to the
 block too. [More about scripts](#scripts)
 
+![Trucks move on a map, and the table below it follows](../_static/screenshots/coldchain-map-moving.webp)
+
+This one is from [the cold chain](../examples/coldchain.md). `TruckAdmin.map_view()` draws the table,
+and a small script puts the trucks on the map.
+
 For a link back above the title, use `<p><a class="br-up" href="…">Orders</a></p>`. For buttons:
 
 | Class | For |

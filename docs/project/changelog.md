@@ -24,21 +24,20 @@ New:
   They were Django's until now. To keep that, set `django_pages = ["list"]`.
 - Before deleting a node of django-treebeard, the page counts what's inside it, which goes too. It
   can't be deleted if something inside it may not be.
-- A second example project, [a help desk](../guides/example-project.md#the-help-desk) with several
-  clients in one admin, and tests that try to get from one client's account to another's data.
-- [A cold chain](../guides/example-project.md#a-cold-chain), the largest example: a control room with live
-  charts, alarms that go from one person to the next, trucks on a map, and millions of readings.
-- Three small ones: [holiday rentals](../guides/example-project.md#holiday-rentals),
-  [online courses](../guides/example-project.md#online-courses) and
-  [a parks guide](../guides/example-project.md#a-parks-guide).
-
+- Five more [example projects](../examples/index.md), each filled by one command and with an account for each
+  role: [a help desk](../examples/helpdesk.md) with several clients in one admin,
+  [holiday rentals](../examples/rentals.md), [online courses](../examples/courses.md),
+  [a parks guide](../examples/parks.md), and [a cold chain](../examples/coldchain.md) with a live
+  control room, trucks on a map and millions of readings.
+- The skill for coding agents can [start a new project](../guides/coding-agents.md#start-a-new-project). It
+  has the order of steps, and patterns for roles, several clients, approval and nested content.
 - Maps have *Undo*, a line can go on from its end, and the text box takes a whole GeoJSON file.
 - Coming back to a list after a save puts it where it was, so the next row is at hand.
 
 Changed:
 
 - The example projects are in one folder now, `examples`, with shorter names: `examples/shop`, `maps`,
-  `helpdesk`, `rentals`, `courses` and `parks`. The shop still runs with `python manage.py`.
+  `helpdesk`, `rentals`, `courses`, `parks` and `coldchain`. The shop still runs with `python manage.py`.
 - Ticking an inline row that has things of its own, such as a section with lessons, asks first and
   says [what else would go](../guides/inlines.md#rows-with-things-of-their-own).
 - After two people changed different fields, the message says that both changes were kept.

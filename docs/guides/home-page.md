@@ -88,6 +88,11 @@ class Notice:
 <p>{{ part.text }}</p>
 ```
 
+That goes a long way. In [the cold chain](../examples/coldchain.md), the board with all the cold
+rooms is one such part, and it updates itself like the others:
+
+![The home page as a control room. A cold room gets too warm, and its tile turns red](../_static/screenshots/coldchain-moving.webp)
+
 ## Figures that update themselves
 
 ![Three orders arrive while the home page is open. The number of open orders goes from 10 to 13, and the chart of sales follows](../_static/screenshots/home-moving.webp)

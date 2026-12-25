@@ -16,34 +16,18 @@ from shop.models import Customer, Order, Product
 from backroom import progress
 
 from .. import records_who
-from .camera import CameraTestCase
-from .film import SCALE, Film
+from .film import Film, FilmTestCase
 from .test_live import TwoPeople
 
 
-class FilmTestCase(CameraTestCase):
+class ShopFilmTestCase(FilmTestCase):
     def setUp(self):
         call_command("seed_shop", verbosity=0, stdout=StringIO())
         super().setUp()
         User.objects.filter(username="root").update(username="ben", first_name="Ben")
-        self.page.set_viewport_size({"width": 1000, "height": 700})
-
-    def new_context(self):
-        return self.browser.new_context(
-            base_url=self.live_server_url, device_scale_factor=SCALE
-        )
-
-    def part(self, page, top, height):
-        """From a little above an element, as wide as the content of the page."""
-        page.wait_for_load_state("networkidle")
-        page.evaluate("document.fonts.ready")
-        main = page.locator("main").bounding_box()
-        y = max(0, top.bounding_box()["y"] - 14)
-        size = {"width": main["width"], "height": height}
-        return page, {"x": main["x"], "y": y, **size}
 
 
-class DeskAnimations(FilmTestCase):
+class DeskAnimations(ShopFilmTestCase):
     def setUp(self):
         self.lock = self.answer_one_at_a_time()
         delay = mock.patch("desk.courier.DELAY", 0)
@@ -261,7 +245,7 @@ class DeskAnimations(FilmTestCase):
         film.save("turbo-total")
 
 
-class LiveAnimations(TwoPeople, FilmTestCase):
+class LiveAnimations(TwoPeople, ShopFilmTestCase):
     """Ana does something, and Ben sees it."""
 
     def setUp(self):

@@ -27,19 +27,20 @@ If your team uses the admin a lot, first
 [serve it beside Django's admin](guides/moving-over.md#try-it-beside-djangos-admin), in staging or production.
 :::
 
-Everything in the pictures comes from the example shop in the repository.
+Everything in the pictures comes from [the example projects](examples/index.md) in the repository.
 
 ## Where to start
 
 - **What do I get?** [What it has over Django's admin](features.md), side by side.
-- **Want to see it first?** [Run the example project](guides/example-project.md). It takes a few
+- **Want to see it first?** [Run an example](examples/index.md), such as the shop. It takes a few
   minutes.
 - **New to it?** The [tutorial](tutorial.md) builds a small admin from nothing.
 - **Have a project already?** [Moving over](guides/moving-over.md) has the steps, and
-  what doesn't carry over. A coding agent can do it with [the skill](guides/coding-agents.md)
-  that's in the package.
+  what doesn't carry over.
+- **Building something new?** [The examples](examples/index.md) show how an admin with several
+  roles, clients or levels fits together.
 - **Working with a coding agent?** The package brings
-  [skills](guides/coding-agents.md) for moving, customising and upgrading.
+  [skills](guides/coding-agents.md) for starting, moving, customising and upgrading.
 - **Looking something up?** [Settings](reference/settings.md) and
   [`ModelAdmin` options](reference/modeladmin.md) list everything.
 
@@ -72,10 +73,23 @@ These pages use a few words in the same way throughout:
 :caption: Start here
 
 features
-guides/example-project
 tutorial
 guides/moving-over
 guides/coding-agents
+```
+
+```{toctree}
+:hidden:
+:caption: Example projects
+
+examples/index
+examples/shop
+examples/helpdesk
+examples/rentals
+examples/courses
+examples/parks
+examples/coldchain
+examples/maps
 ```
 
 ```{toctree}

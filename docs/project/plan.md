@@ -5,20 +5,21 @@ That's what decides what goes in.
 
 ## Built
 
-All of this can be tried in the [example project](../guides/example-project.md):
+All of this can be tried in the [example projects](../examples/index.md):
 
 - The pages of Django's admin, drawn from the `ModelAdmin` classes you have, on Django 2.2 to 6.1.
 - [Lists](../guides/lists.md) with coloured labels, rows that open, filters for ranges, texts and
   several choices, and trees whose rows can be dragged.
 - [Forms](../guides/forms.md) with tabs, conditional fields and rich text, and
   [inlines](../guides/inlines.md) that can be dragged.
+- [Pictures](../guides/pictures.md): galleries to drag, and an editor to crop and straighten.
 - A warning before two people undo each other's work, and
   [live updates](../guides/live.md) of what others do.
 - [Buttons for one object](../guides/actions.md), a [home page](../guides/home-page.md) with
   figures and charts, and a [search box](../guides/search.md) for everything.
 - [Maps](../guides/maps.md) for GeoDjango.
 - [Support for packages](../guides/packages.md) that extend the admin.
-- [Skills for coding agents](../guides/coding-agents.md), for moving, customising and upgrading.
+- [Skills for coding agents](../guides/coding-agents.md), for starting, moving, customising and upgrading.
 - German, Spanish, French and Hebrew.
 
 ## Still open before 0.1.0

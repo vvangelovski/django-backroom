@@ -8,4 +8,4 @@ replies. Everyone uses the same admin, and nobody sees another company's tickets
 - `tickets/roles.py`: the permissions of each role
 - `../tests_helpdesk/test_access.py`: one client tries to reach another's data
 
-[How to run it, and what to try](../../docs/guides/example-project.md#the-help-desk)
+[How to run it, and what to try](../../docs/examples/helpdesk.md)

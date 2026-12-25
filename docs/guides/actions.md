@@ -63,6 +63,11 @@ The status is 422 because Turbo only shows the answer to a form if it's a redire
 mistake. The template is [a page of your own](templates-and-scripts.md#forms) with
 `{% form form %}` in it. It's all in `examples/courses`.
 
+[The cold chain](../examples/coldchain.md) has alarms that are changed with buttons only. This is a
+technician who takes one, on a phone:
+
+![On a phone, a technician presses Take on an alarm. It's theirs now, and other buttons appear](../_static/screenshots/coldchain-alarm-moving.webp){width=300px}
+
 ## Who may use it
 
 Without `permissions`, an action needs the change permission. Otherwise each name is

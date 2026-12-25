@@ -56,8 +56,9 @@ def add_still_pictures(app, doctree):
         other = image.deepcopy()
         other["uri"] = still.as_posix()
         other["candidates"] = {"*": other["uri"]}
-        image["classes"].append("moving-picture")
-        other["classes"].append("still-picture")
+        # In a link to the picture, which Sphinx makes for one with a width, the button can't be pressed.
+        image["classes"] += ["moving-picture", "no-scaled-link"]
+        other["classes"] += ["still-picture", "no-scaled-link"]
         app.env.images.add_file(app.env.docname, other["uri"])
         image.parent.insert(image.parent.index(image) + 1, other)
 

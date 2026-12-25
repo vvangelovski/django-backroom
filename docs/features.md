@@ -44,6 +44,8 @@ the last column says what to write.
 
 ![A list of orders with coloured labels. One order is open and shows its lines](_static/screenshots/list-details.webp)
 
+![An area is dragged from one park into another, and Undo brings it back](_static/screenshots/tree-moving.webp)
+
 ## Forms fit the work
 
 | | Django's admin | Backroom | |
@@ -61,6 +63,8 @@ the last column says what to write.
 
 ![Status is Refunded, so a box for the reason has appeared below it](_static/screenshots/conditional.webp)
 
+![Three photos are dropped on a gallery, put in order, and one is cut to a banner](_static/screenshots/gallery-moving.webp)
+
 ## It's yours to shape
 
 | | Django's admin | Backroom | |
@@ -71,14 +75,15 @@ the last column says what to write.
 | Telling staging from production | A template | [A label on every page](guides/deploying.md#telling-staging-from-production) | `ENVIRONMENT` |
 | [Your own additions to a page](guides/templates.md) | Templates, for one app or model or all | The same, with blocks that keep their names | A template |
 
-![The home page of the example shop, with figures, charts and a table](_static/screenshots/home.webp)
+![A home page as a control room. A cold room gets too warm, and its tile turns red](_static/screenshots/coldchain-moving.webp)
 
-[Try it yourself](guides/example-project.md): the example shop has both admins side by side.
+[Try it yourself](examples/index.md): the example shop has both admins side by side, and six more
+projects show the rest.
 
 ## Help with the move, and after it
 
 - **[Skills for your coding agent](guides/coding-agents.md)** are in the package, with the
-  documentation for your version: for moving over, building, branding, upgrading and
+  documentation for your version: for starting a project, moving over, building, branding, upgrading and
   troubleshooting. Your agent doesn't have to guess.
 - **[A script that compares both admins](guides/coding-agents.md#check-that-nothing-was-lost)** opens
   the pages of every model in each, with different permissions, and lists what's different.

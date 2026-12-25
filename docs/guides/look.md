@@ -54,7 +54,8 @@ BACKROOM = {
 ```
 
 The list replaces the whole menu. Models you leave out are still on the home page and in
-the search box. Models someone may not see are left out by themselves.
+the search box. Models someone may not see are left out by themselves. If an entry leads to a page
+below another entry's address, only the closest one is marked as the current page.
 
 `permission` on a link is the name of a permission, or a function to ask:
 `"shop.access:sees_prices"` calls `sees_prices(request)` in `shop/access.py`. It only

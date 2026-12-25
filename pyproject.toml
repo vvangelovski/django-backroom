@@ -164,6 +164,7 @@ replacement = '](https://github.com/vvangelovski/django-backroom/blob/v$HFPR_VER
 
 # The skill for coding agents points to these.
 [tool.hatch.build.targets.wheel.force-include]
+"docs/examples" = "backroom/.agents/skills/django-backroom/docs/examples"
 "docs/guides" = "backroom/.agents/skills/django-backroom/docs/guides"
 "docs/reference" = "backroom/.agents/skills/django-backroom/docs/reference"
 "docs/project/changelog.md" = "backroom/.agents/skills/django-backroom/docs/project/changelog.md"
@@ -324,7 +325,7 @@ commands_pre = [["python", "-m", "pip", "install", "--no-deps", "--force-reinsta
 commands = [["python", "tests_packages/manage.py", "test", "tests_packages"]]
 # Retakes the pictures in the documentation.
 [tool.tox.env.screenshots]
-deps = ["Django~=6.1.0"]
+deps = ["Django~=6.1.0", "nh3"]
 dependency_groups = ["packages"]
 pass_env = ["PLAYWRIGHT_BROWSERS_PATH", "E2E_*"]
 commands = [
@@ -332,6 +333,10 @@ commands = [
   ["python", "manage.py", "test", "tests.e2e.animations"],
   ["python", "examples/helpdesk/manage.py", "test", "tests_helpdesk.screenshots"],
   ["python", "examples/maps/manage.py", "test", "tests_gis.screenshots"],
+  ["python", "examples/rentals/manage.py", "test", "tests_examples.rentals.screenshots"],
+  ["python", "examples/courses/manage.py", "test", "tests_examples.courses.screenshots"],
+  ["python", "examples/parks/manage.py", "test", "tests_examples.parks.screenshots"],
+  ["python", "examples/coldchain/manage.py", "test", "tests_examples.coldchain.screenshots"],
   ["python", "tests_packages/manage.py", "test", "tests_packages.screenshots"],
 ]
 [tool.tox.env.lint]

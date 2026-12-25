@@ -1,8 +1,12 @@
 """Takes pictures for the documentation. See ``screenshots.py``."""
 
-from io import BytesIO
+from io import BytesIO, StringIO
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
+from django.contrib.auth import get_user_model
+from django.core.management import call_command
+from django.test import override_settings
 from PIL import Image
 
 from .browser import BrowserTestCase
@@ -49,3 +53,31 @@ class CameraTestCase(BrowserTestCase):
             }
         picture = Image.open(BytesIO(page.screenshot(clip=clip)))
         picture.convert("RGB").save(FOLDER / f"{name}.webp", quality=88, method=6)
+
+
+class ExampleCamera:
+    """For an example project with its own sample data and accounts. Goes before a test case."""
+
+    seed = ""
+    password = "example"
+
+    def setUp(self):
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        # The commands only make accounts with a known password while DEBUG is on.
+        changed = override_settings(MEDIA_ROOT=folder.name, DEBUG=True)
+        changed.enable()
+        self.addCleanup(changed.disable)
+        super().setUp()
+        self.page.goto("about:blank")
+        get_user_model().objects.all().delete()
+        call_command(self.seed, stdout=StringIO())
+
+    def enter(self, name, page=None):
+        page = page or self.page
+        page.context.clear_cookies()
+        page.goto("/admin/")
+        page.get_by_label("Username").fill(name)
+        page.get_by_label("Password").fill(self.password)
+        page.get_by_role("button", name="Log in").click()
+        self.expect(page).to_have_url(f"{self.live_server_url}/admin/")

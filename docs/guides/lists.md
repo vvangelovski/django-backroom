@@ -35,6 +35,45 @@ along with the rows. For methods that reach further, set
 {attr}`~django.contrib.admin.ModelAdmin.list_select_related` or override
 {meth}`~django.contrib.admin.ModelAdmin.get_queryset`.
 
+### A picture in a row
+
+A small picture says faster than a name which house or product it is. It's a method, as in Django's
+admin:
+
+```python
+from django.utils.html import format_html
+
+
+class HomeAdmin(admin.ModelAdmin):
+    list_display = ["photo", "name", "city"]
+    list_display_links = ["name"]
+
+    @admin.display(description="Picture")
+    def photo(self, home):
+        if not home.picture:
+            return None
+        return format_html(
+            '<img src="{}" alt="" width="60" height="40" loading="lazy">',
+            home.picture.url,
+        )
+```
+
+The empty `alt` is right here: the name is beside it, and a screen reader would say it twice. So that
+tall and wide pictures get the same shape, add this to [a stylesheet of yours](styling.md):
+
+```css
+.br-table .field-photo img {
+  object-fit: cover;
+  border-radius: 4px;
+}
+```
+
+A `style` attribute in the HTML would do the same, but a strict
+[content security policy](deploying.md#content-security-policy) blocks it. If people upload photos straight from a camera,
+have [small versions](pictures.md#small-versions) made, or the list loads megabytes for each row.
+
+![A list of holiday homes with a picture, the price and the colour of each](../_static/screenshots/rentals.webp)
+
 For tables with a million rows, see [what makes lists slow](../project/speed.md).
 
 ## Coloured labels
@@ -199,7 +238,7 @@ A model whose rows are inside each other, with
 [django-mptt](https://django-mptt.readthedocs.io/), gets a list that's a tree. There's nothing
 to set: it's what `TreeAdmin`, `DraggableMPTTAdmin` and `MPTTModelAdmin` show in Backroom.
 
-![A list of topics as a tree. Two branches are open, and each row has a handle to drag it by](../_static/screenshots/list-tree.webp)
+![An area is dragged from one park into another, and Undo brings it back](../_static/screenshots/tree-moving.webp)
 
 - **Branches** load when they're opened, 100 rows at a time. The open ones stay open for as long
   as the browser's tab does.

@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="docs/guides/example-project.md">Try the example shop</a> ·
+  <a href="docs/examples/index.md">Try the examples</a> ·
   <a href="docs/features.md">Compare with Django's admin</a> ·
   <a href="docs/guides/moving-over.md">Move your project</a> ·
   <a href="docs/guides/coding-agents.md">Skills for your agent</a> ·
@@ -71,7 +71,7 @@ its own. This is one `OrderAdmin`, in both:
 ## Ships with skills for your coding agent
 
 Claude Code, Codex, Cursor and the like haven't seen Backroom, and tend to guess. So the package
-brings what they need to know: **skills for moving, customising and upgrading,** and the
+brings what they need to know: **skills for starting, moving, customising and upgrading,** and the
 documentation of the version you installed. Tell your agent:
 
 > Move our admin to Backroom. First read
@@ -79,6 +79,7 @@ documentation of the version you installed. Tell your agent:
 
 | You ask for | Your agent knows |
 | --- | --- |
+| **[A new project](docs/guides/coding-agents.md#start-a-new-project)** | What to ask you first, the order to build in, and patterns for roles, several clients, approval steps and nested content |
 | **[Moving over](docs/guides/coding-agents.md#move-a-project-over)** | What to look for in your project first, what doesn't carry over, and what to put in its place |
 | **[A check that nothing was lost](docs/guides/coding-agents.md#check-that-nothing-was-lost)** | A script that opens each model's pages in both admins, with four levels of permission, and lists the differences it finds |
 | **[New features](docs/guides/coding-agents.md#build-with-it)** | The exact option for status labels, opening rows, tabs, buttons, dashboards and live updates |
@@ -142,6 +143,7 @@ class OrderAdmin(admin.ModelAdmin):
 | | |
 | --- | --- |
 | **[Lists](docs/guides/lists.md)** | Filters for ranges, texts and several choices |
+| **[Trees](docs/guides/lists.md#trees)** | Branches that open, and rows to drag, with django-treebeard or django-mptt |
 | **[Forms](docs/guides/forms.md)** | Tabs that show where the mistakes are, and an editor for rich text |
 | **[Inline rows](docs/guides/inlines.md)** | Drag them into order. Long lists come in pages, or load only when someone opens them |
 | **[Pictures](docs/guides/pictures.md)** | Drop a whole folder, drag photos into order, and crop them in the form |
@@ -149,6 +151,19 @@ class OrderAdmin(admin.ModelAdmin):
 | **[Long jobs](docs/guides/progress.md)** | An import says how far it is, on every page |
 | **[Your templates](docs/guides/templates.md)** | Add to any page, for one model or all |
 | **[Your own pages](docs/guides/turbo.md)** | Ten examples with Turbo and Stimulus, from notes under a form to a board with cards |
+
+Photos are dropped, dragged into order and cropped right in the form:
+
+![Three photos are dropped on a gallery and dragged into order. One is cut to a banner](docs/_static/screenshots/gallery-moving.webp)
+
+A tree takes no code at all, and has *Undo*:
+
+![An area is dragged from one park into another, and Undo brings it back](docs/_static/screenshots/tree-moving.webp)
+
+The home page is a Python function. It can return figures and charts, or a part of your own, such as
+this control room. What changes is redrawn while people look at it:
+
+![The home page as a control room. A cold room gets too warm, and its tile turns red](docs/_static/screenshots/coldchain-moving.webp)
 
 [Everything side by side with Django's admin](docs/features.md), and when Django's is the
 better choice.
@@ -228,11 +243,20 @@ python manage.py runserver
 
 Open <http://localhost:8000/admin/>. The same shop in Django's admin is at
 <http://localhost:8000/django-admin/>.
-[What to try, and Windows](docs/guides/example-project.md). There's also
-[a help desk](docs/guides/example-project.md#the-help-desk), where each client sees only their own
-tickets, and there are examples with [every form field](docs/guides/example-project.md#holiday-rentals),
-[content in several levels](docs/guides/example-project.md#online-courses) and
-[a tree with maps and photos](docs/guides/example-project.md#a-parks-guide).
+[What to try](docs/examples/shop.md#what-to-try), and [on Windows](docs/examples/index.md#set-up-once).
+
+### Six more examples
+
+Each is a whole project, filled by one command. All but the last have an account for each role:
+
+| | |
+| --- | --- |
+| **[Help desk](docs/examples/helpdesk.md)** | Several clients in one admin, each seeing only their own tickets |
+| **[Cold chain](docs/examples/coldchain.md)** | A live control room, alarms, trucks on a map, signed reports, millions of rows |
+| **[Holiday rentals](docs/examples/rentals.md)** | Every kind of form field, bookings, and work on a phone |
+| **[Online courses](docs/examples/courses.md)** | Content in four levels, dragged into order, with a review before it's public |
+| **[Parks guide](docs/examples/parks.md)** | A tree, maps, photos and formatted text |
+| **[Deliveries](docs/examples/maps.md)** | GeoDjango, and nothing else |
 
 ### Your own project
 

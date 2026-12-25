@@ -88,6 +88,8 @@ class PhotoInline(admin.TabularInline):
 - If you name the field for the alternative text, the page says how many pictures don't have
   one yet. That's a button: it goes through those, and {kbd}`Enter` leads to the next.
 
+![Three photos are dropped on a gallery and dragged into order. One is cut to a banner](../_static/screenshots/gallery-moving.webp)
+
 Everything else about [inlines](inlines.md) stays the same, such as `tab`, `lazy`, permissions and
 `max_num`. Only `extra` isn't used: the only empty tiles are those that `min_num` asks for. Generic inlines work too.
 

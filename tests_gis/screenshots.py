@@ -5,7 +5,7 @@ streets are made up, so that no tile server is asked for them.
 
 from io import StringIO
 
-from deliveries.models import DeliveryArea
+from django.conf import settings
 from django.contrib.gis.geos import MultiPolygon, Polygon
 from django.core.management import call_command
 from django.test import override_settings
@@ -23,17 +23,25 @@ TILE = """
 """
 
 
-@override_settings(
-    BACKROOM={"ACCENT": "#1f4e79", "MAP": {"attribution": "Made-up streets"}}
-)
-class MapScreenshot(CameraTestCase):
+class MadeUpStreets:
+    def setUp(self):
+        own = {**settings.BACKROOM, "MAP": {"attribution": "Made-up streets"}}
+        changed = override_settings(BACKROOM=own)
+        changed.enable()
+        self.addCleanup(changed.disable)
+        super().setUp()
+
     def prepare(self, context):
         context.route(
             "https://tile.openstreetmap.org/**",
             lambda route: route.fulfill(body=TILE, content_type="image/svg+xml"),
         )
 
+
+class MapScreenshot(MadeUpStreets, CameraTestCase):
     def test_map(self):
+        from deliveries.models import DeliveryArea
+
         call_command("seed_deliveries", stdout=StringIO())
         corners = [
             (9.962, 53.548),

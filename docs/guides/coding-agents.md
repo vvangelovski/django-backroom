@@ -1,7 +1,7 @@
 # Skills for your coding agent
 
-Claude Code, Codex, Cursor and the like can move your project over, build pages with Backroom and
-upgrade it later. But they haven't seen Backroom, and guess its options from other admin packages. So
+Claude Code, Codex, Cursor and the like can start a project with Backroom, move yours over,
+build pages and upgrade it later. But they haven't seen Backroom, and guess its options from other admin packages. So
 the package brings a skill that tells them how, and this documentation, for the version you installed.
 
 The skill is a short overview and a file for each job. An agent reads the overview, and then only
@@ -9,6 +9,7 @@ what it needs:
 
 | Job | What your agent learns |
 | --- | --- |
+| [Starting a project](#start-a-new-project) | What to ask you first, the order to build in, and patterns for what's hard in most admins |
 | [Moving over](#move-a-project-over) | What to look for first, the steps, and what to put in place of your templates |
 | [Checking](#check-that-nothing-was-lost) | How to compare both admins, with a script that does most of it |
 | [Recipes](#build-with-it) | The exact option for labels, opening rows, tabs, buttons, inlines, dashboards and live updates |
@@ -21,6 +22,34 @@ what it needs:
 
 In our trials, agents that had only this skill to go by moved nine open source projects. What
 they stumbled over went back into the skill and these pages.
+
+## Start a new project
+
+For a tool that your team or your clients work in all day, such as a help desk, a booking desk or
+stock. [Install Backroom](../tutorial.md) in a new project, then describe the people and their work,
+not the tables:
+
+> We rent out holiday homes. Three people take bookings, one looks after the homes, and cleaners
+> need today's work on their phones. Two bookings can't overlap. Build the admin with Backroom.
+> First read `backroom/.agents/skills/django-backroom/SKILL.md` in the installed package.
+
+The agent asks what's missing: who works in it, what each person may not see, which steps things go
+through, and what must never happen. Then it builds from the inside out: the models with their
+rules, who sees what, the roles, the pages, buttons for each step, a home page for each role, and a command that
+fills it with made-up data and an account for each role.
+
+It also has a list of problems that most larger admins run into, each with the pattern for it and
+the [example project](../examples/index.md) where it runs:
+
+- several clients or branches in one admin, and rights for a whole branch of a tree,
+- content in more levels than inlines can show,
+- drafts that someone else reviews, and records that nobody may change once they're signed,
+- two people who press the same button at once,
+- private uploads, long exports, maps, control rooms, and millions of rows.
+
+You can use the list without an agent, too. It's
+[`jobs/start.md`](https://github.com/vvangelovski/django-backroom/blob/main/src/backroom/.agents/skills/django-backroom/jobs/start.md)
+in the skill.
 
 ## Move a project over
 

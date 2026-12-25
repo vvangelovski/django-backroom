@@ -4,7 +4,7 @@ from io import BytesIO
 
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
-from .camera import FOLDER
+from .camera import FOLDER, CameraTestCase
 
 SCALE = 1.5
 POINTER = [(0, 0), (0, 17), (4, 13), (7, 20), (10, 19), (7, 12), (12, 12)]
@@ -73,6 +73,24 @@ class Film:
             self.shoot(70, carried=picture)
         mouse.up()
 
+    def hold(self, handle, place):
+        """Drag something by its handle, which follows the mouse by itself."""
+        self.move(handle)
+        mouse = self.views[0][0].mouse
+        start = self.pointers[0]
+        mouse.move(*start)
+        mouse.down()
+        for step in range(1, 13):
+            part = step / 12
+            part = part * part * (3 - 2 * part)
+            self.pointers[0] = tuple(
+                a + (b - a) * part for a, b in zip(start, place, strict=True)
+            )
+            mouse.move(*self.pointers[0])
+            self.shoot(70)
+        self.shoot(300)
+        mouse.up()
+
     # Pictures
 
     def shoot(self, milliseconds, carried=None):
@@ -134,3 +152,23 @@ class Film:
         )
         still = self.still or self.pictures[-1][0]
         still.save(FOLDER / f"{name}-still.webp", quality=80, method=6)
+
+
+class FilmTestCase(CameraTestCase):
+    def setUp(self):
+        super().setUp()
+        self.page.set_viewport_size({"width": 1000, "height": 700})
+
+    def new_context(self):
+        return self.browser.new_context(
+            base_url=self.live_server_url, device_scale_factor=SCALE
+        )
+
+    def part(self, page, top, height):
+        """From a little above an element, as wide as the content of the page."""
+        page.wait_for_load_state("networkidle")
+        page.evaluate("document.fonts.ready")
+        main = page.locator("main").bounding_box()
+        y = max(0, top.bounding_box()["y"] - 14)
+        size = {"width": main["width"], "height": height}
+        return page, {"x": main["x"], "y": y, **size}

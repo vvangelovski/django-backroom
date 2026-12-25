@@ -30,7 +30,8 @@ field, [saving asks first](forms.md#when-two-people-edit-the-same-object).
 - **New rows** are only offered, as in "1 new. Show". Adding them at once would move what
   you're reading.
 - **A row that was deleted,** or no longer fits the filters, turns grey.
-- **Rows with boxes to type in** are never redrawn. Changes there are offered too.
+- **Rows with boxes to type in** are never redrawn. Changes there are offered too. While something
+  you typed isn't saved, *Show* opens a new tab, so it stays.
 
 ### On the home page, and while something runs
 

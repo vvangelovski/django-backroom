@@ -40,6 +40,8 @@ rows with the same place, or none, keep the order they had. The field may be emp
 required. Each has a handle that works with
 a mouse, a finger or the arrow keys.
 
+![A lesson is dragged by its handle to the top of the list](../_static/screenshots/courses-moving.webp)
+
 If you set `fields`, include the ordering field in it. A system check reminds you.
 Someone who may not change the rows sees them in order, without handles.
 
@@ -130,6 +132,9 @@ look at fields in the same row.
 A section of a course has lessons, and they go when it does. The form doesn't show them, so
 after someone ticks a section to delete it and saves, the form comes back once and says what else would be
 deleted, such as "3 lessons". A box to tick confirms it.
+
+Django has no inlines inside inlines. Set `show_change_link`, and give the lessons an inline on the
+page of their section. [The online courses](../examples/courses.md) do that over four levels, with links back up.
 
 ## Limits and permissions
 

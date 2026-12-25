@@ -2,7 +2,7 @@
 
 ## Get started
 
-[Run the example project](../guides/example-project.md) first. With `pip install -e .`, a change
+[Run the example shop](../examples/shop.md) first. With `pip install -e .`, a change
 to Backroom's code shows up there when you reload the page.
 
 The tests and the documentation run with [tox](https://tox.wiki), which makes an environment for
@@ -35,12 +35,12 @@ python manage.py test tests.test_forms --exclude-tag e2e
 | `tox -e django61` | The Python tests on one version of Django |
 | `tests_upgrade/journey.sh` | One shop and one database through every version of Django, in a browser. Not part of `tox` |
 | `tox -e e2e` | The example shop in a real browser, with Playwright |
-| `tox -e helpdesk` | The [help desk example](../guides/example-project.md#the-help-desk): who may see what, also in a browser |
-| `tox -e examples` | The [holiday rentals](../guides/example-project.md#holiday-rentals), the [online courses](../guides/example-project.md#online-courses) and the [cold chain](../guides/example-project.md#a-cold-chain) |
-| `tox -e gis` | Maps, and the [parks example](../guides/example-project.md#a-parks-guide). Needs [GeoDjango's system libraries](../guides/example-project.md#the-example-with-maps) |
+| `tox -e helpdesk` | The [help desk example](../examples/helpdesk.md): who may see what, also in a browser |
+| `tox -e examples` | The [holiday rentals](../examples/rentals.md), the [online courses](../examples/courses.md) and the [cold chain](../examples/coldchain.md) |
+| `tox -e gis` | Maps, and the [parks example](../examples/parks.md). Needs [GeoDjango's system libraries](../examples/maps.md#start-it) |
 | `tox -e postgres` | [Instant updates](../guides/instant-updates.md). Needs a PostgreSQL, named by variables such as `PGHOST`, and a Redis at `REDIS_URL`. Not part of `tox` |
 | `tox -e packages` | The [packages](../guides/packages.md) that Backroom has pages for. `packages22` to `packages60` do so on older versions of Django, and `packagesmain` on the next one |
-| `tox -e screenshots` | Retakes the pictures in these pages, also the moving ones. Not part of `tox` |
+| `tox -e screenshots` | Retakes the pictures in these pages, also the moving ones. Needs GeoDjango's libraries. Not part of `tox` |
 | `tox -e coverage` | Which lines no test runs, with all of the above on one version of Django. Fails under 92%. Not part of `tox`, because it needs PostgreSQL, Redis and GeoDjango's libraries |
 | `tox -e lint` | [Ruff](https://docs.astral.sh/ruff/) for Python, and [djLint](https://djlint.com) for the templates. To fix Python: `ruff check --fix . && ruff format .` |
 | `tox -e scripts` | [Biome](https://biomejs.dev) for JavaScript and CSS, and the tests of the scripts. Needs [Node](https://nodejs.org) 22 or newer, see [below](#scripts-and-styles) |

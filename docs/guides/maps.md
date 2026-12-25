@@ -100,5 +100,5 @@ a [content security policy](deploying.md#content-security-policy), allow the ser
 
 ## Try it
 
-The repository has [an example with maps](example-project.md#the-example-with-maps): depots,
-routes and delivery areas.
+The repository has two examples: [deliveries](../examples/maps.md), with depots, routes and delivery
+areas, and [a parks guide](../examples/parks.md), with trails, huts and borders.

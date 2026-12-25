@@ -8,4 +8,4 @@ live charts, alarms that go from one person to the next, trucks on a map, and si
 - `chain/simulation.py`: stands in for sensors and trucks
 - `chain/roles.py`: what each role may do
 
-[How to run it, and what to try](../../docs/guides/example-project.md#a-cold-chain)
+[How to run it, and what to try](../../docs/examples/coldchain.md)

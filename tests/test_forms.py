@@ -544,9 +544,9 @@ class ShopTests(AdminTestCase):
         Product.objects.update(units_in_stock=2, status="published")
         customer = Customer.objects.create(company="Bistro Lumen")
         data = {"customer": customer.pk, "status": "open", "ordered": "2026-12-01"}
-        data |= {"lines-TOTAL_FORMS": 1, "lines-INITIAL_FORMS": 0}
-        data |= {"lines-0-product": self.product.pk, "lines-0-unit_price": "1"}
-        data |= {"lines-0-quantity": 5, "lines-0-position": 0}
+        lines = {"TOTAL_FORMS": 1, "INITIAL_FORMS": 0, "0-product": self.product.pk}
+        lines.update({"0-unit_price": "1", "0-quantity": 5, "0-position": 0})
+        data.update({f"lines-{name}": value for name, value in lines.items()})
         page = self.client.post("/admin/shop/order/add/", data, follow=True)
         self.assertContains(page, "in stock, for 5 on this order.")
 
@@ -891,11 +891,12 @@ class ConflictTests(AdminTestCase):
             for name, value in page.context["form"].initial.items()
             if isinstance(value, (str, bool)) and value
         }
-        joined = timezone.localtime(user.date_joined)
-        data["date_joined_0"] = f"{joined:%Y-%m-%d}"
-        data["date_joined_1"] = f"{joined:%H:%M:%S}"
-        User.objects.update(last_login=timezone.now())
-        data |= {"_opened": page.context["opened"], "first_name": "Ana"}
+        for name in ("date_joined", "last_login"):
+            when = timezone.localtime(getattr(user, name))
+            data[f"{name}_0"] = f"{when:%Y-%m-%d}"
+            data[f"{name}_1"] = f"{when:%H:%M:%S}"
+        User.objects.update(last_login=timezone.now() + timedelta(hours=1))
+        data.update(_opened=page.context["opened"], first_name="Ana")
         page = self.client.post(url, data, follow=True)
         self.assertContains(page, "changed successfully")
         self.assertNotContains(page, "Someone else changed")

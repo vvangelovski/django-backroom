@@ -12,6 +12,12 @@ buttons disappear.
 | `backroom.hints.changed()` | [`backroom.live.changed()`](../guides/instant-updates.md#what-sends-the-news) |
 | `backroom.widgets.Picker` | [`backroom.widgets.TwoListSelect`](../reference/widgets.md) |
 
+Fixed:
+
+- Saving a form dropped items of a PostgreSQL `ArrayField` that its boxes couldn't show, without saying so:
+  one that's no longer among the `choices`, and an empty one. Now they're shown, and as in Django's admin, one that
+  isn't allowed is named instead of saved.
+
 New:
 
 - A second example project, [a help desk](../guides/example-project.md#the-help-desk) with several

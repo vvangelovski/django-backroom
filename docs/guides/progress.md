@@ -130,7 +130,7 @@ thread = Thread(target=fetch_prices, args=[job.key, keys])
 transaction.on_commit(thread.start)
 ```
 
-The example shop does it like this, in `example/shop/work.py`. On SQLite, set
+The example shop does it like this, in `examples/shop/shop/work.py`. On SQLite, set
 [`transaction_mode`](live.md#sqlite) first, or saves by others can fail meanwhile.
 
 ### A command that runs every few minutes

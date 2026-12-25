@@ -1,4 +1,4 @@
-"""The code in docs/guides/turbo.md is that of example/desk, which is tested."""
+"""The code in docs/guides/turbo.md is that of examples/shop/desk, which is tested."""
 
 import re
 from pathlib import Path
@@ -16,7 +16,7 @@ class TurboGuideTests(TestCase):
         guide = guide[:start] + guide[end:]
         files = [
             " ".join(path.read_text("utf-8").split())
-            for path in (ROOT / "example/desk").rglob("*")
+            for path in (ROOT / "examples/shop/desk").rglob("*")
             if path.suffix in {".py", ".html", ".js"}
         ]
         blocks = re.findall(

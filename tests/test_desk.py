@@ -1,4 +1,4 @@
-"""Who may do what in example/desk. How it looks and moves is in tests/e2e."""
+"""Who may do what in examples/shop/desk. How it looks and moves is in tests/e2e."""
 
 from io import StringIO
 from unittest import mock

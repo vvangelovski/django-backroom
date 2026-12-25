@@ -9,7 +9,7 @@ set -u
 here=$(cd "$(dirname "$0")/.." && pwd)
 envs=$1; shift
 shop=$(mktemp -d)
-cp -r "$here/example/." "$shop"; rm -f "$shop/db.sqlite3"
+cp -r "$here/examples/shop/." "$shop"; rm -f "$shop/db.sqlite3"
 sum() { (cd "$shop" && find . -name '*.py' -not -path '*/__pycache__/*' | sort | xargs sha256sum | sha256sum | cut -c1-12); }
 export PYTHONPATH="$here/src:$shop" DJANGO_SETTINGS_MODULE=config.settings PYTHONDONTWRITEBYTECODE=1
 walker=$envs/${!#}/bin/python port=8765 failed=0 first=1

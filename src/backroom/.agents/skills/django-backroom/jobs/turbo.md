@@ -11,7 +11,7 @@ Both are on every page of the admin. Install nothing. Most of this is a view and
 
 Open `docs/guides/turbo.md` at that heading and build on what's there. `...` in it stands for lines that
 are left out: the whole files are in
-[`example/desk`](https://github.com/vvangelovski/django-backroom/tree/main/example/desk) in the
+[`examples/shop/desk`](https://github.com/vvangelovski/django-backroom/tree/main/examples/shop/desk) in the
 repository.
 
 | Wanted | Heading | Made of |

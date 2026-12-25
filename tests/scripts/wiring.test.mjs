@@ -10,7 +10,7 @@ const { controllers, Backroom } = load("app.js");
 const base = Backroom.ComboboxController;
 const inline = load("forms.js", [], { base }).Backroom.InlineController;
 const ours = Object.keys(controllers);
-for (const path of globSync(["src/backroom/static/backroom/*.js", "example/**/static/**/*.js"])) {
+for (const path of globSync(["src/backroom/static/backroom/*.js", "examples/**/static/**/*.js"])) {
   if (path.endsWith("/app.js") || !readFileSync(path, "utf8").includes(".register(")) continue;
   const found = load(path, [], { base, inline }).controllers;
   if (path.startsWith("src/")) ours.push(...Object.keys(found));
@@ -24,7 +24,7 @@ test("ours have a prefix", () => {
   for (const name of ours) assert.match(name, /^br-/);
 });
 
-const markup = globSync(["{src,example,example_gis}/**/*.{html,py}"]).map((path) => {
+const markup = globSync(["{src,examples}/**/*.{html,py}"]).map((path) => {
   const text = readFileSync(path, "utf8");
   // What a tag of Django's prints can't be known here. What's between two of them can.
   return { path, text: text.replace(/\{%.*?%\}|\{\{.*?\}\}|\{#.*?#\}/g, " ") };

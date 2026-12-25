@@ -1,4 +1,4 @@
-"""The examples in docs/guides/turbo.md, which are in example/desk."""
+"""The examples in docs/guides/turbo.md, which are in examples/shop/desk."""
 
 import re
 from io import StringIO

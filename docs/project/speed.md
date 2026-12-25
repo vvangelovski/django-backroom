@@ -61,7 +61,7 @@ It's nearly always one of these:
 
 ```console
 $ createdb backroom_benchmark
-$ export PYTHONPATH=benchmarks:example:src DJANGO_SETTINGS_MODULE=settings
+$ export PYTHONPATH=benchmarks:examples/shop:src DJANGO_SETTINGS_MODULE=settings
 $ python -m django migrate
 $ psql backroom_benchmark -f benchmarks/fill.sql
 $ python benchmarks/run.py

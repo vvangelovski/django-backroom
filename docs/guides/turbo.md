@@ -20,7 +20,7 @@ install or build.
 | [A running total, a character counter, a copy button](#small-helpers) | A controller | A few lines each |
 
 All of it works in the example project, on the pages of *Desk orders*. The code is in the
-folder `example/desk`, and what's below is from there.
+folder `examples/shop/desk`, and what's below is from there.
 
 First see if Backroom does it already: [rows that open](lists.md),
 [actions with a question first](actions.md), [tabs in a form](forms.md),

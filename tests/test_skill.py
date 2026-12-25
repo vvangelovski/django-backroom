@@ -150,7 +150,7 @@ class CompareTests(SimpleTestCase):
 
     @classmethod
     def run_python(cls, *args, settings="copy_settings", expect=0):
-        folders = [cls.folder.name, REPOSITORY / "example", REPOSITORY / "src"]
+        folders = [cls.folder.name, REPOSITORY / "examples/shop", REPOSITORY / "src"]
         done = subprocess.run(
             [sys.executable, *map(str, args)],
             cwd=cls.folder.name,

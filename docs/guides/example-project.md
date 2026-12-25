@@ -2,7 +2,7 @@
 
 The repository has a small wholesaler's shop with products, customers and orders. It's the
 quickest way to see Backroom, and nearly all pictures in this documentation come from it. There
-are more, each for something else:
+are more, each for something else. All of them are in the folder `examples`:
 
 | Example | Look here for |
 | --- | --- |
@@ -49,7 +49,7 @@ itself.
 ## What to try
 
 **Compare.** Open *Orders* in both admins. The code behind them is one class, `OrderAdmin` in
-`example/shop/admin.py`.
+`examples/shop/shop/admin.py`.
 
 **Find something.** Press Ctrl K, or ⌘ K on a Mac, type "smoked" and press Enter.
 
@@ -83,12 +83,12 @@ strip at the top says how far it is, also when you go to another page.
 
 | File | What's in it |
 | --- | --- |
-| `example/shop/admin.py` | The `ModelAdmin` classes, with actions, filters, tabs and conditional fields |
-| `example/shop/dashboard.py` | The figures and charts on the home page |
-| `example/shop/work.py` | The long job |
-| `example/config/settings.py` | The colour and the menu, in `BACKROOM` at the end |
-| `example/config/urls.py` | Both admins, side by side |
-| `example/desk/` | The examples with Turbo and Stimulus |
+| `examples/shop/shop/admin.py` | The `ModelAdmin` classes, with actions, filters, tabs and conditional fields |
+| `examples/shop/shop/dashboard.py` | The figures and charts on the home page |
+| `examples/shop/shop/work.py` | The long job |
+| `examples/shop/config/settings.py` | The colour and the menu, in `BACKROOM` at the end |
+| `examples/shop/config/urls.py` | Both admins, side by side |
+| `examples/shop/desk/` | The examples with Turbo and Stimulus |
 
 Change something and reload the page. Try another `ACCENT` first: it's one line.
 
@@ -97,7 +97,7 @@ repository.
 
 ## Start again
 
-The database is `example/db.sqlite3`, and uploaded pictures are in `example/media`. Stop the
+The database is `examples/shop/db.sqlite3`, and uploaded pictures are in `examples/shop/media`. Stop the
 server and delete both, then run `migrate`, `seed_shop` and `createsuperuser` once more.
 
 To use PostgreSQL instead, install `psycopg[binary]` and set `PGDATABASE` before each command.
@@ -112,7 +112,7 @@ python manage.py migrate
 (the-help-desk)=
 ## The help desk
 
-In `example_helpdesk`, an agency answers the questions of the companies it works for. Its own
+In `examples/helpdesk`, an agency answers the questions of the companies it works for. Its own
 people and its clients use the same admin, and see different things in it. If your admin has
 several companies, branches or teams in one database, start here.
 
@@ -121,9 +121,9 @@ several companies, branches or teams in one database, start here.
 In the same folder and virtual environment as above:
 
 ```sh
-python example_helpdesk/manage.py migrate
-python example_helpdesk/manage.py seed_helpdesk
-python example_helpdesk/manage.py runserver
+python examples/helpdesk/manage.py migrate
+python examples/helpdesk/manage.py seed_helpdesk
+python examples/helpdesk/manage.py runserver
 ```
 
 It's at <http://localhost:8000/admin/>. If the shop is still running, add another port, such as
@@ -176,19 +176,19 @@ start for your own.
 Someone who has a ticket open is named to others who may open it, so clients see an agent's name
 there. If yours shouldn't, set [`live = False`](live.md#turning-it-off) on that `ModelAdmin`.
 
-To start again, stop the server, delete `example_helpdesk/db.sqlite3` and `example_helpdesk/uploads`,
+To start again, stop the server, delete `examples/helpdesk/db.sqlite3` and `examples/helpdesk/uploads`,
 and run the commands once more. The accounts are for your own computer only.
 
 ## Holiday rentals
 
-`example_rentals` is for a look at form fields: a home has nearly every kind there is, from a
+`examples/rentals` is for a look at form fields: a home has nearly every kind there is, from a
 colour and a duration to JSON. It also has bookings that can't overlap, and a page for someone who
 works on a phone.
 
 ```sh
-python example_rentals/manage.py migrate
-python example_rentals/manage.py seed_rentals
-python example_rentals/manage.py runserver
+python examples/rentals/manage.py migrate
+python examples/rentals/manage.py seed_rentals
+python examples/rentals/manage.py runserver
 ```
 
 | Name | Who that is | What to try |
@@ -208,15 +208,15 @@ The password is `example` for each, here and in the next two examples.
 
 ## Online courses
 
-Django has no inlines inside inlines. `example_courses` shows a way around it for content in four
+Django has no inlines inside inlines. `examples/courses` shows a way around it for content in four
 levels: a course has sections, those have lessons, and a quiz has questions with answers. Each
 level is an inline of the one above it, with a link to a page of its own, and each page links back
 up. One tab of a course shows everything in it.
 
 ```sh
-python example_courses/manage.py migrate
-python example_courses/manage.py seed_courses
-python example_courses/manage.py runserver
+python examples/courses/manage.py migrate
+python examples/courses/manage.py seed_courses
+python examples/courses/manage.py runserver
 ```
 
 | Name | Who that is | What to try |
@@ -230,16 +230,16 @@ that nobody has reviewed. `OwnCoursesMixin` in `school/admin.py` has that rule f
 
 ## A parks guide
 
-`example_parks` brings together a tree of places from
+`examples/parks` brings together a tree of places from
 [django-treebeard](lists.md#trees), maps, photos in an order, and texts
 that are also shown on a page outside the admin. It needs the system libraries of
 [the example with maps](#the-example-with-maps), and two more packages:
 
 ```sh
 pip install django-treebeard nh3
-python example_parks/manage.py migrate
-python example_parks/manage.py seed_parks
-python example_parks/manage.py runserver
+python examples/parks/manage.py migrate
+python examples/parks/manage.py seed_parks
+python examples/parks/manage.py runserver
 ```
 
 | Name | Who that is | What to try |
@@ -261,7 +261,7 @@ python example_parks/manage.py runserver
 (the-example-with-maps)=
 ## The example with maps
 
-In `example_gis`, the same wholesaler plans its deliveries: depots are points, routes are lines,
+In `examples/maps`, the same wholesaler plans its deliveries: depots are points, routes are lines,
 and delivery areas are shapes. It needs the system libraries of
 [GeoDjango](inv:django:std:doc#ref/contrib/gis/install/index) and SpatiaLite. On Debian or
 Ubuntu:
@@ -273,10 +273,10 @@ sudo apt install gdal-bin libsqlite3-mod-spatialite
 Then, in the same folder and virtual environment as above:
 
 ```sh
-python example_gis/manage.py migrate
-python example_gis/manage.py seed_deliveries
-python example_gis/manage.py createsuperuser
-python example_gis/manage.py runserver
+python examples/maps/manage.py migrate
+python examples/maps/manage.py seed_deliveries
+python examples/maps/manage.py createsuperuser
+python examples/maps/manage.py runserver
 ```
 
 It's at <http://localhost:8000/admin/>. If the shop is still running, give this one another

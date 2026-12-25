@@ -103,6 +103,23 @@ class MapTests(TestCase):
             response = self.client.post(f"/admin/deliveries/{page}/add/", data)
             self.assertContains(response, "it has too few corners", status_code=422)
 
+    def test_shapes_that_make_no_sense(self):
+        """Rules of the example's own, as the guide shows them."""
+        depot = Depot.objects.get()
+        address = "/admin/deliveries/deliveryarea/add/"
+        for text, message in [
+            ("POLYGON ((9 53, 10 54, 10 53, 9 54, 9 53))", "crosses itself"),
+            ("POLYGON ((53 9, 54 9, 54 10, 53 9))", "longitude swapped"),
+        ]:
+            data = {"name": "Q", "depot": depot.pk, "area": text}
+            response = self.client.post(address, data)
+            self.assertContains(response, message, status_code=422)
+
+    def test_a_depot_links_to_what_it_serves(self):
+        page = self.client.get(self.url)
+        self.assertContains(page, ">City and south</a>")
+        self.assertContains(page, ">Morning round</a>")
+
     def test_heights_are_left_out(self):
         text = '{"type": "Point", "coordinates": [10.5, 53.25, 12]}'
         self.client.post(self.url, {"name": "Quayside", "location": text})

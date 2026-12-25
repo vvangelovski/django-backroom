@@ -32,8 +32,11 @@ class Command(BaseCommand):
                 depot.location.coords, *[stop[1:] for stop in stops], srid=4326
             ),
         )
-        for name, *place in stops:
+        for position, (name, *place) in enumerate(stops):
             Stop.objects.create(
-                route=route, name=name, location=Point(*place, srid=4326)
+                route=route,
+                name=name,
+                location=Point(*place, srid=4326),
+                position=position,
             )
         self.stdout.write("Added 1 depot, 2 delivery areas and 1 route.")

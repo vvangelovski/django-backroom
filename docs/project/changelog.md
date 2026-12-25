@@ -12,6 +12,11 @@ buttons disappear.
 | `backroom.hints.changed()` | [`backroom.live.changed()`](../guides/instant-updates.md#what-sends-the-news) |
 | `backroom.widgets.Picker` | [`backroom.widgets.TwoListSelect`](../reference/widgets.md) |
 
+New:
+
+- A second example project, [a help desk](../guides/example-project.md#the-help-desk) with several
+  clients in one admin, and tests that try to get from one client's account to another's data.
+
 ## 0.1.0b5
 
 2026-12-25. If you use django-admin-sortable2, have `USE_TZ = False`, or have secrets such as API tokens in your forms, update

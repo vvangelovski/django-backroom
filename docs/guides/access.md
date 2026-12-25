@@ -14,6 +14,10 @@ same methods as Django:
 
 The object is passed along wherever Django does, so rules for each object work.
 
+If several companies or teams share one admin, see
+[how the help desk example keeps them apart](example-project.md#how-clients-are-kept-apart), and
+what's easy to miss.
+
 ## Logging in
 
 A login of your own, or one with a second step, keeps working if it's part of the

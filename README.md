@@ -227,7 +227,9 @@ python manage.py runserver
 
 Open <http://localhost:8000/admin/>. The same shop in Django's admin is at
 <http://localhost:8000/django-admin/>.
-[What to try, Windows, and the example with maps](docs/guides/example-project.md)
+[What to try, and Windows](docs/guides/example-project.md). There's also
+[a help desk](docs/guides/example-project.md#the-help-desk), where each client sees only their own
+tickets, and [an example with maps](docs/guides/example-project.md#the-example-with-maps).
 
 ### Your own project
 

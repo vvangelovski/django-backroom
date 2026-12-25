@@ -71,6 +71,9 @@ jobs:
       - run: tox -e e2e --notest
       - run: .tox/e2e/bin/playwright install --with-deps chromium
       - run: tox -e e2e
+      # Uses the same browser, so it doesn't need a machine of its own.
+      - if: ${{ !cancelled() }}
+        run: tox -e helpdesk
   # Always on Django 5.2 too, for as long as Django supports it.
   packages:
     runs-on: ubuntu-latest

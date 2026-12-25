@@ -244,23 +244,28 @@ class RichTextEditor(forms.Textarea):
 # Lists of values
 
 
+def add_unoffered(widget, groups, name, values, find_names):
+    """
+    Add options for stored values that aren't offered any more. A browser would choose
+    another instead, or none, and saving would lose the value without a word. The field
+    still refuses it.
+    """
+    offered = {str(o["value"]) for _, options, _ in groups for o in options}
+    missing = [value for value in values if value not in offered]
+    names = find_names(missing) if missing else {}
+    for index, value in enumerate(missing, start=len(offered)):
+        label = names.get(value, value)
+        option = widget.create_option(name, value, label, True, index)
+        groups.append((None, [option], index))
+    return groups
+
+
 class ItemSelect(forms.Select):
-    """
-    Also shows a value that isn't offered any more. A browser would choose the first
-    option instead, and saving would replace the value without a word.
-    """
+    """One item of an ``ArrayInput``."""
 
     def optgroups(self, name, value, attrs=None):
         groups = super().optgroups(name, value, attrs)
-        offered = {str(o["value"]) for _, options, _ in groups for o in options}
-        for old in value:
-            if old not in offered:
-                index = len(groups)
-                option = self.create_option(
-                    name, old, old or "---------", True, index, attrs=attrs
-                )
-                groups.append((None, [option], index))
-        return groups
+        return add_unoffered(self, groups, name, value, lambda _: {"": "---------"})
 
 
 class ArrayInput(forms.Widget):
@@ -801,6 +806,61 @@ def check_names(form, request):
                 if may_open:
                     # Not all of them, if the related admin hides some.
                     widget.nameable = related.get_queryset(request)
+
+
+def keep_unoffered(form, request, admin_site):
+    """
+    Show what's stored in drop-downs, look-ups and lists of choices, also if it isn't
+    offered any more. A new object has nothing stored yet.
+    """
+    instance = getattr(form, "instance", None)
+    if instance is None or instance._state.adding:
+        return
+    for name, field in form.fields.items():
+        widget = getattr(field.widget, "widget", field.widget)
+        if not isinstance(widget, forms.widgets.ChoiceWidget):
+            continue
+        stored = field.prepare_value(form.get_initial_for_field(field, name))
+        if not isinstance(stored, (list, tuple, set)):
+            stored = [stored]
+        stored = {str(value) for value in stored if value not in (None, "")}
+        if stored:
+            show_stored(widget, stored, namer(field, request, admin_site))
+
+
+def show_stored(widget, stored, find_names):
+    usual = widget.optgroups
+
+    def optgroups(name, value, attrs=None):
+        chosen = [v for v in map(str, value) if v in stored]
+        return add_unoffered(
+            widget, usual(name, value, attrs), name, chosen, find_names
+        )
+
+    widget.optgroups = optgroups
+
+
+def namer(field, request, admin_site):
+    """What to call stored values. Related objects have a name for who may view them."""
+    queryset = getattr(field, "queryset", None)
+    if queryset is None:
+        return lambda values: {}
+
+    def names(values):
+        related = compat.admin_for(admin_site, queryset.model)
+        if not related or not related.has_view_or_change_permission(request):
+            return {}
+        key = getattr(field, "to_field_name", None) or "pk"
+        known = related.get_queryset(request).using(queryset.db)
+        try:
+            return {
+                str(obj.serializable_value(key)): field.label_from_instance(obj)
+                for obj in known.filter(**{f"{key}__in": values})
+            }
+        except (TypeError, ValueError, ValidationError):
+            return {}
+
+    return names
 
 
 def has_own_label(widget):

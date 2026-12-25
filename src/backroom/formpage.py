@@ -16,7 +16,7 @@ from django.utils.text import capfirst
 from . import compat, conditions, later, maps, older, packages
 from .copies import SOURCE, CopiedFile
 from .display import Value, display_value
-from .widgets import check_names, replace_widgets
+from .widgets import check_names, keep_unoffered, replace_widgets
 
 
 def safe_capfirst(label):
@@ -139,6 +139,7 @@ class RowBuilder:
         self.prepopulated = prepopulated or {}
         self.skip = skip
         check_names(form, view.request)
+        keep_unoffered(form, view.request, admin.admin_site)
 
     def fieldset(self, label, options):
         classes = options.get("classes") or ()

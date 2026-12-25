@@ -1,6 +1,14 @@
 # Changelog
 
-## Not released yet
+## 0.1.0b6
+
+2026-12-25. Some faults of earlier versions could lose data. Update soon if you have one of these:
+
+- **`save_as` and an inline with `per_page` or `lazy`** whose model extends another one that isn't abstract:
+  *Save as new* moved rows from the original to the copy.
+- **A PostgreSQL `ArrayField`** shown with a box for each item: saving dropped items that its boxes couldn't show.
+- **Rich text** made elsewhere: editing it turned underlining and some headings into plain text.
+- **A `get_deleted_objects()` of your own** that says what protects an object: it could be deleted all the same.
 
 The three names from before 0.1.0b3 that still worked, with a warning, are gone. If
 `manage.py check` shows `backroom.W007`, rename `detail_actions` before you update: without the new name, the

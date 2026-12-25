@@ -11,7 +11,7 @@ as far as we can: [what that means, and what's missing there](older-django.md).
 
 1. Install the package `django-backroom`, however your project does that. With pip, it's
    `pip install django-backroom`. In a list of requirements, name the exact version,
-   `django-backroom==0.1.0b5`: it's a beta, and names can still change before
+   `django-backroom==0.1.0b6`: it's a beta, and names can still change before
    0.1.0. The [changelog](../project/changelog.md) lists them.
 2. Add `"backroom"` to `INSTALLED_APPS`. Its place only matters if
    you [extend our templates](templates.md) from an app, which then has to come first, or if

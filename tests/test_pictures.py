@@ -21,6 +21,11 @@ from .test_forms import PIXEL
 from .test_views import AdminTestCase
 
 
+def problems():
+    # Another one may say something that depends on the version of Django.
+    return [one for one in check_model_admins(None) if one.id == "backroom.E011"]
+
+
 def image(name="new.png"):
     return SimpleUploadedFile(name, PIXEL, "image/png")
 
@@ -134,8 +139,7 @@ class GalleryTests(PictureTestCase):
         self.assertFalse(pictures.is_gallery(OrderLineInline))
         with mock.patch.object(OrderLineInline, "gallery", True, create=True):
             self.assertFalse(pictures.is_gallery(OrderLineInline))
-            (problem,) = check_model_admins(None)
-            self.assertEqual(problem.id, "backroom.E011")
+            self.assertEqual(len(problems()), 1)
 
     def test_several_files_need_one_field_to_go_to(self):
         page = self.client.get(self.url)
@@ -194,7 +198,7 @@ class OptionTests(PictureTestCase):
             self.set(place, small=small)
             page = self.client.get(self.url)
             self.assertContains(page, '<img src="/small.jpg"', count=1)
-            self.assertEqual(check_model_admins(None), [])
+            self.assertEqual(problems(), [])
 
     def test_a_small_version_that_is_not_there(self):
         self.set(thumbnail="small")
@@ -212,7 +216,7 @@ class OptionTests(PictureTestCase):
         with mock.patch.object(ProductAdmin, "thumbnail", column, create=True):
             page = self.client.get(f"/admin/shop/product/{self.product.pk}/change/")
             self.assertEqual(page.status_code, 200)
-            self.assertEqual(check_model_admins(None), [])
+            self.assertEqual(problems(), [])
 
     def test_mistakes(self):
         cases = [
@@ -229,16 +233,15 @@ class OptionTests(PictureTestCase):
         ]
         for options, message in cases:
             with mock.patch.object(PhotoInline, "picture_fields", options):
-                (problem,) = check_model_admins(None)
-                self.assertEqual(problem.id, "backroom.E011")
+                (problem,) = problems()
                 self.assertIn(message, problem.msg)
         self.set(fields=["picture", "alt_text", "position"])
-        (problem,) = check_model_admins(None)
+        (problem,) = problems()
         self.assertIn("'focus' isn't in fields", problem.msg)
 
     def test_a_small_version_that_nothing_has(self):
         self.set(thumbnail="tiny")
-        (problem,) = check_model_admins(None)
+        (problem,) = problems()
         self.assertIn("thumbnail names 'tiny'", problem.msg)
 
 

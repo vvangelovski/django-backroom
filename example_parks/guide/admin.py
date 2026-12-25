@@ -47,7 +47,6 @@ class PhotoInline(GenericTabularInline):
 @admin.register(Place)
 class PlaceAdmin(TreeAdmin):
     form = movenodeform_factory(Place)
-    django_pages = ["list"]  # The tree to drag places in is django-treebeard's own.
     list_display = ["name", "kind", "is_public"]
     list_filter = ["kind", "is_public"]
     search_fields = ["name"]
@@ -67,13 +66,6 @@ class PlaceAdmin(TreeAdmin):
             },
         ),
     ]
-
-    def get_deleted_objects(self, objs, request):
-        # Treebeard deletes what's below as well, so say so before.
-        below = Q(pk__in=[])
-        for place in objs:
-            below |= Q(path__startswith=place.path)
-        return super().get_deleted_objects(Place.objects.filter(below), request)
 
     def get_search_results(self, request, queryset, term):
         # Rangers choose from their own places. InPlaceAdmin refuses the others.

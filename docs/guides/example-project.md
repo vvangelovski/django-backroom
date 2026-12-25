@@ -231,7 +231,7 @@ that nobody has reviewed. `OwnCoursesMixin` in `school/admin.py` has that rule f
 ## A parks guide
 
 `example_parks` brings together a tree of places from
-[django-treebeard](packages.md#lists-that-stay-with-django), maps, photos in an order, and texts
+[django-treebeard](lists.md#trees), maps, photos in an order, and texts
 that are also shown on a page outside the admin. It needs the system libraries of
 [the example with maps](#the-example-with-maps), and two more packages:
 
@@ -245,7 +245,7 @@ python example_parks/manage.py runserver
 | Name | Who that is | What to try |
 | --- | --- | --- |
 | `ranger` | Looks after one park | On a phone, close a trail in Eagle Valley and say why. Then look at a trail in another park |
-| `editor` | Writes the guide | Add an area and draw its border, add photos, and choose *View on site* |
+| `editor` | Writes the guide | Drag an area into another park and undo it. Add an area and draw its border, add photos, and choose *View on site* |
 | `admin` | May do everything | |
 
 | In `guide/` | What it shows |

@@ -74,6 +74,10 @@ Run with `python manage.py check`, and by themselves with `runserver` and `migra
 : Another engine in `TEMPLATES`, such as Jinja2, comes first and takes Backroom's templates for its own.
   Every page would fail. [What to change](../guides/deploying.md#with-jinja2)
 
+`backroom.E011`
+: `gallery`, `picture_fields` or `thumbnail` names something that doesn't exist, or can't be what it
+  says. [Guide](../guides/pictures.md)
+
 ## Notes
 
 `backroom.I001`

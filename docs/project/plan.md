@@ -8,8 +8,8 @@ That's what decides what goes in.
 All of this can be tried in the [example project](../guides/example-project.md):
 
 - The pages of Django's admin, drawn from the `ModelAdmin` classes you have, on Django 2.2 to 6.1.
-- [Lists](../guides/lists.md) with coloured labels, rows that open, and filters for ranges, texts
-  and several choices.
+- [Lists](../guides/lists.md) with coloured labels, rows that open, filters for ranges, texts and
+  several choices, and trees whose rows can be dragged.
 - [Forms](../guides/forms.md) with tabs, conditional fields and rich text, and
   [inlines](../guides/inlines.md) that can be dragged.
 - A warning before two people undo each other's work, and

@@ -144,6 +144,7 @@ class OrderAdmin(admin.ModelAdmin):
 | **[Lists](docs/guides/lists.md)** | Filters for ranges, texts and several choices |
 | **[Forms](docs/guides/forms.md)** | Tabs that show where the mistakes are, and an editor for rich text |
 | **[Inline rows](docs/guides/inlines.md)** | Drag them into order. Long lists come in pages, or load only when someone opens them |
+| **[Pictures](docs/guides/pictures.md)** | Drop a whole folder, drag photos into order, and crop them in the form |
 | **[Home page](docs/guides/home-page.md)** | Your figures and charts from one Python function, kept up to date |
 | **[Long jobs](docs/guides/progress.md)** | An import says how far it is, on every page |
 | **[Your templates](docs/guides/templates.md)** | Add to any page, for one model or all |

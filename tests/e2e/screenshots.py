@@ -20,7 +20,7 @@ from django.template.response import TemplateResponse
 from django.test import override_settings
 from django.urls import path
 from shop.admin import OrderAdmin, OrderLineInline, ProductAdmin
-from shop.models import Order, Product, Shipper
+from shop.models import Order, Product, Shipper, Supplier
 
 from tests.test_forms import patch_admin
 
@@ -223,6 +223,25 @@ class LaterScreenshots(CameraTestCase):
             page.locator(".field-ordered"),
             page.locator(".br-form-buttons"),
         )
+
+
+class PictureScreenshots(CameraTestCase):
+    def test_gallery(self):
+        call_command("seed_shop", verbosity=0, stdout=StringIO())
+        page = self.page
+        page.set_viewport_size({"width": 1120, "height": 1300})
+        supplier = Supplier.objects.get(name="Vardar Foods")
+        page.goto(f"/admin/shop/supplier/{supplier.pk}/change/")
+        gallery = page.locator(".br-gallery")
+        page.mouse.move(700, 400)
+        page.mouse.wheel(0, 3000)
+        page.wait_for_timeout(300)
+        self.shoot("gallery", gallery)
+        page.set_viewport_size({"width": 1120, "height": 760})
+        page.locator(".br-tile").first.get_by_role("button", name="Edit").click()
+        page.get_by_role("button", name="Banner").click()
+        page.wait_for_timeout(300)
+        self.shoot("picture-editor")
 
 
 class FormScreenshots(CameraTestCase):

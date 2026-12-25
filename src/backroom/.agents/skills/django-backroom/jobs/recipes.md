@@ -14,6 +14,7 @@ it. Copy the shape, change the names. Open the guide only for what the recipe do
 | A field that only matters sometimes | `conditional_fields` | `docs/guides/forms.md` |
 | Formatted text | `rich_text_fields` | `docs/guides/forms.md` |
 | Rows to drag, long or slow inlines | `ordering_field`, `per_page`, `lazy`, `tab` | `docs/guides/inlines.md` |
+| Photos as a gallery, cropping, alternative texts | `gallery`, `picture_fields`, `thumbnail` | `docs/guides/pictures.md` |
 | Figures and charts on the home page | `BACKROOM["HOME"]` | `docs/guides/home-page.md` |
 | Pages that keep up with others | On already. `BACKROOM["LIVE"]` | `docs/guides/live.md` |
 | How far an import is | `backroom.progress` | `docs/guides/progress.md` |
@@ -107,6 +108,11 @@ class OrderAdmin(admin.ModelAdmin):
     rich_text_fields = ["remarks"]
 ```
 
+- **An inline of photos:** `gallery = True` shows a grid. `picture_fields = {"photo": {"alt":
+  "alt_text", "focus": "focus", "ratios": ["free", "16:9"], "max_size": 2400}}` names the fields for
+  the alternative text and for the point that matters (a `CharField` for `object-position`), the
+  shapes to crop to, and the longest side. Leave out what the model doesn't have. It needs no
+  migration by itself, and replaces upload widgets and sorting packages for this.
 - **With `lazy` or `per_page`, the formset doesn't have all rows.** Before you set one, look for a
   `clean()` on the formset, and for totals in `save_related()` or `save_formset()`. Work totals out
   from the database.

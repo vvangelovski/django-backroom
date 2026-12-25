@@ -82,6 +82,19 @@ class ParksTests(ExampleTestCase):
         Hut.objects.all().delete()
         self.assertContains(self.client.get(address), "Lower Moor")
 
+    def test_moving_an_area(self):
+        area = Place.objects.get(name="Eagle Valley")
+        islands = Place.objects.get(name="Outer Islands")
+        move = {"_tree_move": area.pk, "place": "inside", "target": islands.pk}
+        self.log_in("ranger")
+        self.assertEqual(self.client.post(self.url(Place), move).status_code, 403)
+        self.log_in("editor")
+        self.assertContains(self.client.get(self.url(Place)), "br-handle")
+        response = self.client.post(self.url(Place), move)
+        self.assertContains(response, "Moved “Eagle Valley” into “Outer Islands”.")
+        area = Place.objects.get(pk=area.pk)
+        self.assertEqual(area.get_parent(), islands)
+
     def test_the_public_page(self):
         park = Place.objects.get(name="Skarn Peaks")
         park.description += "<script>alert(1)</script>"

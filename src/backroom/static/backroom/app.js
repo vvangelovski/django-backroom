@@ -752,6 +752,15 @@
       this.ready();
     }
 
+    // Branches of a tree come and go.
+    rowTargetConnected() {
+      if (this.hasBarTarget && this.isAcross === false) this.update();
+    }
+
+    rowTargetDisconnected() {
+      this.rowTargetConnected();
+    }
+
     ready() {
       const action = this.barTarget.querySelector("[name=action]");
       this.runTarget.disabled = Boolean(action) && !action.value;
@@ -1123,6 +1132,6 @@
   application.register("br-confirm", ConfirmController);
 
   // Projects can register their own controllers on this application.
-  window.Backroom = { application, ComboboxController, own, remark };
+  window.Backroom = { application, ComboboxController, own, remark, say };
   returnToPlace();
 })();

@@ -18,7 +18,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 from django.views import View
 
-from . import actions, changes, compat, conflicts, details, live, packages
+from . import actions, changes, compat, conflicts, details, live, packages, treeview
 from .listing import ListPage
 from .older import BadRequest
 from .widgets import keep_unoffered, replace_widgets
@@ -236,8 +236,15 @@ class ListView(ModelView):
     def dispatch(self, request, *args, **kwargs):
         if not self.model_admin.has_view_or_change_permission(request):
             raise PermissionDenied
+        self.tree = treeview.find(self)
+        if self.tree and (answer := self.tree.answer()):
+            return answer
+        # What's ticked for an action can be anywhere in it.
+        is_tree = self.tree and not self.tree.is_flat and request.method != "POST"
         try:
-            self.changelist = compat.open_list(self.model_admin, request)
+            self.changelist = compat.open_list(
+                self.model_admin, request, self.tree.narrow if is_tree else None
+            )
         except compat.IncorrectLookupParameters:
             return self.bad_lookup()
         return super().dispatch(request, *args, **kwargs)
@@ -470,7 +477,12 @@ class ListView(ModelView):
 
     def show(self, formset, status=200):
         model_admin, request = self.model_admin, self.request
+        if self.tree and not self.tree.is_flat:
+            # For the date links, which are for the whole tree.
+            self.changelist.queryset = self.tree.all_rows
         page = ListPage(self, self.changelist, formset)
+        if self.tree:
+            page.set_tree(self.tree)
         action_form = compat.action_form(model_admin, request) if page.rows else None
         media = model_admin.media
         for form in (formset, action_form):
@@ -489,7 +501,8 @@ class ListView(ModelView):
             action_checkbox_name=compat.ACTION_CHECKBOX_NAME,
             opened_field=conflicts.FIELD,
             form_media=form_media,
-            shows_count=getattr(self.model_admin, "show_result_count", True),
+            shows_count=getattr(self.model_admin, "show_result_count", True)
+            and page.total is not None,
             needs_load=needs_load,
             links=[]
             if self.is_popup

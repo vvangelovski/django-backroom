@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: django-backroom 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 16:49+0000\n"
+"POT-Creation-Date: 2026-12-25 11:09+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: django-backroom\n"
 "Language-Team: fr\n"
@@ -39,7 +39,7 @@ msgstr "et %s de plus"
 msgid "All dates"
 msgstr ""
 
-#: filters.py templates/backroom/packages/export.html
+#: filters.py listing.py templates/backroom/packages/export.html
 msgid "All"
 msgstr ""
 
@@ -163,6 +163,10 @@ msgid "Object permissions"
 msgstr "Autorisations sur l’objet"
 
 #: search.py
+msgid "The search failed here. Open the list"
+msgstr "La recherche a échoué ici. Ouvrir la liste"
+
+#: search.py
 #, python-format
 msgid "All %(name)s that match"
 msgstr "Tous les %(name)s correspondants"
@@ -188,10 +192,6 @@ msgstr "Vous avez été déconnecté"
 #: site.py
 msgid "Log in again, then close this box and open it again."
 msgstr "Reconnectez-vous, puis fermez cette fenêtre et ouvrez-la à nouveau."
-
-#: templates/backroom/login.html
-msgid "Forgotten your password?"
-msgstr "Mot de passe oublié ?"
 
 #: site.py templates/backroom/base.html
 msgid "Log in in a new tab"
@@ -242,6 +242,20 @@ msgstr[2] "Cela efface aussi %(total)s entrées de l’historique de ses modific
 msgid "To keep it, don’t delete the account but untick “Active” on it. They can’t log in then."
 msgstr "Pour les conserver, ne supprimez pas le compte mais décochez « Actif ». La connexion ne sera alors plus possible."
 
+#: templates/backroom/_branch.html
+msgid "Drag, or press to choose a place"
+msgstr "Faites glisser, ou appuyez pour choisir la place"
+
+#: templates/backroom/_branch.html
+#, python-format
+msgid "Move %(object)s"
+msgstr "Déplacer %(object)s"
+
+#: templates/backroom/_branch.html
+#, python-format
+msgid "What’s inside %(object)s"
+msgstr "Contenu de %(object)s"
+
 #: templates/backroom/_details.html templates/backroom/dashboard/table.html
 msgid "Nothing to show."
 msgstr "Rien à afficher."
@@ -274,15 +288,11 @@ msgctxt "backroom"
 msgid "Apply"
 msgstr "Appliquer"
 
-#: templates/backroom/_filter.html templates/backroom/base.html templates/backroom/widgets/autocomplete.html
+#: templates/backroom/_filter.html templates/backroom/_move.html templates/backroom/base.html templates/backroom/widgets/autocomplete.html
 msgid "No results found"
 msgstr "Aucun résultat"
 
-#: search.py
-msgid "The search failed here. Open the list"
-msgstr "La recherche a échoué ici. Ouvrir la liste"
-
-#: templates/backroom/_filter.html templates/backroom/base.html templates/backroom/widgets/autocomplete.html
+#: templates/backroom/_filter.html templates/backroom/_move.html templates/backroom/base.html templates/backroom/widgets/autocomplete.html
 msgid "The search failed. Try again."
 msgstr "La recherche a échoué. Réessayez."
 
@@ -290,7 +300,7 @@ msgstr "La recherche a échoué. Réessayez."
 msgid "Your account can’t look these up."
 msgstr "Votre compte ne permet pas de chercher ici."
 
-#: templates/backroom/_filter.html templates/backroom/base.html templates/backroom/list.html templates/backroom/widgets/autocomplete.html templates/backroom/widgets/picker.html
+#: templates/backroom/_filter.html templates/backroom/_move.html templates/backroom/base.html templates/backroom/list.html templates/backroom/widgets/autocomplete.html templates/backroom/widgets/picker.html
 msgid "Search"
 msgstr ""
 
@@ -397,6 +407,54 @@ msgstr ""
 msgid "Remove"
 msgstr "Tout retirer"
 
+#: templates/backroom/_move.html
+#, python-format
+msgid "Move “%(name)s”"
+msgstr "Déplacer « %(name)s »"
+
+#: templates/backroom/_move.html
+msgctxt "backroom"
+msgid "Where"
+msgstr "Où"
+
+#: templates/backroom/_move.html
+msgctxt "backroom"
+msgid "Inside"
+msgstr "Dans"
+
+#: templates/backroom/_move.html
+msgctxt "backroom"
+msgid "Above"
+msgstr "Au-dessus de"
+
+#: templates/backroom/_move.html
+msgctxt "backroom"
+msgid "Below"
+msgstr "Au-dessous de"
+
+#: templates/backroom/_move.html
+msgid "To the top level"
+msgstr "Au premier niveau"
+
+#: templates/backroom/_move.html
+msgid "Which row"
+msgstr "Quelle ligne"
+
+#: templates/backroom/_move.html templates/backroom/base.html
+msgctxt "backroom"
+msgid "Results"
+msgstr "Résultats"
+
+#: templates/backroom/_move.html
+msgctxt "backroom"
+msgid "Move"
+msgstr "Déplacer"
+
+#: templates/backroom/_move.html templates/backroom/widgets/map.html
+msgctxt "backroom"
+msgid "Cancel"
+msgstr "Annuler"
+
 #: templates/backroom/_progress.html
 #, python-format
 msgid "%(done)s of %(total)s"
@@ -420,7 +478,7 @@ msgctxt "backroom"
 msgid "Open"
 msgstr "Ouvrir"
 
-#: templates/backroom/_progress.html templates/backroom/base.html templates/backroom/widgets/raw_id.html templates/backroom/widgets/related.html
+#: templates/backroom/_progress.html templates/backroom/base.html templates/backroom/tree_message.html templates/backroom/widgets/raw_id.html templates/backroom/widgets/related.html
 msgid "Close"
 msgstr ""
 
@@ -433,6 +491,11 @@ msgstr "Sélectionner"
 #, python-format
 msgid "Details of %(object)s"
 msgstr "Détails de %(object)s"
+
+#: templates/backroom/_row.html
+#, python-format
+msgid "%(count)s inside"
+msgstr "%(count)s à l’intérieur"
 
 #: templates/backroom/_value.html
 msgid "Unknown"
@@ -569,11 +632,6 @@ msgstr "Il n’y a pas de connexion, cette liste est donc encore l’ancienne."
 msgid "Search pages and records"
 msgstr "Chercher des pages et des fiches"
 
-#: templates/backroom/base.html
-msgctxt "backroom"
-msgid "Results"
-msgstr "Résultats"
-
 #: templates/backroom/dashboard/chart.html
 msgid "Show the numbers"
 msgstr "Afficher les chiffres"
@@ -594,13 +652,13 @@ msgstr "« %(name)s » ne peut pas être supprimé tant que ces éléments l’u
 
 #: templates/backroom/delete.html
 #, python-format
-msgid "Delete “%(name)s” and everything that belongs to it?"
-msgstr "Supprimer « %(name)s » et tout ce qui en dépend ?"
+msgid "Delete “%(name)s” and everything that belongs to it? This can’t be undone."
+msgstr "Supprimer « %(name)s » et tout ce qui en dépend ? Cette action est irréversible."
 
 #: templates/backroom/delete.html
 #, python-format
-msgid "Delete “%(name)s” and everything that belongs to it? This can’t be undone."
-msgstr "Supprimer « %(name)s » et tout ce qui en dépend ? Cette action est irréversible."
+msgid "Delete “%(name)s” and everything that belongs to it?"
+msgstr "Supprimer « %(name)s » et tout ce qui en dépend ?"
 
 #: templates/backroom/delete.html templates/backroom/delete_selected.html
 msgid "Show every object"
@@ -631,13 +689,13 @@ msgstr ""
 
 #: templates/backroom/delete_selected.html
 #, python-format
-msgid "Are you sure you want to delete the selected %(objects_name)s?"
-msgstr "Voulez-vous vraiment supprimer les %(objects_name)s sélectionnés ?"
+msgid "Are you sure you want to delete the selected %(objects_name)s? This can’t be undone."
+msgstr "Voulez-vous vraiment supprimer les %(objects_name)s sélectionnés ? Cette action est irréversible."
 
 #: templates/backroom/delete_selected.html
 #, python-format
-msgid "Are you sure you want to delete the selected %(objects_name)s? This can’t be undone."
-msgstr "Voulez-vous vraiment supprimer les %(objects_name)s sélectionnés ? Cette action est irréversible."
+msgid "Are you sure you want to delete the selected %(objects_name)s?"
+msgstr "Voulez-vous vraiment supprimer les %(objects_name)s sélectionnés ?"
 
 #: templates/backroom/delete_selected.html
 msgid "In total:"
@@ -801,6 +859,10 @@ msgid "Clear all"
 msgstr "Tout effacer"
 
 #: templates/backroom/list.html
+msgid "Show as a tree"
+msgstr "Afficher en arborescence"
+
+#: templates/backroom/list.html
 #, python-format
 msgid "%%s selected on this page"
 msgstr "%%s sélectionnés sur cette page"
@@ -923,6 +985,10 @@ msgstr[2] "%(looking)s ont ouvert ceci"
 #, python-format
 msgid "You are authenticated as %(username)s, but are not authorized to access this page. Would you like to login to a different account?"
 msgstr ""
+
+#: templates/backroom/login.html
+msgid "Forgotten your password?"
+msgstr "Mot de passe oublié ?"
 
 #: templates/backroom/packages/_columns.html templates/backroom/packages/export.html
 msgctxt "backroom"
@@ -1152,6 +1218,15 @@ msgstr "Enregistré"
 msgid "Saved. You can close this window."
 msgstr "Enregistré. Vous pouvez fermer cette fenêtre."
 
+#: templates/backroom/tree_message.html
+msgctxt "backroom"
+msgid "Undo"
+msgstr "Annuler"
+
+#: templates/backroom/tree_rows.html
+msgid "Show more"
+msgstr "Afficher la suite"
+
 #: templates/backroom/widgets/array.html
 msgid "Add another"
 msgstr "Ajouter un autre"
@@ -1196,11 +1271,6 @@ msgstr "Tracer une zone"
 msgctxt "backroom"
 msgid "Finish"
 msgstr "Terminer"
-
-#: templates/backroom/widgets/map.html
-msgctxt "backroom"
-msgid "Cancel"
-msgstr "Annuler"
 
 #: templates/backroom/widgets/map.html
 #, python-format
@@ -1305,6 +1375,61 @@ msgstr "Modifier la sélection : %(model)s"
 msgctxt "backroom"
 msgid "Formatting"
 msgstr "Mise en forme"
+
+#: trees.py
+#, python-format
+msgid "Moved into “%s”."
+msgstr "Déplacé dans « %s »."
+
+#: trees.py
+msgid "Moved to the top level."
+msgstr "Déplacé au premier niveau."
+
+#: treeview.py
+msgid "This tree is sorted by itself."
+msgstr "Cette arborescence se trie d’elle-même."
+
+#: treeview.py
+#, python-format
+msgid "You may not move “%s”."
+msgstr "Vous ne pouvez pas déplacer « %s »."
+
+#: treeview.py
+msgid "You may not move anything there."
+msgstr "Vous ne pouvez rien déplacer là."
+
+#: treeview.py
+#, python-format
+msgid "“%s” is back where it was."
+msgstr "« %s » est de nouveau à sa place."
+
+#: treeview.py
+#, python-format
+msgid "Moved “%s” to the top level."
+msgstr "« %s » a été déplacé au premier niveau."
+
+#: treeview.py
+#, python-format
+msgid "Moved “%(name)s” into “%(other)s”."
+msgstr "« %(name)s » a été déplacé dans « %(other)s »."
+
+#: treeview.py
+#, python-format
+msgid "Moved “%(name)s” above “%(other)s”."
+msgstr "« %(name)s » a été déplacé au-dessus de « %(other)s »."
+
+#: treeview.py
+#, python-format
+msgid "Moved “%(name)s” below “%(other)s”."
+msgstr "« %(name)s » a été déplacé au-dessous de « %(other)s »."
+
+#: treeview.py
+msgid "One of these rows is gone. Nothing was moved."
+msgstr "L’une de ces lignes n’existe plus. Rien n’a été déplacé."
+
+#: treeview.py
+msgid "Someone else has changed this part of the tree. Nothing was moved."
+msgstr "Quelqu’un d’autre a modifié cette partie de l’arborescence. Rien n’a été déplacé."
 
 #: views.py
 #, python-format

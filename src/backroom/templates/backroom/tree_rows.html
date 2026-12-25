@@ -1,0 +1,2 @@
+{% load i18n l10n %}{% for row in rows %}{% if row.place %}<tr class="br-more" data-level="{{ row.place.level|unlocalize }}" data-parent="{{ row.place.parent }}"><td colspan="{{ columns|unlocalize }}"><button type="button" class="br-link-button" data-action="br-tree#more" data-shown="{{ row.place.shown|unlocalize }}">{% translate "Show more" %}</button></td></tr>{% else %}{% include "backroom/_row.html" %}{% endif %}
+{% endfor %}

@@ -3,7 +3,8 @@
 An order's lines, a recipe's steps, a page's links: inlines edit them along with the object.
 On top of what Django does, rows can be [dragged into order](#rows-that-can-be-dragged),
 [a long list](#many-rows) comes in pages or [waits until someone opens
-it](#rows-that-load-when-opened), an inline can be [a tab](#in-a-tab), and
+it](#rows-that-load-when-opened), an inline can be [a tab](#in-a-tab),
+an inline of photos can be [a gallery](pictures.md#a-gallery), and
 [the keyboard](#typing-fast) is enough to type in a whole delivery note.
 
 {class}`~django.contrib.admin.TabularInline` and

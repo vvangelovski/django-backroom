@@ -9,7 +9,9 @@ from phonenumber_field.modelfields import PhoneNumberField
 from simple_history.models import HistoricalRecords
 from solo.models import SingletonModel
 from taggit.managers import TaggableManager
+from treebeard.al_tree import AL_Node
 from treebeard.mp_tree import MP_Node
+from treebeard.ns_tree import NS_Node
 
 
 class Named(models.Model):
@@ -74,6 +76,51 @@ class Shelf(MPTTModel):  # django-mptt
 
 class Topic(MP_Node):  # django-treebeard
     name = models.CharField(max_length=100)
+
+    def __str__(self):
+        return self.name
+
+
+class Lesson(models.Model):
+    topic = models.ForeignKey(Topic, models.PROTECT)
+    name = models.CharField(max_length=100)
+
+    def __str__(self):
+        return self.name
+
+
+class Zone(NS_Node):
+    name = models.CharField(max_length=100)
+
+    def __str__(self):
+        return self.name
+
+
+class Area(AL_Node):
+    name = models.CharField(max_length=100)
+    parent = models.ForeignKey(
+        "self", models.CASCADE, null=True, db_index=True, related_name="children_set"
+    )
+    sib_order = models.PositiveIntegerField()
+
+    def __str__(self):
+        return self.name
+
+
+class Genre(MP_Node):  # Sorted by itself, as is the next one.
+    name = models.CharField(max_length=100)
+    node_order_by = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
+class Aisle(MPTTModel):
+    name = models.CharField(max_length=100)
+    parent = TreeForeignKey("self", models.CASCADE, null=True, blank=True)
+
+    class MPTTMeta:
+        order_insertion_by = ["name"]
 
     def __str__(self):
         return self.name

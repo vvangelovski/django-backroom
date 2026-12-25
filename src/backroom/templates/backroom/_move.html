@@ -1,0 +1,23 @@
+{% load i18n %}<dialog class="br-palette br-move" id="move-row" aria-labelledby="move-title" data-controller="br-move" data-br-move-none-value="{% translate 'No results found' %}" data-br-move-failed-value="{% translate 'The search failed. Try again.' %}" data-action="click->br-move#outside">
+  <form method="dialog" data-turbo="false" data-action="submit->br-move#send">
+    <h2 id="move-title" data-br-move-target="title" data-text="{% blocktranslate with name='%s' %}Move “{{ name }}”{% endblocktranslate %}"></h2>
+    <label>{% translate "Where" context "backroom" %}
+      <select data-br-move-target="place" data-action="br-move#choosePlace">
+        <option value="inside">{% translate "Inside" context "backroom" %}</option>
+        {% if not list.tree.tree.sorts %}<option value="before">{% translate "Above" context "backroom" %}</option>
+        <option value="after">{% translate "Below" context "backroom" %}</option>{% endif %}
+        <option value="top">{% translate "To the top level" %}</option>
+      </select>
+    </label>
+    <div data-br-move-target="search">
+      <input type="hidden" data-br-move-target="value">
+      <input type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="move-options" aria-label="{% translate 'Which row' %}" placeholder="{% translate 'Search' %}" autocomplete="off" data-br-move-target="input" data-action="focus->br-move#search input->br-move#type keydown->br-move#key">
+      <ul role="listbox" id="move-options" aria-label="{% translate 'Results' context "backroom" %}" data-br-move-target="list" data-action="scroll->br-move#more" hidden></ul>
+      <p role="status" data-br-move-target="status" hidden></p>
+    </div>
+    <div class="br-move-buttons">
+      <button class="br-button br-button-primary" data-br-move-target="send">{% translate "Move" context "backroom" %}</button>
+      <button type="button" class="br-button" data-action="br-move#close">{% translate "Cancel" context "backroom" %}</button>
+    </div>
+  </form>
+</dialog>

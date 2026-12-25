@@ -14,6 +14,16 @@ buttons disappear.
 
 New:
 
+- [Pictures](../guides/pictures.md): `gallery = True` shows an inline as a grid to drag. People can drop a
+  whole folder, crop, turn and straighten a picture, choose the point that matters, and work through
+  missing alternative texts. Large photos can be made smaller before they're sent.
+- Every file field takes files that are dropped or pasted, and chosen files are still there when something
+  else in the form needs correcting.
+- [Trees](../guides/lists.md#trees). The lists of django-treebeard and django-mptt are Backroom's own
+  now: branches that open, rows to drag or to move with the keyboard, *Undo*, and a history of moves.
+  They were Django's until now. To keep that, set `django_pages = ["list"]`.
+- Before deleting a node of django-treebeard, the page counts what's inside it, which goes too. It
+  can't be deleted if something inside it may not be.
 - A second example project, [a help desk](../guides/example-project.md#the-help-desk) with several
   clients in one admin, and tests that try to get from one client's account to another's data.
 - Three small ones: [holiday rentals](../guides/example-project.md#holiday-rentals),
@@ -28,6 +38,9 @@ Fixed:
 - Drop-downs, search boxes, two-list pickers and the like also show a stored value that isn't offered any more,
   and saving asks for another. Before, it got lost, as it does in Django's admin.
   [More about this](../guides/forms.md#choosing-related-objects)
+- In a filter with several choices, clicking a choice's name closed the filter and ticked nothing.
+- A list with the other side of a `OneToOneField` in `list_display` was a server error.
+- A project's own files under `static/admin/` were left out of the page. Now only Django's are.
 - If a project's own `get_deleted_objects()` said that something protects an object, the page before
   deleting didn't, and the object could be deleted.
 - Someone who may only look at a [rich text field](../guides/forms.md#rich-text) saw its HTML tags. Now
@@ -35,6 +48,7 @@ Fixed:
 - The list of mistakes above a form left out those about an inline as a whole, such as "Please submit at
   least 1 form."
 - On a phone, the arrow that opens a row was cut off in lists without boxes to tick.
+- [Live updates](../guides/live.md) answered with an error in projects with django-hijack.
 
 ## 0.1.0b5
 

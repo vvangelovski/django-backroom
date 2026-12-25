@@ -38,6 +38,7 @@ the last column says what to write.
 | [Filters](guides/lists.md#filters) | Links in a column at the side | Dropdowns that show what they're set to | By itself |
 | Filter by a range, a text or several choices | A filter class of your own, or a package | Ready to use | A name in `list_filter` |
 | A status | Text | [A coloured label](guides/lists.md#coloured-labels) | `status_labels` |
+| Rows inside other rows | A flat list, or a package's own script | [A tree](guides/lists.md#trees) to open and drag, with django-treebeard or django-mptt | By itself |
 | Looking into a row | Open its page | [It opens in place](guides/lists.md#rows-that-open) | `row_details` |
 | [A button on a row](guides/actions.md) | HTML and a view of your own | One method, with permissions and a question first if you like | `row_actions` |
 
@@ -52,6 +53,8 @@ the last column says what to write.
 | The order of inline rows | A number to type, or a package | [Drag them](guides/inlines.md#rows-that-can-be-dragged), also by finger or keyboard | `ordering_field` |
 | Hundreds of inline rows | All on one page | [In pages](guides/inlines.md#many-rows) | `per_page` |
 | A form with many inlines | Loads all of their rows each time | [Loads them when someone opens a tab](guides/inlines.md#rows-that-load-when-opened) | `lazy` |
+| [Many photos](guides/pictures.md) | One box a file | Drop a whole folder, and drag them into order in a gallery | `gallery` |
+| A photo that's too large or lies on its side | Another program | [Crop, turn and shrink it](guides/pictures.md#what-the-editor-offers) in the form | By itself |
 | Formatted text | A package | [An editor](guides/forms.md#rich-text) | `rich_text_fields` |
 | A button on a form | A template and a method | [One method](guides/actions.md) | `object_actions` |
 | [Maps](guides/maps.md) | Editing only. People who may only look see coordinates | A map for them too, handles on the corners, boxes for latitude and longitude | By itself |

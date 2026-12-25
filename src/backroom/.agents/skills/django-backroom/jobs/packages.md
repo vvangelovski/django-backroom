@@ -12,7 +12,8 @@ Take one package at a time. Search `docs/guides/packages.md` for its name instea
 | better-admin-arrayfield | Django's own `ArrayField` instead, which has the boxes here. Its section says how |
 | guardian, with `grappelli` installed | **Its permission box is empty.** Take grappelli out, or copy the three methods from "django-guardian with grappelli" |
 | **A button or tabs to add back:** loginas, parler | Copy the few lines from its section |
-| **Lists stay with Django:** mptt, treebeard, and `SortableAdminMixin` of admin-sortable2 | Leave it so, since people drag there. **Drag a row to see that it works.** The other pages are Backroom's |
+| **A tree in the list:** mptt, treebeard | Nothing to set, and `django_pages` isn't needed. **Move a row and undo it to see that it works.** With move rules of your own (treebeard) or `list_editable` (mptt), the list stays Django's, and W004 says so |
+| **Lists stay with Django:** `SortableAdminMixin` of admin-sortable2 | Leave it so, since people drag there. **Drag a row to see that it works.** The other pages are Backroom's |
 | **Forms stay with Django, or need a few lines:** nested-inline, polymorphic, sitetree, dj-stripe, pghistory, handleref, grappelli, admin-cursor-paginator | Read its section |
 
 **Don't "fix" W004 for a list that people reorder by dragging.** `django_pages = []` there takes

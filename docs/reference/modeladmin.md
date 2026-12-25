@@ -46,6 +46,18 @@ These are plain attributes. Django's admin ignores them.
 `tab`
 : Inlines only. `True` puts the inline in a tab.
 
+`gallery`
+: Inlines only. `True` shows them as a grid of pictures. [Guide](../guides/pictures.md#a-gallery)
+
+`picture_fields`
+: `{field: {option: value}}`, with any of `alt`, `focus`, `ratios`, `max_size` and `edit`: what the
+  editor offers for a picture. Also on inlines.
+  [Guide](../guides/pictures.md#what-the-editor-offers)
+
+`thumbnail`
+: The name of a field, property or method that gives a small version of a picture. Also on inlines.
+  [Guide](../guides/pictures.md#small-versions)
+
 `secret_fields`
 : Names of fields whose values must not appear in the history or in a warning about
   someone else's change. The search box doesn't show a record that is named by one. Also on inlines. [Guide](../guides/access.md#secrets)
@@ -133,7 +145,7 @@ class OrderAdmin(admin.ModelAdmin):
 | Option | |
 | --- | --- |
 | `model`, `fk_name`, `formset`, `form`, `fields` and other form options | Work |
-| `extra`, `min_num`, `max_num`, `can_delete`, `show_change_link`, `verbose_name`, `verbose_name_plural`, `classes` | Work |
+| `extra`, `min_num`, `max_num`, `can_delete`, `show_change_link`, `verbose_name`, `verbose_name_plural`, `classes` | Work. A `gallery` doesn't use `extra` |
 | `template` | Only decides between a table and blocks: a table if its name has "tabular" in it |
 
 ## Methods

@@ -29,7 +29,17 @@ from django.utils.crypto import get_random_string
 from django.utils.http import escape_leading_slashes
 from django.utils.module_loading import import_string
 
-from . import changes, compat, conf, conflicts, details, hints, older, progress
+from . import (
+    changes,
+    compat,
+    conf,
+    conflicts,
+    details,
+    hints,
+    older,
+    progress,
+    treeview,
+)
 from .listing import ListPage
 from .models import Presence
 
@@ -102,7 +112,8 @@ def attributes(user, model, key=None, **note):
 def mark(row, user, names):
     """
     Two digests of a row: of everything it shows, and of the stored values among that.
-    If only the first is different, it's something like "3 minutes ago".
+    If only the first is different, it's something like "3 minutes ago". In a tree, a
+    third says where it is.
     """
     shown = [
         None if cell.value is None else (str(cell.value.content), cell.value.url)
@@ -112,9 +123,12 @@ def mark(row, user, names):
     shown += [row.opened, [str(action.label) for action in row.actions]]
     obj = row.obj
     stored = conflicts.stored(obj, set(names) - obj.get_deferred_fields())
+    values = [shown, stored]
+    if row.tree:
+        shown.append(row.tree.count)
+        values.append(row.tree.parent)
     return "".join(
-        conflicts.digest(user, type(obj), obj.pk, "", value)[:10]
-        for value in (shown, stored)
+        conflicts.digest(user, type(obj), obj.pk, "", value)[:10] for value in values
     )
 
 
@@ -124,26 +138,32 @@ def column_names(view):
     return [name for _index, name in view.list_columns if name in concrete]
 
 
+def mark_rows(view, page):
+    names = column_names(view)
+    for row in page.rows:
+        row.mark = mark(row, view.request.user, names)
+
+
 def follow_list(view, page, has_boxes):
     """For a list that's about to be shown."""
     cl, request = page.changelist, view.request
     if view.is_popup or not is_on(view.model_admin) or len(page.rows) > MAX_ROWS:
         return None
     view.list_columns = page.columns
-    names = column_names(view)
-    for row in page.rows:
-        row.mark = mark(row, request.user, names)
+    mark_rows(view, page)
     note = {
         "path": request.path_info,
         "query": request.GET.urlencode(),
         "boxes": has_boxes,
         "buttons": page.has_actions,
     }
-    if page.pages:
-        # Rows on other pages aren't new. See arrivals().
+    if page.pages or page.is_tree:
+        # Rows on other pages, or in branches that are closed, aren't new. See arrivals().
         if isinstance(cl.model._meta.pk, (models.AutoField, models.IntegerField)):
             rows = view.model_admin.get_queryset(request).order_by("-pk")
             note["last"] = rows.values_list("pk", flat=True).first() or 0
+        elif page.is_tree:
+            note["last"] = None
         else:
             size = cl.list_per_page
             note["slice"] = [(cl.page_num - 1) * size, cl.page_num * size]
@@ -171,6 +191,8 @@ def as_if_opened(request, note):
 def arrivals(queryset, note, shown, gone):
     """How many objects belong in this list and aren't on the page."""
     keys = queryset.order_by().exclude(pk__in=shown).values_list("pk", flat=True)
+    if note.get("last", 0) is None:
+        return 0  # Nothing tells which are new.
     if "last" in note:
         return len(set(keys.filter(pk__gt=note["last"])[: MANY + 1]))
     if "slice" in note:
@@ -198,9 +220,12 @@ def list_changes(framework, model_admin, request, note, sent):
     view = framework.PAGES["list"](framework=framework, model_admin=model_admin)
     view.setup(request)
     view.changelist = changelist
+    tree = treeview.find(view)
     formset = view.make_formset(queryset=rows) if view.can_edit else None
     page = ListPage(view, changelist, formset, only_rows=True)
     view.list_columns = page.columns
+    if tree:
+        tree.redress(page, changelist.queryset)
     names = column_names(view)
     different, waiting = [], 0
     for row in page.rows:
@@ -213,7 +238,11 @@ def list_changes(framework, model_admin, request, note, sent):
             # Never draw a box again that someone may be typing in.
             waiting += 1
             continue
-        row.is_news = before[10:] != row.mark[10:]
+        if tree and before[20:] and before[20:] != row.mark[20:]:
+            # It's somewhere else now, with all that's inside it.
+            waiting += 1
+            continue
+        row.is_news = before[10:20] != row.mark[10:20]
         different.append(row)
     opened = sent.get("open")
     news = []
@@ -472,15 +501,23 @@ def leave_session_alone(request):
 class UnsavedSession:
     """
     For middleware, which may still use the session afterwards. Django's own asks whether
-    it's empty before it saves, and saves nothing if there's no answer. Others may want to
-    know whether it was used, such as django-structlog's.
+    it was changed before it saves, and saves nothing if there's no answer. Others may want
+    to know whether it was used or is empty, such as django-structlog's and django-hijack's.
     """
 
     def __init__(self, session):
         self._session = session
 
+    @property
+    def modified(self):
+        raise AttributeError("modified")
+
+    @modified.setter
+    def modified(self, value):
+        """Nothing is saved, whoever sets this."""
+
     def __getattr__(self, name):
-        if name in ("is_empty", "_session"):
+        if name in ("modified", "_session"):
             raise AttributeError(name)
         return getattr(self._session, name)
 

@@ -703,6 +703,95 @@
   .br-expand[aria-expanded="true"] > .br-icon {
     rotate: 90deg;
   }
+  /* A list that's a tree. */
+  [data-level] {
+    --level: 0;
+  }
+  [data-level="1"] {
+    --level: 1;
+  }
+  [data-level="2"] {
+    --level: 2;
+  }
+  [data-level="3"] {
+    --level: 3;
+  }
+  [data-level="4"] {
+    --level: 4;
+  }
+  [data-level="5"] {
+    --level: 5;
+  }
+  [data-level="6"] {
+    --level: 6;
+  }
+  /* Deeper than this it stops, or there'd be no room for names. */
+  [data-level]:not(
+    [data-level="0"],
+    [data-level="1"],
+    [data-level="2"],
+    [data-level="3"],
+    [data-level="4"],
+    [data-level="5"],
+    [data-level="6"]
+  ) {
+    --level: 7;
+  }
+  .br-branch {
+    @apply inline-flex items-center align-middle;
+    min-width: 3.5rem;
+    margin-inline-start: calc(var(--level) * 1.5rem);
+  }
+  @media (width < 48rem) {
+    .br-branch {
+      margin-inline-start: calc(var(--level) * 0.75rem);
+    }
+  }
+  .br-branch > .br-handle {
+    @apply -my-2 shrink-0;
+  }
+  .br-branch > .br-expand {
+    @apply ms-0;
+  }
+  /* The handle leaves its place to the arrow, where there's one. */
+  .br-table td:has(> .br-branch) > a {
+    @apply align-middle;
+  }
+  .br-inside {
+    unicode-bidi: isolate;
+    @apply ms-2 align-middle text-sm whitespace-nowrap text-muted;
+  }
+  .br-path {
+    @apply text-muted;
+  }
+  .br-more > td {
+    padding-inline-start: calc(var(--level) * 1.5rem + 5rem) !important;
+  }
+  .br-table .br-drop-inside > td {
+    background: var(--br-chosen);
+    box-shadow:
+      inset 0 2px var(--br-accent),
+      inset 0 -2px var(--br-accent);
+  }
+  .br-table .br-drop-before > td {
+    box-shadow: inset 0 2px var(--br-accent);
+  }
+  .br-table .br-drop-after > td,
+  .br-table .br-drop-end > tr:last-child > td {
+    box-shadow: inset 0 -2px var(--br-accent);
+  }
+  .br-move form {
+    @apply grid gap-3 p-2;
+  }
+  .br-move h2 {
+    @apply text-lg font-semibold wrap-anywhere;
+  }
+  .br-move :is(select, input) {
+    @apply w-full max-w-none;
+  }
+  .br-move-buttons {
+    @apply flex gap-2;
+  }
   .br-table > tbody > .br-details-row > td {
     @apply bg-panel p-0 whitespace-normal;
   }

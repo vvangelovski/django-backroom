@@ -41,6 +41,51 @@ def owner_of(cls, name):
     )
 
 
+def own_moves(cls):
+    """
+    Rules of a project's own for moving a row of a django-treebeard tree. They read what
+    that package's script sends, which ours can't.
+    """
+    return [
+        name
+        for name in ("move_node", "try_to_move_node")
+        if hasattr(cls, name) and package_of(owner_of(cls, name)) != "treebeard"
+    ]
+
+
+def is_handle(model_admin, name):
+    """Whether this column is the one with django-mptt's handles."""
+    return is_from_mptt(model_admin, name, "tree_actions")
+
+
+def is_indented(model_admin, name):
+    """Whether this column is django-mptt's indented name of the row."""
+    return is_from_mptt(model_admin, name, "indented_title")
+
+
+def is_from_mptt(model_admin, name, column):
+    if name != column or not hasattr(type(model_admin), column):
+        return False
+    return package_of(owner_of(type(model_admin), column)) == "mptt"
+
+
+def tree_reasons(model_admin):
+    """What about a tree only the package's own list can show or do."""
+    from .trees import kind_of
+
+    cls = type(model_admin)
+    used = {package_of(base) for base in inspect.getmro(cls)}
+    if not used & {"mptt", "treebeard"}:
+        return []
+    found = own_moves(cls) if "treebeard" in used else []
+    if getattr(model_admin, "list_editable", None):
+        found.append("list_editable")
+    if kind_of(cls, model_admin.model) is None:
+        # Such as treebeard's LT_Node.
+        found.append(f"the tree of {model_admin.model.__name__}")
+    return found
+
+
 def is_theirs(cls, name):
     """Whether a package we know, rather than the project, defines this."""
     owner = owner_of(cls, name)
@@ -553,11 +598,38 @@ def ordering_field(inline):
     return ""
 
 
+class MpttPages(PackagePages):
+    """Its list is ours. See ``trees.py``."""
+
+
+class TreebeardPages(PackagePages):
+    """Its list is ours. See ``trees.py``."""
+
+    def get_deleted_objects(self, objs, request):
+        """
+        It deletes what's inside a row as well, which Django doesn't see. So those count
+        for what else goes, for who may do it, and for what forbids it.
+        """
+        objs = list(objs)
+        manager, known, more = self.model.objects, {obj.pk for obj in objs}, []
+        for obj in objs:
+            inside = (
+                manager.get_descendants(obj)
+                if hasattr(manager, "get_descendants")
+                else obj.get_descendants()
+            )
+            more += [node.pk for node in inside if node.pk not in known]
+            known.update(more)
+        # Of this model, which may inherit its tree from another one.
+        for start in range(0, len(more), 500):
+            objs += self.model._base_manager.filter(pk__in=more[start : start + 500])
+        return super().get_deleted_objects(objs, request)
+
+
 # Lists that a package draws with its own scripts, which need Django's page. Its
 # method or template tells us.
 LISTS_OF_THEIR_OWN = {
     ("adminsortable2", "change_list_template"),
-    ("mptt", "_move_node"),
 }
 
 # Named after a model, so they look like a project's own change to Django's page.
@@ -571,9 +643,11 @@ PACKAGES = {
     "hijack": HijackPages,
     "import_export": ImportExportPages,
     "modeltranslation": TranslationPages,
+    "mptt": MpttPages,
     "simple_history": SimpleHistoryPages,
     "reversion": ReversionPages,
     "guardian": GuardianPages,
     "solo": SoloPages,
+    "treebeard": TreebeardPages,
     "waffle": WafflePages,
 }

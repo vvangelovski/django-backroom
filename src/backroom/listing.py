@@ -74,6 +74,13 @@ class Row:
     mark: str = ""
     # Whether to point out that it changed.
     is_news: bool = False
+    # Where it is, in a list that's a tree. See treeview.py.
+    tree: Any = None
+
+    @cached_property
+    def name(self):
+        """Kept, since some projects' ``__str__()`` asks the database."""
+        return str(self.obj)
 
 
 def draws_itself(spec, choices):
@@ -121,6 +128,8 @@ class Filter:
 
 
 class ListPage:
+    tree = None
+
     def __init__(self, view, changelist, formset=None, only_rows=False):
         self.view = view
         self.model_admin = view.model_admin
@@ -129,6 +138,7 @@ class ListPage:
             (index, name)
             for index, name in enumerate(changelist.list_display)
             if name != "action_checkbox"
+            and not packages.is_handle(self.model_admin, name)
         ]
         self.headers = self.make_headers()
         self.rows = self.make_rows(formset)
@@ -142,6 +152,20 @@ class ListPage:
         made = [self.make_filter(spec) for spec in changelist.filter_specs]
         self.filters = [found for found in made if found.kind != "own" or found.html]
         self.dates = date_drilldown(changelist)
+
+    def set_tree(self, tree):
+        self.tree = tree
+        tree.dress(self, self.changelist.queryset)
+
+    @property
+    def is_tree(self):
+        return bool(self.tree) and not self.tree.is_flat
+
+    @property
+    def total(self):
+        """How many the list has. ``None`` if nobody counted."""
+        cl = self.changelist
+        return cl.full_result_count if self.is_tree else cl.result_count
 
     # Search and state
 
@@ -166,9 +190,14 @@ class ListPage:
     @property
     def reset_url(self):
         """The full list, in the same order."""
+        order = self.changelist.params.get(compat.ORDER_VAR)
+        # Any order of its own would leave a tree flat.
+        return self.address(
+            {compat.ORDER_VAR: order} if order and not self.tree else {}
+        )
+
+    def address(self, keep):
         cl = self.changelist
-        order = cl.params.get(compat.ORDER_VAR)
-        keep = {compat.ORDER_VAR: order} if order else {}
         if cl.is_popup:
             keep[compat.POPUP_VAR] = 1
             if cl.to_field:
@@ -176,6 +205,11 @@ class ListPage:
         if keep:
             return f"?{urlencode(keep)}"
         return escape_leading_slashes(self.view.request.path)
+
+    @property
+    def tree_url(self):
+        """From a list that was only sorted."""
+        return self.address({})
 
     def hidden_inputs(self, *without):
         """Current parameters for a GET form to repeat, except its own."""
@@ -256,6 +290,8 @@ class ListPage:
 
     @property
     def has_actions(self):
+        if self.is_tree:
+            return self.tree.has_buttons
         return any(row.actions for row in self.rows)
 
     def make_row(self, obj, form, links):
@@ -267,7 +303,9 @@ class ListPage:
                 cells.append(Cell(bound=form[name], name=css))
                 continue
             is_link = name in links
-            value = display_value(name, obj, self.model_admin, avoid_link=is_link)
+            # django-mptt's indents, as we do.
+            shown = "__str__" if packages.is_indented(self.model_admin, name) else name
+            value = display_value(shown, obj, self.model_admin, avoid_link=is_link)
             cells.append(
                 Cell(
                     value,

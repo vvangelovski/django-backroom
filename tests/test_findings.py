@@ -10,6 +10,7 @@ from pathlib import Path
 from types import MethodType, SimpleNamespace
 from unittest import mock
 
+from desk.models import PackedLine
 from django import forms
 from django.contrib import admin
 from django.contrib.admin.models import LogEntry
@@ -35,13 +36,13 @@ from shop.admin import (
     ShipperAdmin,
     SupplierAdmin,
 )
-from shop.models import Customer, Order, Product, Shipper, Supplier
+from shop.models import Customer, Order, OrderLine, Product, Shipper, Supplier
 
 from backroom import changes, compat, conf, conflicts, copies, live, turbo
 from backroom.actions import is_allowed
 from backroom.conf import check_model_admins, check_settings
 from backroom.dashboard import Chart
-from backroom.display import display_found
+from backroom.display import display_found, display_value
 from backroom.filters import TextFilter
 from backroom.widgets import replace_widgets
 
@@ -672,6 +673,23 @@ class MapProjectTests(AdminTestCase):
                 self.assertEqual(found("needs.js"), [])
         self.assertIn("jQuery", conf.script_text("admin/js/jquery.init.js"))
 
+    def test_the_other_side_of_a_one_to_one_in_a_list(self):
+        customer = Customer.objects.create(company="Corner")
+        PackedLine.objects.create(
+            line=Order.objects.create(customer=customer).lines.create(
+                product=self.product, unit_price=1
+            )
+        )
+        Order.objects.create(customer=customer).lines.create(
+            product=self.product, unit_price=1
+        )
+        lines = admin.ModelAdmin(OrderLine, admin.site)
+        shown = [
+            str(display_value("packed", line, lines).content)
+            for line in OrderLine.objects.order_by("pk")
+        ]
+        self.assertEqual(shown, [str(PackedLine.objects.get()), "-"])
+
     def test_text_of_scripts_from_elsewhere(self):
         self.assertEqual(conf.script_text("https://example.com/x.js"), "")
 
@@ -694,14 +712,35 @@ class MapProjectTests(AdminTestCase):
             page = self.client.get(f"/admin/shop/supplier/{supplier.pk}/change/")
         self.assertContains(page, "You don’t have permission", status_code=403)
 
+    def test_a_project_that_forbids_deleting_more(self):
+        """What only its own ``get_deleted_objects()`` knows of stops it as well."""
+        supplier = Supplier.objects.create(name="Acme")
+
+        def get_deleted_objects(self, objs, request):
+            found = admin.ModelAdmin.get_deleted_objects(self, objs, request)
+            return (*found[:3], ["Contract: 2026"])
+
+        with mock.patch.object(
+            SupplierAdmin, "get_deleted_objects", get_deleted_objects, create=True
+        ):
+            address = f"/admin/shop/supplier/{supplier.pk}/delete/"
+            self.assertContains(self.client.get(address), "Contract: 2026")
+            answer = self.client.post(address, {"post": "yes"})
+            self.assertContains(answer, "Contract: 2026", status_code=422)
+            data = {"action": "delete_selected", "_selected_action": supplier.pk}
+            answer = self.client.post("/admin/shop/supplier/", data)
+            self.assertContains(answer, "Contract: 2026")
+        self.assertTrue(Supplier.objects.filter(pk=supplier.pk).exists())
+
     def test_middleware_that_reads_the_session(self):
         session = SessionStore()
         session["name"] = "Anna"
         unsaved = live.UnsavedSession(session)
         self.assertTrue(unsaved.accessed)
-        self.assertTrue(unsaved.modified)
+        self.assertFalse(unsaved.is_empty())
         self.assertEqual(unsaved.get("name"), "Anna")
         # What makes Django's own middleware save nothing.
+        unsaved.modified = True
         request = SimpleNamespace(session=unsaved, COOKIES={})
         response = HttpResponse()
         middleware = SessionMiddleware(lambda request: response)

@@ -1,6 +1,8 @@
 import datetime
 import random
+from pathlib import Path
 
+from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
@@ -11,6 +13,7 @@ from shop.models import (
     Customer,
     Order,
     OrderLine,
+    Photo,
     Product,
     Shipper,
     Supplier,
@@ -24,6 +27,16 @@ PRODUCTS = {
     "Bakery": ["Rye loaf", "Seeded crackers", "Almond biscuits", "Flatbread"],
     "Produce": ["Dried figs", "Roasted peppers", "Wild mushrooms", "Olives"],
     "Seafood": ["Smoked trout", "Tinned sardines", "Salt cod", "Squid ink"],
+}
+
+# Drawn for this shop.
+PHOTOS = {
+    "lake": ("A lake below a bare mountain at sunrise", "35% 30%"),
+    "meadow": ("Green hills behind a row of firs", ""),
+    "birches": ("White birch trunks in spring", ""),
+    "fog": ("", ""),
+    "dawn": ("The same lake before sunrise, all in pink", "45% 30%"),
+    "pano": ("", ""),
 }
 
 
@@ -51,6 +64,20 @@ class Command(BaseCommand):
                 ("Harbour & Pine", "Canada"),
             ]
         ]
+        for position, (name, (text, focus)) in enumerate(PHOTOS.items(), 1):
+            photo = Photo(
+                supplier=suppliers[0],
+                picture=f"photos/{name}.jpg",
+                alt_text=text,
+                focus=focus,
+                position=position,
+            )
+            # Still there from the last time, perhaps.
+            storage = photo.picture.storage
+            if not storage.exists(photo.picture.name):
+                file = Path(__file__).parents[2] / "photos" / f"{name}.jpg"
+                storage.save(photo.picture.name, ContentFile(file.read_bytes()))
+            photo.save()
         shippers = [
             Shipper.objects.create(name=name)
             for name in ["Quick Parcel", "Overland Freight"]

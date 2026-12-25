@@ -83,6 +83,13 @@ class RowTests(BrowserTestCase):
         self.expect(rows).to_have_count(3)
         self.expect(self.page).to_have_url(re.compile("/order/$|/order/[?]$"))
 
+    def test_the_name_of_a_choice_ticks_it(self):
+        self.page.goto("/admin/shop/order/")
+        self.page.locator("summary", has_text="Status").click()
+        panel = self.page.get_by_role("group", name=re.compile("Status"))
+        panel.get_by_text("Open").click()
+        self.expect(panel.get_by_label("Open")).to_be_checked()
+
     def test_many_items_are_sent_as_one_value(self):
         """The box for an ArrayField, which the shop's database doesn't have."""
         self.page.goto("/admin/shop/category/add/")

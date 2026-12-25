@@ -159,9 +159,12 @@ in another zone sees its name beside the time.
 
 ## Files and pictures
 
-A stored picture is shown above the box. If a form comes back with a mistake elsewhere,
-a chosen file has to be chosen again, because browsers don't let a page keep it. The
-form says so, until it's chosen or the form is saved without it.
+Files can be dropped on their box or pasted into it, and pictures can be cropped and turned right
+there. [Pictures](pictures.md) has all of it, with galleries and many files at once.
+
+If a form comes back with a mistake elsewhere, the chosen files are still there. Where our scripts
+can't do that, for example after the page was loaded again, the form asks to choose them again,
+until someone does or saves it without them.
 
 With {attr}`~django.contrib.admin.ModelAdmin.save_as`, "Save as new" makes a copy of
 stored files too. The two objects never share one, so replacing or deleting one leaves
@@ -229,7 +232,7 @@ you and a colleague have the same order open, and they save first:
 Rows of an inline work the same way, and the message names the row. Rows they added stay.
 If they deleted one that you had changed, it stays deleted, and you're told so first.
 
-A node in a tree of [django-treebeard](packages.md#lists-that-stay-with-django) that they moved
+A node in a tree of [django-treebeard](lists.md#trees) that they moved
 stays where they put it, unless you move it too. Then it goes where you say, without a
 question.
 

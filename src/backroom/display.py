@@ -172,6 +172,10 @@ def display_found(name, obj, model_admin, avoid_link, field, attr, value):
     if isinstance(field.remote_field, models.ManyToOneRel):
         related = getattr(obj, field.name)
         return Value(empty if related is None else str(related), related=related)
+    if isinstance(
+        field, models.OneToOneRel
+    ):  # The other side, named in this one's list.
+        return Value(str(value), related=value)
     if value and field.name in (getattr(model_admin, "rich_text_fields", None) or ()):
         value = text_of(value)
     content = compat.display_for_field(value, field, empty, avoid_link=avoid_link)

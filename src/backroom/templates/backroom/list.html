@@ -22,7 +22,7 @@
     {% endif %}
     {% for filter in list.filters %}{% include "backroom/_filter.html" %}{% endfor %}
     {% if list.facets_url %}<a class="ms-1.5 whitespace-nowrap" id="list-counts" href="{{ list.facets_url }}" data-turbo-frame="list" data-turbo-action="advance">{% if list.changelist.add_facets %}{% translate "Hide counts" %}{% else %}{% translate "Show counts" %}{% endif %}</a>{% endif %}
-    {% if list.is_narrowed %}<a class="ms-1.5 whitespace-nowrap" href="{{ list.reset_url }}" data-turbo-frame="list" data-turbo-action="advance">{% translate "Clear all" %}</a>{% endif %}
+    {% if list.is_narrowed %}<a class="ms-1.5 whitespace-nowrap" href="{{ list.reset_url }}" data-turbo-frame="list" data-turbo-action="advance">{% translate "Clear all" %}</a>{% elif list.tree.is_flat %}<a class="ms-1.5 whitespace-nowrap" href="{{ list.tree_url }}" data-turbo-frame="list" data-turbo-action="advance">{% translate "Show as a tree" %}</a>{% endif %}
   </div>
   {% if list.changelist.search_help_text %}<p class="br-help" id="list-search-help">{{ list.changelist.search_help_text }}</p>{% endif %}
   {% if list.dates %}
@@ -56,7 +56,7 @@
             {% if list.has_actions %}<th class="br-row-buttons"><span class="sr-only">{% translate "Actions" context "backroom" %}</span></th>{% endif %}
           </tr>
         </thead>
-        <tbody>
+        <tbody{% if list.is_tree %} id="tree-rows" data-controller="br-tree" data-action="br-move:chosen@window->br-tree#chosen" data-br-tree-sorts-value="{{ list.tree.tree.sorts|yesno:'true,false' }}" data-br-tree-page-value="{{ list.changelist.page_num|unlocalize }}"{% endif %}>
           {% for row in list.rows %}
           {% include "backroom/_row.html" %}
           {% endfor %}
@@ -66,7 +66,7 @@
     {% if action_form %}
     <div class="br-selection-bar" data-br-selection-target="bar" data-action="change->br-selection#ready">
       <span data-br-selection-target="count" role="status"></span>
-      {% if list.pages and list.selects_across %}<button type="button" class="br-link-button" data-br-selection-target="across" data-action="br-selection#selectAcross" hidden>{% if shows_count %}{% blocktranslate with total=list.changelist.result_count %}Select all {{ total }}{% endblocktranslate %}{% else %}{% translate "Select all" %}{% endif %}</button>{% endif %}
+      {% if list.pages and list.selects_across and not list.is_tree %}<button type="button" class="br-link-button" data-br-selection-target="across" data-action="br-selection#selectAcross" hidden>{% if shows_count %}{% blocktranslate with total=list.changelist.result_count %}Select all {{ total }}{% endblocktranslate %}{% else %}{% translate "Select all" %}{% endif %}</button>{% endif %}
       {% for field in action_form.hidden_fields %}{% if field.name != "select_across" %}{{ field }}{% endif %}{% endfor %}
       <input type="hidden" name="select_across" value="0" data-br-selection-target="acrossInput">
       {% for field in action_form.visible_fields %}<label>{{ field.label|cut:":" }} {{ field }}</label>{% endfor %}
@@ -76,6 +76,7 @@
     {% endif %}
     {% if formset %}<div class="br-form-buttons"><button class="br-button br-button-primary" name="_save" value="1">{% translate "Save changes" %}</button></div>{% endif %}
   </form>
+  {% if list.tree.can_move and list.is_tree %}{% include "backroom/_move.html" %}{% endif %}
   {% elif list.hides_objects %}
   <div class="br-empty"><p>{% blocktranslate with name=opts.verbose_name_plural %}No {{ name }} match this search.{% endblocktranslate %}</p>{% if list.is_narrowed %}<a class="br-button" href="{{ list.reset_url }}" data-turbo-frame="list" data-turbo-action="advance">{% translate "Clear all" %}</a>{% endif %}</div>
   {% else %}
@@ -85,7 +86,7 @@
   <nav class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-muted" aria-label="{% translate 'Pagination' context "backroom" %}">
     {# Also read out by screen readers after a search or a new page. #}
     {% if not shows_count %}<span class="sr-only" data-br-list-target="total">{% translate "The list has changed." %}</span>
-    {% else %}<span data-br-list-target="total">{{ list.changelist.result_count }} {% if list.changelist.result_count == 1 %}{{ opts.verbose_name }}{% else %}{{ opts.verbose_name_plural }}{% endif %}</span>{% endif %}
+    {% else %}<span data-br-list-target="total">{{ list.total }} {% if list.total == 1 %}{{ opts.verbose_name }}{% else %}{{ opts.verbose_name_plural }}{% endif %}</span>{% endif %}
     {% if list.pages %}
     <span class="br-pages">
       {% if list.previous_url %}<a id="page-previous" rel="prev" href="{{ list.previous_url }}" data-turbo-frame="list" data-turbo-action="advance">{% translate "Previous" context "backroom" %}</a>{% endif %}

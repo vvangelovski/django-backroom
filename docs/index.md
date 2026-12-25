@@ -85,6 +85,7 @@ guides/coding-agents
 guides/lists
 guides/forms
 guides/inlines
+guides/pictures
 guides/actions
 guides/home-page
 guides/search

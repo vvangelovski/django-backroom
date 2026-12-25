@@ -236,13 +236,14 @@ deps = ["Django~=6.1.0"]
 dependency_groups = ["e2e"]
 pass_env = ["PLAYWRIGHT_BROWSERS_PATH", "E2E_*"]
 commands = [["python", "examples/helpdesk/manage.py", "test", "tests_helpdesk"]]
-# The holiday rentals and the online courses. The parks need what "gis" does.
+# The holiday rentals, the online courses and the cold chain. The parks need what "gis" does.
 [tool.tox.env.examples]
-deps = ["Django~=6.1.0", "Pillow"]
+deps = ["Django~=6.1.0", "Pillow", "django-treebeard"]
 dependency_groups = []
 commands = [
   ["python", "examples/rentals/manage.py", "test", "tests_examples.rentals"],
   ["python", "examples/courses/manage.py", "test", "tests_examples.courses"],
+  ["python", "examples/coldchain/manage.py", "test", "tests_examples.coldchain"],
 ]
 # What the tests miss, on one version of Django: everything in the environments below, in
 # one go. It needs what "postgres" and "gis" do.

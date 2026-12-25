@@ -1,0 +1,24 @@
+<p><strong>{{ summary }}</strong>. Allowed is {{ found.allowed }}. The longest time without a reading was {{ found.longest_gap }} minutes.</p>
+{% include "backroom/dashboard/chart.html" %}
+<div class="overflow-x-auto" tabindex="0" role="region" aria-label="Where the goods were">
+  <table class="br-table br-table-plain">
+    <thead><tr><th scope="col">Place</th><th scope="col">From</th><th scope="col">To</th><th scope="col">Minutes outside</th><th scope="col">Sensors</th></tr></thead>
+    <tbody>
+      {% for place in found.places %}
+        <tr><td>{{ place.place }}</td><td>{{ place.from }}</td><td>{{ place.to }}</td><td>{{ place.minutes }}</td><td>{{ place.sensors|default:"None" }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if found.alarms %}
+  <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Alarms in that time">
+    <table class="br-table br-table-plain">
+      <thead><tr><th scope="col">Alarm</th><th scope="col">From</th><th scope="col">To</th><th scope="col">Cause</th><th scope="col">What was done</th></tr></thead>
+      <tbody>
+        {% for alarm in found.alarms %}
+          <tr><td>{{ alarm.what }}</td><td>{{ alarm.from }}</td><td>{{ alarm.to|default:"Still going on" }}</td><td>{{ alarm.cause }}</td><td>{{ alarm.measures }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}

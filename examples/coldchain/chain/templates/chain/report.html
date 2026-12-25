@@ -1,0 +1,12 @@
+{% extends "backroom/base.html" %}
+{% block content %}
+  <p><a class="br-up" href="{% url 'admin:chain_report_change' report.pk %}">Back to the report</a></p>
+  <h1>{{ title }}</h1>
+  <p>{{ report.contents.boxes }} boxes for {{ report.contents.customer }}, from {{ report.since|date:"j F Y, H:i" }} to {{ report.until|date:"j F Y, H:i" }}</p>
+  {{ measured }}
+  <section class="br-section">
+    <h2>Result: {{ report.get_verdict_display|default:"still open" }}</h2>
+    {{ report.remarks|linebreaks }}
+    <p>{% if signature %}Signed by {{ signature }}. {{ seal }}{% else %}This is a draft. Nobody has signed it.{% endif %}</p>
+  </section>
+{% endblock %}

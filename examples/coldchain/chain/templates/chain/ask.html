@@ -1,0 +1,14 @@
+{% extends "backroom/base.html" %}
+{% load backroom %}
+{% block content %}
+  <h1>{{ title }}</h1>
+  {% if intro %}<p>{{ intro }}</p>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    {% form form %}
+    <div class="br-form-buttons">
+      <button class="br-button br-button-primary">{{ button }}</button>
+      <a class="br-button" href="../../../{{ request.resolver_match.kwargs.object_id }}/change/">Cancel</a>
+    </div>
+  </form>
+{% endblock %}

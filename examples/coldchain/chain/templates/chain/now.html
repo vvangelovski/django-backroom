@@ -1,0 +1,4 @@
+<turbo-frame id="now">
+  <p><strong>{{ now }}</strong> <span class="br-label br-label-{{ color }}">{{ state }}</span>{% if place.door_open_since %} The door has been open since {{ place.door_open_since|time:"H:i" }}.{% endif %}</p>
+  {% include "backroom/dashboard/chart.html" %}
+</turbo-frame>

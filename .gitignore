@@ -5,7 +5,7 @@ __pycache__/
 dist/
 db.sqlite3
 examples/*/media/
-examples/helpdesk/uploads/
+examples/*/uploads/
 node_modules/
 docs/_build/
 .coverage

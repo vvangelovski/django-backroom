@@ -4,7 +4,7 @@ import tempfile
 from io import StringIO
 
 from django.contrib import admin
-from django.contrib.auth.models import User
+from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.db.models import QuerySet
 from django.test import TestCase, override_settings
@@ -15,6 +15,7 @@ class ExampleTestCase(TestCase):
     """Filled by the example's own command, which makes an account for each role."""
 
     seed = ""
+    options = {}
 
     @classmethod
     def setUpClass(cls):
@@ -27,10 +28,10 @@ class ExampleTestCase(TestCase):
     def setUpTestData(cls):
         # The command refuses to run without it, and tests run without it.
         with override_settings(DEBUG=True):
-            call_command(cls.seed, stdout=StringIO())
+            call_command(cls.seed, stdout=StringIO(), **cls.options)
 
     def log_in(self, name):
-        self.user = User.objects.get(username=name)
+        self.user = get_user_model().objects.get(username=name)
         self.client.force_login(self.user)
 
     def url(self, model, page="changelist", *args):

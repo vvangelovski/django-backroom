@@ -1,0 +1,16 @@
+{% extends "backroom/base.html" %}
+{% load static %}
+{% block head %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'backroom/vendor/leaflet.css' %}">
+  <script src="{% static 'backroom/vendor/leaflet.js' %}" defer></script>
+  <script src="{% static 'chain/chain.js' %}" defer></script>
+  <meta name="turbo-visit-control" content="reload">
+{% endblock %}
+{% block content %}
+  <h1>{{ title }}</h1>
+  <div data-controller="places" data-places-tiles-value="https://tile.openstreetmap.org/{z}/{x}/{y}.png" data-places-credit-value="&amp;copy; OpenStreetMap contributors">
+    <div class="chain-map" data-places-target="map" aria-hidden="true"></div>
+    {% include "chain/map_rows.html" %}
+  </div>
+{% endblock %}

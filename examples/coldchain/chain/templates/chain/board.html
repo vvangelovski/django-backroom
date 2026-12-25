@@ -1,0 +1,15 @@
+{% load l10n %}{% include "backroom/dashboard/_heading.html" %}
+<ul class="chain-board">
+  {% for tile in part.tiles %}
+    <li class="chain-tile chain-{{ tile.state }}">
+      <a href="{{ tile.url }}">{{ tile.place.name }}</a>
+      <strong>{{ tile.now }}</strong>
+      <svg viewBox="0 0 {{ tile.WIDTH }} {{ tile.HEIGHT }}" preserveAspectRatio="none" aria-hidden="true">
+        <rect y="{{ tile.top|unlocalize }}" width="{{ tile.WIDTH }}" height="{{ tile.height|unlocalize }}" />
+        <polyline points="{{ tile.points|join:' ' }}" />
+      </svg>
+      <span>{{ tile.state.label }}{% if tile.place.door_open_since %}, door open{% endif %}</span>
+      <span class="br-help">{{ tile.place.range.limits }}</span>
+    </li>
+  {% endfor %}
+</ul>

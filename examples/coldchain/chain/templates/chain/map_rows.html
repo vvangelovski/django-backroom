@@ -1,0 +1,24 @@
+{% load l10n %}
+<turbo-frame id="trucks" data-controller="again" data-again-url-value="{% url 'admin:chain_truck_map' %}" data-again-seconds-value="4" target="_top">
+  <div class="br-table-wrap" tabindex="0" role="region" aria-label="Trucks and sites">
+    <table class="br-table">
+      <thead>
+        <tr><th scope="col">Truck</th><th scope="col">On its way</th><th scope="col">Driver</th><th scope="col">Now</th><th scope="col">State</th></tr>
+      </thead>
+      <tbody>
+        {% for truck in trucks %}
+          <tr data-places-target="row" data-key="{{ truck.pk }}" data-kind="truck" data-name="{{ truck.name }}" data-state="{{ truck.state }}" data-label="{{ truck.shown }}, {{ truck.on_its_way|default:'parked' }}" data-lat="{{ truck.latitude|unlocalize }}" data-lng="{{ truck.longitude|unlocalize }}">
+            <th scope="row"><a href="{% url 'admin:chain_truck_change' truck.pk %}">{{ truck.name }}</a></th>
+            <td>{{ truck.on_its_way|default:"Parked" }}</td>
+            <td>{{ truck.driver|default:"" }}</td>
+            <td>{{ truck.shown }}</td>
+            <td><span class="br-label br-label-{{ truck.color }}">{{ truck.state_label }}</span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% for site in sites %}
+    <span hidden data-places-target="row" data-key="{{ site.pk }}" data-kind="site" data-name="{{ site.name }}" data-state="site" data-label="" data-lat="{{ site.latitude|unlocalize }}" data-lng="{{ site.longitude|unlocalize }}"></span>
+  {% endfor %}
+</turbo-frame>

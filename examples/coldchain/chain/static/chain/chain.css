@@ -1,0 +1,75 @@
+/* The board of the control room, and the map. The colours follow the theme. */
+.chain-good {
+  --chain: var(--br-success);
+}
+.chain-warm {
+  --chain: var(--br-error);
+}
+.chain-cold {
+  --chain: var(--br-info);
+}
+.chain-silent {
+  --chain: var(--br-warning);
+}
+
+.chain-board {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  list-style: none;
+  padding: 0;
+}
+.chain-tile {
+  border: 1px solid var(--br-line);
+  border-radius: var(--br-radius);
+  border-top: 3px solid var(--chain);
+  display: grid;
+  padding: 0.6rem 0.75rem;
+}
+.chain-tile strong {
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.chain-tile svg {
+  height: 2.25rem;
+  margin-block: 0.25rem;
+  width: 100%;
+}
+.chain-tile rect {
+  fill: var(--chain);
+  opacity: 0.12;
+}
+.chain-tile polyline {
+  fill: none;
+  stroke: var(--chain);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.chain-map {
+  border: 1px solid var(--br-line);
+  border-radius: var(--br-radius);
+  height: min(60vh, 34rem);
+  margin-bottom: 1.5rem;
+  /* Leaflet's layers would lie over the menu. */
+  isolation: isolate;
+}
+.chain-marker {
+  background: var(--chain, var(--br-muted));
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 50%);
+  /* They move to where they are now, rather than jump. */
+  transition: transform 1s linear;
+}
+.chain-marker-site {
+  border-radius: 3px;
+}
+.leaflet-zoom-anim .chain-marker {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chain-marker {
+    transition: none;
+  }
+}

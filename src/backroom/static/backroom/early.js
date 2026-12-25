@@ -67,3 +67,19 @@ if (document.readyState === "loading") {
     { once: true },
   );
 }
+
+// Trix knows one level of heading, and would turn the others in a stored text into plain
+// lines once someone corrects a word. There are no buttons for these, but they stay.
+// Here, because an editor starts as soon as the browser has read its tag.
+document.addEventListener("trix-before-initialize", () => {
+  const { blockAttributes, textAttributes } = window.Trix.config;
+  for (const level of [2, 3, 4, 5, 6]) {
+    blockAttributes[`heading${level}`] ??= {
+      ...blockAttributes.heading1,
+      tagName: `h${level}`,
+    };
+  }
+  for (const tagName of ["u", "sub", "sup"]) {
+    textAttributes[tagName] ??= { tagName, inheritable: true };
+  }
+});

@@ -3,21 +3,6 @@
   const { Controller } = window.Stimulus;
   const { application, arrows, changed, remark } = window.Backroom;
 
-  // Trix knows one level of heading, and would turn the others in a stored text into plain
-  // lines once someone corrects a word. There are no buttons for these, but they stay.
-  document.addEventListener("trix-before-initialize", () => {
-    const { blockAttributes, textAttributes } = window.Trix.config;
-    for (const level of [2, 3, 4, 5, 6]) {
-      blockAttributes[`heading${level}`] ??= {
-        ...blockAttributes.heading1,
-        tagName: `h${level}`,
-      };
-    }
-    for (const tagName of ["u", "sub", "sup"]) {
-      textAttributes[tagName] ??= { tagName, inheritable: true };
-    }
-  });
-
   // What it can't show, and leaves out of a text that's changed.
   const LOST = "table, iframe, video, audio, object, embed, hr, dl";
 
@@ -123,25 +108,21 @@
       address.type = "text";
       address.inputMode = "url";
       const { badLink } = document.getElementById("br-notice")?.dataset ?? {};
-      const complete = () => {
+      // Trix asks this, and only colours the box if it isn't.
+      address.checkValidity = () => {
         const text = address.value.trim();
         const link = linkFrom(text);
-        if (link) address.value = link;
-        address.setCustomValidity(text && !link ? badLink || text : "");
-      };
-      address.addEventListener("change", complete);
-      address.addEventListener("input", () => address.setCustomValidity(""));
-      address.addEventListener("keydown", (event) => event.key === "Enter" && complete(), true);
-      let isTelling = false;
-      // Trix asks whether it's valid, and only colours it.
-      address.addEventListener("invalid", () => {
-        if (isTelling) return;
+        if (link) {
+          address.value = link;
+          return true;
+        }
         setTimeout(() => {
-          isTelling = true;
+          address.setCustomValidity(text && (badLink || text));
           address.reportValidity();
-          isTelling = false;
         });
-      });
+        return false;
+      };
+      address.addEventListener("input", () => address.setCustomValidity(""));
     }
 
     warn() {

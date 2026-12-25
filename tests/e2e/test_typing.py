@@ -199,14 +199,21 @@ class TypingTests(BrowserTestCase):
                 link = editor.locator("a")
                 self.expect(link).to_have_attribute("href", stored)
             else:
+                self.page.wait_for_function(
+                    "document.querySelector('input[name=href]').validationMessage"
+                    ".includes('address')"
+                )
                 self.expect(address).to_be_visible()
-                self.assertTrue(address.evaluate("el => el.validationMessage"))
                 address.press("Escape")
 
     def test_pasted_files_are_left_out(self):
         editor = self.open_text("<div>Ajvar</div>")
-        html = 'Hot<img src="file:///C:/a.png"> stuff'
-        editor.evaluate(PASTE, ["text/html", html])
+        editor.click()
+        permissions = ["clipboard-read", "clipboard-write"]
+        self.page.context.grant_permissions(permissions)
+        html = '<div>Hot<img src="file:///C:/a.png"> stuff</div>'
+        self.page.evaluate(COPY, html)
+        self.page.keyboard.press("Control+v")
         self.expect(editor).to_contain_text("stuff")
         self.expect(editor.locator("img")).to_have_count(0)
 

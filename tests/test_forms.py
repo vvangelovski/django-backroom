@@ -883,14 +883,15 @@ class ConflictTests(AdminTestCase):
         self.assertNotContains(history, "<li>Units in stock")
 
     def test_someone_who_only_logged_in(self):
-        url = f"/admin/auth/user/{self.user.pk}/change/"
+        user = User.objects.get(username="root")
+        url = f"/admin/auth/user/{user.pk}/change/"
         page = self.client.get(url)
         data = {
             name: value
             for name, value in page.context["form"].initial.items()
             if isinstance(value, (str, bool)) and value
         }
-        joined = timezone.localtime(self.user.date_joined)
+        joined = timezone.localtime(user.date_joined)
         data["date_joined_0"] = f"{joined:%Y-%m-%d}"
         data["date_joined_1"] = f"{joined:%H:%M:%S}"
         User.objects.update(last_login=timezone.now())

@@ -7,6 +7,7 @@
     {{ row.bound.errors }}
     {% if row.copied_file %}<input type="hidden" name="{{ row.source_name }}" value="{{ row.copied_from }}"><p class="br-help">{% blocktranslate with name=row.copied_file %}“{{ name }}” is copied along.{% endblocktranslate %}</p>{% endif %}
     {% if row.lost_file %}<input type="hidden" name="{{ row.lost_name }}" value="{{ row.lost_file }}"><p class="br-problem">{% blocktranslate with name=row.lost_file %}Choose “{{ name }}” again. Files aren’t kept when something else needs correcting.{% endblocktranslate %}</p>{% endif %}
+    {% if row.kept_file %}<p class="br-problem" data-kept="{{ row.bound.html_name }}" data-size="{{ row.sent_file.size }}" hidden><input type="hidden" name="{{ row.lost_name }}" value="{{ row.kept_file }}">{% blocktranslate with name=row.kept_file %}Choose “{{ name }}” again. Files aren’t kept when something else needs correcting.{% endblocktranslate %}</p>{% endif %}
     {% if row.help_text %}<div class="br-help" id="{{ row.bound.auto_id }}_helptext">{{ row.help_text|safe }}</div>{% endif %}
   </div>
   {% else %}

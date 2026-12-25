@@ -39,6 +39,30 @@ class Supplier(models.Model):
         return self.name
 
 
+class Photo(models.Model):
+    """The farm or the workshop, in the order that the shop shows them."""
+
+    supplier = models.ForeignKey(Supplier, models.CASCADE, related_name="photos")
+    picture = models.ImageField(upload_to="photos")
+    alt_text = models.CharField(
+        "alternative text",
+        max_length=200,
+        blank=True,
+        help_text="What it shows, for people who can’t see it.",
+    )
+    caption = models.CharField(max_length=200, blank=True)
+    credit = models.CharField(max_length=100, blank=True)
+    # "42% 31%", for object-position in the shop's own stylesheet.
+    focus = models.CharField(max_length=20, blank=True)
+    position = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["position", "pk"]
+
+    def __str__(self):
+        return self.caption or self.alt_text or self.picture.name
+
+
 class Customer(models.Model):
     company = models.CharField(max_length=100)
     contact = models.CharField(max_length=100, blank=True)

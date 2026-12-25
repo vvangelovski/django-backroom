@@ -1,7 +1,8 @@
-{% load i18n %}<div class="br-inline" id="{{ inline.formset.prefix }}-group" data-controller="br-inline" data-br-inline-prefix-value="{{ inline.formset.prefix }}" data-br-inline-ordering-value="{{ inline.ordering_name }}" data-action="input->br-inline#touched change->br-inline#touched focusin->br-inline#label keydown->br-inline#tab keydown->br-inline#enter">
+{% load i18n %}<div class="br-inline" id="{{ inline.formset.prefix }}-group" data-controller="br-inline" data-br-inline-prefix-value="{{ inline.formset.prefix }}" data-br-inline-ordering-value="{{ inline.ordering_name }}"{% if inline.files_name %} data-br-inline-files-value="{{ inline.files_name }}"{% endif %} data-action="{% if inline.files_name %}dragover->br-inline#over dragleave->br-inline#leave drop->br-inline#drop paste->br-inline#paste {% endif %}input->br-inline#touched change->br-inline#touched focusin->br-inline#label keydown->br-inline#tab keydown->br-inline#enter">
   {{ inline.formset.management_form }}{% if inline.formset.shown %}<input type="hidden" name="{{ inline.formset.prefix }}-_shown" value="{{ inline.formset.shown }}">{% endif %}
   {{ inline.formset.non_form_errors }}
-  {% if inline.is_table and inline.headers %}
+  {% if inline.is_gallery %}{% include "backroom/_gallery.html" %}
+  {% elif inline.is_table and inline.headers %}
   <div class="br-table-wrap" tabindex="0" role="group" aria-label="{{ inline.label|striptags }}">
     <table class="br-table">
       <thead><tr>
@@ -19,9 +20,9 @@
   {% if inline.blank %}<template data-br-inline-target="blank">{% include "backroom/_inline_item.html" with item=inline.blank %}</template>{% endif %}
   <div data-br-inline-target="end" hidden></div>
   {% endif %}
-  {% if not inline.items %}<p class="mt-3 mb-0 text-muted" data-br-inline-target="none">{% translate "None yet." %}</p>{% endif %}
+  {% if not inline.items and not inline.is_gallery %}<p class="mt-3 mb-0 text-muted" data-br-inline-target="none">{% translate "None yet." %}</p>{% endif %}
   {% if inline.keeps_all %}<p class="br-help mt-3 mb-0">{% blocktranslate with name=inline.label|striptags|lower %}Your account can’t remove {{ name }}.{% endblocktranslate %}</p>{% endif %}
-  {% if inline.can_add %}<button type="button" class="br-button mt-3" data-br-inline-target="add" data-action="br-inline#add">{% blocktranslate with name=inline.verbose_name %}Add {{ name }}{% endblocktranslate %}</button>{% endif %}
+  {% if inline.can_add and not inline.is_gallery %}<button type="button" class="br-button mt-3" data-br-inline-target="add" data-action="br-inline#add">{% blocktranslate with name=inline.verbose_name %}Add {{ name }}{% endblocktranslate %}</button>{% if inline.files_name %} <button type="button" class="br-link-button ms-3" data-br-inline-target="many" data-action="br-inline#askFiles">{% translate "Add several files" %}</button>{% endif %}{% endif %}
   {% if inline.page %}<nav class="mt-3 flex flex-wrap items-center gap-4 text-muted" aria-label="{{ inline.label|striptags }}">
     <span>{% blocktranslate with first=inline.page.start_index last=inline.page.end_index total=inline.page.paginator.count %}{{ first }} to {{ last }} of {{ total }}{% endblocktranslate %}</span>
     {% if inline.pages %}<span class="br-pages">

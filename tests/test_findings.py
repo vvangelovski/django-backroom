@@ -520,13 +520,22 @@ def sidebar_for(request):
 class MapProjectTests(AdminTestCase):
     """From trying it in projects with many maps."""
 
+    # No photos.
+    supplier_data = {
+        "name": "Acme",
+        "photos-TOTAL_FORMS": 0,
+        "photos-INITIAL_FORMS": 0,
+    }
+
     def test_values_kept_out_of_the_history(self):
         supplier = Supplier.objects.create(name="Acme", country="Spain")
         url = f"/admin/shop/supplier/{supplier.pk}/"
         for names in ((), ("country",)):
             patch_admin(self, SupplierAdmin, unrecorded_fields=names)
             country = "France" if names else "Italy"
-            self.client.post(url + "change/", {"name": "Acme", "country": country})
+            self.client.post(
+                url + "change/", {**self.supplier_data, "country": country}
+            )
             supplier.refresh_from_db()
             self.assertEqual(supplier.country, country)
             message = LogEntry.objects.latest("pk").change_message
@@ -538,13 +547,15 @@ class MapProjectTests(AdminTestCase):
     def test_no_values_in_the_history_at_all(self):
         supplier = Supplier.objects.create(name="Acme", country="Spain")
         url = f"/admin/shop/supplier/{supplier.pk}/"
-        self.client.post(url + "change/", {"name": "Acme", "country": "Italy"})
+        self.client.post(url + "change/", {**self.supplier_data, "country": "Italy"})
         self.assertContains(self.client.get(url + "history/"), "Italy")
         with override_settings(BACKROOM={"HISTORY_VALUES": False}):
             page = self.client.get(url + "history/")
             self.assertContains(page, "ountry.")
             self.assertNotContains(page, "Italy")
-            self.client.post(url + "change/", {"name": "Acme", "country": "France"})
+            self.client.post(
+                url + "change/", {**self.supplier_data, "country": "France"}
+            )
         message = LogEntry.objects.latest("pk").change_message
         self.assertIn("ountry", message)
         self.assertNotIn("France", message)
@@ -553,7 +564,7 @@ class MapProjectTests(AdminTestCase):
     def test_values_only_if_asked_for(self):
         supplier = Supplier.objects.create(name="Acme", country="Spain")
         url = f"/admin/shop/supplier/{supplier.pk}/change/"
-        self.client.post(url, {"name": "Acme", "country": "Italy"})
+        self.client.post(url, {**self.supplier_data, "country": "Italy"})
         message = LogEntry.objects.latest("pk").change_message
         self.assertIn("ountry", message)
         self.assertNotIn("Italy", message)
@@ -562,7 +573,7 @@ class MapProjectTests(AdminTestCase):
     def test_taking_out_stored_values_as_in_the_guide(self):
         supplier = Supplier.objects.create(name="Acme", country="Spain")
         url = f"/admin/shop/supplier/{supplier.pk}/"
-        self.client.post(url + "change/", {"name": "Acme", "country": "Italy"})
+        self.client.post(url + "change/", {**self.supplier_data, "country": "Italy"})
         entry = LogEntry.objects.latest("pk")
         self.assertIn("Italy", entry.change_message)
         said = entry.get_change_message()

@@ -21,6 +21,7 @@ from . import (
     later,
     live,
     packages,
+    pictures,
 )
 from .display import Value, display_value
 from .formpage import RowBuilder, build_inline, plain, split_tabs
@@ -127,6 +128,7 @@ class FormView(ModelView):
         opened = self.sent_opened = conflicts.read(request.POST) if change else None
         form = form_class(request.POST, request.FILES, instance=obj)
         replace_widgets(form, model_admin)
+        pictures.check_focus(form, model_admin)
         keep_line_breaks(form)
         conditions.drop_hidden(form, model_admin)
         formsets = self.make_formsets(form, obj)
@@ -405,6 +407,9 @@ class FormView(ModelView):
             page = self.page_of(formset_class, inline, prefix, kwargs)
             formset = formset_class(**kwargs)
             formset.inline = inline
+            if pictures.is_gallery(inline):
+                # Pictures are added by choosing them, not by filling in empty rows.
+                formset.extra = 0
             formset = self.drop_gone(formset_class, inline, formset, kwargs)
             formset.page = page
             if self.is_copy and getattr(inline, "per_page", None):
@@ -414,6 +419,7 @@ class FormView(ModelView):
             if formset.is_bound:
                 for item in formset.forms:
                     replace_widgets(item, inline)
+                    pictures.check_focus(item, inline)
                     keep_line_breaks(item)
                     if not item.empty_permitted or item.has_changed():
                         conditions.drop_hidden(item, inline)
@@ -516,6 +522,7 @@ class FormView(ModelView):
             notices.setdefault("buttons", [("_save", _("Save"))])
         conditions.restore_hidden(form)
         replace_widgets(form, model_admin)
+        pictures.prepare(form, model_admin)
         fieldsets = model_admin.get_fieldsets(request, obj)
         can_save = obj is None or model_admin.has_change_permission(request, obj)
         readonly = (
@@ -576,6 +583,13 @@ class FormView(ModelView):
             original=obj,
             form=form,
             form_media=form_media,
+            # Also for the boxes of other files, which can be dropped too.
+            has_pictures=any(
+                pictures.is_gallery(inline) or formset.is_multipart()
+                for inline, formset in formsets
+            )
+            or form.is_multipart(),
+            files_limit=pictures.files_limit(),
             needs_load=needs_load,
             is_multipart=form.is_multipart()
             or any(formset.is_multipart() for _inline, formset in formsets),

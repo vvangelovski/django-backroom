@@ -207,6 +207,12 @@ class URLInput(forms.URLInput):
 class FileInput(forms.ClearableFileInput):
     template_name = "backroom/widgets/file.html"
     is_image = False
+    # What pictures.py adds.
+    can_edit = False
+    max_size = None
+    ratios = ""
+    alt_name = focus_name = ""
+    thumbnail = ""
 
     def value_from_datadict(self, data, files, name):
         # A new file replaces the old one, whether or not "Remove" is ticked.
@@ -216,6 +222,16 @@ class FileInput(forms.ClearableFileInput):
     def get_context(self, name, value, attrs):
         context = super().get_context(name, value, attrs)
         context["is_image"] = self.is_image
+        context["picture"] = {
+            "can_edit": self.can_edit,
+            "max_size": self.max_size,
+            "ratios": self.ratios,
+            "alt_name": self.alt_name,
+            "focus_name": self.focus_name,
+            "thumbnail": self.thumbnail,
+            # Without its folder, which may be longer than there's room for.
+            "stored_name": str(value).rpartition("/")[2] if value else "",
+        }
         return context
 
 

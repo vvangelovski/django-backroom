@@ -83,5 +83,6 @@
   </div>
   {% endif %}
 </form>
+{% if has_pictures %}{% include "backroom/_pictures.html" %}{% endif %}
 {% block below %}{% endblock %}
 {% endblock %}

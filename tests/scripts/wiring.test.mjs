@@ -5,16 +5,19 @@ import { globSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { load } from "./load.mjs";
 
-// The one with the base of others comes first.
+// The ones with what others extend come first.
 const { controllers, Backroom } = load("app.js");
 const base = Backroom.ComboboxController;
+const inline = load("forms.js", [], { base }).Backroom.InlineController;
 const ours = Object.keys(controllers);
 for (const path of globSync(["src/backroom/static/backroom/*.js", "example/**/static/**/*.js"])) {
   if (path.endsWith("/app.js") || !readFileSync(path, "utf8").includes(".register(")) continue;
-  const found = load(path, [], { base }).controllers;
+  const found = load(path, [], { base, inline }).controllers;
   if (path.startsWith("src/")) ours.push(...Object.keys(found));
   Object.assign(controllers, found);
 }
+// The one that pictures.js added to.
+controllers["br-inline"] = inline;
 
 // Registering a name again replaces the controller that had it. Projects have the other names.
 test("ours have a prefix", () => {

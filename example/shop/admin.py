@@ -32,6 +32,7 @@ from .models import (
     Customer,
     Order,
     OrderLine,
+    Photo,
     Product,
     Shipper,
     Supplier,
@@ -91,12 +92,27 @@ class ShipperAdmin(admin.ModelAdmin):
     ordering = ["name"]
 
 
+class PhotoInline(admin.TabularInline):
+    model = Photo
+    gallery = True
+    ordering_field = "position"
+    picture_fields = {
+        "picture": {
+            "alt": "alt_text",
+            "focus": "focus",
+            "ratios": ["free", ("Card", "4:3"), ("Banner", "3:1")],
+            "max_size": 2400,
+        }
+    }
+
+
 @admin.register(Supplier)
 class SupplierAdmin(admin.ModelAdmin):
     list_display = ["name", "country", "email"]
     list_filter = ["country"]
     search_fields = ["name"]
     ordering = ["name"]
+    inlines = [PhotoInline]
 
 
 @admin.register(Customer)

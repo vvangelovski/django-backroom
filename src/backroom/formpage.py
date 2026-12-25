@@ -13,7 +13,7 @@ from django.utils.html import strip_tags
 from django.utils.safestring import mark_safe
 from django.utils.text import capfirst
 
-from . import compat, conditions, later, maps, older, packages
+from . import compat, conditions, later, maps, older, packages, pictures
 from .copies import SOURCE, CopiedFile
 from .display import Value, display_value
 from .widgets import check_names, keep_unoffered, replace_widgets
@@ -54,6 +54,8 @@ class FormRow:
     show_when: str = ""
     prepopulate: str = ""
     hidden: bool = False
+    # The browser still has the files that were chosen. See pictures.js.
+    is_kept: bool = False
 
     @property
     def has_errors(self):
@@ -72,6 +74,17 @@ class FormRow:
         The name of a file that was sent along with a mistake elsewhere. Browsers
         don't let a page fill in a file box, so it has to be chosen again.
         """
+        if self.is_kept:
+            return ""
+        return self.sent_name
+
+    @property
+    def kept_file(self):
+        """The same, where our script says that it can put the file back."""
+        return self.sent_name if self.is_kept else ""
+
+    @property
+    def sent_name(self):
         if self.has_errors or self.bound is None or not self.bound.form.is_bound:
             return ""
         if file := self.sent_file:
@@ -170,6 +183,7 @@ class RowBuilder:
         else:
             bound = self.form[name]
             row = FormRow(name, bound.label, bound=bound, help_text=bound.help_text)
+            row.is_kept = "X-Backroom-Keeps-Files" in self.view.request.headers
             row.prepopulate = self.prepopulate_rule(name)
         if rules := conditions.rules_for(self.admin, name):
             watched = conditions.browser_rules(self.form, rules)
@@ -245,6 +259,10 @@ class InlineItem:
     change_url: str | None = None
     can_change: bool = False
     site_url: str | None = None
+    # In a gallery: the name of the picture's field, and of those that are always shown.
+    picture_name: str = ""
+    shown_names: tuple = ()
+    thumbnail: str = ""
 
     @property
     def name(self):
@@ -258,6 +276,33 @@ class InlineItem:
     @property
     def rows(self):
         return [r for section in self.fieldsets for line in section.lines for r in line]
+
+    @property
+    def picture(self):
+        return next((row for row in self.rows if row.name == self.picture_name), None)
+
+    @property
+    def stored_picture(self):
+        """The file itself, for someone who may only look at it."""
+        stored = getattr(self.original, self.picture_name, None)
+        return stored if stored and pictures.address_of(stored) else None
+
+    @property
+    def stored_name(self):
+        return str(self.stored_picture or "").rpartition("/")[2]
+
+    @property
+    def shown_rows(self):
+        return [row for row in self.rows if row.name in self.shown_names]
+
+    @property
+    def more_rows(self):
+        names = (self.picture_name, *self.shown_names)
+        return [row for row in self.rows if row.name not in names]
+
+    @property
+    def more_has_errors(self):
+        return any(row.has_errors or row.lost_file for row in self.more_rows)
 
     @property
     def deletion_field(self):
@@ -279,6 +324,9 @@ class Inline:
     can_add: bool = False
     can_change: bool = False
     ordering_name: str = ""
+    is_gallery: bool = False
+    # The field that several files at once go to. See pictures.takes_many().
+    files_name: str = ""
     # For one that waits until someone opens it. See later.py.
     frame_id: str = ""
     url: str = ""
@@ -380,10 +428,13 @@ def build_inline(view, inline, formset, obj, can_edit_parent):
     ordering = packages.ordering_field(inline)
     can_sort = bool(ordering and can_change and ordering not in readonly)
     all_names = compat.flatten_fieldsets(fieldsets)
+    picture = pictures.picture_field(inline) if pictures.is_gallery(inline) else ""
+    is_gallery = picture in all_names
 
     def make_item(form, original=None):
         conditions.restore_hidden(form)
         replace_widgets(form)
+        pictures.prepare(form, inline)
         if can_sort and ordering in form.fields:
             form.fields[ordering].widget = HiddenInput()
         locked = readonly if original is None or can_change else [*readonly, *all_names]
@@ -394,6 +445,10 @@ def build_inline(view, inline, formset, obj, can_edit_parent):
             original=original,
             can_delete=bool(original and can_delete),
         )
+        if is_gallery:
+            item.picture_name = picture
+            item.shown_names = pictures.shown_names(inline, item, picture)
+            item.thumbnail = pictures.thumbnail_of(inline, original) if original else ""
         if original is not None:
             if inline.show_change_link:
                 item.change_url = view.framework.change_url(request, original)
@@ -406,6 +461,8 @@ def build_inline(view, inline, formset, obj, can_edit_parent):
         items += [make_item(form) for form in formset.extra_forms]
     if can_sort and formset.is_bound:
         items.sort(key=lambda item: sent_position(item, ordering))
+
+    blank = make_item(formset.empty_form) if can_add else None
 
     def page_url(number):
         query = request.GET.copy()
@@ -434,7 +491,9 @@ def build_inline(view, inline, formset, obj, can_edit_parent):
         can_change=can_change and inline.can_delete,
         ordering_name=ordering if can_sort else "",
         items=items,
-        blank=make_item(formset.empty_form) if can_add else None,
+        blank=blank,
+        is_gallery=is_gallery,
+        files_name=pictures.takes_many(blank.form) if blank else "",
     )
 
 

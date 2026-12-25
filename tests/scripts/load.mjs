@@ -7,10 +7,15 @@ const SCRIPTS = "src/backroom/static/backroom";
 
 class Controller {}
 class ComboboxController extends Controller {}
+class InlineController extends Controller {}
 
 // Answers the functions of a script by name, and the controllers it registers. Scripts keep
 // their functions to themselves, so this adds a line at their end that hands them over.
-export function load(path, names = [], { language = "en-US", base = ComboboxController } = {}) {
+export function load(
+  path,
+  names = [],
+  { language = "en-US", base = ComboboxController, inline = InlineController } = {},
+) {
   const controllers = {};
   const application = {
     register: (name, controller) => {
@@ -21,7 +26,8 @@ export function load(path, names = [], { language = "en-US", base = ComboboxCont
   const window = {
     ...listens,
     Stimulus: { Controller, Application: { start: () => application } },
-    Backroom: { application, ComboboxController: base },
+    // What a script finds that the ones before it left there.
+    Backroom: { application, ComboboxController: base, InlineController: inline },
     Turbo: { StreamActions: {} },
     location: { href: "https://shop.example/admin/" },
   };

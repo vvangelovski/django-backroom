@@ -1,0 +1,60 @@
+{% load i18n backroom %}{# What pictures.js shows: a picture in full size, and the editor. #}
+<dialog class="br-viewer" id="br-pictures" aria-label="{% translate 'Picture' context "backroom" %}" data-controller="br-viewer" data-action="keydown->br-viewer#key cancel->br-viewer#leave close->br-viewer#closed pointermove->br-viewer#drag pointerup->br-viewer#drop pointercancel->br-viewer#drop" data-unsaved-ignore{% if files_limit is not None %} data-files-limit="{{ files_limit }}"{% endif %}
+  data-refused="{% translate '“%s” can’t go here.' %}" data-refused-many="{% translate '%s files can’t go here, so they were left out.' %}" data-doubles="{% translate '%s files were already here, so they were left out.' %}" data-full="{% translate 'There’s no room for %s more files, so they were left out.' %}" data-too-many="{% translate '%s files were left out, because one form can’t send more. Save, then add the rest.' %}" data-added="{% translate '%s files added' %}" data-preparing="{% translate 'Preparing pictures, %s to go' %}" data-sending="{% translate 'Sending files, %s' %}" data-unreadable="{% translate 'This picture can’t be opened here. It may be stored on another site that doesn’t allow it, or be of a kind that your browser can’t show.' %}" data-moving="{% translate 'This picture moves, so it can’t be edited here.' %}" data-no-room="{% translate 'This picture is too large for your browser to edit.' %}" data-files="{% translate '%s files' %}" data-shape="{% translate 'This should be %s. Crop it?' %}">
+  <header class="br-viewer-bar">
+    <span class="br-viewer-title" data-br-viewer-target="title"></span>
+    <span class="br-viewer-facts" data-br-viewer-target="facts"></span>
+    <span class="ms-auto flex gap-2" data-br-viewer-target="looking">
+      <button type="button" data-br-viewer-target="previous" data-action="br-viewer#previous">{% translate "Previous" context "backroom" %}</button>
+      <button type="button" data-br-viewer-target="next" data-action="br-viewer#next">{% translate "Next" context "backroom" %}</button>
+      <button type="button" data-br-viewer-target="editor" data-action="br-viewer#edit">{% translate "Edit" context "backroom" %}</button>
+      <button type="button" data-action="br-viewer#leave">{% translate "Close" %}</button>
+    </span>
+    <span class="ms-auto flex gap-2" data-br-viewer-target="editing" hidden>
+      <button type="button" data-br-viewer-target="back" data-action="br-viewer#back">{% translate "Undo" %}</button>
+      <button type="button" data-br-viewer-target="again" data-action="br-viewer#again">{% translate "Redo" %}</button>
+      <button type="button" data-action="br-viewer#leave">{% translate "Cancel" context "backroom" %}</button>
+      <button type="button" class="br-viewer-main" data-br-viewer-target="apply" data-action="br-viewer#apply">{% translate "Use this" %}</button>
+    </span>
+  </header>
+  <div class="br-viewer-stage" data-br-viewer-target="stage">
+    <img alt="" data-br-viewer-target="image" data-action="click->br-viewer#zoom load->br-viewer#measure" draggable="false" hidden>
+    <div class="br-viewer-frame" data-br-viewer-target="frame" hidden>
+      <canvas data-br-viewer-target="canvas"></canvas>
+      <div class="br-crop" tabindex="0" role="group" aria-label="{% translate 'The part to keep. Arrow keys move it, and change its size together with Shift.' %}" data-br-viewer-target="crop" data-action="pointerdown->br-viewer#grab">
+        <i data-edge="nw"></i><i data-edge="n"></i><i data-edge="ne"></i><i data-edge="e"></i><i data-edge="se"></i><i data-edge="s"></i><i data-edge="sw"></i><i data-edge="w"></i>
+      </div>
+      <button type="button" class="br-focus" aria-label="{% translate 'The point that matters most. Arrow keys move it.' %}" data-br-viewer-target="focus" data-action="pointerdown->br-viewer#grabFocus" hidden></button>
+    </div>
+    <p class="br-viewer-note" role="status" data-br-viewer-target="note" hidden></p>
+  </div>
+  <div class="br-viewer-texts" data-br-viewer-target="texts"></div>
+  <div class="br-viewer-tools" data-br-viewer-target="tools" hidden>
+    <fieldset>
+      <legend>{% translate "Shape" %}</legend>
+      <div class="br-viewer-choices" data-br-viewer-target="ratios" data-free="{% translate 'Free' context "backroom" %}" data-whole="{% translate 'As it is' %}"></div>
+      <p class="br-viewer-size" data-br-viewer-target="size"></p>
+    </fieldset>
+    <fieldset>
+      <legend>{% translate "Turn" context "backroom" %}</legend>
+      <div class="br-viewer-choices">
+        <button type="button" data-action="br-viewer#turnLeft">{% translate "Left" context "backroom" %}</button>
+        <button type="button" data-action="br-viewer#turnRight">{% translate "Right" context "backroom" %}</button>
+        <button type="button" data-action="br-viewer#flip">{% translate "Mirror" context "backroom" %}</button>
+      </div>
+      <label>{% translate "Straighten" %} <output data-br-viewer-target="tiltShown"></output><input type="range" min="-15" max="15" step="0.1" name="tilt" data-br-viewer-target="slider" data-action="input->br-viewer#slide change->br-viewer#settle"></label>
+    </fieldset>
+    <fieldset>
+      <legend>{% translate "Light and colour" %}</legend>
+      <label>{% translate "Brightness" %}<input type="range" min="-100" max="100" name="light" data-br-viewer-target="slider" data-action="input->br-viewer#slide change->br-viewer#settle"></label>
+      <label>{% translate "Contrast" %}<input type="range" min="-100" max="100" name="contrast" data-br-viewer-target="slider" data-action="input->br-viewer#slide change->br-viewer#settle"></label>
+      <label>{% translate "Colour strength" %}<input type="range" min="-100" max="100" name="colour" data-br-viewer-target="slider" data-action="input->br-viewer#slide change->br-viewer#settle"></label>
+    </fieldset>
+    <fieldset data-br-viewer-target="focusTools" hidden>
+      <legend>{% translate "What matters most" %}</legend>
+      <p>{% translate "Drag the dot to it. It stays visible when a page shows the picture in another shape." %}</p>
+      <div class="br-viewer-samples"><canvas data-br-viewer-target="sample" data-ratio="1"></canvas><canvas data-br-viewer-target="sample" data-ratio="2.6"></canvas><canvas data-br-viewer-target="sample" data-ratio="0.6"></canvas></div>
+    </fieldset>
+    <button type="button" class="br-viewer-reset" data-action="br-viewer#reset">{% translate "Start over" %}</button>
+  </div>
+</dialog>

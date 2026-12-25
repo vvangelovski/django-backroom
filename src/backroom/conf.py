@@ -336,7 +336,7 @@ def check_engines(app_configs, **kwargs):
 
 def check_model_admins(app_configs, **kwargs):
     """Point out customisations that Backroom can't use, or that are mistyped."""
-    from . import actions
+    from . import actions, pictures
     from .compat import (
         CUSTOM_PAGES,
         SITE_TEMPLATES,
@@ -452,6 +452,11 @@ def check_model_admins(app_configs, **kwargs):
                             obj=admin,
                             id="backroom.E006",
                         )
+                    )
+                model = getattr(admin, "model", None) or model_admin.model
+                for message, hint in pictures.problems(admin, model):
+                    problems.append(
+                        checks.Error(message, hint=hint, obj=admin, id="backroom.E011")
                     )
                 for name in actions.names(admin, "row") + actions.names(
                     admin, "object"

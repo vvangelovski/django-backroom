@@ -112,6 +112,12 @@ def description_html(self):
 
 ![Tags in two lists, available and chosen](../_static/screenshots/picker.webp)
 
+If an object is linked to something that the field no longer offers, because of
+{attr}`~django.db.models.ForeignKey.limit_choices_to` or a `formfield_for_foreignkey()` of yours, the field
+shows it all the same, and saving asks for another. It's the same for a stored value that's no longer among a field's
+`choices`. Django's admin would empty the field, or take the first choice, without saying so. Someone
+who may not view the linked object sees its ID instead of its name.
+
 Buttons beside the field add, edit or view the related object in a pop-up. They follow
 the user's permissions, and appear for models registered with the same site.
 

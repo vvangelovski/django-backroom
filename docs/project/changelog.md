@@ -30,6 +30,9 @@ Fixed:
 - Saving a form dropped items of a PostgreSQL `ArrayField` that its boxes couldn't show, without saying so:
   one that's no longer among the `choices`, and an empty one. Now they're shown, and as in Django's admin, one that
   isn't allowed is named instead of saved.
+- Drop-downs, search boxes, two-list pickers and the like also show a stored value that isn't offered any more,
+  and saving asks for another. Before, it got lost, as it does in Django's admin.
+  [More about this](../guides/forms.md#choosing-related-objects)
 - If a project's own `get_deleted_objects()` said that something protects an object, the page before
   deleting didn't, and the object could be deleted.
 - Someone who may only look at a [rich text field](../guides/forms.md#rich-text) saw its HTML tags. Now

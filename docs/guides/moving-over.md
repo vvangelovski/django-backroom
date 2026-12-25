@@ -229,6 +229,8 @@ package's, a link to its page.
 - Numbers can be typed with a comma or a point, and scrolling doesn't change them.
 - If someone else saved an object while it was open, saving asks before undoing
   their change.
+- A drop-down whose stored value is no longer offered shows it, and saving asks for another.
+  Django's admin [loses it without a word](forms.md#choosing-related-objects).
 - The *Documentation* link of `django.contrib.admindocs` isn't there. Its pages work, so you can add a
   link to [the menu](../reference/settings.md#sidebar).
 - Before you take away your own access, the page asks you to confirm.

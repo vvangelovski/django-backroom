@@ -191,7 +191,11 @@ class TypingTests(BrowserTestCase):
             ("ana@example.com", "mailto:ana@example.com"),
             ("/parks/4/", "/parks/4/"),
         ]:
+            # The cursor is placed a moment after a link was added, and Trix hears of a
+            # selection a moment later. No hand is that fast.
+            self.page.wait_for_timeout(100)
             editor.press("Control+A")
+            self.page.wait_for_timeout(100)
             editor.press("Control+k")
             address.fill(typed)
             address.press("Enter")

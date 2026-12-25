@@ -4380,7 +4380,7 @@
   :root {
     color-scheme: light !important;
   }
-  .br-sidebar, .br-form-buttons, .br-selection-bar, .br-tab-list, .br-related-actions, .br-row-actions, .br-row-buttons, .br-check, .br-expand, .br-handle, .br-gallery-bar, .br-tile-add, .br-tile-tick, .br-message button, .br-job > button, .br-filter:not(.br-filter-active), .br-filter-panel, .br-filter > a, turbo-frame > div:has(> .br-filter) > a, form[role="search"]:has(input:placeholder-shown), main nav:not(:has([data-br-list-target="total"])), main nav[aria-label] > a, main :is(.br-button, .br-link-button) {
+  .br-sidebar, .br-form-buttons, .br-selection-bar, .br-tab-list, .br-related-actions, .br-row-actions, .br-row-buttons, .br-check, .br-expand, .br-handle, .br-gallery-bar, .br-tile-add, .br-tile-tick, .br-message button, .br-jobs, .br-up, .br-chart + details:not([open]), .br-filter:not(.br-filter-active), .br-filter-panel, .br-filter > a, turbo-frame > div:has(> .br-filter) > a, form[role="search"]:has(input:placeholder-shown), main nav:not(:has([data-br-list-target="total"])), main nav[aria-label] > a, main :is(.br-button, .br-link-button) {
     display: none !important;
   }
   [role="tabpanel"][hidden] {
@@ -4396,6 +4396,13 @@
     margin-inline: 0;
     overflow: visible;
     background: none;
+  }
+  .br-chart svg {
+    max-width: 100%;
+    height: auto;
+  }
+  .br-key, .br-label {
+    print-color-adjust: exact;
   }
   .br-table {
     font-size: 0.72rem;

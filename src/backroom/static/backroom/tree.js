@@ -214,6 +214,10 @@
           await this.refresh();
           const moved = this.rowOf(sent._tree_move);
           if (response.ok && moved) moved.dataset.news = "";
+          // The row or the undo button that had it may be gone.
+          if (document.activeElement === document.body) {
+            moved?.querySelector(".br-handle")?.focus({ preventScroll: true });
+          }
         } else say(response.status < 500 ? "refused" : "failed", null, { value: response.status });
       } catch {
         say("unsureAction");

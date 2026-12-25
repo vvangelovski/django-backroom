@@ -50,6 +50,8 @@ Fixed:
 
 - If an entry of `SIDEBAR` leads to a page below another entry's address, only the closest one is marked as
   the current page.
+- On paper, a chart as wide as the screen was cut off, and the bars of finished tasks were printed too.
+- After moving a row of a tree with the keyboard, the focus was gone. Now it's on the row.
 - `manage.py check` said that `ordering_field` isn't in `fields` (E005) if it stood on one line with another.
 - What someone typed was lost if the project led to another page during a save, such as one that
   asks for the password again. Now the form [stays as it is](../guides/forms.md#a-save-that-cant-get-through)

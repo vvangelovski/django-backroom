@@ -82,6 +82,8 @@
       this.root = svg("svg", {
         width,
         height: this.height,
+        // On paper it's shrunk to fit.
+        viewBox: `0 0 ${width} ${this.height}`,
         tabindex: 0,
         role: "img",
         "aria-label": this.titleValue,

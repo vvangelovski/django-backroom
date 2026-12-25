@@ -705,6 +705,12 @@ class BrowserTests(BrowserTestCase):
             self.expect(
                 page.get_by_role("button", name="Move c", exact=True)
             ).to_be_focused()
+            # The button for it is gone afterwards.
+            page.locator("[data-undo]").press("Enter")
+            self.assertNames("a", "b", "-b1", "--c")
+            self.expect(
+                page.get_by_role("button", name="Move c", exact=True)
+            ).to_be_focused()
         self.assertEqual(self.problems, [])
 
     def test_ticks_and_refusals(self):

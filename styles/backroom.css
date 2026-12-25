@@ -1947,7 +1947,9 @@
   .br-tile-add,
   .br-tile-tick,
   .br-message button,
-  .br-job > button,
+  .br-jobs,
+  .br-up,
+  .br-chart + details:not([open]),
   .br-filter:not(.br-filter-active),
   .br-filter-panel,
   .br-filter > a,
@@ -1972,6 +1974,14 @@
     margin-inline: 0;
     overflow: visible;
     background: none;
+  }
+  .br-chart svg {
+    max-width: 100%;
+    height: auto;
+  }
+  .br-key,
+  .br-label {
+    print-color-adjust: exact;
   }
   .br-table {
     font-size: 0.72rem;

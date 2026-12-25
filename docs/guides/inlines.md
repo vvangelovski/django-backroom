@@ -129,7 +129,7 @@ look at fields in the same row.
 
 A section of a course has lessons, and they go when it does. The form doesn't show them, so
 after someone ticks a section to delete it and saves, the form comes back once and says what else would be
-deleted, such as "3 lessons". Saving again does it.
+deleted, such as "3 lessons". A box to tick confirms it.
 
 ## Limits and permissions
 

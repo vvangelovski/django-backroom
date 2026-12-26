@@ -348,6 +348,34 @@ class TypingTests(BrowserTestCase):
         self.expect(self.page.get_by_text("changed successfully")).to_be_in_viewport()
         self.assertGreater(self.page.evaluate("window.scrollY"), 50)
 
+    def test_the_list_moves_while_the_next_page_loads_its_styles(self):
+        self.page.set_viewport_size({"width": 1100, "height": 400})
+        self.page.goto("/admin/shop/product/")
+
+        def answer_late(route):
+            self.page.wait_for_timeout(300)
+            route.continue_()
+
+        self.page.route("**/*.css", answer_late)
+        # The address is the next page's by then.
+        self.page.evaluate(
+            """() => {
+              const push = history.pushState;
+              history.pushState = function (...args) {
+                push.apply(this, args);
+                history.pushState = push;
+                window.wasList = !!document.getElementById("list");
+                scrollBy(0, -20);
+              };
+            }"""
+        )
+        self.page.locator("#list tbody a").last.click()
+        self.expect(self.page.get_by_label("Name", exact=True)).to_be_visible()
+        self.assertTrue(self.page.evaluate("window.wasList"))
+        self.save()
+        self.expect(self.page.get_by_text("changed successfully")).to_be_in_viewport()
+        self.assertGreater(self.page.evaluate("window.scrollY"), 50)
+
     # Rounds with faster typing and more pasting
 
     def test_date_without_zeros(self):

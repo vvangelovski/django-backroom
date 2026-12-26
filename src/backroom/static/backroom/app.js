@@ -1156,8 +1156,14 @@
     },
     { passive: true },
   );
-  // The address is the next page's from here on, but the list is there until its styles are.
-  document.addEventListener("turbo:before-render", () => (isLeaving = true));
+  // The address becomes the next page's while the list is still there, and can still move.
+  // A click can also be faster than the news that the page was scrolled.
+  document.addEventListener("turbo:visit", ({ detail: { action } }) => {
+    if (action !== "restore" && document.getElementById("list")) {
+      list = { address: window.location.href, top: window.scrollY };
+    }
+    isLeaving = true;
+  });
   window.addEventListener("pagehide", () => {
     try {
       sessionStorage.setItem(LIST, JSON.stringify(list));

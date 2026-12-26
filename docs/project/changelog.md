@@ -1,5 +1,9 @@
 # Changelog
 
+## Not released yet
+
+- A list could open at its top after a save, if a picture in it was still loading when the row was clicked.
+
 ## 0.1.0b7
 
 2026-12-26. Some faults of earlier versions could lose data. Update soon if you have one of these:

@@ -257,9 +257,11 @@ class SimpleHistoryPages(PackagePages):
 class ReversionPages(PackagePages):
     @property
     def revision_form_template(self):
-        # As for the form itself. A project can have one for an app or a model.
-        from .compat import template_names
+        from .compat import is_left_to_django, template_names
 
+        if is_left_to_django(self, "form"):
+            return None  # It's a part of Django's page, which has the package's own.
+        # As for the form itself. A project can have one for an app or a model.
         return template_names("form.html", self.opts)
 
     recover_form_template = revision_form_template

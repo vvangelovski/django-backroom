@@ -22,6 +22,8 @@ Run with `python manage.py check`, and by themselves with `runserver` and `migra
 : A page is Django's own, because of a template or method of yours that Backroom's page
   can't show. The message names it. Or a page is Backroom's and leaves something out, because
   `django_pages` is inherited from a base class that doesn't know about it.
+  Even if a form is left to Django, its pop-up is Backroom's, unless you ask for Django's with
+  `django_pages = ["form"]`.
   [How to move the page over](../guides/moving-over.md#pages-with-templates-of-your-own)
 
 `backroom.W005`
@@ -36,11 +38,16 @@ Run with `python manage.py check`, and by themselves with `runserver` and `migra
 
 `backroom.W008`
 : A form has a box whose scripts need the jQuery of Django's admin, which Backroom's pages don't
-  load. Without its script, a box may send only part of what it holds, and saving loses the rest. The boxes of [django-autocomplete-light](../guides/packages.md#boxes-that-search) are fine.
+  load. Without its script, a box may send only part of what it holds, and saving loses the rest. The boxes of
+  [django-autocomplete-light](../guides/packages.md#boxes-that-search) are fine.
 
 `backroom.W009`
 : A script of the project or of a package uses `django.jQuery`, and nothing on the page brings it. It
   stops there. See [](../guides/jquery.md). Only scripts in your static files are looked at.
+
+W008 and W009 don't find everything. They miss the boxes in `Meta.widgets` of a form without `Meta.model`, and
+the scripts in `class Media` of a form, rather than of its `ModelAdmin` or a widget. Open each form that has
+scripts, and look at the browser's console.
 
 ## Errors
 

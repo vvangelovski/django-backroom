@@ -11,6 +11,10 @@ Fixed:
 - If `django_pages` is inherited, `backroom.W004` says what a page leaves out of a class below the one that sets it.
 - After two people changed the same object, the message says which boxes to check, if a form has some that
   aren't fields of the model. It sounded as if the other person's changes there were kept.
+- django-reversion's pages for bringing back a version or a deleted object were empty if the form is left to Django.
+- A project's own subclass of a django-autocomplete-light widget was a box that did nothing.
+- An admin class with `typing.Generic` as its first base, and one of the [packages](../guides/packages.md) that
+  Backroom has pages for, such as django-solo, stopped the site from starting.
 
 ## 0.1.0b6
 

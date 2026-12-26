@@ -76,7 +76,7 @@ repository.
 - **A stream** needs `content_type="text/vnd.turbo-stream.html"`.
 - **A link that leaves the frame** needs `data-turbo-frame="_top"`.
 - **A download** needs `data-turbo="false"`.
-- **A whole page of your own** extends `backroom/base.html`, which brings the menu.
+- **A whole page of your own** extends `backroom/base.html`, which brings the menu if the address is in `get_urls()`.
 - **`DOMContentLoaded` runs once.** Pages change without a full load, so use a controller, or
   listeners on `document`. For a new inline row there's `formset:added`.
 - In links and redirects, `reverse(..., current_app=request.current_app)`, or

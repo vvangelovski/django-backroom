@@ -78,8 +78,9 @@ These are plain attributes. Django's admin ignores them.
   Without it, those with a template of your own. `[]` leaves none.
   [Guide](../guides/moving-over.md#pages-with-templates-of-your-own)
 
-Except for `get_row_details()`, there are no `get_*()` methods for these. For a value that isn't
-fixed, a property works.
+Except for `get_row_details()`, there are no `get_*()` methods for these. A property doesn't work for all of
+them: the system checks read `conditional_fields`, `status_labels`, `row_actions` and `object_actions` from the class,
+and fail or complain.
 
 (moving)=
 ### Trees

@@ -198,12 +198,16 @@ class OpeningAdmin(SingletonModelAdmin):
     pass
 
 
+class SearchBox(autocomplete.ModelSelect2):
+    """As many projects have one, for their own choices or attributes."""
+
+
 class ParcelForm(forms.ModelForm):
     class Meta:
         model = Parcel
         fields = "__all__"  # noqa: DJ007
         widgets = {
-            "branch": autocomplete.ModelSelect2(
+            "branch": SearchBox(
                 "branches", forward=["name", forward.Const("shop", "from")]
             ),
             "also_to": autocomplete.ModelSelect2Multiple("branches"),

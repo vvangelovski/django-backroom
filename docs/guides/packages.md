@@ -103,7 +103,7 @@ Backroom's pages can't do more than the package behind them. With these older ve
 | --- | --- |
 | [django-import-export](https://django-import-export.readthedocs.io/) | **Import** and **Export** above the list, the export action, and **Save and export** on the form. An import shows what will change before anything is stored |
 | [django-simple-history](https://django-simple-history.readthedocs.io/) | **History** lists what changed from version to version. Open one to look at it or bring it back |
-| [django-reversion](https://django-reversion.readthedocs.io/) | **History** in the same way, and **Recover deleted** above the list, unless the class has a list template of its own. [Actions](actions.md) are recorded too |
+| [django-reversion](https://django-reversion.readthedocs.io/) | **History** in the same way, and **Recover deleted** above the list, unless the class has a list template of its own. [Actions](actions.md) are recorded too. If the form is left to Django, so are the pages that bring a version back. Deleting still says that it can't be undone |
 | [django-guardian](https://django-guardian.readthedocs.io/) | **Object permissions** above the form |
 | [django-admin-sortable2](https://django-admin-sortable2.readthedocs.io/) | Rows of inlines can be dragged. [Lists stay with Django](#lists-that-stay-with-django) |
 
@@ -123,8 +123,8 @@ same view of yours. You change nothing. These work:
 - a new object from what was typed, with `create_field`,
 - groups. Results with HTML in them are shown as text.
 
-A widget of yours stays as it is if it has its own template, `Media` or `autocomplete_function`. Then its
-scripts don't find jQuery, and [check W008](../reference/checks.md#warnings) names it. See
+A subclass of these works too, with other choices or attributes. It stays as it is if it has its own template,
+`render()`, `get_context()`, `Media` or `autocomplete_function`. Then its scripts don't find jQuery, and [check W008](../reference/checks.md#warnings) names it. See
 [](jquery.md).
 
 ### django-allauth

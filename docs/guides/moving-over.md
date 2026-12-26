@@ -159,7 +159,8 @@ class OrderAdmin(admin.ModelAdmin):
 ```
 
 `django_pages = ["form"]` does the opposite: it keeps Django's form, for whatever reason you
-have, and silences the check. This form is Django's in pop-ups too. Other pop-ups are always Backroom's.
+have, and silences the check. This form is Django's in pop-ups too. All other
+pop-ups are Backroom's, also for a form that's left to Django because of its template. Its buttons aren't there.
 
 For a class that comes from a package, set it from your own `admin.py`:
 `TreeAdmin.django_pages = ["form"]`. If dozens of classes share a base class, set it there
@@ -169,7 +170,8 @@ says that the page leaves it out, until that class has its own `django_pages`.
 On an `AdminSite`, `index_template`, `app_index_template`, `login_template` and
 `password_change_template` leave those pages to Django too, and W004 lists them. There's
 no `django_pages` there: to get Backroom's page, remove the attribute. If it comes from a
-package's class, set it to `None` on a subclass.
+package's class, set it to `None` on a subclass. Name such a template on the class. After
+`admin.site.index_template = "..."`, the page is Backroom's, and no check says so.
 
 ## What doesn't
 
@@ -178,6 +180,7 @@ package's class, set it to `None` on a subclass.
 | Your templates for the whole admin, such as `templates/admin/base_site.html` or `index.html` (check W003) | [Settings for the look](look.md), a [home page](home-page.md), or [extend our templates](templates.md) |
 | Templates for the log-out page, and for closing a pop-up (check W002). `registration/logged_out.html` isn't used either | Nothing. Logging out leads to the log-in page |
 | Views called by class, `admin.ModelAdmin.change_view(self, ...)` | `super().change_view(...)`. The first leads to Django's page |
+| `template` on an inline, if the form is Backroom's. No check says so | The block `fields` in [our template for the form](templates.md#form), or `django_pages = ["form"]` |
 | `save_on_top` | The buttons are always in sight, at the bottom of the window |
 | Scripts that need `django.jQuery` or Django's admin HTML | [](jquery.md) |
 | Scripts that look for the blank inline row, `__prefix__`, in the page | It's in a `<template>`. Listen to [`formset:added`](templates-and-scripts.md#scripts) instead |
@@ -229,7 +232,7 @@ package's, a link to its page.
 - Numbers can be typed with a comma or a point, and scrolling doesn't change them.
 - If someone else saved an object while it was open, saving asks before undoing
   their change. That goes for the model's fields, not for a box that only your form has.
-- A drop-down whose stored value is no longer offered shows it, and saving asks for another.
+- A box whose stored value is no longer offered, be it one or several, shows it, and saving asks for another.
   Django's admin [loses it without a word](forms.md#choosing-related-objects).
 - The *Documentation* link of `django.contrib.admindocs` isn't there. Its pages work, so you can add a
   link to [the menu](../reference/settings.md#sidebar).

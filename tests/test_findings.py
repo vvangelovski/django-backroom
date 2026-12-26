@@ -1,5 +1,6 @@
 """Smaller things that came up while trying the admin out."""
 
+import copy
 import datetime
 import gc
 import html
@@ -9,6 +10,7 @@ from decimal import Decimal
 from importlib import import_module
 from pathlib import Path
 from types import MethodType, SimpleNamespace
+from typing import Generic, TypeVar
 from unittest import mock
 
 from desk.models import PackedLine
@@ -39,7 +41,7 @@ from shop.admin import (
 )
 from shop.models import Category, Customer, Order, OrderLine, Product, Shipper, Supplier
 
-from backroom import changes, checks, compat, conflicts, copies, live, turbo
+from backroom import changes, checks, compat, conflicts, copies, live, packages, turbo
 from backroom.actions import is_allowed
 from backroom.checks import check_model_admins, check_settings
 from backroom.dashboard import Chart
@@ -812,10 +814,28 @@ class MapProjectTests(AdminTestCase):
                 self.handle = MethodType(lambda this, obj=None: this.is_on, self)
 
         original = HandleAdmin(Supplier, admin.site)
-        clone = compat.copy_with_methods(original)
+        clone = copy.copy(original)
+        compat.bind_methods(clone, original)
         clone.is_on = True
         self.assertTrue(clone.handle())
         self.assertFalse(original.handle())
+
+    def test_a_class_whose_first_base_is_generic(self):
+        class Rows(Generic[TypeVar("Row")]):
+            pass
+
+        class RowsAdmin(Rows, admin.ModelAdmin):
+            pass
+
+        class PackagePages:
+            pass
+
+        site = admin.AdminSite()
+        site.register(Supplier, RowsAdmin)
+        with mock.patch.object(packages, "packages_of", return_value=[PackagePages]):
+            clone = compat.copy_with_pages(site._registry[Supplier], compat.ModelPages)
+        self.assertIsInstance(clone, (PackagePages, RowsAdmin, compat.ModelPages))
+        self.assertIs(clone.model, Supplier)
 
     def test_a_long_help_text_over_a_column(self):
         order = Order.objects.create(customer=Customer.objects.create(company="Ada"))

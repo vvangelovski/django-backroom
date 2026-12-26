@@ -429,6 +429,11 @@ def uses_django_page(model_admin, page, request):
         # Django's pop-ups are windows, which don't fit well in ours. A form is asked for
         # by name if ours would lose something, and that goes for a pop-up too.
         return page == "form" and chosen is not None and page in chosen
+    return is_left_to_django(model_admin, page)
+
+
+def is_left_to_django(model_admin, page):
+    chosen = getattr(model_admin, "django_pages", None)
     if chosen is not None:
         return page in chosen
     if settings.DEBUG:
@@ -440,8 +445,8 @@ def uses_django_page(model_admin, page, request):
     return bool(known[page])
 
 
-def with_pages(instance, pages):
-    """Give a copied instance our pages, just before Django's in line."""
+def copy_with_pages(instance, pages):
+    """A copy that has our pages, just before Django's in line."""
     cls = type(instance)
     base = pages.__bases__[0]
     extras, kept = packages.pages_for(cls)
@@ -451,9 +456,14 @@ def with_pages(instance, pages):
         "__module__": cls.__module__,
         "__qualname__": cls.__qualname__,
     }
-    instance.__class__ = types.new_class(
+    cls = types.new_class(
         cls.__name__, bases, exec_body=lambda namespace: namespace.update(names)
     )
+    # Python doesn't let every instance change its class, such as one whose first base
+    # is typing.Generic.
+    clone = object.__new__(cls)
+    vars(clone).update(vars(instance))
+    return clone
 
 
 def is_overridden(cls, name):
@@ -467,15 +477,13 @@ def is_overridden(cls, name):
     return not owner.__module__.startswith(("django.", "backroom."))
 
 
-def copy_with_methods(model_admin):
+def bind_methods(clone, model_admin):
     """
-    A copy whose own methods work on the copy. Some classes add methods to the instance
+    Have the copy's own methods work on the copy. Some classes add methods to the instance
     in ``__init__()``, as django-admin-sortable2 does for the column with the handles.
     """
-    clone = copy.copy(model_admin)
     for name, value in vars(model_admin).items():
         setattr(clone, name, bound_to(clone, value, model_admin))
-    return clone
 
 
 def clone_site(site, name, backroom):
@@ -487,15 +495,14 @@ def clone_site(site, name, backroom):
     without altering the site the project registered with.
     """
     registry = site._registry  # Also resolves the lazy default site before copying.
-    clone = copy.copy(site)
-    with_pages(clone, SitePages)
+    clone = copy_with_pages(copy.copy(site), SitePages)
     clone.name = name
     clone.backroom = backroom
     clone._registry = {}
     clone.followed = []
     for model, model_admin in registry.items():
-        model_admin = copy_with_methods(model_admin)
-        with_pages(model_admin, ModelPages)
+        original, model_admin = model_admin, copy_with_pages(model_admin, ModelPages)
+        bind_methods(model_admin, original)
         model_admin.admin_site = clone
         # The delete action renders this template through Django's own code.
         if not has_template(model_admin, "delete_selected_confirmation_template"):

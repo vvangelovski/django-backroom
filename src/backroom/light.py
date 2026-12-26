@@ -22,19 +22,33 @@ def is_light(widget):
 
 def is_plain(widget):
     """Whether the project left alone what we'd replace."""
-    base = next(
-        cls
-        for cls in type(widget).__mro__
+    classes = type(widget).__mro__
+    place = next(
+        place
+        for place, cls in enumerate(classes)
         if cls.__module__.partition(".")[0].startswith(PACKAGE)
     )
-    ours = ("autocomplete_function", "get_context", "render", "template_name", "media")
-    return all(
-        # A Media class becomes a "media" of its own.
-        getattr(type(widget), name, None) is getattr(base, name, None)
-        for name in ours
-    ) and all(
-        isinstance(one, str) or getattr(one, "type", "") in ("field", "const", "self")
-        for one in getattr(widget, "forward", None) or ()
+    ours = ("autocomplete_function", "get_context", "render", "template_name")
+    return (
+        all(
+            getattr(type(widget), name, None) is getattr(classes[place], name, None)
+            for name in ours
+        )
+        and not any(map(has_own_scripts, classes[:place]))
+        and all(
+            isinstance(one, str)
+            or getattr(one, "type", "") in ("field", "const", "self")
+            for one in getattr(widget, "forward", None) or ()
+        )
+    )
+
+
+def has_own_scripts(cls):
+    # Django gives every class a "media" that puts together those of its Media classes.
+    media = vars(cls).get("media")
+    written = getattr(getattr(media, "fget", media), "__module__", "")
+    return "Media" in vars(cls) or (
+        media is not None and written != forms.widgets.__name__
     )
 
 

@@ -9,6 +9,7 @@ from unittest import mock, skipIf, skipUnless
 import django
 from constance import config
 from constance.admin import ConstanceForm
+from django import forms
 from django.apps import apps
 from django.contrib import admin
 from django.contrib.auth.models import Group, Permission, User
@@ -40,6 +41,7 @@ from library.models import (
 from reversion.models import Version
 from waffle.models import Flag, Switch
 
+from backroom import light
 from backroom.checks import check_model_admins
 from tests.e2e.browser import BrowserTestCase
 
@@ -322,6 +324,24 @@ class ReversionTests(PackageTestCase):
         )
         self.assertIn("X-Backroom-Location", response)
         self.assertEqual(Article.objects.get().name, "Second")
+
+    def test_versions_of_a_form_that_is_left_to_django(self):
+        with mock.patch.object(ArticleAdmin, "django_pages", ["form"], create=True):
+            first = self.versions().first()
+            url = f"{self.url}{self.article.pk}/history/{first.pk}/"
+            page = self.client.get(url)
+            self.assertTemplateUsed(page, "reversion/revision_form.html")
+            self.assertContains(page, 'value="First"')
+            self.assertContains(page, 'name="_save"')
+            self.client.post(url, {**self.data, "name": "First"})
+            self.article.refresh_from_db()
+            self.assertEqual(self.article.name, "First")
+            pk = self.versions().last().pk
+            self.article.delete()
+            url = f"{self.url}recover/{pk}/"
+            self.assertContains(self.client.get(url), 'name="_save"')
+            self.client.post(url, {**self.data, "name": "Again"})
+            self.assertEqual(Article.objects.get().name, "Again")
 
     def test_a_list_of_the_projects_own_has_no_link_to_recover(self):
         own = {
@@ -940,6 +960,25 @@ class SearchBoxTests(PackageTestCase):
         self.assertContains(page, "Tea")
         self.assertNotContains(page, "Rope")
         self.assertContains(page, "Quay</strong>")
+
+    def test_what_a_subclass_may_change(self):
+        class Scripts:
+            class Media:
+                js = ["own.js"]
+
+        def media(self):
+            return forms.Media(js=["own.js"])
+
+        box = type(ParcelAdmin.form.base_fields["branch"].widget)
+        for bases, names, is_plain in [
+            ((box,), {"attrs": {}}, True),
+            ((box,), {"Media": Scripts.Media}, False),
+            ((Scripts, box), {}, False),
+            ((box,), {"media": property(media)}, False),
+            ((box,), {"template_name": "own.html"}, False),
+        ]:
+            widget = type(box)("Own", bases, names)("branches")
+            self.assertEqual(light.is_plain(widget), is_plain, (bases, names))
 
     def test_check(self):
         found = [p for p in check_model_admins(None) if p.obj is ParcelAdmin]

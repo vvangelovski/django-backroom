@@ -64,6 +64,17 @@ The rule also applies on the server. A field that's hidden when the form is save
 keeps its stored value, isn't required, and ignores anything sent for it. A new object
 gets the model's default. If a required field has none, the form asks for it after all.
 
+A hidden field isn't in the form while it's checked. If your form's `clean()` changes it, look first, or saving
+fails:
+
+```python
+def clean(self):
+    cleaned_data = super().clean()
+    if "reason" in self.fields and cleaned_data.get("status") == "paid":
+        cleaned_data["reason"] = ""
+    return cleaned_data
+```
+
 :::{note}
 Hiding a field isn't a way to protect it. To keep someone from seeing or changing a
 value, use {meth}`~django.contrib.admin.ModelAdmin.get_readonly_fields` or

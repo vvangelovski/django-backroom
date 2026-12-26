@@ -103,7 +103,7 @@ reloads with a message that says so.
 : `True` makes it the main button on the object's page, such as "Yes, approve".
 
 Django's own {func}`~django.contrib.admin.action` decorator works too, without the last
-two.
+three.
 
 ## In a test
 

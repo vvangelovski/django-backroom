@@ -517,7 +517,7 @@ class ShopTests(BrowserTestCase):
         order = self.make_order("Ajvar")
         self.page.goto(f"/admin/shop/order/{order.pk}/change/")
         box = self.page.get_by_label("Required", exact=False).first
-        box.fill("2026-12-24")
+        box.fill("2099-12-24")
         self.save("Save and continue editing")
         self.saved()
         box.focus()
@@ -525,7 +525,7 @@ class ShopTests(BrowserTestCase):
         self.save()
         self.expect(box).to_be_focused()
         order.refresh_from_db()
-        self.assertEqual(str(order.required), "2026-12-24")
+        self.assertEqual(str(order.required), "2099-12-24")
 
     def test_resting_on_a_link_does_not_open_it(self):
         self.page.goto("/admin/")

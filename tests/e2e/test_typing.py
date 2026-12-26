@@ -52,11 +52,11 @@ class TypingTests(BrowserTestCase):
 
     def test_year_of_two_digits_without_zeros(self):
         order = self.open_order()
-        self.page.get_by_label("Required").press_sequentially("1/12/27")
+        self.page.get_by_label("Required").press_sequentially("1/12/40")
         self.save()
         self.expect(self.page.get_by_text("changed successfully")).to_be_visible()
         order.refresh_from_db()
-        self.assertEqual(order.required, datetime.date(2027, 1, 12))
+        self.assertEqual(order.required, datetime.date(2040, 1, 12))
 
     def test_following_an_error_selects_the_value(self):
         self.open_order()
@@ -352,11 +352,11 @@ class TypingTests(BrowserTestCase):
 
     def test_date_without_zeros(self):
         order = self.open_order()
-        self.page.get_by_label("Required").press_sequentially("1/5/2027")
+        self.page.get_by_label("Required").press_sequentially("1/5/2099")
         self.save()
         self.expect(self.page.get_by_text("changed successfully")).to_be_visible()
         order.refresh_from_db()
-        self.assertEqual(order.required, datetime.date(2027, 1, 5))
+        self.assertEqual(order.required, datetime.date(2099, 1, 5))
 
     def test_paste_that_is_no_date(self):
         self.open_order()

@@ -54,7 +54,7 @@ class LaterTests(BrowserTestCase):
         self.expect(summary).to_contain_text("3")
         page.wait_for_timeout(500)
         # Not opened, so this has nothing to do with them.
-        page.get_by_label("Required").fill("2027-01-05")
+        page.get_by_label("Required").fill("2099-01-05")
         self.save()
         self.assertEqual(self.quantities(), [1, 1, 1])
         self.assertEqual(self.asked, [])
@@ -73,7 +73,7 @@ class LaterTests(BrowserTestCase):
     def test_typing_elsewhere_survives_a_failure(self):
         self.show_in(classes=["collapse"])
         page = self.page
-        page.get_by_label("Required").fill("2027-01-05")
+        page.get_by_label("Required").fill("2099-01-05")
         page.route(
             "**/*_inline=*",
             lambda route: route.fulfill(
@@ -93,7 +93,7 @@ class LaterTests(BrowserTestCase):
         page.context.add_cookies(cookies)
         again.click()
         self.expect(page.locator("[name=lines-1-quantity]")).to_be_visible()
-        self.expect(page.get_by_label("Required")).to_have_value("2027-01-05")
+        self.expect(page.get_by_label("Required")).to_have_value("2099-01-05")
         self.save()
 
     def test_further_down(self):

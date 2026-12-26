@@ -6,7 +6,7 @@ Backroom first: a new Django can need a newer Backroom, not the other way round.
 ## Before
 
 1. Note the versions: `python -m pip show django-backroom django`, or `uv pip show`.
-2. Run the project's tests, `manage.py check` and `scripts/compare_admins.py`, and keep the results.
+2. Run the project's tests, `manage.py check`, `manage.py backroom_audit --format json` and `scripts/compare_admins.py`, and keep the results.
    For each script and style of the project's, see what it does now. That's what you compare with after.
 3. Find the files that build on Backroom:
 

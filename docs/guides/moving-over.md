@@ -67,6 +67,41 @@ Before you switch, have someone do each of these in the new one:
 - what `python manage.py check` warned about. W008 and W009 name boxes and scripts that need the
   [jQuery of Django's admin](jquery.md).
 
+## List every page
+
+Before you switch, and again after you upgrade Django or change a class that many others build on:
+
+```console
+$ python manage.py backroom_audit
+Who draws each page, going by what's registered. This doesn't prove that a page works: open those that matter.
+
+2 sites, 14 models, 70 pages: 67 Backroom's, 3 Django's.
+
+Look at these (3)
+  admin: shop.Order, form: Django's
+    Backroom's page can't show admin/shop/order/change_form.html.
+    Replace what that adds, or keep Django's page on purpose with django_pages = ['form'].
+  admin: shop.Order, form in a pop-up: Backroom's
+    Pop-ups are Backroom's, even if the form isn't. It leaves out admin/shop/order/change_form.html.
+    Open it from another form. If something is missing, set django_pages = ['form'].
+  partners: shop.Supplier, list: Backroom's
+    It leaves out change_list_template, because django_pages is inherited from Base.
+    Look at the page. Then set django_pages on the class itself: [] if nothing is missing, or ['list'] for Django's.
+```
+
+Below that are the pages that are up to your own code, those that are Django's by choice, and all the others. It opens no
+page and reads no objects. [What it lists, and its JSON](../reference/audit.md)
+
+Three tools, for three questions:
+
+| When | Run | It says |
+| --- | --- | --- |
+| Always, also in CI | `python manage.py check` | What needs a look, as [warnings](../reference/checks.md) |
+| Before you switch, and before and after an upgrade | `python manage.py backroom_audit` | Who draws each page. Keep the JSON and compare |
+| Before you switch, on **a copy of the data** that you can throw away | [The script that compares](coding-agents.md#check-that-nothing-was-lost) | Whether both admins answer the same to different people. It opens the pages, so your code runs |
+
+None of them proves that people can do their work. The list of tasks above does.
+
 ## Switch
 
 ```python

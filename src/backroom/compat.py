@@ -129,6 +129,7 @@ __all__ = [
     "ignored_overrides",
     "ignored_templates",
     "inlines_of",
+    "is_djangos_page",
     "is_overridden",
     "is_page_name",
     "is_registered",
@@ -146,7 +147,9 @@ __all__ = [
     "model_urls",
     "newest_change",
     "open_list",
+    "own_methods",
     "own_paginator",
+    "page_addresses",
     "password_form_class",
     "protected_objects",
     "quiet_changelist",
@@ -442,26 +445,37 @@ def pages_of_their_own(cls):
     return found
 
 
-def uses_django_page(model_admin, page, request):
-    chosen = getattr(model_admin, "django_pages", None)
-    if POPUP_VAR in request.GET or POPUP_VAR in request.POST:
+def is_djangos_page(page, chosen, reasons, is_popup=False):
+    """
+    The rule for who draws a page. ``chosen`` is the ``django_pages`` of its ``ModelAdmin``,
+    and ``reasons`` is called only if those of ``django_page_reasons()`` matter.
+    """
+    if is_popup:
         # Django's pop-ups are windows, which don't fit well in ours. A form is asked for
         # by name if ours would lose something, and that goes for a pop-up too.
         return page == "form" and chosen is not None and page in chosen
-    return is_left_to_django(model_admin, page)
-
-
-def is_left_to_django(model_admin, page):
-    chosen = getattr(model_admin, "django_pages", None)
     if chosen is not None:
         return page in chosen
-    if settings.DEBUG:
-        # Someone may be writing the template that moves the page over.
-        return bool(django_page_reasons(model_admin, page))
-    known = model_admin.__dict__.setdefault("_backroom_reasons", {})
-    if page not in known:
-        known[page] = django_page_reasons(model_admin, page)
-    return bool(known[page])
+    return bool(reasons())
+
+
+def uses_django_page(model_admin, page, request):
+    is_popup = POPUP_VAR in request.GET or POPUP_VAR in request.POST
+    return is_left_to_django(model_admin, page, is_popup)
+
+
+def is_left_to_django(model_admin, page, is_popup=False):
+    def reasons():
+        if settings.DEBUG:
+            # Someone may be writing the template that moves the page over.
+            return django_page_reasons(model_admin, page)
+        known = model_admin.__dict__.setdefault("_backroom_reasons", {})
+        if page not in known:
+            known[page] = django_page_reasons(model_admin, page)
+        return known[page]
+
+    chosen = getattr(model_admin, "django_pages", None)
+    return is_djangos_page(page, chosen, reasons, is_popup)
 
 
 def copy_with_pages(instance, pages):
@@ -984,10 +998,35 @@ def has_own_view(model_admin, page):
         "changelist": ["changelist_view"],
         "change": ["change_view", "changeform_view"],
     }
-    return any(
-        name in vars(model_admin) or is_overridden(type(model_admin), name)
-        for name in names[page]
-    )
+    return bool(own_methods(model_admin, names[page]))
+
+
+def own_methods(model_admin, names):
+    """Which of these a project defines, on the class or on the instance itself."""
+    return [
+        name
+        for name in names
+        if name in vars(model_admin) or is_overridden(type(model_admin), name)
+    ]
+
+
+def page_addresses(model_admin):
+    """
+    The pages of a model that ``get_urls()`` has an address for, such as "changelist", and
+    whether a view of the project's own answers there instead of the ``ModelAdmin``'s.
+    """
+    prefix = f"{model_admin.opts.app_label}_{model_admin.opts.model_name}_"
+    own, found = set(), {}
+    for page, pattern in model_urls(model_admin):
+        address, name = str(pattern.pattern), getattr(pattern, "name", None)
+        if page is None:
+            own.add(address)
+            if is_page_name(model_admin, name):
+                found.setdefault(name.replace(prefix, "", 1), True)
+        else:
+            # The first pattern that fits an address gets the request.
+            found.setdefault(page, address in own)
+    return found
 
 
 def is_page_name(model_admin, name):

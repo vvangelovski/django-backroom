@@ -152,6 +152,7 @@ reference/adminsite
 reference/widgets
 reference/python
 reference/checks
+reference/audit
 ```
 
 ```{toctree}

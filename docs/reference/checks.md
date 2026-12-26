@@ -2,6 +2,8 @@
 
 Run with `python manage.py check`, and by themselves with `runserver` and `migrate`.
 
+They only name what needs a look. For every page of every model, there's [a list](audit.md).
+
 ## Warnings
 
 `backroom.W001`

@@ -37,6 +37,8 @@ python "$SKILL/scripts/compare_admins.py" --save  # also saves objects unchanged
 
 If a list has no rows, its forms weren't opened. Make an object of each model that matters.
 
+For which pages are whose, and why, run `manage.py backroom_audit` (`docs/reference/audit.md`). It opens none.
+
 ## 2. Nothing from templates and packages was lost
 
 A script can't see a missing button. Put the project as it was before the move beside it, with

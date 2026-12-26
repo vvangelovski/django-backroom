@@ -2,6 +2,8 @@
 
 ## Not released yet
 
+- [`manage.py backroom_audit`](../reference/audit.md) lists every page of every model, whether Backroom or Django's admin draws it,
+  and why. It can write JSON too, to compare before and after an upgrade.
 - A list could open at its top after a save, if a picture in it was still loading when the row was clicked.
 
 ## 0.1.0b7

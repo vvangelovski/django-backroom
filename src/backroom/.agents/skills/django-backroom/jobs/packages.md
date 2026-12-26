@@ -14,6 +14,7 @@ Take one package at a time. Search `docs/guides/packages.md` for its name instea
 | **A button or tabs to add back:** loginas, parler | Copy the few lines from its section |
 | **A tree in the list:** mptt, treebeard | Nothing to set, and `django_pages` isn't needed. **Move a row and undo it to see that it works.** With move rules of your own (treebeard) or `list_editable` (mptt), the list stays Django's, and W004 says so |
 | **Lists stay with Django:** `SortableAdminMixin` of admin-sortable2 | Leave it so, since people drag there. **Drag a row to see that it works.** The other pages are Backroom's |
+| **Never "nothing to do":** object-actions, admin-index, rq, leaflet, django CMS | Read what the guide says under "Other packages" |
 | **Forms stay with Django, or need a few lines:** nested-inline, polymorphic, sitetree, dj-stripe, pghistory, handleref, grappelli, admin-cursor-paginator | Read its section |
 
 **Don't "fix" W004 for a list that people reorder by dragging.** `django_pages = []` there takes

@@ -1,8 +1,7 @@
 # Something doesn't work
 
-Find the symptom, check the cause, then fix it. All of these came up in trials.
-**First compare with Django's admin** at a second address, or with
-`scripts/compare_admins.py`: many faults were there before.
+Find the symptom, check the cause, then fix it.
+**First compare with Django's admin** at a second address: many faults were there before.
 
 ## The page fails or looks wrong
 
@@ -51,7 +50,7 @@ Find the symptom, check the cause, then fix it. All of these came up in trials.
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | The action menu is gone | It appears once a row is ticked | Right as it is |
-| An action that needs no row can't be reached, such as "Sync all" | The same | A page of its own, and a link from `get_list_links()` |
+| "Sync all" can't be reached | The same | A page of its own, linked by `get_list_links()` |
 | Ctrl K is slow | It searches all models with `search_fields`, also the biggest | `BACKROOM = {"SEARCH": ["shop.Order", …]}` |
 | Ctrl K leaves a model out | It has no `search_fields`, or it was too slow | The log says which. Often a foreign key in `search_fields`: write `customer__name` |
 | Ctrl K doesn't find a record by its name | The name is a secret, or in `secret_fields` | For personal data, use `unrecorded_fields`, which only keeps values out of the history |
@@ -77,7 +76,8 @@ Change what a test looks for, not what it proves.
 | --- | --- |
 | Expects 200 for a refused form | 422, also in `assertContains(…, status_code=422)` |
 | Uses `context["adminform"]` | `context["form"]` |
-| Uses `context["inline_admin_formsets"]` | Look for the text on the page |
+| Uses `context["inline_admin_formsets"]` or `["errors"]` | Look for the text on the page |
+| Finds a form by its `id` | Forms have none. Pick the one with `_save` |
 | Looks for `<td class="field-x">` or `>Text</a>` | Look for the text. Cells carry other classes too |
 | Looks for "403 Forbidden" | The status is 403, and the page is ours |
 | Posts an action nobody offers | A redirect and a message, not 200 |

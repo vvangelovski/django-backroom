@@ -9,7 +9,8 @@ it. Copy the shape, change the names. Open the guide only for what the recipe do
 | To look into a row without leaving the list | `row_details` | `docs/guides/lists.md` |
 | To filter by a range, a text, several choices | `list_filter`, with `backroom.filters` | `docs/guides/lists.md` |
 | A button for one object | `row_actions`, `object_actions` | `docs/guides/actions.md` |
-| A link or button that isn't an action | `get_list_links()`, `get_object_links()`, `get_object_buttons()` | `docs/reference/modeladmin.md` |
+| A link or button that isn't an action | `get_list_links()`, `get_object_links()`, `get_object_buttons()`, `get_add_buttons()` | `docs/reference/modeladmin.md` |
+| One button to stand out, other words on buttons and headings, or none | `@action(primary=True)`, `page_labels` | `docs/guides/apps.md` |
 | A long form in tabs | `"tab"` in a fieldset's `classes` | `docs/guides/forms.md` |
 | A field that only matters sometimes | `conditional_fields` | `docs/guides/forms.md` |
 | Formatted text | `rich_text_fields` | `docs/guides/forms.md` |

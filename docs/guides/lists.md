@@ -145,11 +145,14 @@ narrow down the choices. What's in use shows on the button and can be cleared fr
 Your own `SimpleListFilter` classes work. If one already filters
 before anyone has chosen something, such as "Active only", it's marked as being in use.
 
-A filter with a `template` of its own is drawn with it if there's nothing to choose but "All", as in one
-with a box for text, or if its `choices()` aren't ordinary links, each with a `display` and a `query_string`. Those that are become a list in Backroom's look. If
-the template adds something to them, such as a second link to leave a choice out, it's
+A filter with a `template` of its own is drawn with it if there's nothing to choose but "All", or if its
+`choices()` aren't ordinary links, each with a `display` and a `query_string`. Those that are become a list in
+Backroom's look. If the template adds something to them, such as a second link to leave a choice out, it's
 missing: [check I001](../reference/checks.md#notes) names these filters. Scripts in such a
 template work without `django.jQuery`, or not at all.
+
+Many projects have such a filter with a box for text. It keeps working, and
+[`TextFilter`](#a-box-for-text) does the same without a template.
 
 To hide a filter, return `False` from its `has_output()`.
 
@@ -194,6 +197,37 @@ class ProductAdmin(admin.ModelAdmin):
 `TextFilter`
 : Finds text anywhere in the field, ignoring case. In a
   [rich text field](forms.md#rich-text) it looks at the text and not at the HTML tags.
+
+(a-box-for-text)=
+### A box for text
+
+A `SimpleListFilter` with `template = "admin/input_filter.html"`, as in many recipes, becomes one line. Put it
+beside the field:
+
+```python
+list_filter = [("customer__email", TextFilter)]
+```
+
+To name it differently, or to search exactly, subclass it:
+
+```python
+from django import forms
+
+
+class NumberFilter(TextFilter):
+    inputs = {"exact": lambda: forms.CharField(label="Number", required=False)}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.title = "invoice number"
+
+
+class OrderAdmin(admin.ModelAdmin):
+    list_filter = [("invoice__number", NumberFilter)]
+```
+
+The address changes with it, from `?email=ana` to `?customer__email__icontains=ana`. Links that people
+have saved lead to the whole list.
 
 ### A filter of your own
 

@@ -123,6 +123,9 @@ Something under the sidebar's links:
 {% endblock %}
 ```
 
+On a phone, that stays in sight above the *Menu* button. If you need it only in the menu, use
+[`SIDEBAR`](look.md#sidebar).
+
 `content` is the page itself, so filling it in `base.html` changes nothing on pages that
 have their own. It's for [pages of your own](templates-and-scripts.md#pages-of-your-own),
 which extend `backroom/base.html`. `backroom/plain.html` is the same without the menu, and

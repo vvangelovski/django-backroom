@@ -184,7 +184,8 @@ until someone does or saves it without them.
 
 With {attr}`~django.contrib.admin.ModelAdmin.save_as`, "Save as new" makes a copy of
 stored files too. The two objects never share one, so replacing or deleting one leaves
-the other alone.
+the other alone. The button takes the place of *Save and add another*, so
+`show_save_and_add_another` hides both.
 
 ## History
 

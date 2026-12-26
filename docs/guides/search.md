@@ -29,9 +29,9 @@ Without that setting, a model that took more than 0.7 seconds is left out for th
 hour, and gets a link to its own list instead. A search stops after a second and a half in the
 same way. That's a safety net: someone waited for it to notice.
 
-A model whose search fails is skipped, whether that's for the bare name of a foreign key in its
-`search_fields`, a database that's down or an error in your own code. The reason is in the log
-named `backroom`.
+If a model's search fails, the box says so and links to its list, and the others are still searched. That can be
+the bare name of a foreign key in its `search_fields`, a database that's down or an error in your own code. The
+reason is in the log named `backroom`.
 
 ## Making records easy to find
 
@@ -48,6 +48,8 @@ named `backroom`.
       return super().get_search_results(request, queryset, term)
   ```
 
+- What was typed is in `term`. Don't read it from the address with `request.GET["q"]`: that's only its name in the
+  list, and the box and look-ups call it `term`, as Django's look-ups do.
 - Lookups that start with `^` or `=` can use a database index. The default, "contains",
   can't.
 - SQLite only ignores capitals in English letters, so "пешо" doesn't find "Пешо".

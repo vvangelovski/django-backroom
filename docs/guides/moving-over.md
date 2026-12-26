@@ -13,7 +13,7 @@ as far as we can: [what that means, and what's missing there](older-django.md).
 
 1. Install the package `django-backroom`, however your project does that. With pip, it's
    `pip install django-backroom`. In a list of requirements, name the exact version,
-   `django-backroom==0.1.0b6`: it's a beta, and names can still change before
+   `django-backroom==0.1.0b7`: it's a beta, and names can still change before
    0.1.0. The [changelog](../project/changelog.md) lists them.
 2. Add `"backroom"` to `INSTALLED_APPS`. Its place only matters if
    you [extend our templates](templates.md) from an app, which then has to come first, or if
@@ -89,9 +89,11 @@ its `include()`. Django uses the first address that matches.
 - **Overridden views:** `changelist_view()`, `add_view()`, `change_view()`,
   `changeform_view()`, `delete_view()` and `history_view()`. Your code runs, and
   `super()` leads to Backroom's page. In the answer to `changelist_view()`,
-  `context_data["cl"]` is there as usual. In `extra_context`, `title`,
+  `context_data["cl"]` is there as usual. In `extra_context`, `title`, `subtitle`,
   `show_save`, `show_save_and_continue`, `show_save_and_add_another` and
   `show_delete` work. Other entries reach the template but nothing shows them.
+  A `changelist_view()` that draws a page of its own, without `super()`, still does. It
+  looks like that page did before.
 - **A site of your own:** `login()`, `logout()`, `index()`, `app_index()`,
   `each_context()`, `has_permission()`, `admin_view()`, `get_urls()` and
   `final_catch_all_view`.
@@ -139,11 +141,14 @@ Backroom's. This is decided for each model and each page, by any of these:
 | `"delete"` | `delete_confirmation_template`, `render_delete_form()`, or `admin/<app>/delete_confirmation.html` |
 | `"history"` | `object_history_template`, or `admin/<app>/object_history.html` |
 
-`admin/<app>/<model>/` counts too. System check W004 lists these pages and the reasons.
+`admin/<app>/<model>/` counts too. A `delete_selected_confirmation_template` keeps the page that asks
+before several rows are deleted. System check W004 lists these pages and the reasons.
 The templates and methods can stay for as long as you serve Django's admin.
 
 Move a page over by replacing what the template adds, often with
-[a button](actions.md) or [a home page](home-page.md). If it takes a template,
+[a button](actions.md) or [a home page](home-page.md). Take care with conditions that you copy from a
+template to Python: `{% if order.invoice.url %}` hides an error, such as an invoice that doesn't exist, and
+`if order.invoice.url:` stops the page. If it takes a template,
 [write one for our page](templates.md#if-you-had-templates-for-djangos-admin):
 `backroom/shop/order/form.html` instead of `admin/shop/order/change_form.html`. As soon as
 it's there, the old template no longer counts, and the page is ours. Django's templates for
@@ -191,6 +196,19 @@ package's class, set it to `None` on a subclass. It's the same for one that's se
 Pages outside the admin aren't changed. If your site uses `django.contrib.auth.urls`,
 its pages for changing and resetting a password borrow the look of Django's admin until
 you add templates of your own, as before.
+
+## Middleware
+
+Backroom's pages go through your middleware as Django's do. Look at any that does one of these:
+
+- **It acts on every `POST`,** for example to record what people do or to limit how often. Each open page sends a
+  small one to `live/` [every few seconds](live.md#how-asking-works). Leave that address out.
+- **It logs people in by itself,** by a header from a proxy or a token. Logging out has to lead
+  somewhere that ends that login too, with `LOGOUT_REDIRECT_URL`. The
+  [script that compares](coding-agents.md#check-that-nothing-was-lost) then can't be
+  several people at once, and says that all is the same. Give it settings without that middleware.
+- **It goes by the admin's path** or by the name of its log-in page. See
+  [what guards the first address](#try-it-beside-djangos-admin).
 
 ## Large tables and large objects
 
@@ -258,6 +276,15 @@ URLs, status codes and form data are as before, with these differences:
   `reverse("admin:shop_order_action", args=["object", "refund", order.pk])`. It takes a POST.
 - A forged request for an action that isn't offered answers with a redirect and a message.
 - A request to delete your own account needs `_lockout=1` too.
+- `context["errors"]` isn't the form's list of mistakes. Look for the message on the page, or at `context["form"].errors`.
+- A form has no `id` such as `order_form` or `changelist-search`, so `response.forms["order_form"]` of
+  django-webtest finds nothing. Pick the form by something in it:
+
+  ```python
+  form = next(f for f in response.forms.values() if "_save" in f.fields)
+  ```
+- Tests or scripts that treat the admin's views differently because they come from `django.contrib.admin` have
+  to know `backroom` as well.
 - The HTML differs. In lists, a line break follows the text of a cell, so look for the text
   and not for `>Text</a>`. The search box is an `<input type="search">`, and there are text
   boxes that belong to the menu.

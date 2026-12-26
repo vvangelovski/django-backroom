@@ -98,7 +98,8 @@ and fail or complain.
 
 `get_lookup_label(obj)`
 : What the search boxes of other forms and filters call this object. The default is
-  `str(obj)`. [Guide](../guides/forms.md#choosing-related-objects)
+  `str(obj)`. Values that are only shown, the name beside a raw ID and the results of Ctrl K are always `str(obj)`.
+  [Guide](../guides/forms.md#choosing-related-objects)
 
 ### Links and buttons
 
@@ -186,7 +187,7 @@ This holds for `changelist_view()`, `add_view()`, `change_view()`, `changeform_v
 | --- | --- |
 | `title` | Replaces the heading. On the form, the object's name is then below it |
 | `subtitle` | A line below the heading, instead of the object's name. `None` leaves both out |
-| `show_save`, `show_save_and_continue`, `show_save_and_add_another`, `show_delete` | `False` hides that button |
+| `show_save`, `show_save_and_continue`, `show_save_and_add_another`, `show_delete` | `False` hides that button. With `save_as`, *Save as new* takes the place of *Save and add another*, so it's hidden with it |
 
 Anything else reaches the template, for when you [extend it](../guides/templates.md).
 `context_data["cl"]` of the list's response is Django's `ChangeList`.

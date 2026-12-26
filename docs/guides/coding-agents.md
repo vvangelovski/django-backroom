@@ -91,6 +91,10 @@ $ python "$BACKROOM/.agents/skills/django-backroom/scripts/compare_admins.py" --
   The same answer: 853 of 853
 ```
 
+If middleware of yours logs people in by a header or a token, every visitor is the same person to it, and "the
+same" says little. Use settings without it for this. For a large admin, name some models at the end of the line,
+such as `shop.Order`, and do the rest later.
+
 It takes back what it does to the database. But the project's own code runs, so **use it on a copy of
 your data,** and not where saving something sends a message or a payment. Buttons and links that a
 template added, and pages of your own, aren't something it can compare. The skill has your agent go

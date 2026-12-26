@@ -47,7 +47,7 @@ Pages work under a strict policy, without `unsafe-inline` or `unsafe-eval`. They
 | `script-src`, `style-src`, `font-src`, `connect-src` | Where your static files are, and `'self'` | Everything. The palette is served from your own site at `theme.css` |
 | `img-src` | The same, and `data:` | Icons |
 | `img-src` | Your tile server | [Maps](maps.md) only |
-| `frame-src`, `frame-ancestors` | `'self'` | Pop-ups for adding a related object |
+| `frame-src`, `frame-ancestors` | `'self'` | Pop-ups for adding a related object. Without it they stay blank, and no check says so |
 
 If you have a policy already, add what's missing to its lines. A line such as `style-src`
 replaces `default-src`, so it has to name every address it needs. The pop-ups also work with

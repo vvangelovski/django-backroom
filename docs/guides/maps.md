@@ -98,6 +98,21 @@ a [content security policy](deploying.md#content-security-policy), allow the ser
 - Rasters aren't supported.
 - A widget class you wrote yourself is kept.
 
+## With django-leaflet
+
+Forms that use `LeafletGeoAdmin` of [django-leaflet](https://django-leaflet.readthedocs.io/) keep its map. Its
+buttons lie over the ones to save, and older versions make the page wider than the window. Two lines in
+[a stylesheet of yours](styling.md) put that right:
+
+```css
+.br-field .leaflet-container {
+  width: 100%;
+  isolation: isolate;
+}
+```
+
+Or take its class off, and the form gets the map on this page.
+
 ## Try it
 
 The repository has two examples: [deliveries](../examples/maps.md), with depots, routes and delivery

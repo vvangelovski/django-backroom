@@ -93,6 +93,8 @@ includes people who may only view. It's Django's rule, and easy to miss:
 def publish(modeladmin, request, queryset): ...
 ```
 
+An import works the same way: see [django-import-export](packages.md#pages-that-backroom-replaces).
+
 [Row and page actions](actions.md) are stricter. They need the change permission unless
 you say otherwise.
 

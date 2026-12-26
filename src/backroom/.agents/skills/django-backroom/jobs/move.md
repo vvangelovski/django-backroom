@@ -26,13 +26,16 @@ Search the project for:
 - [ ] `django.jQuery`, `class Media` (more than a few lines: `docs/guides/jquery.md`), and CSS that names Django admin's HTML. **See whether each
       script works today,** in a browser: if it never did, a new one changes what staff see. One
       that shows and hides fields can often become `conditional_fields`
-- [ ] `list_filter` classes with a `template` of their own. `check` names them as I001 later
+- [ ] `list_filter` classes with a `template` of their own. `check` names them as I001 later.
+      One with a box for text can become a `TextFilter`: `docs/guides/lists.md`
 - [ ] `admin.site.urls` in every file, not only `urls.py`: a plugin registry that sets it again
       would bring Django's admin back. Also `include()` of a package that brings the admin's addresses, and
       log-in routes or middleware that go by the admin's path
 - [ ] a content security policy, `X_FRAME_OPTIONS` and hashed static files: read
-      `docs/guides/deploying.md` if there are any
-- [ ] third-party packages with an admin of their own: `jobs/packages.md`
+      `docs/guides/deploying.md` if there are any. A policy needs `'self'` in `frame-src` and
+      `frame-ancestors`, or pop-ups stay blank
+- [ ] third-party packages with an admin of their own, and django-debug-toolbar: `jobs/packages.md`
+- [ ] middleware that acts on every `POST`, or logs people in: "Middleware" in the guide
 - [ ] tables with more than 100,000 rows. Set `SEARCH` before anyone logs in
 - [ ] actions that work with nothing ticked. They need a link: `jobs/troubleshoot.md`
 - [ ] the language staff use: see "What people will notice" in the guide

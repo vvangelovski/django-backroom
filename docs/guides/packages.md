@@ -111,6 +111,9 @@ Backroom's pages can't do more than the package behind them. With these older ve
 
 They can be combined on one class, as their own documentation describes.
 
+**Anyone who may see a list can import into it,** unless `IMPORT_EXPORT_IMPORT_PERMISSION_CODE` names a permission.
+That's django-import-export's default, in Django's admin too. `"change"` or `"add"` closes it.
+
 ### Boxes that search
 
 [django-autocomplete-light](https://django-autocomplete-light.readthedocs.io/)'s widgets for Select2 and
@@ -204,6 +207,24 @@ list of users, and in any list whose class uses `HijackUserAdminMixin`. Its noti
 button to stop, appears on Backroom's pages too. That notice has a script inside its HTML,
 so with a strict Content Security Policy **Hide warning** does nothing. **Stop
 impersonating** still works.
+
+If a template of your own has the package's button on a form, with
+`{% include "hijack/contrib/admin/button.html" %}`, it does nothing here, because the package's script isn't
+loaded. A small form does the same:
+
+```html+django
+{# templates/backroom/auth/user/form.html #}
+{% extends "backroom/form.html" %}{% load hijack %}
+{% block above %}
+  {{ block.super }}
+  {% if original and request.user|can_hijack:original %}
+    <form method="post" action="{% url 'hijack:acquire' %}?next=/" data-turbo="false">
+      {% csrf_token %}
+      <button class="br-button" name="user_pk" value="{{ original.pk }}">Impersonate</button>
+    </form>
+  {% endif %}
+{% endblock %}
+```
 
 ### django-impersonate
 
@@ -481,6 +502,22 @@ template, so that form stays Django's.
 [django-admin-interface](https://github.com/fabiocaccamo/django-admin-interface) only
 affects pages that are left to Django.
 
+[django-admin-index](https://github.com/maykinmedia/django-admin-index)'s groups aren't used, on the home page or
+in the menu. Write them down in [`SIDEBAR`](look.md#sidebar).
+
+[django-rq](https://github.com/rq/django-rq)'s pages for its queues and jobs work, with Django's look. No check
+says so, since they are pages of its own.
+
+[django-tinymce](https://django-tinymce.readthedocs.io/)'s editor works as it is.
+
+[django-leaflet](https://django-leaflet.readthedocs.io/)'s maps need
+[two lines of CSS](maps.md#with-django-leaflet).
+
+[django CMS](https://docs.django-cms.org/) opens admin pages in the windows of its toolbar, and those only close after
+saving if the page is Django's. Leave its page settings to Django, with `django_pages = ["form"]` on the
+class, and try each window of the toolbar before you switch. In the one project where we tried it, that
+took more than a line.
+
 A package's site class may name a template of its own for the log-in page, as
 django-helusers does, or set one on `admin.site`, as django-google-sso does. That page is then the package's,
 with its button for another way to log in, and check W004 names it. To have ours, set it to `None` and
@@ -508,11 +545,13 @@ with its button for another way to log in, and check W004 names it. To have ours
           for name in self.get_change_actions(request, str(obj.pk), ""):
               keys = {"pk": obj.pk, "tool": name}
               url = reverse("admin:shop_shipment_actions", kwargs=keys)
-              links.append((getattr(self, name).label, url))
+              label = getattr(getattr(self, name), "label", name.replace("_", " "))
+              links.append((label, url))
           return links
   ```
 
-  Better, make them [object actions](actions.md): those need a POST, and can ask first.
+  The package's view doesn't ask for a permission, and a link is enough to start it. Better, make them
+  [object actions](actions.md): those need a POST and the permission to change the object, and can ask first.
 - [django-admin-cursor-paginator](https://pypi.org/project/django-admin-cursor-paginator/)'s
   lists stay Django's, because pages without numbers need its template.
 

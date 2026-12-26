@@ -20,6 +20,8 @@ python "$SKILL/scripts/compare_admins.py" --users ana ben  # real accounts with 
 python "$SKILL/scripts/compare_admins.py" --save  # also saves objects unchanged
 ```
 
+- **If middleware logs people in** (a proxy's header, a token), all four visitors are one, and "the same"
+  proves nothing. Run it with settings that leave that middleware out.
 - `--save` runs the project's `save()` and signals. First read whether they call other services.
 - A thousand answers take one or two minutes, and heavy pages longer. It says how many there
   are as it goes. To repeat a part, name models at the end, such as
@@ -55,7 +57,8 @@ find "$(python -c 'import django, pathlib; print(pathlib.Path(django.__path__[0]
 ## 3. Permissions and secrets
 
 - [ ] Run each bulk action as someone who may only view. Those without `permissions=[...]` run
-      for them, in Django's admin too. Report them.
+      for them, in Django's admin too. Report them. The same for an import: without
+      `IMPORT_EXPORT_IMPORT_PERMISSION_CODE`, any staff member can
 - [ ] As someone with few permissions, open a form with inlines they may only partly see, change
       a field and save.
 - [ ] Change a secret, then look at the history: no value may show. Search for it with Ctrl K.

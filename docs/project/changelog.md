@@ -1,6 +1,20 @@
 # Changelog
 
-## Not released yet
+## 0.1.0b7
+
+2026-12-26. Some faults of earlier versions could lose data. Update soon if you have one of these:
+
+- **[django-treebeard](../guides/lists.md#trees) and a `get_deleted_objects()` of your own** that says what may not
+  be deleted: rows it protects could be deleted all the same.
+- **A PostgreSQL `ArrayField`** where people type several values with commas: they were stored as one.
+- **Your own version of Django's box with two lists,** or django-sortedm2m's on a model without a `ModelAdmin` class or in
+  a pop-up: saving could drop what was chosen.
+- **Translated texts,** such as django-parler's, or others from another table, that two people edit at once: one
+  person's change could be lost.
+- **Your own boxes with Select2:** *Edit* beside one could open the object chosen before.
+
+There's nothing to do before you update, and there are no new migrations. Afterwards, run `manage.py check`: it finds
+more than it did.
 
 New:
 
@@ -13,7 +27,9 @@ New:
   `SIDEBAR` can return `False` for no menu. [`LIVE_IDLE`](../reference/settings.md#live_idle) changes the 15 minutes
   after which an open page stops.
 - The menu shows the first name instead of the user name, as Django's admin does.
-- A guide to [moving over from django-unfold](../guides/from-unfold.md).
+- A guide to [moving over from django-unfold](../guides/from-unfold.md). The guides also say more about
+  [middleware](../guides/moving-over.md#middleware), [tests](../guides/moving-over.md#your-tests),
+  [filters with a box for text](../guides/lists.md#a-box-for-text) and [more packages](../guides/packages.md#other-packages).
 - A change someone else made to a text in another table, such as django-parler's translations, is kept like
   one to the object itself, if you left that text alone. If you both changed it, you're asked. It was lost, and
   the message could say that it was kept.

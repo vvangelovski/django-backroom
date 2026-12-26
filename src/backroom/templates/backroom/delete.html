@@ -1,6 +1,7 @@
 {% extends "backroom/base.html" %}{% load i18n %}
 {% block content %}
 <h1 class="mb-4">{{ title }}{% if object_name %}: <span class="text-muted">{{ object_name }}</span>{% endif %}</h1>
+{% if subtitle %}<p class="text-muted wrap-anywhere">{{ subtitle }}</p>{% endif %}
 {% block above %}{% endblock %}
 {% if perms_lacking %}
 <p>{% blocktranslate with name=object %}Deleting “{{ name }}” would also delete related objects, and your account can’t delete these types:{% endblocktranslate %}</p>
@@ -23,7 +24,7 @@
   {% if to_field %}<input type="hidden" name="_to_field" value="{{ to_field }}">{% endif %}
   {% if deletes_self %}<label class="flex items-center gap-2"><input type="checkbox" name="_lockout" value="1" required> {% translate "Delete my own account anyway" %}</label>{% endif %}
   <div class="br-form-buttons">
-    <button class="br-button br-button-danger">{% translate "Yes, delete" %}</button>
+    <button class="br-button br-button-danger">{{ delete_label }}</button>
     {% if not is_popup %}<a class="br-button" href="{{ back_url }}">{% translate "No, go back" %}</a>{% endif %}
   </div>
 </form>

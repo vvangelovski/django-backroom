@@ -3,7 +3,7 @@
 {% block main_class %}flow-root min-h-screen bg-panel px-4 md:col-span-full{% endblock %}
 {% block content %}
 <div class="br-card mx-auto mt-[12vh] max-w-96 rounded-lg border border-line bg-surface px-6 py-7 md:px-8 md:py-8">
-  {% if logo %}<img class="mb-6 max-h-12 max-w-full" src="{{ logo }}" alt="{{ site_header }}">{% endif %}
+  {% if logo %}<img class="mb-6 max-h-12 max-w-full" src="{{ logo }}" alt="{{ site_header }}">{% else %}{% block site %}{% if site_header %}<p class="mb-1 text-muted">{{ site_header }}</p>{% endif %}{% endblock %}{% endif %}
   {% if environment %}<p class="mb-3"><span class="br-label br-label-{{ environment.kind }}">{{ environment.text }}</span></p>{% endif %}
   <h1 class="mb-6">{% block heading %}{{ title }}{% endblock %}</h1>
   {% block card %}{% endblock %}

@@ -5,7 +5,8 @@
 {% if live %}<div class="br-object-news" role="status" id="object-news" data-controller="br-live" data-br-live-url-value="{% url 'admin:backroom_live' %}" data-br-live-note-value="{{ live.note }}" data-br-live-page-value="{{ live.page }}" data-action="click->br-live#look"{% if live.topic %} data-br-live-stream-value="{% url 'admin:backroom_live_stream' %}?topic={{ live.topic|urlencode }}"{% endif %}></div>{% endif %}
 {% if not is_popup and labels.list %}<p class="mb-0.5">{% if can_list %}<a class="br-up" href="{{ list_url }}">{{ labels.list }}</a>{% else %}<span class="text-muted">{{ labels.list }}</span>{% endif %}</p>{% endif %}
 <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-  <h1>{% if object_name and title %}<span class="font-medium text-muted">{{ title }}:</span> {{ object_name }}{% else %}{{ title|default:object_name }}{% endif %}</h1>
+  <h1>{% if object_name and title %}<span class="font-medium text-muted">{{ title }}:</span> {{ object_name }}{% else %}{{ title|default:object_name }}{% endif %}</h1>{% if subtitle %}
+  <p class="order-last mb-0 w-full text-muted wrap-anywhere">{{ subtitle }}</p>{% endif %}
   {% if back %}<p class="mb-0"><a href="{{ back.1 }}">{{ back.0 }}</a></p>{% endif %}
   {% if not is_popup and history_url %}
   <div class="flex flex-wrap gap-x-4">{% block links %}

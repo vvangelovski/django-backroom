@@ -1,4 +1,5 @@
 {% extends "backroom/card.html" %}{% load i18n %}
+{% block site %}{% endblock %}
 {% block heading %}{% if logo %}{% translate "Log in" %}{% else %}{{ site_header }}{% endif %}{% endblock %}
 {% block card %}
   {% if user.is_authenticated and not has_permission %}

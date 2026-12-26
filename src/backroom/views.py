@@ -223,9 +223,12 @@ class ModelView(View):
         extra = self.extra_context or {}
         if "title" in extra:
             context["title"] = extra["title"]
-            if "object_name" in context:
-                # As in Django, where the name is a subtitle.
-                context["object_name"] = extra.get("subtitle") or ""
+        if "object_name" in context and extra.keys() & {"title", "subtitle"}:
+            # As in Django: the name is a line of its own then, unless they say otherwise.
+            # Its page to delete something has none.
+            name = None if template == "delete.html" else context["object_name"]
+            context["subtitle"] = extra.get("subtitle", name)
+            context["object_name"] = ""
         context = {**extra, **context}
         return TemplateResponse(
             self.request,
@@ -566,10 +569,14 @@ class DeleteView(ModelView):
     def confirm(self, status=200):
         blocked = self.lacking or self.protected
         title = _("Cannot delete %(name)s") if blocked else _("Delete %(name)s")
+        label = self.labels(self.obj).get("delete")
+        if label and not blocked:
+            title = "%(label)s"
         return self.render(
             "delete.html",
             status=status,
-            title=title % {"name": self.opts.verbose_name},
+            title=title % {"name": self.opts.verbose_name, "label": label},
+            delete_label=label or _("Yes, delete"),
             object=self.obj,
             object_name=str(self.obj),
             deletable_objects=without_links([self.related], type(self.obj)),

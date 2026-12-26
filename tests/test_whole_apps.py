@@ -15,7 +15,7 @@ from django.test import override_settings
 from django.urls import path, reverse, reverse_lazy
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
-from shop.models import Category
+from shop.models import Category, Product
 
 from backroom import site_urls
 from backroom.actions import action
@@ -56,14 +56,33 @@ class WordsTests(OverrideTestCase):
                 return super().delete_view(request, object_id, self.extra)
 
         self.mount((Category, Titled))
-        for url in (self.url, f"{self.list_url}{self.category.pk}/delete/"):
-            page = self.client.get(url)
-            self.assertEqual(heading(page), "Your days off")
-            self.assertTrue(tab_title(page).startswith("Your days off |"))
-        Titled.extra = {"title": "Paid", "subtitle": "Invoice 42"}
+        name = str(self.category)
+        delete = f"{self.list_url}{self.category.pk}/delete/"
+        for url, extra, below in [
+            # As in Django, whose page to delete something only has the title.
+            (self.url, {}, name),
+            (delete, {}, None),
+            (self.url, {"subtitle": None}, None),
+            (self.url, {"subtitle": "Invoice 42"}, "Invoice 42"),
+            (delete, {"subtitle": "Invoice 42"}, "Invoice 42"),
+        ]:
+            with self.subTest(url=url, extra=extra):
+                Titled.extra = {"title": "Your days off", **extra}
+                page = self.client.get(url)
+                self.assertEqual(heading(page), "Your days off")
+                tab = f"Your days off: {below} |" if below else "Your days off |"
+                self.assertTrue(tab_title(page).startswith(tab))
+                found = re.findall(
+                    r'<p class="[^"]*text-muted[^"]*">(.*?)</p>', page.text
+                )
+                self.assertEqual(
+                    [t for t in found if t in (name, "Invoice 42")],
+                    [below] if below else [],
+                )
+        Titled.extra = {"subtitle": "Invoice 42"}
         page = self.client.get(self.url)
-        self.assertEqual(heading(page), "Paid: Invoice 42")
-        self.assertTrue(tab_title(page).startswith("Paid: Invoice 42 |"))
+        self.assertEqual(heading(page), "Change category")
+        self.assertContains(page, "Invoice 42</p>")
 
     def test_other_words(self):
         self.with_labels(
@@ -85,6 +104,10 @@ class WordsTests(OverrideTestCase):
             self.assertContains(page, text)
         self.assertContains(page, "Send and ask again</button>")
         self.assertContains(page, "Withdraw</a>")
+        Product.objects.all().delete()
+        page = self.client.get(f"{self.list_url}{self.category.pk}/delete/")
+        self.assertEqual(heading(page), f"Withdraw: {self.category}")
+        self.assertContains(page, "Withdraw</button>")
 
     def test_left_out(self):
         names = ("add", "change", "list", "history", "save", "delete")
@@ -291,6 +314,7 @@ class EveryoneTests(OverrideTestCase):
             page = self.client.get("/password/forgotten/")
             self.assertEqual(heading(page), "Forgotten your password?")
             self.assertContains(page, "br-field")
+            self.assertContains(page, "Django administration</p>")
             sent = self.client.post(
                 "/password/forgotten/", {"email": "marko@example.com"}, follow=True
             )

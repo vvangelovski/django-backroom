@@ -20,6 +20,7 @@ from django.contrib.auth.forms import AuthenticationForm
 
 class DaysOffSite(admin.AdminSite):
     site_header = site_title = "Days off"
+    index_title = "Welcome"  # The heading of the home page.
     site_url = None  # No link "View site": this is the site.
     login_form = AuthenticationForm
 
@@ -123,7 +124,8 @@ class DaysOffSite(admin.AdminSite):
 Choose a password here: {{ protocol }}://{{ domain }}{% url 'admin:password_new' uidb64=uid token=token %}
 ```
 
-The heading is `title`, and the block `heading` replaces it. The logo and the colours are the site's.
+The heading is `title`, and the block `heading` replaces it. The logo, or else `site_header`, and the colours are the
+site's.
 
 An invitation is the same link, sent to someone who has no password yet:
 
@@ -178,11 +180,18 @@ class RequestAdmin(admin.ModelAdmin):
 `get_page_labels(request, obj=None)` can give other words to each role, or while an order is a draft. `None` only
 hides something. Who may do it is for the permissions to say, and the history keeps its address.
 
-To replace the whole heading, pass `title`, as in Django:
+`delete` is also the heading and the button of the page that asks first. The question on it stays ours.
+
+To say something else than "Days off: Marko, 1 February", pass `title`. As in Django, the object's name is then a line
+of its own below the heading. `subtitle` puts something else there, and `None` nothing:
 
 ```python
 def change_view(self, request, object_id, form_url="", extra_context=None):
-    extra_context = {"title": "Your days off", **(extra_context or {})}
+    extra_context = {
+        "title": "Your days off",
+        "subtitle": "Marko decides within a week",
+        **(extra_context or {}),
+    }
     return super().change_view(request, object_id, form_url, extra_context)
 ```
 

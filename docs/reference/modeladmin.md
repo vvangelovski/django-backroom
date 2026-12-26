@@ -184,7 +184,8 @@ This holds for `changelist_view()`, `add_view()`, `change_view()`, `changeform_v
 
 | Name | |
 | --- | --- |
-| `title` | Replaces the whole heading, with the object's name. `subtitle` is what follows it, if you pass one |
+| `title` | Replaces the heading. On the form, the object's name is then below it |
+| `subtitle` | A line below the heading, instead of the object's name. `None` leaves both out |
 | `show_save`, `show_save_and_continue`, `show_save_and_add_another`, `show_delete` | `False` hides that button |
 
 Anything else reaches the template, for when you [extend it](../guides/templates.md).

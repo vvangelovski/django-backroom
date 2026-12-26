@@ -20,8 +20,8 @@ New:
 
 Fixed:
 
-- `title` in the `extra_context` of a form or a delete page replaces the whole heading, as in Django's admin. The object's
-  name was still added to it. If you want it there, pass it as `subtitle`.
+- `title` in the `extra_context` of a form or a delete page replaces the heading, as in Django's admin. The object's name
+  was still added to it. On a form it's now a line below, where `subtitle` puts something else and `None` nothing.
 - `PermissionDenied` in a page of your own shows the same page as elsewhere, with the menu. It was a bare "403 Forbidden".
 - Headings and numbered lists anywhere on a page of your own have our look, and a `br-message` with a `<p>` in it is as
   high as others.

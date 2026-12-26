@@ -10,7 +10,7 @@
   <meta name="turbo-root" content="{% url 'admin:index' %}">
   <meta name="backroom-version" content="{{ backroom_version }}">
   {% if idle_after is not None %}<meta name="backroom-idle" content="{{ idle_after }}">{% endif %}
-  <title>{% if environment %}{{ environment.text }}: {% endif %}{{ title }}{% if object_name %}{% if title %}: {% endif %}{{ object_name }}{% elif object and object_name is None %}: {{ object }}{% endif %} | {{ site_title }}</title>
+  <title>{% if environment %}{{ environment.text }}: {% endif %}{{ title }}{% if object_name %}{% if title %}: {% endif %}{{ object_name }}{% elif object_name == "" and subtitle %}: {{ subtitle }}{% elif object and object_name is None %}: {{ object }}{% endif %} | {{ site_title }}</title>
   {# Django makes the nonce once it is printed, and says it is false until then. #}
   {% if csp_nonce is not None and csp_nonce != "" %}<meta name="csp-nonce" content="{{ csp_nonce }}">
   {% endif %}<script src="{% static 'backroom/early.js' %}" data-turbo-track="reload"></script>

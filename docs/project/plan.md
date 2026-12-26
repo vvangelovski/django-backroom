@@ -27,6 +27,16 @@ All of this can be tried in the [example projects](../examples/index.md):
 - Someone who speaks each language reads the translations.
 - People, and not only simulated ones, work with it.
 
+What [django-unfold](../guides/from-unfold.md) has and Backroom doesn't, planned for 0.1.0 and not started yet:
+
+- **Rows to drag in any list,** to put them in order. So far that works in inlines, galleries and trees.
+- **Inlines inside inlines.**
+- **Datasets:** the list of another model on an object's page, with its own search, filters and actions.
+- **More kinds of filters,** such as a slider, and choices that are always in sight.
+- **More parts for the home page** than figures, charts and tables, such as progress bars, and use of them on
+  pages of your own.
+- **A language switcher** in the menu.
+
 ## Later
 
 None of this has a date. One larger thing:

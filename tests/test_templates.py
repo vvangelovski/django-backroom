@@ -18,6 +18,7 @@ GUIDE = Path(__file__).parents[1] / "docs/guides/templates.md"
 
 PROMISED = {
     "base": ["head", "sidebar", "notice", "content"],
+    "card": ["heading", "card"],
     "index": ["dashboard", "models", "recent"],
     "list": ["links", "above", "below"],
     "form": ["links", "above", "fields", "buttons", "below"],
@@ -79,7 +80,7 @@ class TemplateTests(OverrideTestCase):
         files = {
             f"backroom/{name}.html": adding(name, *blocks)
             for name, blocks in PROMISED.items()
-            if name != "base"
+            if name not in ("base", "card")
         }
         files["backroom/base.html"] = adding("base", "head", "sidebar", "notice")
         with own_templates(files):

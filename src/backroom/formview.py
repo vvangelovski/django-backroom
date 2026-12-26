@@ -628,20 +628,30 @@ class FormView(ModelView):
         above, tabs, below = split_tabs(sections)
         form_media, needs_load = compat.third_party_media(media)
 
-        if obj is None:
-            title = _("Add %s")
-        else:
-            title = _("Change %s") if can_save else _("View %s")
+        labels = {
+            "add": _("Add %s") % self.opts.verbose_name,
+            "change": _("Change %s") % self.opts.verbose_name,
+            "view": _("View %s") % self.opts.verbose_name,
+            "list": capfirst(self.opts.verbose_name_plural),
+            "history": _("History"),
+            "save": _("Save"),
+            "save_and_continue": _("Save and continue editing"),
+            "save_and_add_another": _("Save and add another"),
+            "delete": _("Delete"),
+            **self.labels(obj),
+        }
+        page = "add" if obj is None else "change" if can_save else "view"
         # Django's switches for the buttons, for an overridden view to pass on.
         shows = {
-            name: extra.get(f"show_{name}", True)
+            name: extra.get(f"show_{name}", True) and labels[name]
             for name in ("save", "save_and_continue", "save_and_add_another", "delete")
         }
         links = {} if self.is_version else self.object_links(obj)
         if not shows["delete"]:
             links["delete_url"] = None
         context = {
-            "title": title % self.opts.verbose_name,
+            "title": labels[page] or "",
+            "labels": labels,
             "object_name": name or (str(obj) if obj is not None else None),
             "intro": compat.add_intro(model_admin) if obj is None else "",
             # "confirm_cascade", "confirm_lockout" or "conflicts": questions rather than mistakes.
@@ -651,6 +661,8 @@ class FormView(ModelView):
             context["object_name"] = None
         elif obj is not None and can_save:
             context["more_buttons"] = model_admin.get_object_buttons(request, obj)
+        elif obj is None:
+            context["more_buttons"] = model_admin.get_add_buttons(request)
         return self.render(
             "form.html",
             status=200 if self.is_version else status,
@@ -687,7 +699,7 @@ class FormView(ModelView):
             can_copy=obj is not None and can_save and model_admin.save_as,
             offers_save=can_save and shows["save"],
             can_add=shows["save_and_add_another"]
-            and compat.add_view_allowed(model_admin, request),
+            and bool(compat.add_view_allowed(model_admin, request)),
             can_continue=shows["save_and_continue"]
             and (can_save if obj else model_admin.has_change_permission(request)),
             list_url=self.list_url,

@@ -53,6 +53,8 @@ to it. There are few, so that we can keep that promise.
 | `backroom/base.html` | `sidebar` | [What's inside the sidebar](#every-page) |
 | `backroom/base.html` | `notice` | [At the top of every page, above the messages](#every-page) |
 | `backroom/base.html` | `content` | [The page, for pages of your own](#every-page) |
+| `backroom/card.html` | `heading` | [What the heading says](apps.md#cards) |
+| `backroom/card.html` | `card` | [What's under it](apps.md#cards) |
 | `backroom/index.html` | `dashboard` | [The charts and figures on the home page](#home-page) |
 | `backroom/index.html` | `models` | [The apps and their models](#home-page) |
 | `backroom/index.html` | `recent` | [Your recent changes](#home-page) |
@@ -123,7 +125,8 @@ Something under the sidebar's links:
 
 `content` is the page itself, so filling it in `base.html` changes nothing on pages that
 have their own. It's for [pages of your own](templates-and-scripts.md#pages-of-your-own),
-which extend `backroom/base.html`.
+which extend `backroom/base.html`. `backroom/plain.html` is the same without the menu, and
+`backroom/card.html` a page like the one to log in, [for strangers too](apps.md#cards).
 
 ## Home page
 
@@ -315,6 +318,7 @@ For scripts, see [the same guide](templates-and-scripts.md#scripts).
 | A button that does something to an object | [Actions](actions.md) |
 | A link or button on a list or a form | [`get_list_links()`, `get_object_links()`, `get_object_buttons()`](../reference/modeladmin.md#links-and-buttons) |
 | Something computed among the fields | A method in `readonly_fields` |
+| Other words on buttons, headings and links | [`page_labels`](apps.md#words) |
 | Labels in colour, or rows that open | [Lists](lists.md) |
 
 ## If you had templates for Django's admin

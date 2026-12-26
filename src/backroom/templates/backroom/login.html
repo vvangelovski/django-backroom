@@ -1,11 +1,6 @@
-{% extends "backroom/base.html" %}{% load i18n static %}
-{% block sidebar %}{% endblock %}
-{% block main_class %}flow-root min-h-screen bg-panel px-4 md:col-span-full{% endblock %}
-{% block content %}
-<div class="mx-auto mt-[12vh] max-w-96 rounded-lg border border-line bg-surface px-6 py-7 md:px-8 md:py-8">
-  {% if logo %}<img class="mb-6 max-h-12 max-w-full" src="{{ logo }}" alt="{{ site_header }}">{% endif %}
-  {% if environment %}<p class="mb-3"><span class="br-label br-label-{{ environment.kind }}">{{ environment.text }}</span></p>{% endif %}
-  <h1 class="mb-6">{% if logo %}{% translate "Log in" %}{% else %}{{ site_header }}{% endif %}</h1>
+{% extends "backroom/card.html" %}{% load i18n %}
+{% block heading %}{% if logo %}{% translate "Log in" %}{% else %}{{ site_header }}{% endif %}{% endblock %}
+{% block card %}
   {% if user.is_authenticated and not has_permission %}
   <p class="text-error">{% blocktranslate trimmed with username=user.get_username %}You are authenticated as {{ username }}, but are not authorized to access this page. Would you like to login to a different account?{% endblocktranslate %}</p>
   {% endif %}
@@ -22,5 +17,4 @@
   </form>
   {% if password_reset_url %}<p class="mt-4 mb-0"><a href="{{ password_reset_url }}" data-turbo="false">{% translate "Forgotten your password?" %}</a></p>{% endif %}
   {% block below %}{% endblock %}
-</div>
 {% endblock %}

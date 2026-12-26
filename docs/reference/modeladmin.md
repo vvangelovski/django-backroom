@@ -19,6 +19,10 @@ These are plain attributes. Django's admin ignores them.
 : Names of methods to offer as buttons for one object, in the list or on its page.
   [Guide](../guides/actions.md)
 
+`page_labels`, `get_page_labels(request, obj=None)`
+: Other words for the heading, buttons and links of the list and the form, or `None` to leave one out.
+  [Guide](../guides/apps.md#words)
+
 `status_labels`
 : Colours for values, by column. [Guide](../guides/lists.md#coloured-labels)
 
@@ -78,7 +82,7 @@ These are plain attributes. Django's admin ignores them.
   Without it, those with a template of your own. `[]` leaves none.
   [Guide](../guides/moving-over.md#pages-with-templates-of-your-own)
 
-Except for `get_row_details()`, there are no `get_*()` methods for these. A property doesn't work for all of
+Except for `get_row_details()` and `get_page_labels()`, there are no `get_*()` methods for these. A property doesn't work for all of
 them: the system checks read `conditional_fields`, `status_labels`, `row_actions` and `object_actions` from the class,
 and fail or complain.
 
@@ -98,7 +102,7 @@ and fail or complain.
 
 ### Links and buttons
 
-Three methods add links and buttons that aren't [actions](../guides/actions.md). Call
+Four methods add links and buttons that aren't [actions](../guides/actions.md). Call
 `super()` when you override one, because [packages](../guides/packages.md) use them too.
 
 `get_list_links(request)`
@@ -111,6 +115,9 @@ Three methods add links and buttons that aren't [actions](../guides/actions.md).
 `get_object_buttons(request, obj)`
 : `(name, label)` pairs for buttons that save the form and then do something else. The name
   is in `request.POST` when Django calls `response_change()`.
+
+`get_add_buttons(request)`
+: The same for the page to add an object. The name is in `request.POST` when Django calls `response_add()`.
 
 ```python
 class OrderAdmin(admin.ModelAdmin):
@@ -177,7 +184,7 @@ This holds for `changelist_view()`, `add_view()`, `change_view()`, `changeform_v
 
 | Name | |
 | --- | --- |
-| `title` | Replaces the title |
+| `title` | Replaces the whole heading, with the object's name. `subtitle` is what follows it, if you pass one |
 | `show_save`, `show_save_and_continue`, `show_save_and_add_another`, `show_delete` | `False` hides that button |
 
 Anything else reaches the template, for when you [extend it](../guides/templates.md).

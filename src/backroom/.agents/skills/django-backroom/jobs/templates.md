@@ -52,6 +52,7 @@ Nothing is registered or named on the `ModelAdmin`.
 | On the page that asks before deleting | `delete.html` and `delete_selected.html` | `above` |
 | Over the history | `history.html` | `above` |
 | On the log-in page | `login.html` | `above`, `fields`, `buttons`, `below` |
+| A page of your own for people who may be logged out: `docs/guides/apps.md` | `card.html` | `heading`, `card` |
 
 There are no others. Rows of a list, single fields and what's in an opened row take an option.
 

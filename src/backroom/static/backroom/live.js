@@ -3,8 +3,6 @@
 (() => {
   const { Controller } = window.Stimulus;
 
-  // After this long without a key or the mouse, nobody seems to be here.
-  const IDLE = 15 * 60;
   const RETRY = 60;
   // After an error of the server, each wait is twice as long as the one before.
   const LONGEST = 5 * 60;
@@ -22,8 +20,11 @@
     );
   }
 
+  // After this long without a key or the mouse, nobody seems to be here. The setting
+  // LIVE_IDLE, in seconds. Without one, pages never stop.
   function isIdle() {
-    return Date.now() - lastSign > IDLE * 1000;
+    const limit = document.querySelector('meta[name="backroom-idle"]')?.content;
+    return Boolean(limit) && Date.now() - lastSign > limit * 1000;
   }
 
   class LiveController extends Controller {

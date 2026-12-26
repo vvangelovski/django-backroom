@@ -215,10 +215,17 @@ class ModelView(View):
         )
         return None, HttpResponseRedirect(self.framework.reverse("index"))
 
+    def labels(self, obj=None):
+        """A project's own words for ``conf.PAGE_LABELS``. ``None`` leaves it out."""
+        return dict(self.model_admin.get_page_labels(self.request, obj))
+
     def render(self, template, status=200, **context):
         extra = self.extra_context or {}
         if "title" in extra:
             context["title"] = extra["title"]
+            if "object_name" in context:
+                # As in Django, where the name is a subtitle.
+                context["object_name"] = extra.get("subtitle") or ""
         context = {**extra, **context}
         return TemplateResponse(
             self.request,
@@ -487,7 +494,9 @@ class ListView(ModelView):
         for form in (formset, action_form):
             if form is not None:
                 media += form.media
-        can_add = compat.add_view_allowed(model_admin, request)
+        name = {"name": self.opts.verbose_name}
+        labels = {"add": _("Add %(name)s") % name, **self.labels()}
+        can_add = labels["add"] and compat.add_view_allowed(model_admin, request)
         form_media, needs_load = compat.third_party_media(media)
         return self.render(
             "list.html",
@@ -511,6 +520,7 @@ class ListView(ModelView):
             if status == 200
             else None,
             add_url=self.with_list_state(self.url("add")) if can_add else None,
+            add_label=labels["add"],
         )
 
 
@@ -561,7 +571,7 @@ class DeleteView(ModelView):
             status=status,
             title=title % {"name": self.opts.verbose_name},
             object=self.obj,
-            object_name=str(self.opts.verbose_name),
+            object_name=str(self.obj),
             deletable_objects=without_links([self.related], type(self.obj)),
             **known_effects(self.model_admin, "delete_model", [self.obj]),
             model_count=self.counts,

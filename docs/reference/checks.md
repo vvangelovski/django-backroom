@@ -86,6 +86,12 @@ scripts, and look at the browser's console.
 : `gallery`, `picture_fields` or `thumbnail` names something that doesn't exist, or can't be what it
   says. [Guide](../guides/pictures.md)
 
+`backroom.E012`
+: [`SIDEBAR_TOOLS`](settings.md#sidebar_tools) has something that isn't one of the tools.
+
+`backroom.E013`
+: `page_labels` names something that isn't on our pages. [What it can name](../guides/apps.md#words)
+
 ## Notes
 
 `backroom.I001`

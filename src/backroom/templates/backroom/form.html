@@ -3,21 +3,21 @@
 {% block head %}{{ block.super }}<meta name="turbo-cache-control" content="no-cache">{% if needs_load %}<meta name="turbo-visit-control" content="reload">{% endif %}{{ form_media }}{% endblock %}
 {% block content %}
 {% if live %}<div class="br-object-news" role="status" id="object-news" data-controller="br-live" data-br-live-url-value="{% url 'admin:backroom_live' %}" data-br-live-note-value="{{ live.note }}" data-br-live-page-value="{{ live.page }}" data-action="click->br-live#look"{% if live.topic %} data-br-live-stream-value="{% url 'admin:backroom_live_stream' %}?topic={{ live.topic|urlencode }}"{% endif %}></div>{% endif %}
-{% if not is_popup %}<p class="mb-0.5">{% if can_list %}<a class="br-up" href="{{ list_url }}">{{ opts.verbose_name_plural|capfirst }}</a>{% else %}<span class="text-muted">{{ opts.verbose_name_plural|capfirst }}</span>{% endif %}</p>{% endif %}
+{% if not is_popup and labels.list %}<p class="mb-0.5">{% if can_list %}<a class="br-up" href="{{ list_url }}">{{ labels.list }}</a>{% else %}<span class="text-muted">{{ labels.list }}</span>{% endif %}</p>{% endif %}
 <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-  <h1>{% if object_name %}<span class="font-medium text-muted">{{ title }}:</span> {{ object_name }}{% else %}{{ title }}{% endif %}</h1>
+  <h1>{% if object_name and title %}<span class="font-medium text-muted">{{ title }}:</span> {{ object_name }}{% else %}{{ title|default:object_name }}{% endif %}</h1>
   {% if back %}<p class="mb-0"><a href="{{ back.1 }}">{{ back.0 }}</a></p>{% endif %}
   {% if not is_popup and history_url %}
   <div class="flex flex-wrap gap-x-4">{% block links %}
     {% for label, url, attributes in links %}<a href="{{ url }}"{{ attributes }}>{{ label }}</a>{% endfor %}
-    <a class="br-with-icon" href="{{ history_url }}">{% icon "history" %}{% translate "History" %}</a>
+    {% if labels.history %}<a class="br-with-icon" href="{{ history_url }}">{% icon "history" %}{{ labels.history }}</a>{% endif %}
     {% if site_object_url %}<a class="br-with-icon" href="{{ site_object_url }}" data-turbo="false">{% icon "external-link" %}{% translate "View on site" %}</a>{% endif %}
   {% endblock %}</div>
   {% endif %}
 </div>
 {% if intro %}<p class="mt-3 mb-0">{{ intro }}</p>{% endif %}
 {% if actions %}<form method="post" id="object-action" data-turbo="false" data-controller="br-confirm" data-action="submit->br-confirm#ask">{% csrf_token %}{% if opened %}<input type="hidden" name="{{ opened_field }}" value="{{ opened }}">{% endif %}</form>
-<div class="mt-3 flex flex-wrap gap-2">{% for action in actions %}<button class="br-button{% if action.danger %} br-button-danger-quiet{% endif %}" form="object-action" formaction="{{ action.url }}"{% if action.confirm %} data-confirm="{{ action.confirm }}"{% endif %}>{{ action.label }}</button>{% endfor %}</div>{% endif %}
+<div class="mt-3 flex flex-wrap gap-2">{% for action in actions %}<button class="br-button{% if action.danger %} br-button-danger-quiet{% elif action.primary %} br-button-primary{% endif %}" form="object-action" formaction="{{ action.url }}"{% if action.confirm %} data-confirm="{{ action.confirm }}"{% endif %}>{{ action.label }}</button>{% endfor %}</div>{% endif %}
 <div class="mt-3 empty:hidden">{% block above %}{% endblock %}</div>
 {# Without autocomplete="off", going back fills in the values from before the last save. #}
 <form method="post" novalidate autocomplete="off" data-checkable{% if is_multipart %} enctype="multipart/form-data"{% endif %}{% if is_popup or needs_load or is_version %} data-turbo="false"{% endif %} data-controller="br-unsaved br-conditions br-prepopulate{% if not original and not has_errors %} br-first-field{% endif %}" data-action="input->br-unsaved#changed change->br-unsaved#changed submit->br-unsaved#submitted beforeunload@window->br-unsaved#leaving turbo:before-visit@window->br-unsaved#visiting input->br-conditions#update change->br-conditions#update formset:added->br-conditions#update input->br-prepopulate#update change->br-prepopulate#update" data-br-unsaved-message-value="{% translate 'You have unsaved changes. Leave this page?' %}" data-br-unsaved-dirty-value="{{ is_unsaved|yesno:'true,false' }}">
@@ -75,17 +75,17 @@
     {% if is_copy %}
     <button class="br-button br-button-primary" name="_saveasnew" value="1">{% translate "Save as new" %}</button>
     {% elif can_save %}
-    {% if offers_save %}<button class="br-button br-button-primary" name="_save" value="1">{% translate "Save" %}</button>{% endif %}
+    {% if offers_save %}<button class="br-button br-button-primary" name="_save" value="1">{{ labels.save }}</button>{% endif %}
     {% if not is_popup %}
-    {% if can_continue %}<button class="br-button" name="_continue" value="1">{% translate "Save and continue editing" %}</button>{% endif %}
+    {% if can_continue %}<button class="br-button" name="_continue" value="1">{{ labels.save_and_continue }}</button>{% endif %}
     {% if can_copy and can_add %}<button class="br-button" name="_saveasnew" value="1">{% translate "Save as new" %}</button>
-    {% elif can_add %}<button class="br-button" name="_addanother" value="1">{% translate "Save and add another" %}</button>{% endif %}
+    {% elif can_add %}<button class="br-button" name="_addanother" value="1">{{ labels.save_and_add_another }}</button>{% endif %}
     {# These may answer with a page or a file, which Turbo can't show. #}
     {% for name, label in more_buttons %}<button class="br-button" name="{{ name }}" value="1" data-turbo="false">{{ label }}</button>{% endfor %}
     {% endif %}
     {% endif %}
     {% endblock %}
-    {% if delete_url and not is_copy %}{% if not is_popup or offers_delete %}<a class="br-button br-button-danger-quiet ms-auto" href="{{ delete_url }}">{% translate "Delete" %}</a>{% endif %}{% endif %}
+    {% if delete_url and not is_copy %}{% if not is_popup or offers_delete %}<a class="br-button br-button-danger-quiet ms-auto" href="{{ delete_url }}">{{ labels.delete }}</a>{% endif %}{% endif %}
   </div>
   {% endif %}
 </form>

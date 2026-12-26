@@ -107,7 +107,8 @@ permissions count as always. If it's slow, the page asks less often. Set
 turn this off.
 
 After 15 minutes without a key or the mouse the page stops, and goes on when someone is
-back. In full screen it never stops, for a screen on the wall. The login still
+back. [`LIVE_IDLE`](../reference/settings.md#live_idle) changes that. In full screen it never stops, for a screen on
+the wall. The login still
 [ends when it would](inv:django:std:setting#SESSION_COOKIE_AGE), so give that screen's account
 as few permissions as it needs.
 

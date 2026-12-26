@@ -194,6 +194,17 @@ class ModelPages(ModelAdmin):
         """
         return []
 
+    def get_add_buttons(self, request):
+        """The same for the page to add an object, and for ``response_add()``."""
+        return []
+
+    def get_page_labels(self, request, obj=None):
+        """
+        What the list and the form call things, for one user or object. ``None`` leaves
+        something out. See ``conf.PAGE_LABELS``.
+        """
+        return getattr(self, "page_labels", None) or {}
+
     if django.VERSION < (4, 1):
 
         def get_view_on_site_url(self, obj=None):

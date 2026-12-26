@@ -1,6 +1,7 @@
 import copy
 import logging
 import re
+from contextlib import suppress
 from functools import update_wrapper
 
 import django
@@ -76,11 +77,12 @@ class BackroomLoginView(LoginView):
     template_name = "backroom/login.html"
 
     def get_context_data(self, **kwargs):
-        try:
-            # The name that Django's admin looks for.
-            forgotten = reverse("admin_password_reset")
-        except NoReverseMatch:
-            forgotten = None
+        forgotten = None
+        # The name that Django's admin looks for, in urls.py or among the site's own.
+        for name in ("admin_password_reset", "admin:admin_password_reset"):
+            with suppress(NoReverseMatch):
+                current_app = getattr(self.request, "current_app", None)
+                forgotten = forgotten or reverse(name, current_app=current_app)
         return super().get_context_data(password_reset_url=forgotten, **kwargs)
 
     def form_invalid(self, form):
@@ -356,8 +358,15 @@ class BackroomSite:
             request.current_app = self.name
             # For templates that extend backroom/base.html. See fill_page().
             request.backroom_page = (self, extra)
+            try:
+                response = view(request, *args, **kwargs)
+            except PermissionDenied:
+                # Someone who isn't logged in gets the answer of the project.
+                if not self.site.has_permission(request):
+                    raise
+                response = self.refuse(request)
             # A package's page may answer a form of ours, whose script needs to know.
-            return mark(tell_location(request, view(request, *args, **kwargs)))
+            return mark(tell_location(request, response))
 
         return update_wrapper(inner, view)
 
@@ -578,6 +587,7 @@ class BackroomSite:
         """What every page needs. ``each_context()`` has it as well."""
         has_permission = self.site.has_permission(request)
         app_list = self.app_list(request) if has_permission and menu else []
+        sidebar = conf.sidebar(request, app_list) if has_permission and menu else []
         site_url = self.site.site_url
         if site_url == "/" and request.META.get("SCRIPT_NAME"):
             site_url = request.META["SCRIPT_NAME"]
@@ -595,9 +605,10 @@ class BackroomSite:
             "can_change_password": has_permission
             and request.user.has_usable_password(),
             "app_list": app_list,
-            "sidebar": conf.sidebar(request, app_list)
-            if has_permission and menu
-            else [],
+            "sidebar": sidebar or [],
+            "no_menu": sidebar is None,
+            "sidebar_tools": conf.sidebar_tools(request) if has_permission else (),
+            "idle_after": conf.get("LIVE_IDLE"),
             "jobs": SimpleLazyObject(lambda: live.follow_progress(request)),
         }
 

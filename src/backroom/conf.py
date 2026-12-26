@@ -34,6 +34,19 @@ ATTRIBUTION = (
 # What a label can say about a value. The colours are in the stylesheet.
 LABELS = ("neutral", "info", "success", "warning", "danger")
 
+# What ``page_labels`` can rename or leave out.
+PAGE_LABELS = (
+    "add",
+    "change",
+    "view",
+    "list",
+    "history",
+    "save",
+    "save_and_continue",
+    "save_and_add_another",
+    "delete",
+)
+
 DEFAULTS = {
     # Brand colour, as #rrggbb. The whole palette is derived from it.
     "ACCENT": "#0b6157",
@@ -46,6 +59,9 @@ DEFAULTS = {
     "STYLES": [],
     # Sections of model labels and links. All models, by app, without one.
     "SIDEBAR": None,
+    # What the sidebar has besides the links: "search" (Ctrl K), "find" and "theme". Or the
+    # dotted path to a function of the request that returns them.
+    "SIDEBAR_TOOLS": ("search", "find", "theme"),
     # An icon for a model or an app, by label: {"shop.Order": "receipt"}. A guess
     # without one.
     "ICONS": {},
@@ -62,6 +78,9 @@ DEFAULTS = {
     "HISTORY_VALUES": False,
     # Seconds between looks at whether what HOME returns has changed. None turns it off.
     "HOME_REFRESH": 30,
+    # Seconds without a key or the mouse until an open page stops asking for news. None
+    # for never, such as for a screen that nobody touches.
+    "LIVE_IDLE": 15 * 60,
     # Who else has an object open, and what changed in a list. "poll" asks the
     # server every few seconds. "stream" also hears about changes at once, from a
     # second process. False turns it off. See live.py and hints.py.
@@ -106,9 +125,21 @@ def add_icons(app_list, model_admins):
     return app_list
 
 
+def sidebar_tools(request):
+    chosen = get("SIDEBAR_TOOLS")
+    if isinstance(chosen, str):
+        chosen = import_string(chosen)(request)
+    return chosen or ()
+
+
 def sidebar(request, app_list):
-    """Resolve the sidebar for this user; ``app_list`` is already filtered."""
+    """
+    Resolve the sidebar for this user; ``app_list`` is already filtered. ``None`` if they
+    don't get one.
+    """
     sections = _sections(request, app_list)
+    if sections is None:
+        return None
     items = [item for section in sections for item in section["items"]]
     around = [
         str(item["url"])
@@ -126,6 +157,8 @@ def _sections(request, app_list):
     chosen = get("SIDEBAR")
     if isinstance(chosen, str):
         chosen = import_string(chosen)(request)
+    if chosen is False:
+        return None
     if chosen is None:
         return [
             {

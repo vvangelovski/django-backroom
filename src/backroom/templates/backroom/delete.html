@@ -1,6 +1,6 @@
 {% extends "backroom/base.html" %}{% load i18n %}
 {% block content %}
-<h1 class="mb-4">{{ title }}: <span class="text-muted">{{ object }}</span></h1>
+<h1 class="mb-4">{{ title }}{% if object_name %}: <span class="text-muted">{{ object_name }}</span>{% endif %}</h1>
 {% block above %}{% endblock %}
 {% if perms_lacking %}
 <p>{% blocktranslate with name=object %}Deleting “{{ name }}” would also delete related objects, and your account can’t delete these types:{% endblocktranslate %}</p>

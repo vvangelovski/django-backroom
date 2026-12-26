@@ -99,6 +99,9 @@ reloads with a message that says so.
 `danger`
 : Makes the button red. For what's hard to undo.
 
+`primary`
+: `True` makes it the main button on the object's page, such as "Yes, approve".
+
 Django's own {func}`~django.contrib.admin.action` decorator works too, without the last
 two.
 

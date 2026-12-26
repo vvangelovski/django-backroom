@@ -3,6 +3,7 @@
 import re
 from unittest import mock
 
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.test import override_settings
 from shop.models import Category, Customer, Order, Product
@@ -175,6 +176,24 @@ class LiveTests(TwoPeople):
         Product.objects.update(name="Green tea")
         self.page.clock.run_for(241 * 1000)
         self.expect(self.page.get_by_role("link", name="Green tea")).to_be_visible()
+
+    def test_a_page_that_nobody_touches(self):
+        for limit, is_asked in [(60, False), (None, True)]:
+            asked = []
+            with override_settings(BACKROOM={**settings.BACKROOM, "LIVE_IDLE": limit}):
+                context = self.new_context()
+                self.addCleanup(context.close)
+                context.add_cookies(self.page.context.cookies())
+                page = context.new_page()
+                page.clock.install()
+                page.goto("/admin/shop/product/")
+                page.clock.run_for(61 * 1000)
+                page.wait_for_timeout(300)
+                page.on("request", lambda r, asked=asked: asked.append(r.url))
+                for _ in range(4):
+                    page.clock.run_for(31 * 1000)
+                    page.wait_for_timeout(200)
+                self.assertEqual(any("/live/" in url for url in asked), is_asked)
 
     def test_progress(self):
         Product.objects.create(

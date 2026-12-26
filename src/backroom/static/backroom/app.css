@@ -825,7 +825,7 @@
   #main > h1 + * {
     margin-top: calc(var(--br-space) * 4);
   }
-  #main > h2, #main > form > h2 {
+  main :where(h2:not([class])) {
     margin-top: calc(var(--br-space) * 6);
     margin-bottom: calc(var(--br-space) * 3);
     font-size: var(--text-lg);
@@ -833,12 +833,25 @@
     --tw-font-weight: var(--font-weight-semibold);
     font-weight: var(--font-weight-semibold);
   }
+  main :where(h3:not([class])) {
+    margin-top: calc(var(--br-space) * 4);
+    margin-bottom: calc(var(--br-space) * 2);
+    --tw-font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-semibold);
+  }
   :is(.br-field, .br-section, .br-table-wrap, ul, table) + .br-button {
     margin-top: calc(var(--br-space) * 4);
+  }
+  main :where(:not(#main) > :is(h2, h3):not([class]):first-child) {
+    margin-top: 0px;
   }
   main ul {
     list-style-type: disc;
     padding-inline-start: calc(var(--br-space) * 5);
+  }
+  main ol {
+    list-style-type: decimal;
+    padding-inline-start: calc(var(--br-space) * 6);
   }
   ::placeholder {
     color: var(--br-muted);
@@ -1108,6 +1121,9 @@
     background-color: var(--br-hover);
     padding-inline: calc(var(--br-space) * 3.5);
     padding-block: calc(var(--br-space) * 2.5);
+  }
+  .br-message > p:last-child, .br-message > :last-child > p:last-child {
+    margin-bottom: 0px;
   }
   .br-message > .br-icon {
     margin-inline-end: calc(var(--br-space) * -1.5);
@@ -2405,6 +2421,18 @@
     line-height: var(--tw-leading, var(--text-sm--line-height));
     --tw-font-weight: var(--font-weight-medium);
     font-weight: var(--font-weight-medium);
+  }
+  .br-card .br-field {
+    display: block;
+    padding-block: calc(var(--br-space) * 1.5);
+  }
+  .br-card .br-field > :is(label, span) {
+    padding-top: 0px;
+    padding-bottom: var(--br-space);
+    font-size: var(--text-base);
+    line-height: var(--tw-leading, var(--text-base--line-height));
+    --tw-font-weight: var(--font-weight-normal);
+    font-weight: var(--font-weight-normal);
   }
   .br-field > div > input[type="checkbox"] {
     margin-top: calc(var(--br-space) * 2.5);

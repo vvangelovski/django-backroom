@@ -9,7 +9,8 @@
   {# Everything else on this domain, uploaded files included, is loaded by the browser itself. #}
   <meta name="turbo-root" content="{% url 'admin:index' %}">
   <meta name="backroom-version" content="{{ backroom_version }}">
-  <title>{% if environment %}{{ environment.text }}: {% endif %}{{ title }}{% if object %}: {{ object }}{% elif object_name %}: {{ object_name }}{% endif %} | {{ site_title }}</title>
+  {% if idle_after is not None %}<meta name="backroom-idle" content="{{ idle_after }}">{% endif %}
+  <title>{% if environment %}{{ environment.text }}: {% endif %}{{ title }}{% if object_name %}{% if title %}: {% endif %}{{ object_name }}{% elif object and object_name is None %}: {{ object }}{% endif %} | {{ site_title }}</title>
   {# Django makes the nonce once it is printed, and says it is false until then. #}
   {% if csp_nonce is not None and csp_nonce != "" %}<meta name="csp-nonce" content="{{ csp_nonce }}">
   {% endif %}<script src="{% static 'backroom/early.js' %}" data-turbo-track="reload"></script>
@@ -36,7 +37,7 @@
 <body class="{% if opts %}app-{{ opts.app_label }} model-{{ opts.model_name }}{% endif %}"{% if is_popup %} data-popup{% endif %}{% if environment %} data-environment="{{ environment.kind }}"{% endif %}>
   <a class="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-2 focus:z-50 focus:bg-surface focus:p-2" href="#main" data-turbo="false">{% translate "Skip to main content" %}</a>
   <div class="{% if not is_popup %}min-h-screen md:grid md:grid-cols-[15rem_minmax(0,1fr)]{% endif %}" data-controller="br-sidebar" data-action="keydown.esc->br-sidebar#escape">
-    {% if has_permission and not is_popup %}
+    {% block menu %}{% if has_permission and not is_popup and not no_menu %}
     <aside class="br-sidebar">{% block sidebar %}
       <div class="flex items-center justify-between gap-4 px-4 py-3 md:block md:px-5 md:pt-5">
         <a class="text-lg/snug font-bold tracking-tight text-ink no-underline" href="{% url 'admin:index' %}">{% if logo %}<img class="max-h-10 max-w-full" src="{{ logo }}" alt="{{ site_header }}">{% else %}{{ site_header }}{% endif %}</a>
@@ -44,8 +45,8 @@
         <button type="button" class="br-button md:hidden" aria-expanded="false" aria-controls="sidebar-body" data-br-sidebar-target="toggle" data-action="br-sidebar#toggle">{% icon "menu" %} {% translate "Menu" context "backroom" %}</button>
       </div>
       <div class="flex min-h-0 flex-1 flex-col pt-1 max-md:hidden md:pt-0" id="sidebar-body" data-br-sidebar-target="body">
-        <button type="button" class="br-button br-search mx-4 mb-2 gap-3 max-md:w-[calc(100%-2rem)]" data-action="br-sidebar#search" aria-keyshortcuts="Control+K Meta+K">{% icon "search" %}{% translate "Search" %}<span class="sr-only">, </span> <kbd class="ms-auto font-sans text-xs font-normal text-muted">Ctrl K</kbd></button>
-        <input type="search" class="br-find mx-4 mb-2 w-auto" aria-label="{% translate 'Find a page' %}" placeholder="{% translate 'Find a page' %}" autocomplete="off" data-br-sidebar-target="search" data-action="input->br-sidebar#filter keydown.enter->br-sidebar#open">
+        {% if "search" in sidebar_tools %}<button type="button" class="br-button br-search mx-4 mb-2 gap-3 max-md:w-[calc(100%-2rem)]" data-action="br-sidebar#search" aria-keyshortcuts="Control+K Meta+K">{% icon "search" %}{% translate "Search" %}<span class="sr-only">, </span> <kbd class="ms-auto font-sans text-xs font-normal text-muted">Ctrl K</kbd></button>{% endif %}
+        {% if "find" in sidebar_tools %}<input type="search" class="br-find mx-4 mb-2 w-auto" aria-label="{% translate 'Find a page' %}" placeholder="{% translate 'Find a page' %}" autocomplete="off" data-br-sidebar-target="search" data-action="input->br-sidebar#filter keydown.enter->br-sidebar#open">{% endif %}
         <nav class="flex-1 overflow-y-auto px-2 pb-4 md:ps-3 md:pe-0" aria-label="{% translate 'Main' context "backroom" %}" data-br-sidebar-target="nav">
           {% for section in sidebar %}
           <section data-br-sidebar-target="section">
@@ -60,24 +61,31 @@
           <p class="text-muted" data-br-sidebar-target="empty" hidden>{% translate "No page matches." %}</p>
         </nav>
         <div class="br-account">
-          <span class="font-semibold wrap-anywhere">{{ request.user.get_username }}</span>
+          <span class="font-semibold wrap-anywhere">{% firstof request.user.get_short_name request.user.get_username %}</span>
           <div class="mt-0.5 mb-2.5 flex flex-wrap gap-x-4 gap-y-1 *:min-h-6">
             {% if site_url %}<a href="{{ site_url }}" data-turbo="false">{% translate "View site" %}</a>{% endif %}
             {% if can_change_password %}<a href="{% url 'admin:password_change' %}">{% translate "Change password" %}</a>{% endif %}
             <form method="post" action="{% url 'admin:logout' %}" data-turbo="false" data-unchecked>{% csrf_token %}<button class="br-link-button">{% translate "Log out" %}</button></form>
           </div>
-          <label class="flex items-center justify-between gap-3 text-muted" data-controller="br-theme">{% translate "Theme" context "backroom" %}
+          {% if "theme" in sidebar_tools %}<label class="flex items-center justify-between gap-3 text-muted" data-controller="br-theme">{% translate "Theme" context "backroom" %}
             <select class="min-h-0 w-auto py-0.5" data-br-theme-target="select" data-action="br-theme#change">
               <option value="">{% translate "System" context "backroom" %}</option>
               <option value="light">{% translate "Light" context "backroom" %}</option>
               <option value="dark">{% translate "Dark" context "backroom" %}</option>
             </select>
-          </label>
+          </label>{% endif %}
         </div>
       </div>
     {% endblock %}</aside>
+    {% if "search" in sidebar_tools %}
+    <dialog class="br-palette" aria-label="{% translate 'Search' %}" data-controller="br-palette" data-action="keydown.ctrl+k@window->br-palette#open keydown.meta+k@window->br-palette#open click->br-palette#outside" data-br-palette-url-value="{% url 'admin:backroom_search' %}?" data-br-palette-none-value="{% translate 'No results found' %}" data-br-palette-failed-value="{% translate 'The search failed. Try again.' %}">
+      <input type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="palette-options" aria-label="{% translate 'Search pages and records' %}" placeholder="{% translate 'Search pages and records' %}" autocomplete="off" data-br-palette-target="input" data-action="input->br-palette#type keydown->br-palette#key">
+      <ul role="listbox" id="palette-options" aria-label="{% translate 'Results' context "backroom" %}" data-br-palette-target="list" hidden></ul>
+      <p role="status" data-br-palette-target="status" hidden></p>
+    </dialog>
     {% endif %}
-    <main id="main" tabindex="-1" class="{% block main_class %}min-w-0 px-4 pt-5 pb-12 md:col-start-2 md:px-8 md:pt-7 md:pb-16{% endblock %} outline-none">
+    {% endif %}{% endblock %}
+    <main id="main" tabindex="-1" class="{% block main_class %}min-w-0 px-4 pt-5 pb-12 {% if no_menu %}md:col-span-full{% else %}md:col-start-2{% endif %} md:px-8 md:pt-7 md:pb-16{% endblock %} outline-none">
       {% block notice %}{% endblock %}
       {% for message in messages %}
       <div class="br-message br-message-{{ message|message_kind }}" role="status" data-controller="br-message" data-turbo-temporary>
@@ -103,13 +111,6 @@
       <button type="button" class="cursor-pointer px-1 text-xl/none" data-action="br-message#dismiss" aria-label="{% translate 'Close' %}">×</button>
     </div>
   </template>
-  {% endif %}
-  {% if has_permission and not is_popup %}
-  <dialog class="br-palette" aria-label="{% translate 'Search' %}" data-controller="br-palette" data-action="keydown.ctrl+k@window->br-palette#open keydown.meta+k@window->br-palette#open click->br-palette#outside" data-br-palette-url-value="{% url 'admin:backroom_search' %}?" data-br-palette-none-value="{% translate 'No results found' %}" data-br-palette-failed-value="{% translate 'The search failed. Try again.' %}">
-    <input type="text" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="palette-options" aria-label="{% translate 'Search pages and records' %}" placeholder="{% translate 'Search pages and records' %}" autocomplete="off" data-br-palette-target="input" data-action="input->br-palette#type keydown->br-palette#key">
-    <ul role="listbox" id="palette-options" aria-label="{% translate 'Results' context "backroom" %}" data-br-palette-target="list" hidden></ul>
-    <p role="status" data-br-palette-target="status" hidden></p>
-  </dialog>
   {% endif %}
 </body>
 </html>

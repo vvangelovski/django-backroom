@@ -139,7 +139,9 @@ installed package. Take the idea, not the file.
 1. Is there a `ModelAdmin` hook for it? They all work here: `get_*`, `has_*_permission`,
    `save_*`, `response_*`, `formfield_for_*`.
 2. Would a page of its own be clearer than a form bent into shape? `docs/guides/templates-and-scripts.md`.
-3. Is it for people who aren't staff? Then it's an ordinary Django view, not a page of the admin.
+3. Is it for people who aren't staff? With an account they can work in it too: a site of your own with
+   `has_permission()` and `login_form`, `page_labels` for their words, a smaller menu. All in
+   `docs/guides/apps.md`. Pages for strangers are ordinary Django views.
 
 ## Before you call it done
 

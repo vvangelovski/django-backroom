@@ -38,7 +38,8 @@ Everything in the pictures comes from [the example projects](examples/index.md) 
 - **Have a project already?** [Moving over](guides/moving-over.md) has the steps, and
   what doesn't carry over. [From django-unfold](guides/from-unfold.md), there's one step more.
 - **Building something new?** [The examples](examples/index.md) show how an admin with several
-  roles, clients or levels fits together.
+  roles, clients or levels fits together, and [An app for everyone](guides/apps.md) what to change
+  if it isn't only for staff.
 - **Working with a coding agent?** The package brings
   [skills](guides/coding-agents.md) for starting, moving, customising and upgrading.
 - **Looking something up?** [Settings](reference/settings.md) and
@@ -124,6 +125,7 @@ guides/look
 guides/styling
 guides/templates
 guides/templates-and-scripts
+guides/apps
 guides/jquery
 guides/turbo
 ```

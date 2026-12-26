@@ -5,7 +5,7 @@
   <h1>{{ title }}</h1>
   <div class="flex flex-wrap items-center gap-2.5">{% block links %}
     {% for label, url, attributes in links %}<a href="{{ url }}"{{ attributes }}>{{ label }}</a>{% endfor %}
-    {% if add_url %}<a class="br-button br-button-primary" href="{{ add_url }}">{% icon "plus" %} {% blocktranslate with name=opts.verbose_name %}Add {{ name }}{% endblocktranslate %}</a>{% endif %}
+    {% if add_url %}<a class="br-button br-button-primary" href="{{ add_url }}">{% icon "plus" %} {{ add_label }}</a>{% endif %}
   {% endblock %}</div>
 </div>
 <p class="sr-only" role="status" id="list-status"></p>
@@ -80,7 +80,7 @@
   {% elif list.hides_objects %}
   <div class="br-empty"><p>{% blocktranslate with name=opts.verbose_name_plural %}No {{ name }} match this search.{% endblocktranslate %}</p>{% if list.is_narrowed %}<a class="br-button" href="{{ list.reset_url }}" data-turbo-frame="list" data-turbo-action="advance">{% translate "Clear all" %}</a>{% endif %}</div>
   {% else %}
-  <div class="br-empty"><p>{% blocktranslate with name=opts.verbose_name_plural %}There are no {{ name }} yet.{% endblocktranslate %}</p>{% if add_url %}<a class="br-button" href="{{ add_url }}">{% icon "plus" %} {% blocktranslate with name=opts.verbose_name %}Add {{ name }}{% endblocktranslate %}</a>{% endif %}</div>
+  <div class="br-empty"><p>{% blocktranslate with name=opts.verbose_name_plural %}There are no {{ name }} yet.{% endblocktranslate %}</p>{% if add_url %}<a class="br-button" href="{{ add_url }}">{% icon "plus" %} {{ add_label }}</a>{% endif %}</div>
   {% endif %}
 
   <nav class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-muted" aria-label="{% translate 'Pagination' context "backroom" %}">

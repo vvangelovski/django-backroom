@@ -30,7 +30,7 @@ from .compat import (
     path_of,
     registered_sites,
 )
-from .conf import DEFAULTS, LABELS
+from .conf import DEFAULTS, LABELS, PAGE_LABELS
 from .packages import is_autocomplete_filter
 from .replacing import replacement_for
 
@@ -57,6 +57,15 @@ def check_settings(app_configs, **kwargs):
     is_pair = isinstance(value, (list, tuple)) and len(value) == 2
     if value and not isinstance(value, str) and not (is_pair and value[1] in LABELS):
         problems.append(unknown_label("BACKROOM['ENVIRONMENT']", value))
+    tools = conf.get("SIDEBAR_TOOLS") or ()
+    if not isinstance(tools, str) and set(tools) - set(DEFAULTS["SIDEBAR_TOOLS"]):
+        problems.append(
+            checks.Error(
+                f"BACKROOM['SIDEBAR_TOOLS'] has something unknown: {list(tools)}.",
+                hint=f"Choose from {', '.join(DEFAULTS['SIDEBAR_TOOLS'])}.",
+                id="backroom.E012",
+            )
+        )
     # What a function returns isn't known before there's a request.
     sidebar_setting = conf.get("SIDEBAR") or []
     if isinstance(sidebar_setting, str):
@@ -265,6 +274,14 @@ def check_options(admin, model_admin):
             hint='For example {"reason": {"status": "rejected"}}.',
             obj=admin,
             id="backroom.E004",
+        )
+    labels = getattr(admin, "page_labels", None) or {}
+    if isinstance(labels, dict) and (unknown := labels.keys() - set(PAGE_LABELS)):
+        yield checks.Error(
+            f"page_labels has something unknown: {', '.join(sorted(map(str, unknown)))}.",
+            hint=f"Choose from {', '.join(PAGE_LABELS)}.",
+            obj=admin,
+            id="backroom.E013",
         )
     ordering = getattr(admin, "ordering_field", None)
     if ordering and admin.fields and ordering not in pictures.flat(admin.fields):

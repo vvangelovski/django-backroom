@@ -61,6 +61,8 @@ below another entry's address, only the closest one is marked as the current pag
 `"shop.access:sees_prices"` calls `sees_prices(request)` in `shop/access.py`. It only
 hides the link. The page behind it needs a check of its own.
 
+For another menu for each role, or none, see [](apps.md#a-smaller-menu-or-none).
+
 ## Icons
 
 Every model has an icon in the sidebar and on the home page. Backroom guesses it from the name of

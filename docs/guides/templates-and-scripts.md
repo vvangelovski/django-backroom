@@ -49,12 +49,13 @@ class OrderAdmin(admin.ModelAdmin):
 
 What the sidebar needs is added by `backroom/base.html` itself, whether you return a
 {class}`~django.template.response.TemplateResponse` or call `render()`. Pages that don't
-extend it get no variables from Backroom.
+extend it get no variables from Backroom. For a page without the menu, extend `backroom/plain.html`, which has the
+same blocks except `sidebar`.
 
 That goes for addresses from `get_urls()`. A page with an address elsewhere in the project has an empty menu.
 
 `admin_view()` checks that someone may use the admin at all. Whether they may see this
-order is up to you.
+order is up to you. If your page raises `PermissionDenied`, the answer is ours, with the menu.
 
 On an `AdminSite`, the page works the same. You may add `**self.each_context(request)` to
 the context, but don't have to.

@@ -50,9 +50,17 @@ A list of sections. Each has a `title` and `items`. An item is a model written a
 
 Instead of the list, `SIDEBAR` can be the path of a function that takes the request and returns
 one, such as `"shop.menu.sidebar"`. That's for apps that add to the menu when Django starts, or
-for a menu that differs by user. `None` from it means every model by app.
+for a menu that differs by user. `None` from it means every model by app, and `False` no menu at all.
 
 See [](../guides/look.md#sidebar).
+
+## `SIDEBAR_TOOLS`
+
+Default: `("search", "find", "theme")`
+
+What the sidebar has besides the links: the button for [Ctrl K](../guides/search.md), the box *Find a page*, and the
+choice of light or dark. Or the path of a function that takes the request and returns a list of them. See
+[](../guides/apps.md#a-smaller-menu-or-none).
 
 ## `ICONS`
 
@@ -137,6 +145,13 @@ lists, figures on the home page. [What people see](../guides/live.md)
 
 `False`
 : Off. Pages show how things were when they were opened.
+
+## `LIVE_IDLE`
+
+Default: `900`
+
+After how many seconds without a key or the mouse an open page stops keeping up. It goes on when someone is back.
+`None` means never, for a screen that nobody touches. Each open page then asks day and night.
 
 ## `LIVE_DATABASE`
 

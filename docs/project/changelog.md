@@ -5,6 +5,14 @@
 New:
 
 - Backroom is translated into Dutch.
+- [An app for everyone](../guides/apps.md): a guide for an admin that isn't only for staff.
+- [`page_labels`](../guides/apps.md#words) gives a form's heading, buttons and links other words, or leaves them out.
+  `@action(primary=True)` makes a button the main one, and `get_add_buttons()` adds some to the page to add an object.
+- `backroom/card.html` for pages like the one to log in, and `backroom/plain.html` for pages without the menu.
+- [`SIDEBAR_TOOLS`](../reference/settings.md#sidebar_tools) takes the search or the theme out of the menu, and
+  `SIDEBAR` can return `False` for no menu. [`LIVE_IDLE`](../reference/settings.md#live_idle) changes the 15 minutes
+  after which an open page stops.
+- The menu shows the first name instead of the user name, as Django's admin does.
 - A guide to [moving over from django-unfold](../guides/from-unfold.md).
 - A change someone else made to a text in another table, such as django-parler's translations, is kept like
   one to the object itself, if you left that text alone. If you both changed it, you're asked. It was lost, and
@@ -12,6 +20,11 @@ New:
 
 Fixed:
 
+- `title` in the `extra_context` of a form or a delete page replaces the whole heading, as in Django's admin. The object's
+  name was still added to it. If you want it there, pass it as `subtitle`.
+- `PermissionDenied` in a page of your own shows the same page as elsewhere, with the menu. It was a bare "403 Forbidden".
+- Headings and numbered lists anywhere on a page of your own have our look, and a `br-message` with a `<p>` in it is as
+  high as others.
 - With [django-treebeard](../guides/lists.md#trees), a `get_deleted_objects()` of your own was given everything
   inside the row as well. One that looks there itself found nothing left to forbid, and the rows were deleted.
 - "red, blue" typed in a box of a PostgreSQL `ArrayField` was stored as one item. It's two, as in Django's admin.

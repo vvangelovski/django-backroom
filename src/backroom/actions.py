@@ -30,8 +30,13 @@ __all__ = ["action"]
 SEEN = "_seen"
 
 
-def action(*, description=None, permissions=None, confirm=None, danger=False):
-    """Django's ``@admin.action``, plus a question to ask first and a red button."""
+def action(
+    *, description=None, permissions=None, confirm=None, danger=False, primary=False
+):
+    """
+    Django's ``@admin.action``, plus a question to ask first, and a button that's red, or
+    filled because it's the main one.
+    """
 
     def decorate(function):
         if permissions is not None:
@@ -40,6 +45,7 @@ def action(*, description=None, permissions=None, confirm=None, danger=False):
             function.short_description = description
         function.confirm = confirm
         function.danger = danger
+        function.primary = primary
         return function
 
     return decorate
@@ -52,6 +58,7 @@ class Button:
     url: str
     confirm: str = ""
     danger: bool = False
+    primary: bool = False
 
 
 def is_allowed(model_admin, request, function, obj):
@@ -119,6 +126,7 @@ def buttons(view, place, obj):
                 url=url,
                 confirm=getattr(function, "confirm", None) or "",
                 danger=getattr(function, "danger", False),
+                primary=getattr(function, "primary", False),
             )
         )
     return found

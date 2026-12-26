@@ -117,15 +117,23 @@
   #main > h1 + * {
     @apply mt-4;
   }
-  #main > h2,
-  #main > form > h2 {
+  main :where(h2:not([class])) {
     @apply mt-6 mb-3 text-lg/tight font-semibold;
+  }
+  main :where(h3:not([class])) {
+    @apply mt-4 mb-2 font-semibold;
   }
   :is(.br-field, .br-section, .br-table-wrap, ul, table) + .br-button {
     @apply mt-4;
   }
+  main :where(:not(#main) > :is(h2, h3):not([class]):first-child) {
+    @apply mt-0;
+  }
   main ul {
     @apply list-disc ps-5;
+  }
+  main ol {
+    @apply list-decimal ps-6;
   }
   ::placeholder {
     @apply text-muted opacity-100;
@@ -232,6 +240,10 @@
   }
   .br-message {
     @apply mb-5 flex justify-between gap-4 rounded-md bg-hover px-3.5 py-2.5;
+  }
+  .br-message > p:last-child,
+  .br-message > :last-child > p:last-child {
+    @apply mb-0;
   }
   .br-message > .br-icon {
     @apply mt-0.5 -me-1.5 size-5 text-muted;
@@ -928,6 +940,13 @@
   }
   .br-field > :is(label, span) {
     @apply block pt-1.75 text-sm font-medium;
+  }
+  /* There's no room for labels beside the boxes. */
+  .br-card .br-field {
+    @apply block py-1.5;
+  }
+  .br-card .br-field > :is(label, span) {
+    @apply pt-0 pb-1 text-base font-normal;
   }
   .br-field > div > input[type="checkbox"] {
     @apply mt-2.5;

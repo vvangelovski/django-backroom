@@ -1,6 +1,6 @@
 {% load i18n %}<dialog class="br-palette br-move" id="move-row" aria-labelledby="move-title" data-controller="br-move" data-br-move-none-value="{% translate 'No results found' %}" data-br-move-failed-value="{% translate 'The search failed. Try again.' %}" data-action="click->br-move#outside">
   <form method="dialog" data-turbo="false" data-action="submit->br-move#send">
-    <h2 id="move-title" data-br-move-target="title" data-text="{% blocktranslate with name='%s' %}Move “{{ name }}”{% endblocktranslate %}"></h2>
+    <h2 class="wrap-anywhere" id="move-title" data-br-move-target="title" data-text="{% blocktranslate with name='%s' %}Move “{{ name }}”{% endblocktranslate %}"></h2>
     <label>{% translate "Where" context "backroom" %}
       <select data-br-move-target="place" data-action="br-move#choosePlace">
         <option value="inside">{% translate "Inside" context "backroom" %}</option>

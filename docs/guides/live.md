@@ -139,7 +139,7 @@ who may open it. Names are the full name of the account, or else its user name.
 
 Asking doesn't keep anyone logged in, not even with
 {setting}`SESSION_SAVE_EVERY_REQUEST`. A page stops after 15 minutes without a key or the
-mouse, and carries on when someone is back. That's also what limits a package with a timeout
+mouse, or what [`LIVE_IDLE`](../reference/settings.md#live_idle) says, and carries on when someone is back. That's also what limits a package with a timeout
 of its own, which may count these requests to `live/` as activity. If it can leave out an
 address, leave out that one.
 

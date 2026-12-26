@@ -25,7 +25,7 @@
 {% endblock %}
 {% block recent %}{% if recent or log_url %}
 <section class="br-section">
-  <div class="flex flex-wrap items-baseline justify-between gap-x-4"><h2>{% translate "Your recent changes" %}</h2>{% if log_url %}<a href="{{ log_url }}">{% translate "Everyone’s changes" %}</a>{% endif %}</div>
+  <div class="flex flex-wrap items-baseline justify-between gap-x-4"><h2 class="wrap-anywhere">{% translate "Your recent changes" %}</h2>{% if log_url %}<a href="{{ log_url }}">{% translate "Everyone’s changes" %}</a>{% endif %}</div>
   <ul class="list-none ps-0">
     {% for entry, url in recent %}
     <li class="py-1.5 wrap-anywhere">{% if url %}<a href="{{ url }}"><bdi>{{ entry.object_repr }}</bdi></a>{% else %}<bdi>{{ entry.object_repr }}</bdi>{% endif %} <span class="text-muted">{{ entry.content_type.name|default:"" }}, {{ entry.get_action_flag_display|lower }}, {{ entry.action_time|timesince }}</span></li>

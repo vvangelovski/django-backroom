@@ -20,6 +20,9 @@ if ! podman secret inspect backroom-demo-key >/dev/null 2>&1; then
   echo "There's no key for Tailscale yet. See README.md, step 2." >&2
   exit 1
 fi
+if ! podman secret inspect backroom-demo-salt >/dev/null 2>&1; then
+  head -c 32 /dev/urandom | base64 | tr -d '\n' | podman secret create backroom-demo-salt - >/dev/null
+fi
 
 podman build --pull=newer -t localhost/backroom-demo -f "$here/Containerfile" "$here/../../../.."
 

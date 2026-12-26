@@ -16,6 +16,8 @@ DEBUG = False
 SECRET_KEY = get_random_secret_key()
 # Tailscale's addresses, unless you have a domain of your own.
 ALLOWED_HOSTS = os.environ.get("DEMO_HOST", ".ts.net").split(",")
+# For visits.py. It stays the same, or a visitor would be a new one every hour.
+DEMO_SALT = os.environ.get("DEMO_SALT") or SECRET_KEY
 ROOT_URLCONF = "demo.urls"
 WSGI_APPLICATION = "demo.wsgi.application"
 
@@ -24,6 +26,7 @@ INSTALLED_APPS = ["demo", *INSTALLED_APPS]
 MIDDLEWARE = [
     MIDDLEWARE[0],
     "whitenoise.middleware.WhiteNoiseMiddleware",
+    "demo.visits.count_visits",
     "django.middleware.csp.ContentSecurityPolicyMiddleware",
     *MIDDLEWARE[1:],
 ]
@@ -68,7 +71,10 @@ LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
     "handlers": {"console": {"class": "logging.StreamHandler"}},
-    "loggers": {"django": {"handlers": ["console"], "level": "ERROR"}},
+    "loggers": {
+        "django": {"handlers": ["console"], "level": "ERROR"},
+        "demo.visits": {"handlers": ["console"], "level": "INFO"},
+    },
 }
 
 BACKROOM = {

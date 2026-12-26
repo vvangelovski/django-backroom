@@ -14,6 +14,8 @@ Tmpfs=/data:size=64m,mode=1777
 Tmpfs=/tmp:size=16m,mode=1777
 DropCapability=all
 NoNewPrivileges=true
+# For counting visitors without keeping their addresses. install.sh makes it.
+Secret=backroom-demo-salt,type=env,target=DEMO_SALT
 # Only for a domain of your own. Tailscale's addresses work without it.
 #Environment=DEMO_HOST=demo.example.com
 

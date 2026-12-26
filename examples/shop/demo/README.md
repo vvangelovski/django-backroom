@@ -70,6 +70,16 @@ A new address can take ten minutes until everybody can open it.
 | `systemctl --user list-timers backroom-demo-reset.timer` | The next fresh start |
 | `systemctl --user show backroom-demo -p MemoryCurrent -p MemoryMax -p CPUQuotaPerSecUSec` | How much it uses, and the limits |
 
+## Who visits
+
+`examples/shop/demo/deploy/stats.sh` shows the visitors, logins and pages of each day, and which
+sites people came from. `stats.sh 7` shows only the last seven days.
+
+Nothing is sent to anyone. The shop writes a line for each page to this computer's log, which the
+hourly fresh start leaves alone. It has no addresses in it: a visitor is a code that changes every
+day, so someone who comes back tomorrow counts again. Search engines and other programs that say
+what they are don't count. The log is systemd's, which deletes old lines when it needs the space.
+
 ## Later
 
 - **Update:** `git pull` and run `install.sh` again. The version of Backroom is in
@@ -85,7 +95,7 @@ A new address can take ten minutes until everybody can open it.
   systemctl --user daemon-reload
   podman volume rm systemd-backroom-demo-socket systemd-backroom-demo-tunnel
   podman network rm systemd-backroom-demo
-  podman secret rm backroom-demo-key
+  podman secret rm backroom-demo-key backroom-demo-salt
   ```
 
   Then remove the machine in Tailscale's console.

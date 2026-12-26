@@ -1,10 +1,12 @@
 import re
 
+from demo.stats import report
 from django.contrib.auth.models import User
 from django.contrib.messages import get_messages
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import override_settings
+from django.utils import timezone
 from shop.models import Order, Photo, Product, Supplier
 
 from tests_examples import ExampleTestCase
@@ -103,6 +105,44 @@ class DemoTests(ExampleTestCase):
         product.refresh_from_db()
         self.assertEqual(product.name, "Changed")
         self.assertTrue(product.image)
+
+    def test_visits_are_counted(self):
+        def visit(address, path="/admin/", **headers):
+            headers = {
+                "HTTP_X_FORWARDED_FOR": address,
+                "HTTP_USER_AGENT": "Mozilla/5.0",
+                "HTTP_ACCEPT": "text/html",
+                **headers,
+            }
+            return self.client.get(path, **headers)
+
+        with self.assertLogs("demo.visits") as found:
+            visit("192.0.2.1", "/admin/login/", HTTP_REFERER="https://example.com/a?b")
+            self.log_in("demo")
+            visit("192.0.2.1", HTTP_REFERER="https://demo.example.ts.net/admin/login/")
+            visit("192.0.2.1", "/admin/shop/product/?q=secret")
+            visit("192.0.2.2")
+            visit("192.0.2.3", HTTP_USER_AGENT="Googlebot/2.1")
+            # A part of a page, and what a script looks up.
+            visit("192.0.2.4", HTTP_TURBO_FRAME="peek")
+            visit("192.0.2.4", HTTP_ACCEPT="*/*")
+            self.client.logout()
+            self.client.post(
+                "/admin/login/",
+                {"username": "demo", "password": "demo"},
+                HTTP_X_FORWARDED_FOR="192.0.2.2",
+                HTTP_USER_AGENT="Mozilla/5.0",
+            )
+        lines = [record.getMessage() for record in found.records]
+        self.assertNotIn("192.0.2", "".join(lines))
+        self.assertNotIn("secret", "".join(lines))
+        text = report(["The example shop is ready.", "3", *lines])
+        day = timezone.localdate().isoformat()
+        self.assertRegex(text, rf"{day} +2 +1 +4\n")
+        self.assertRegex(text, r"1  example\.com\n")
+        self.assertNotIn("demo.example.ts.net", text)
+        self.assertIn("Not counted: 1 by programs", text)
+        self.assertEqual(report([]), "No visits yet.")
 
     def test_no_uploads(self):
         self.log_in("demo")

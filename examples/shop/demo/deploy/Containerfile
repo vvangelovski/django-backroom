@@ -1,0 +1,24 @@
+# Built from the root of the repository:
+#   podman build -t localhost/backroom-demo -f examples/shop/demo/deploy/Containerfile .
+FROM docker.io/library/python:3.13-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 DJANGO_SETTINGS_MODULE=demo.settings
+WORKDIR /srv
+# The release that people get too. The shop beside it has to fit it.
+ARG BACKROOM=django-backroom==0.1.0b7
+RUN pip install --no-cache-dir "$BACKROOM" "Django~=6.1.0" "gunicorn~=27.0" Pillow "whitenoise~=6.12"
+COPY examples/shop shop
+
+WORKDIR /srv/shop
+# The sample pictures are stored now, since the container can't write to that folder later.
+# The database that comes with them is thrown away: its dates count back from today, so each
+# start makes a new one.
+RUN mkdir /data /socket \
+  && python -m django collectstatic --noinput --verbosity 0 \
+  && python -m django migrate --verbosity 0 \
+  && python -m django seed_shop \
+  && rm /data/db.sqlite3 \
+  && chown 10001:10001 /data /socket
+
+USER 10001:10001
+CMD ["sh", "demo/deploy/start.sh"]

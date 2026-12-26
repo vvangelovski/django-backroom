@@ -1,0 +1,29 @@
+[Unit]
+Description=The Backroom demo shop
+
+[Container]
+Image=localhost/backroom-demo
+ContainerName=backroom-demo
+# No network at all: the tunnel talks to it by way of a socket.
+Network=none
+Volume=backroom-demo-socket.volume:/socket
+# Everything a visitor changes is in memory, so a restart is a fresh start.
+ReadOnly=true
+ReadOnlyTmpfs=false
+Tmpfs=/data:size=64m,mode=1777
+Tmpfs=/tmp:size=16m,mode=1777
+DropCapability=all
+NoNewPrivileges=true
+# Only for a domain of your own. Tailscale's addresses work without it.
+#Environment=DEMO_HOST=demo.example.com
+
+[Service]
+Restart=always
+RestartSec=5
+MemoryMax=512M
+MemorySwapMax=0
+CPUQuota=100%
+TasksMax=100
+
+[Install]
+WantedBy=default.target

@@ -33,8 +33,8 @@ Search the project for:
 - [ ] third-party packages with an admin of their own: `jobs/packages.md`
 - [ ] tables with more than 100,000 rows. Set `SEARCH` before anyone logs in
 - [ ] actions that work with nothing ticked. They need a link: `jobs/troubleshoot.md`
-- [ ] the language staff use. Backroom's own texts are in English, German, Spanish, French
-      and Hebrew
+- [ ] the language staff use. Backroom's own texts are in English, German, Spanish, French,
+      Dutch and Hebrew
 
 Run the project's tests and keep the result.
 

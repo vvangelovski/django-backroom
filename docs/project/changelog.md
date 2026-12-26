@@ -2,6 +2,10 @@
 
 ## Not released yet
 
+New:
+
+- Backroom is translated into Dutch.
+
 Fixed:
 
 - `manage.py check` only looked at the first of the models that are registered without a `ModelAdmin` class. For the

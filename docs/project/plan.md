@@ -20,7 +20,7 @@ All of this can be tried in the [example projects](../examples/index.md):
 - [Maps](../guides/maps.md) for GeoDjango.
 - [Support for packages](../guides/packages.md) that extend the admin.
 - [Skills for coding agents](../guides/coding-agents.md), for starting, moving, customising and upgrading.
-- German, Spanish, French and Hebrew.
+- German, Spanish, French, Dutch and Hebrew.
 
 ## Still open before 0.1.0
 

@@ -237,7 +237,7 @@ package's, a link to its page.
 - The *Documentation* link of `django.contrib.admindocs` isn't there. Its pages work, so you can add a
   link to [the menu](../reference/settings.md#sidebar).
 - Before you take away your own access, the page asks you to confirm.
-- Backroom is translated into German, Spanish, French and Hebrew. In other languages, some
+- Backroom is translated into German, Spanish, French, Dutch and Hebrew. In other languages, some
   of its text is in English. [You can add yours](../project/contributing.md#translations),
   or only in your project: copy one of our `django.po` files to a folder in `LOCALE_PATHS`, such as
   `locale/fi/LC_MESSAGES/`, translate it and run `compilemessages`.

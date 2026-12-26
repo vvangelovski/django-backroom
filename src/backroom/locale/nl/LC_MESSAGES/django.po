@@ -1,0 +1,1572 @@
+# Translations of django-backroom.
+# Strings that Django itself translates are left out.
+msgid ""
+msgstr ""
+"Project-Id-Version: django-backroom 0.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 00:39+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: django-backroom\n"
+"Language-Team: nl\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: changes.py formview.py
+msgid "another shape"
+msgstr "een andere vorm"
+
+#: compat.py
+msgid "After you’ve created a user, you’ll be able to edit more user options."
+msgstr "Nadat u een gebruiker hebt aangemaakt, kunt u meer gegevens van de gebruiker bewerken."
+
+#: details.py views.py
+#, python-format
+msgid "and %s more"
+msgstr "en nog %s"
+
+#: filters.py
+msgctxt "backroom"
+msgid "Contains"
+msgstr "Bevat"
+
+#: filters.py
+msgid "This is before the start of the range."
+msgstr "Dit ligt vóór het begin van het bereik."
+
+#: filters.py
+#, python-format
+msgid "up to %s"
+msgstr "tot en met %s"
+
+#: filters.py
+#, python-format
+msgid "from %s"
+msgstr "vanaf %s"
+
+#: filters.py
+msgctxt "backroom"
+msgid "From"
+msgstr "Van"
+
+#: filters.py
+msgctxt "backroom"
+msgid "To"
+msgstr "Tot en met"
+
+#: formview.py
+msgid "Someone else changed this while you had it open. Your changes were saved, and theirs kept:"
+msgstr "Iemand anders heeft dit gewijzigd terwijl u het open had. Uw wijzigingen zijn opgeslagen, en die van de ander zijn behouden:"
+
+#: formview.py
+msgid "Check these too, a change to them can't be noticed:"
+msgstr "Controleer ook deze velden, want een wijziging daarin wordt niet opgemerkt:"
+
+#: formview.py
+msgid "in another order"
+msgstr "in een andere volgorde"
+
+#: formview.py views.py
+msgid "deleted, so what you typed there is left out"
+msgstr "verwijderd, dus wat u daar hebt ingevuld is weggelaten"
+
+#: formview.py
+msgid "Nothing has changed yet. Save to bring this version back."
+msgstr "Er is nog niets gewijzigd. Sla op om deze versie terug te zetten."
+
+#: formview.py
+#, python-format
+msgid "%s (choose the file again)"
+msgstr "%s (kies het bestand opnieuw)"
+
+#: maps.py
+msgid "There’s nothing on the map yet."
+msgstr "Er staat nog niets op de kaart."
+
+#: maps.py
+msgid "This couldn’t be read as a place or a shape, or it has too few corners."
+msgstr "Dit kon niet als plaats of vorm worden gelezen, of het heeft te weinig hoekpunten."
+
+#: packages.py
+msgctxt "backroom"
+msgid "Import"
+msgstr "Importeren"
+
+#: packages.py templates/backroom/packages/export.html
+msgctxt "backroom"
+msgid "Export"
+msgstr "Exporteren"
+
+#: packages.py
+msgid "Save and export"
+msgstr "Opslaan en exporteren"
+
+#: packages.py
+#, python-format
+msgid "Export selected %(verbose_name_plural)s"
+msgstr "Geselecteerde %(verbose_name_plural)s exporteren"
+
+#: packages.py
+msgctxt "backroom"
+msgid "Revert"
+msgstr "Terugzetten"
+
+#: packages.py
+msgid "Change history"
+msgstr "Wijzigingsgeschiedenis"
+
+#: packages.py
+msgid "Recover deleted"
+msgstr "Verwijderde objecten herstellen"
+
+#: packages.py templates/backroom/packages/permissions_edit.html
+msgid "Object permissions"
+msgstr "Objectrechten"
+
+#: pictures.py
+msgid "This isn’t a point on the picture."
+msgstr "Dit is geen punt op de afbeelding."
+
+#: replacing.py
+msgid "Enter a whole number, with only digits in it, such as 1250."
+msgstr "Voer een geheel getal in, met alleen cijfers, zoals 1250."
+
+#: replacing.py
+msgid "Enter a number such as 1250.50, with one point or comma in it."
+msgstr "Voer een getal in zoals 1250,50, met één punt of komma."
+
+#: replacing.py
+msgid "Enter a date as well."
+msgstr "Voer ook een datum in."
+
+#: replacing.py
+msgid "Enter a time as well."
+msgstr "Voer ook een tijd in."
+
+#: replacing.py
+msgctxt "backroom"
+msgid "Amount"
+msgstr "Bedrag"
+
+#: replacing.py
+msgctxt "backroom"
+msgid "Currency"
+msgstr "Valuta"
+
+#: search.py
+msgid "The search failed here. Open the list"
+msgstr "Het zoeken is hier mislukt. Open de lijst"
+
+#: search.py
+#, python-format
+msgid "All %(name)s that match"
+msgstr "Alle %(name)s die overeenkomen"
+
+#: site.py
+msgid "You don’t have permission for this"
+msgstr "U hebt hier geen rechten voor"
+
+#: site.py
+msgid "Your account isn’t allowed to open this page or do this."
+msgstr "Met uw account mag u deze pagina niet openen of dit niet doen."
+
+#: site.py
+msgid "You were logged out"
+msgstr "U bent afgemeld"
+
+#: site.py
+msgid "Log in again, then close this box and open it again."
+msgstr "Meld u opnieuw aan, sluit daarna dit venster en open het opnieuw."
+
+#: site.py templates/backroom/base.html
+msgid "Log in in a new tab"
+msgstr "Aanmelden in een nieuw tabblad"
+
+#: site.py
+msgid "You were logged out, so nothing was saved. Do it again."
+msgstr "U was afgemeld, dus er is niets opgeslagen. Doe het opnieuw."
+
+#: site.py
+msgid "You’re logged in"
+msgstr "U bent aangemeld"
+
+#: site.py
+msgid "Close this tab and carry on where you were."
+msgstr "Sluit dit tabblad en ga verder waar u was gebleven."
+
+#: templates/backroom/_accounts.html
+msgid "This is the account you’re using. Deleting it logs you out for good."
+msgstr "Dit is het account dat u nu gebruikt. Als u het verwijdert, wordt u definitief afgemeld."
+
+#: templates/backroom/_accounts.html
+#, python-format
+msgid "This also erases %(total)s entry from the history of what they changed."
+msgid_plural "This also erases %(total)s entries from the history of what they changed."
+msgstr[0] "Hiermee wordt ook %(total)s regel gewist uit de geschiedenis van wat deze gebruiker heeft gewijzigd."
+msgstr[1] "Hiermee worden ook %(total)s regels gewist uit de geschiedenis van wat deze gebruiker heeft gewijzigd."
+
+#: templates/backroom/_accounts.html
+msgid "To keep it, don’t delete the account but untick “Active” on it. They can’t log in then."
+msgstr "Als u die wilt bewaren, verwijder het account dan niet, maar zet ‘Actief’ uit. De gebruiker kan zich dan niet meer aanmelden."
+
+#: templates/backroom/_branch.html
+msgid "Drag, or press to choose a place"
+msgstr "Sleep, of druk om een plaats te kiezen"
+
+#: templates/backroom/_branch.html
+#, python-format
+msgid "Move %(object)s"
+msgstr "%(object)s verplaatsen"
+
+#: templates/backroom/_branch.html
+#, python-format
+msgid "What’s inside %(object)s"
+msgstr "Wat er in %(object)s zit"
+
+#: templates/backroom/_details.html templates/backroom/dashboard/table.html
+msgid "Nothing to show."
+msgstr "Niets om te tonen."
+
+#: templates/backroom/_emptied.html
+msgid "These are kept, but will no longer be linked to it:"
+msgstr "Deze blijven bewaard, maar zijn er niet meer aan gekoppeld:"
+
+#: templates/backroom/_emptied.html
+#, python-format
+msgid "%(count)s %(name)s, which will have no %(field)s"
+msgstr "%(count)s %(name)s, waarbij %(field)s leeg wordt"
+
+#: templates/backroom/_field.html templates/backroom/_gallery_tile.html
+#: templates/backroom/_inline_row.html
+#, python-format
+msgid "“%(name)s” is copied along."
+msgstr "‘%(name)s’ wordt meegekopieerd."
+
+#: templates/backroom/_field.html templates/backroom/_gallery_tile.html
+#: templates/backroom/_inline_row.html
+#, python-format
+msgid "Choose “%(name)s” again. Files aren’t kept when something else needs correcting."
+msgstr "Kies ‘%(name)s’ opnieuw. Bestanden blijven niet bewaard als er iets anders verbeterd moet worden."
+
+#: templates/backroom/_filter.html
+msgid "Find a choice"
+msgstr "Een keuze zoeken"
+
+#: templates/backroom/_filter.html
+msgctxt "backroom"
+msgid "Apply"
+msgstr "Toepassen"
+
+#: templates/backroom/_filter.html templates/backroom/_move.html
+#: templates/backroom/base.html templates/backroom/widgets/autocomplete.html
+msgid "No results found"
+msgstr "Geen resultaten gevonden"
+
+#: templates/backroom/_filter.html templates/backroom/_move.html
+#: templates/backroom/base.html templates/backroom/widgets/autocomplete.html
+msgid "The search failed. Try again."
+msgstr "Het zoeken is mislukt. Probeer het opnieuw."
+
+#: templates/backroom/_filter.html templates/backroom/widgets/autocomplete.html
+msgid "Your account can’t look these up."
+msgstr "Met uw account kunt u deze niet opzoeken."
+
+#: templates/backroom/_filter.html
+msgid "Remove filter"
+msgstr "Filter verwijderen"
+
+#: templates/backroom/_gallery.html
+#, python-format
+msgid "%%s picture"
+msgstr "%%s afbeelding"
+
+#: templates/backroom/_gallery.html
+#, python-format
+msgid "%%s pictures"
+msgstr "%%s afbeeldingen"
+
+#: templates/backroom/_gallery.html templates/backroom/list.html
+#, python-format
+msgid "%%s selected"
+msgstr "%%s geselecteerd"
+
+#: templates/backroom/_gallery.html
+msgid "Move to the start"
+msgstr "Naar het begin verplaatsen"
+
+#: templates/backroom/_gallery.html
+msgid "Crop alike"
+msgstr "Gelijk bijsnijden"
+
+#: templates/backroom/_gallery.html
+msgid "Fill in"
+msgstr "Invullen"
+
+#: templates/backroom/_gallery.html
+#, python-format
+msgid "%%s without alternative text"
+msgstr "%%s zonder alternatieve tekst"
+
+#: templates/backroom/_gallery.html
+msgid "Sort by file name"
+msgstr "Op bestandsnaam sorteren"
+
+#: templates/backroom/_gallery.html
+msgid "Or drop them here. Whole folders too."
+msgstr "Of sleep ze hierheen. Ook hele mappen."
+
+#: templates/backroom/_gallery.html templates/backroom/_inline.html
+#: templates/backroom/packages/_permissions.html
+msgid "None yet."
+msgstr "Nog geen."
+
+#: templates/backroom/_gallery_tile.html templates/backroom/_row.html
+msgctxt "backroom"
+msgid "Select"
+msgstr "Selecteren"
+
+#: templates/backroom/_gallery_tile.html templates/backroom/_handle.html
+msgid "Drag to reorder"
+msgstr "Sleep om de volgorde te wijzigen"
+
+#: templates/backroom/_gallery_tile.html
+msgid "Move. Use the arrow keys."
+msgstr "Verplaatsen. Gebruik de pijltjestoetsen."
+
+#: templates/backroom/_gallery_tile.html
+msgctxt "backroom"
+msgid "More"
+msgstr "Meer"
+
+#: templates/backroom/_gallery_tile.html
+#: templates/backroom/packages/import.html
+msgctxt "backroom"
+msgid "New"
+msgstr "Nieuw"
+
+#: templates/backroom/_handle.html
+msgid "Move. Use the up and down arrow keys."
+msgstr "Verplaatsen. Gebruik pijltje omhoog en omlaag."
+
+#: templates/backroom/_inline.html
+msgctxt "backroom"
+msgid "Help"
+msgstr "Hulp"
+
+#: templates/backroom/_inline.html templates/backroom/list.html
+msgctxt "backroom"
+msgid "Actions"
+msgstr "Acties"
+
+#: templates/backroom/_inline.html
+#, python-format
+msgid "Your account can’t remove %(name)s."
+msgstr "Met uw account kunt u %(name)s niet verwijderen."
+
+#: templates/backroom/_inline.html
+msgid "Add several files"
+msgstr "Meerdere bestanden toevoegen"
+
+#: templates/backroom/_inline.html
+#, python-format
+msgid "%(first)s to %(last)s of %(total)s"
+msgstr "%(first)s tot en met %(last)s van %(total)s"
+
+#: templates/backroom/_inline.html templates/backroom/_pictures.html
+#: templates/backroom/list.html
+msgctxt "backroom"
+msgid "Previous"
+msgstr "Vorige"
+
+#: templates/backroom/_inline.html templates/backroom/_pictures.html
+#: templates/backroom/list.html
+msgctxt "backroom"
+msgid "Next"
+msgstr "Volgende"
+
+#: templates/backroom/_inline.html
+#, python-format
+msgid "Moved to position %%s"
+msgstr "Verplaatst naar positie %%s"
+
+#: templates/backroom/_inline.html
+#, python-format
+msgid "Removed %%s"
+msgstr "%%s verwijderd"
+
+#: templates/backroom/_inline_item.html
+#, python-format
+msgid "New %(name)s"
+msgstr "Nieuw: %(name)s"
+
+#: templates/backroom/_inline_later.html
+msgid "Loading…"
+msgstr "Laden…"
+
+#: templates/backroom/_inline_later.html
+#, python-format
+msgid "Show %(name)s"
+msgstr "%(name)s tonen"
+
+#: templates/backroom/_item_actions.html templates/backroom/_pictures.html
+#: templates/backroom/widgets/file.html templates/backroom/widgets/related.html
+msgctxt "backroom"
+msgid "Edit"
+msgstr "Bewerken"
+
+#: templates/backroom/_move.html
+#, python-format
+msgid "Move “%(name)s”"
+msgstr "‘%(name)s’ verplaatsen"
+
+#: templates/backroom/_move.html
+msgctxt "backroom"
+msgid "Where"
+msgstr "Waarheen"
+
+#: templates/backroom/_move.html
+msgctxt "backroom"
+msgid "Inside"
+msgstr "In"
+
+#: templates/backroom/_move.html
+msgctxt "backroom"
+msgid "Above"
+msgstr "Boven"
+
+#: templates/backroom/_move.html
+msgctxt "backroom"
+msgid "Below"
+msgstr "Onder"
+
+#: templates/backroom/_move.html
+msgid "To the top level"
+msgstr "Naar het hoogste niveau"
+
+#: templates/backroom/_move.html
+msgid "Which row"
+msgstr "Welke rij"
+
+#: templates/backroom/_move.html templates/backroom/base.html
+msgctxt "backroom"
+msgid "Results"
+msgstr "Resultaten"
+
+#: templates/backroom/_move.html
+msgctxt "backroom"
+msgid "Move"
+msgstr "Verplaatsen"
+
+#: templates/backroom/_move.html templates/backroom/_pictures.html
+#: templates/backroom/widgets/map.html
+msgctxt "backroom"
+msgid "Cancel"
+msgstr "Annuleren"
+
+#: templates/backroom/_pictures.html
+msgctxt "backroom"
+msgid "Picture"
+msgstr "Afbeelding"
+
+#: templates/backroom/_pictures.html
+#, python-format
+msgid "“%%s” can’t go here."
+msgstr "‘%%s’ kan hier niet worden geplaatst."
+
+#: templates/backroom/_pictures.html
+msgid "The alternative text is still the one for the old picture."
+msgstr "De alternatieve tekst is nog die van de oude afbeelding."
+
+#: templates/backroom/_pictures.html
+#, python-format
+msgid "Left out, because they can’t go here: %%s."
+msgstr "Weggelaten, omdat ze hier niet kunnen worden geplaatst: %%s."
+
+#: templates/backroom/_pictures.html
+#, python-format
+msgid "Left out, because they’re already here: %%s."
+msgstr "Weggelaten, omdat ze er al zijn: %%s."
+
+#: templates/backroom/_pictures.html
+#, python-format
+msgid "Left out, because there’s no room for more: %%s."
+msgstr "Weggelaten, omdat er geen plaats meer is: %%s."
+
+#: templates/backroom/_pictures.html
+#, python-format
+msgid "Left out, because one form can’t send more files: %%s. Save, then add the rest."
+msgstr "Weggelaten, omdat één formulier niet meer bestanden kan versturen: %%s. Sla op en voeg daarna de rest toe."
+
+#: templates/backroom/_pictures.html
+#, python-format
+msgid "Files added: %%s"
+msgstr "Bestanden toegevoegd: %%s"
+
+#: templates/backroom/_pictures.html
+#, python-format
+msgid "Preparing pictures, %%s to go"
+msgstr "Afbeeldingen voorbereiden, nog %%s"
+
+#: templates/backroom/_pictures.html
+#, python-format
+msgid "Sending files, %%s"
+msgstr "Bestanden versturen, %%s"
+
+#: templates/backroom/_pictures.html
+msgid "This picture can’t be opened here. It may be stored on another site that doesn’t allow it, or be of a kind that your browser can’t show."
+msgstr "Deze afbeelding kan hier niet worden geopend. Misschien staat ze op een andere site die dat niet toestaat, of kan uw browser dit soort afbeeldingen niet tonen."
+
+#: templates/backroom/_pictures.html
+msgid "Discard what you did to this picture?"
+msgstr "Uw bewerkingen van deze afbeelding weggooien?"
+
+#: templates/backroom/_pictures.html
+msgid "This picture moves, so it can’t be edited here."
+msgstr "Deze afbeelding beweegt en kan daarom hier niet worden bewerkt."
+
+#: templates/backroom/_pictures.html
+msgid "This picture is too large for your browser to edit."
+msgstr "Deze afbeelding is te groot om in uw browser te bewerken."
+
+#: templates/backroom/_pictures.html
+#, python-format
+msgid "%%s files"
+msgstr "%%s bestanden"
+
+#: templates/backroom/_pictures.html
+#, python-format
+msgid "This should be %%s. Crop it?"
+msgstr "Dit moet %%s zijn. Bijsnijden?"
+
+#: templates/backroom/_pictures.html templates/backroom/widgets/map.html
+msgid "Undo"
+msgstr "Ongedaan maken"
+
+#: templates/backroom/_pictures.html
+msgid "Redo"
+msgstr "Opnieuw uitvoeren"
+
+#: templates/backroom/_pictures.html
+msgid "Use this"
+msgstr "Dit gebruiken"
+
+#: templates/backroom/_pictures.html
+msgid "The part to keep. Arrow keys move it, and change its size together with Shift."
+msgstr "Het deel dat blijft. Met de pijltjestoetsen verplaatst u het, en samen met Shift wijzigt u de grootte."
+
+#: templates/backroom/_pictures.html
+msgid "The point that matters most. Arrow keys move it."
+msgstr "Het punt dat het belangrijkst is. Met de pijltjestoetsen verplaatst u het."
+
+#: templates/backroom/_pictures.html
+msgid "Shape"
+msgstr "Verhouding"
+
+#: templates/backroom/_pictures.html
+msgctxt "backroom"
+msgid "Free"
+msgstr "Vrij"
+
+#: templates/backroom/_pictures.html
+msgid "As it is"
+msgstr "Zoals het is"
+
+#: templates/backroom/_pictures.html
+msgctxt "backroom"
+msgid "Turn"
+msgstr "Draaien"
+
+#: templates/backroom/_pictures.html
+msgctxt "backroom"
+msgid "Left"
+msgstr "Links"
+
+#: templates/backroom/_pictures.html
+msgctxt "backroom"
+msgid "Right"
+msgstr "Rechts"
+
+#: templates/backroom/_pictures.html
+msgctxt "backroom"
+msgid "Mirror"
+msgstr "Spiegelen"
+
+#: templates/backroom/_pictures.html
+msgid "Straighten"
+msgstr "Rechtzetten"
+
+#: templates/backroom/_pictures.html
+msgid "Light and colour"
+msgstr "Licht en kleur"
+
+#: templates/backroom/_pictures.html
+msgid "Brightness"
+msgstr "Helderheid"
+
+#: templates/backroom/_pictures.html
+msgid "Contrast"
+msgstr "Contrast"
+
+#: templates/backroom/_pictures.html
+msgid "Colour strength"
+msgstr "Kleursterkte"
+
+#: templates/backroom/_pictures.html
+msgid "What matters most"
+msgstr "Wat het belangrijkst is"
+
+#: templates/backroom/_pictures.html
+msgid "Drag the dot to it. It stays visible when a page shows the picture in another shape."
+msgstr "Sleep de stip ernaartoe. Dat deel blijft zichtbaar als een pagina de afbeelding in een andere verhouding toont."
+
+#: templates/backroom/_pictures.html
+msgid "Start over"
+msgstr "Opnieuw beginnen"
+
+#: templates/backroom/_progress.html
+#, python-format
+msgid "%(done)s of %(total)s"
+msgstr "%(done)s van %(total)s"
+
+#: templates/backroom/_progress.html
+#, python-format
+msgid "No news since %(time)s. It may have stopped."
+msgstr "Geen nieuws sinds %(time)s. Misschien is het gestopt."
+
+#: templates/backroom/_progress.html
+msgid "This went wrong and stopped."
+msgstr "Dit is misgegaan en gestopt."
+
+#: templates/backroom/_progress.html
+msgid "Done."
+msgstr "Klaar."
+
+#: templates/backroom/_progress.html templates/backroom/widgets/url.html
+msgctxt "backroom"
+msgid "Open"
+msgstr "Openen"
+
+#: templates/backroom/_row.html
+#, python-format
+msgid "Details of %(object)s"
+msgstr "Details van %(object)s"
+
+#: templates/backroom/_row.html
+#, python-format
+msgid "%(count)s inside"
+msgstr "%(count)s hierin"
+
+#: templates/backroom/base.html
+msgctxt "backroom"
+msgid "Menu"
+msgstr "Menu"
+
+#: templates/backroom/base.html
+msgid "Find a page"
+msgstr "Een pagina zoeken"
+
+#: templates/backroom/base.html
+msgctxt "backroom"
+msgid "Main"
+msgstr "Hoofdmenu"
+
+#: templates/backroom/base.html
+msgid "No page matches."
+msgstr "Geen pagina gevonden."
+
+#: templates/backroom/base.html
+msgctxt "backroom"
+msgid "Theme"
+msgstr "Thema"
+
+#: templates/backroom/base.html
+msgctxt "backroom"
+msgid "System"
+msgstr "Systeem"
+
+#: templates/backroom/base.html
+msgctxt "backroom"
+msgid "Light"
+msgstr "Licht"
+
+#: templates/backroom/base.html
+msgctxt "backroom"
+msgid "Dark"
+msgstr "Donker"
+
+#: templates/backroom/base.html
+msgid "Started by you"
+msgstr "Door u gestart"
+
+#: templates/backroom/base.html
+#, python-format
+msgid "Someone else is logged in here now, as %%s. Nothing was saved. What you typed is still here. Log in as yourself in another tab, then try again."
+msgstr "Iemand anders is hier nu aangemeld, als %%s. Er is niets opgeslagen. Wat u hebt ingevuld, staat er nog. Meld u in een ander tabblad met uw eigen account aan en probeer het opnieuw."
+
+#: templates/backroom/base.html
+msgid "There’s no connection, so nothing was saved. What you typed is still here. Try again in a moment."
+msgstr "Er is geen verbinding, dus er is niets opgeslagen. Wat u hebt ingevuld, staat er nog. Probeer het zo opnieuw."
+
+#: templates/backroom/base.html
+msgid "You were logged out, so nothing was saved. What you typed is still here. Log in again in another tab, then try again."
+msgstr "U was afgemeld, dus er is niets opgeslagen. Wat u hebt ingevuld, staat er nog. Meld u in een ander tabblad opnieuw aan en probeer het opnieuw."
+
+#: templates/backroom/base.html
+msgid "This site asks for something else first, such as your password, so nothing was saved. What you typed is still here. Do that in another tab, then try again."
+msgstr "Deze site vraagt eerst om iets anders, zoals uw wachtwoord, dus er is niets opgeslagen. Wat u hebt ingevuld, staat er nog. Doe dat in een ander tabblad en probeer het opnieuw."
+
+#: templates/backroom/base.html
+msgid "Open it in a new tab"
+msgstr "In een nieuw tabblad openen"
+
+#: templates/backroom/base.html
+msgid "The connection broke while this was being sent, so it may or may not have been saved. What you typed is still here. Look at the stored version in another tab before you save again."
+msgstr "De verbinding is verbroken tijdens het versturen, dus het is misschien wel en misschien niet opgeslagen. Wat u hebt ingevuld, staat er nog. Bekijk de opgeslagen versie in een ander tabblad voordat u opnieuw opslaat."
+
+#: templates/backroom/base.html
+msgid "You have changes that aren’t saved. This button would throw them away. Go on without them?"
+msgstr "U hebt wijzigingen die niet zijn opgeslagen. Met deze knop gaan ze verloren. Zonder deze wijzigingen doorgaan?"
+
+#: templates/backroom/base.html
+#, python-format
+msgid "The server ran into a problem (error %%s), so this probably wasn’t saved. What you typed is still here. Try again, or look at the stored version in another tab first."
+msgstr "Er is een probleem op de server (fout %%s), dus dit is waarschijnlijk niet opgeslagen. Wat u hebt ingevuld, staat er nog. Probeer het opnieuw, of bekijk eerst de opgeslagen versie in een ander tabblad."
+
+#: templates/backroom/base.html
+#, python-format
+msgid "The server refused this (error %%s), so it wasn’t saved. What you typed is still here."
+msgstr "De server heeft dit geweigerd (fout %%s), dus het is niet opgeslagen. Wat u hebt ingevuld, staat er nog."
+
+#: templates/backroom/base.html
+msgid "Show its answer"
+msgstr "Het antwoord tonen"
+
+#: templates/backroom/base.html
+msgid "You were logged out. Log in again in another tab, then search again."
+msgstr "U bent afgemeld. Meld u in een ander tabblad opnieuw aan en zoek daarna opnieuw."
+
+#: templates/backroom/base.html
+msgid "This page can’t be shown here."
+msgstr "Deze pagina kan hier niet worden getoond."
+
+#: templates/backroom/base.html
+#, python-format
+msgid "No more than %%s characters fit here. The rest was left out."
+msgstr "Hier passen niet meer dan %%s tekens. De rest is weggelaten."
+
+#: templates/backroom/base.html
+msgid "The connection broke before the answer came, so this may or may not have been done. Load the page again to see."
+msgstr "De verbinding is verbroken voordat het antwoord kwam, dus dit is misschien wel en misschien niet gedaan. Laad de pagina opnieuw om het te zien."
+
+#: templates/backroom/base.html
+#, python-format
+msgid "This couldn’t be read as a date: %%s"
+msgstr "Dit kon niet als datum worden gelezen: %%s"
+
+#: templates/backroom/base.html
+msgid "That’s more than one value, and only one fits here. Nothing was pasted."
+msgstr "Dat is meer dan één waarde, en hier past er maar één. Er is niets geplakt."
+
+#: templates/backroom/base.html
+msgid "Pictures and files can’t be added here."
+msgstr "Hier kunnen geen afbeeldingen en bestanden worden toegevoegd."
+
+#: templates/backroom/base.html
+msgid "That isn’t an address, such as www.example.com."
+msgstr "Dat is geen adres, zoals www.example.com."
+
+#: templates/backroom/base.html
+msgid "This text has a table or something else that this editor can’t show. It’s kept until you change the text here."
+msgstr "Deze tekst bevat een tabel of iets anders dat deze editor niet kan tonen. Het blijft bewaard totdat u de tekst hier wijzigt."
+
+#: templates/backroom/base.html
+msgid "A part of this page couldn’t be loaded. What you typed is still here."
+msgstr "Een deel van deze pagina kon niet worden geladen. Wat u hebt ingevuld, staat er nog."
+
+#: templates/backroom/base.html
+msgid "There’s no connection, so this list is still the old one."
+msgstr "Er is geen verbinding, dus deze lijst is nog de oude."
+
+#: templates/backroom/base.html
+msgid "Search pages and records"
+msgstr "Pagina’s en gegevens zoeken"
+
+#: templates/backroom/dashboard/chart.html
+msgid "Show the numbers"
+msgstr "De cijfers tonen"
+
+#: templates/backroom/delete.html
+#, python-format
+msgid "Deleting “%(name)s” would also delete related objects, and your account can’t delete these types:"
+msgstr "Als u ‘%(name)s’ verwijdert, worden ook gerelateerde objecten verwijderd, en deze soorten kunt u met uw account niet verwijderen:"
+
+#: templates/backroom/delete.html templates/backroom/delete_selected.html
+msgid "Go back"
+msgstr "Terug"
+
+#: templates/backroom/delete.html
+#, python-format
+msgid "“%(name)s” can’t be deleted while these still use it:"
+msgstr "‘%(name)s’ kan niet worden verwijderd zolang deze het nog gebruiken:"
+
+#: templates/backroom/delete.html
+#, python-format
+msgid "Delete “%(name)s” and everything that belongs to it? This can’t be undone."
+msgstr "‘%(name)s’ en alles wat erbij hoort verwijderen? Dit kan niet ongedaan worden gemaakt."
+
+#: templates/backroom/delete.html
+#, python-format
+msgid "Delete “%(name)s” and everything that belongs to it?"
+msgstr "‘%(name)s’ en alles wat erbij hoort verwijderen?"
+
+#: templates/backroom/delete.html templates/backroom/delete_selected.html
+msgid "Show every object"
+msgstr "Alle objecten tonen"
+
+#: templates/backroom/delete.html templates/backroom/delete_selected.html
+msgid "Delete my own account anyway"
+msgstr "Mijn eigen account toch verwijderen"
+
+#: templates/backroom/delete.html
+msgid "Yes, delete"
+msgstr "Ja, verwijderen"
+
+#: templates/backroom/delete.html
+msgid "No, go back"
+msgstr "Nee, terug"
+
+#: templates/backroom/delete_selected.html
+#, python-format
+msgid "Are you sure you want to delete the selected %(objects_name)s? This can’t be undone."
+msgstr "Weet u zeker dat u de geselecteerde %(objects_name)s wilt verwijderen? Dit kan niet ongedaan worden gemaakt."
+
+#: templates/backroom/delete_selected.html
+#, python-format
+msgid "Are you sure you want to delete the selected %(objects_name)s?"
+msgstr "Weet u zeker dat u de geselecteerde %(objects_name)s wilt verwijderen?"
+
+#: templates/backroom/delete_selected.html
+msgid "In total:"
+msgstr "In totaal:"
+
+#: templates/backroom/form.html templates/backroom/list.html
+#: templates/backroom/packages/constance.html
+msgid "You have unsaved changes. Leave this page?"
+msgstr "U hebt wijzigingen die niet zijn opgeslagen. Deze pagina verlaten?"
+
+#: templates/backroom/form.html
+msgid "Nothing was saved yet. Please correct:"
+msgstr "Er is nog niets opgeslagen. Verbeter eerst:"
+
+#: templates/backroom/form.html templates/backroom/list.html
+#: templates/backroom/packages/export.html
+#: templates/backroom/packages/import.html templates/backroom/password.html
+msgid "Please correct the errors below."
+msgstr "Verbeter de fouten hieronder."
+
+#: templates/backroom/form.html
+msgid "Someone changed this while you had it open, so nothing was saved yet. Stored now:"
+msgstr "Iemand heeft dit gewijzigd terwijl u het open had, dus er is nog niets opgeslagen. Nu is opgeslagen:"
+
+#: templates/backroom/form.html
+msgid "Save again to replace that with what’s below, or"
+msgstr "Sla opnieuw op om dat te vervangen door wat hieronder staat, of"
+
+#: templates/backroom/form.html
+msgid "open the stored version"
+msgstr "open de opgeslagen versie"
+
+#: templates/backroom/form.html
+msgid "Nothing was saved, because your account can’t change this any more:"
+msgstr "Er is niets opgeslagen, omdat u dit met uw account niet meer mag wijzigen:"
+
+#: templates/backroom/form.html
+msgid "The rest of what you typed is still here. Save again to go on without it."
+msgstr "De rest van wat u hebt ingevuld, staat er nog. Sla opnieuw op om zonder dit door te gaan."
+
+#: templates/backroom/form.html
+msgid "Nothing was saved yet. This would also delete what belongs to:"
+msgstr "Er is nog niets opgeslagen. Hiermee wordt ook verwijderd wat hoort bij:"
+
+#: templates/backroom/form.html
+msgid "Delete all of it"
+msgstr "Alles verwijderen"
+
+#: templates/backroom/form.html
+msgid "This removes your own access. You may not be able to undo it yourself."
+msgstr "Hiermee verliest u uw eigen toegang. Misschien kunt u dat niet zelf ongedaan maken."
+
+#: templates/backroom/form.html
+msgid "Remove my access anyway"
+msgstr "Mijn toegang toch intrekken"
+
+#: templates/backroom/form.html
+#, python-format
+msgid "%(total)s mistake"
+msgid_plural "%(total)s mistakes"
+msgstr[0] "%(total)s fout"
+msgstr[1] "%(total)s fouten"
+
+#: templates/backroom/form.html
+msgid "(has errors)"
+msgstr "(bevat fouten)"
+
+#: templates/backroom/history.html
+#: templates/backroom/packages/constance_history.html
+#: templates/backroom/packages/otp_device.html
+#: templates/backroom/packages/reversion_history.html
+#: templates/backroom/packages/simple_history.html
+msgctxt "backroom"
+msgid "Back"
+msgstr "Terug"
+
+#: templates/backroom/history.html
+#: templates/backroom/packages/constance_history.html
+#: templates/backroom/packages/reversion_history.html
+#: templates/backroom/packages/simple_history_list.html
+msgctxt "backroom"
+msgid "When"
+msgstr "Wanneer"
+
+#: templates/backroom/history.html
+#: templates/backroom/packages/constance_history.html
+#: templates/backroom/packages/reversion_history.html
+#: templates/backroom/packages/simple_history_list.html
+msgctxt "backroom"
+msgid "Who"
+msgstr "Wie"
+
+#: templates/backroom/history.html
+#: templates/backroom/packages/constance_history.html
+#: templates/backroom/packages/reversion_history.html
+#: templates/backroom/packages/simple_history_list.html
+msgctxt "backroom"
+msgid "What"
+msgstr "Wat"
+
+#: templates/backroom/history.html
+msgctxt "backroom"
+msgid "empty"
+msgstr "leeg"
+
+#: templates/backroom/history.html
+#: templates/backroom/packages/simple_history_list.html
+msgctxt "backroom"
+msgid "became"
+msgstr "werd"
+
+#: templates/backroom/history.html templates/backroom/list.html
+#: templates/backroom/packages/constance_history.html
+#: templates/backroom/packages/simple_history_list.html
+msgctxt "backroom"
+msgid "Pagination"
+msgstr "Paginering"
+
+#: templates/backroom/history.html
+#: templates/backroom/packages/constance_history.html
+#: templates/backroom/packages/simple_history_list.html
+msgctxt "backroom"
+msgid "Newer"
+msgstr "Nieuwer"
+
+#: templates/backroom/history.html
+#: templates/backroom/packages/constance_history.html
+#: templates/backroom/packages/simple_history_list.html
+msgctxt "backroom"
+msgid "Older"
+msgstr "Ouder"
+
+#: templates/backroom/history.html
+#: templates/backroom/packages/reversion_history.html
+#: templates/backroom/packages/simple_history.html
+msgid "Nothing has been recorded. It was probably created outside this admin."
+msgstr "Er is niets vastgelegd. Waarschijnlijk is het buiten dit beheer aangemaakt."
+
+#: templates/backroom/index.html
+msgid "Your recent changes"
+msgstr "Uw recente wijzigingen"
+
+#: templates/backroom/index.html
+msgid "Everyone’s changes"
+msgstr "Wijzigingen van iedereen"
+
+#: templates/backroom/list.html
+msgid "Clear all"
+msgstr "Alles wissen"
+
+#: templates/backroom/list.html
+msgid "Show as a tree"
+msgstr "Als boom tonen"
+
+#: templates/backroom/list.html
+#, python-format
+msgid "%%s selected on this page"
+msgstr "%%s op deze pagina geselecteerd"
+
+#: templates/backroom/list.html
+#, python-format
+msgid "All %%s selected"
+msgstr "Alle %%s geselecteerd"
+
+#: templates/backroom/list.html
+msgid "All selected"
+msgstr "Alles geselecteerd"
+
+#: templates/backroom/list.html
+msgid "Select all on this page"
+msgstr "Alles op deze pagina selecteren"
+
+#: templates/backroom/list.html
+#, python-format
+msgid "Select all %(total)s"
+msgstr "Alle %(total)s selecteren"
+
+#: templates/backroom/list.html
+msgid "Select all"
+msgstr "Alles selecteren"
+
+#: templates/backroom/list.html
+msgctxt "backroom"
+msgid "Run"
+msgstr "Uitvoeren"
+
+#: templates/backroom/list.html
+msgid "Save changes"
+msgstr "Wijzigingen opslaan"
+
+#: templates/backroom/list.html
+#, python-format
+msgid "No %(name)s match this search."
+msgstr "Geen %(name)s gevonden met deze zoekopdracht."
+
+#: templates/backroom/list.html
+#, python-format
+msgid "There are no %(name)s yet."
+msgstr "Er zijn nog geen %(name)s."
+
+#: templates/backroom/list.html
+msgid "The list has changed."
+msgstr "De lijst is gewijzigd."
+
+#: templates/backroom/live_list.html
+#, python-format
+msgid "%(new)s new"
+msgstr "%(new)s nieuw"
+
+#: templates/backroom/live_list.html
+#, python-format
+msgid "%(waiting)s changed"
+msgstr "%(waiting)s gewijzigd"
+
+#: templates/backroom/live_list.html
+#, python-format
+msgid "%(count)s gone"
+msgstr "%(count)s verdwenen"
+
+#: templates/backroom/live_list.html templates/backroom/live_object.html
+msgctxt "backroom"
+msgid "Show"
+msgstr "Tonen"
+
+#: templates/backroom/live_object.html
+msgid "This was deleted"
+msgstr "Dit is verwijderd"
+
+#: templates/backroom/live_object.html
+#, python-format
+msgid "%(changed_by)s changed this"
+msgstr "%(changed_by)s heeft dit gewijzigd"
+
+#: templates/backroom/live_object.html
+msgid "This was changed"
+msgstr "Dit is gewijzigd"
+
+#: templates/backroom/live_object.html
+msgid "Open the stored version"
+msgstr "De opgeslagen versie openen"
+
+#: templates/backroom/live_object.html
+#, python-format
+msgid "%(editing)s is editing this"
+msgid_plural "%(editing)s are editing this"
+msgstr[0] "%(editing)s bewerkt dit"
+msgstr[1] "%(editing)s bewerken dit"
+
+#: templates/backroom/live_object.html
+#, python-format
+msgid "%(looking)s has this open"
+msgid_plural "%(looking)s have this open"
+msgstr[0] "%(looking)s heeft dit open"
+msgstr[1] "%(looking)s hebben dit open"
+
+#: templates/backroom/login.html
+msgid "Forgotten your password?"
+msgstr "Wachtwoord vergeten?"
+
+#: templates/backroom/packages/_columns.html
+#: templates/backroom/packages/export.html
+msgctxt "backroom"
+msgid "Columns"
+msgstr "Kolommen"
+
+#: templates/backroom/packages/_permissions.html
+msgctxt "backroom"
+msgid "Name"
+msgstr "Naam"
+
+#: templates/backroom/packages/_settings.html
+msgctxt "backroom"
+msgid "Current file"
+msgstr "Huidig bestand"
+
+#: templates/backroom/packages/_settings.html
+msgctxt "backroom"
+msgid "Default"
+msgstr "Standaard"
+
+#: templates/backroom/packages/_settings.html
+msgctxt "backroom"
+msgid "Reset to default"
+msgstr "Standaardwaarde herstellen"
+
+#: templates/backroom/packages/constance_history.html
+msgid "Nothing has been changed yet."
+msgstr "Er is nog niets gewijzigd."
+
+#: templates/backroom/packages/export.html
+#, python-format
+msgid "%(total)s selected object."
+msgid_plural "%(total)s selected objects."
+msgstr[0] "%(total)s geselecteerd object."
+msgstr[1] "%(total)s geselecteerde objecten."
+
+#: templates/backroom/packages/hijack_button.html
+msgctxt "backroom"
+msgid "Impersonate"
+msgstr "Overnemen"
+
+#: templates/backroom/packages/hijack_button.html
+#, python-format
+msgid "Impersonate %(name)s"
+msgstr "Account van %(name)s overnemen"
+
+#: templates/backroom/packages/import.html
+msgid "Nothing is stored yet. Check what will change, then confirm."
+msgstr "Er is nog niets opgeslagen. Controleer wat er verandert en bevestig daarna."
+
+#: templates/backroom/packages/import.html
+#: templates/backroom/packages/otp_login.html
+msgctxt "backroom"
+msgid "Continue"
+msgstr "Doorgaan"
+
+#: templates/backroom/packages/import.html
+msgid "Nothing was stored, because of these mistakes in the file:"
+msgstr "Er is niets opgeslagen, vanwege deze fouten in het bestand:"
+
+#: templates/backroom/packages/import.html
+#, python-format
+msgid "Row %(line)s"
+msgstr "Rij %(line)s"
+
+#: templates/backroom/packages/import.html
+msgid "Nothing was stored. Correct these rows in the file, then choose it again."
+msgstr "Er is niets opgeslagen. Verbeter deze rijen in het bestand en kies het daarna opnieuw."
+
+#: templates/backroom/packages/import.html
+msgid "Rows with mistakes"
+msgstr "Rijen met fouten"
+
+#: templates/backroom/packages/import.html
+msgctxt "backroom"
+msgid "Row"
+msgstr "Rij"
+
+#: templates/backroom/packages/import.html
+msgctxt "backroom"
+msgid "Mistakes"
+msgstr "Fouten"
+
+#: templates/backroom/packages/import.html
+msgid "What will change"
+msgstr "Wat er verandert"
+
+#: templates/backroom/packages/import.html
+msgctxt "backroom"
+msgid "Unchanged"
+msgstr "Ongewijzigd"
+
+#: templates/backroom/packages/import.html
+msgctxt "backroom"
+msgid "Update"
+msgstr "Bijwerken"
+
+#: templates/backroom/packages/import.html
+msgid "Confirm import"
+msgstr "Import bevestigen"
+
+#: templates/backroom/packages/import.html
+msgid "Choose another file"
+msgstr "Een ander bestand kiezen"
+
+#: templates/backroom/packages/otp_device.html
+msgid "Scan this with an app for codes, or type the address into it. Whoever sees it can make the same codes."
+msgstr "Scan dit met een app voor codes, of typ het adres daarin over. Wie dit ziet, kan dezelfde codes maken."
+
+#: templates/backroom/packages/otp_device.html
+msgctxt "backroom"
+msgid "QR code"
+msgstr "QR-code"
+
+#: templates/backroom/packages/otp_login.html
+msgctxt "backroom"
+msgid "Logging in as"
+msgstr "Aanmelden als"
+
+#: templates/backroom/packages/otp_login.html
+msgctxt "backroom"
+msgid "Someone else?"
+msgstr "Iemand anders?"
+
+#: templates/backroom/packages/otp_login.html
+msgid "Enter the code from your device to finish."
+msgstr "Voer de code van uw apparaat in om het aanmelden af te ronden."
+
+#: templates/backroom/packages/otp_login.html
+msgctxt "backroom"
+msgid "Device"
+msgstr "Apparaat"
+
+#: templates/backroom/packages/otp_login.html
+msgctxt "backroom"
+msgid "Code"
+msgstr "Code"
+
+#: templates/backroom/packages/otp_login.html
+msgid "This site needs a second step to log in, and your account has none set up. Ask an administrator to add a device for you."
+msgstr "Deze site vraagt om een tweede stap bij het aanmelden, en die is voor uw account niet ingesteld. Vraag een beheerder om een apparaat voor u toe te voegen."
+
+#: templates/backroom/packages/otp_login.html
+msgid "Send me a code"
+msgstr "Stuur mij een code"
+
+#: templates/backroom/packages/permissions.html
+msgctxt "backroom"
+msgid "Users"
+msgstr "Gebruikers"
+
+#: templates/backroom/packages/permissions.html
+msgid "Users"
+msgstr "Gebruikers"
+
+#: templates/backroom/packages/permissions.html
+msgid "Choose permissions for this user"
+msgstr "Rechten voor deze gebruiker kiezen"
+
+#: templates/backroom/packages/permissions.html
+msgctxt "backroom"
+msgid "Groups"
+msgstr "Groepen"
+
+#: templates/backroom/packages/permissions.html
+msgid "Groups"
+msgstr "Groepen"
+
+#: templates/backroom/packages/permissions.html
+msgid "Choose permissions for this group"
+msgstr "Rechten voor deze groep kiezen"
+
+#: templates/backroom/packages/recover_list.html
+msgid "Last saved"
+msgstr "Laatst opgeslagen"
+
+#: templates/backroom/packages/recover_list.html
+msgid "There’s nothing to recover."
+msgstr "Er is niets om te herstellen."
+
+#: templates/backroom/packages/reversion_history.html
+msgid "Choose a version to look at it, or to bring it back."
+msgstr "Kies een versie om die te bekijken of terug te zetten."
+
+#: templates/backroom/packages/simple_history_list.html
+msgctxt "backroom"
+msgid "Reason"
+msgstr "Reden"
+
+#: templates/backroom/password.html
+msgid "This is your own account. Without a password you can’t log in again, unless there’s another way to log in."
+msgstr "Dit is uw eigen account. Zonder wachtwoord kunt u zich niet meer aanmelden, tenzij er een andere manier is om u aan te melden."
+
+#: templates/backroom/password.html
+msgid "Save password"
+msgstr "Wachtwoord opslaan"
+
+#: templates/backroom/password.html
+msgid "Disable password-based authentication"
+msgstr "Aanmelden met wachtwoord uitschakelen"
+
+#: templates/backroom/popup_response.html
+msgctxt "backroom"
+msgid "Saved"
+msgstr "Opgeslagen"
+
+#: templates/backroom/popup_response.html
+msgid "Saved. You can close this window."
+msgstr "Opgeslagen. U kunt dit venster sluiten."
+
+#: templates/backroom/tree_message.html
+msgctxt "backroom"
+msgid "Undo"
+msgstr "Ongedaan maken"
+
+#: templates/backroom/tree_rows.html
+msgid "Show more"
+msgstr "Meer tonen"
+
+#: templates/backroom/widgets/array.html
+msgid "Add another"
+msgstr "Nog een toevoegen"
+
+#: templates/backroom/widgets/autocomplete.html
+msgid "Choose one from the list, or clear the box."
+msgstr "Kies er een uit de lijst, of maak het vak leeg."
+
+#: templates/backroom/widgets/file.html
+msgid "Preview of the new image"
+msgstr "Voorbeeld van de nieuwe afbeelding"
+
+#: templates/backroom/widgets/file.html
+msgid "Choose a picture"
+msgstr "Een afbeelding kiezen"
+
+#: templates/backroom/widgets/file.html
+msgid "Choose a file"
+msgstr "Een bestand kiezen"
+
+#: templates/backroom/widgets/file.html
+msgctxt "backroom"
+msgid "Replace"
+msgstr "Vervangen"
+
+#: templates/backroom/widgets/file.html
+msgid "Keep the old one"
+msgstr "De oude behouden"
+
+#: templates/backroom/widgets/map.html
+msgctxt "backroom"
+msgid "Latitude"
+msgstr "Breedtegraad"
+
+#: templates/backroom/widgets/map.html
+msgctxt "backroom"
+msgid "Longitude"
+msgstr "Lengtegraad"
+
+#: templates/backroom/widgets/map.html
+msgid "Add a point"
+msgstr "Een punt toevoegen"
+
+#: templates/backroom/widgets/map.html
+msgid "Draw a line"
+msgstr "Een lijn tekenen"
+
+#: templates/backroom/widgets/map.html
+msgid "Draw an area"
+msgstr "Een gebied tekenen"
+
+#: templates/backroom/widgets/map.html
+msgctxt "backroom"
+msgid "Finish"
+msgstr "Voltooien"
+
+#: templates/backroom/widgets/map.html
+msgid "Continue the line"
+msgstr "De lijn verlengen"
+
+#: templates/backroom/widgets/map.html
+#, python-format
+msgid "Corner %%s"
+msgstr "Hoekpunt %%s"
+
+#: templates/backroom/widgets/map.html
+#, python-format
+msgid "Add a corner after %%s"
+msgstr "Een hoekpunt toevoegen na %%s"
+
+#: templates/backroom/widgets/map.html
+msgid "Click the map to place the point. With the keyboard, move the map with the arrow keys and press Enter."
+msgstr "Klik op de kaart om het punt te plaatsen. Met het toetsenbord verplaatst u de kaart met de pijltjestoetsen en drukt u op Enter."
+
+#: templates/backroom/widgets/map.html
+msgid "Drag the pin to move it, or go to it with Tab and use the arrow keys."
+msgstr "Sleep de speld om die te verplaatsen, of ga er met Tab naartoe en gebruik de pijltjestoetsen."
+
+#: templates/backroom/widgets/map.html
+msgid "Click a shape to change it."
+msgstr "Klik op een vorm om die te wijzigen."
+
+#: templates/backroom/widgets/map.html
+#, python-format
+msgid "Shape %%s"
+msgstr "Vorm %%s"
+
+#: templates/backroom/widgets/map.html
+msgid "Click the map to add corners, then Finish. With the keyboard, move the map with the arrow keys and press Enter for each corner."
+msgstr "Klik op de kaart om hoekpunten toe te voegen en kies daarna Voltooien. Met het toetsenbord verplaatst u de kaart met de pijltjestoetsen en drukt u voor elk hoekpunt op Enter."
+
+#: templates/backroom/widgets/map.html
+msgid "This shape has too many corners to show them all. Zoom in to move them."
+msgstr "Deze vorm heeft te veel hoekpunten om ze allemaal te tonen. Zoom in om ze te verplaatsen."
+
+#: templates/backroom/widgets/map.html
+msgid "Drag a corner to move it, or a small dot to add one. Delete removes a corner."
+msgstr "Sleep een hoekpunt om het te verplaatsen, of een kleine stip om er een toe te voegen. Met Delete verwijdert u een hoekpunt."
+
+#: templates/backroom/widgets/map.html
+msgid "Enter a latitude from -90 to 90 and a longitude from -180 to 180."
+msgstr "Voer een breedtegraad in van -90 tot 90 en een lengtegraad van -180 tot 180."
+
+#: templates/backroom/widgets/map.html
+msgid "This shape isn’t finished. Press Finish to keep it, or Cancel."
+msgstr "Deze vorm is nog niet af. Kies Voltooien om die te bewaren, of Annuleren."
+
+#: templates/backroom/widgets/map.html
+msgid "The map can’t show this. It knows positions such as 53.55, 9.99, and shapes as GeoJSON or WKT."
+msgstr "De kaart kan dit niet tonen. Ze kent posities zoals 53.55, 9.99, en vormen als GeoJSON of WKT."
+
+#: templates/backroom/widgets/map.html
+msgid "As text"
+msgstr "Als tekst"
+
+#: templates/backroom/widgets/now.html
+msgctxt "backroom"
+msgid "Now"
+msgstr "Nu"
+
+#: templates/backroom/widgets/picker.html
+msgctxt "backroom"
+msgid "Available"
+msgstr "Beschikbaar"
+
+#: templates/backroom/widgets/picker.html
+msgid "Add all shown"
+msgstr "Alle getoonde toevoegen"
+
+#: templates/backroom/widgets/picker.html
+msgctxt "backroom"
+msgid "Chosen"
+msgstr "Gekozen"
+
+#: templates/backroom/widgets/picker.html
+msgid "Remove all"
+msgstr "Alles verwijderen"
+
+#: templates/backroom/widgets/raw_id.html
+msgid "Look up"
+msgstr "Opzoeken"
+
+#: templates/backroom/widgets/related.html
+#, python-format
+msgid "Edit selected %(model)s"
+msgstr "Geselecteerde %(model)s bewerken"
+
+#: templates/backroom/widgets/rich_text.html
+msgctxt "backroom"
+msgid "Formatting"
+msgstr "Opmaak"
+
+#: trees.py
+#, python-format
+msgid "Moved into “%s”."
+msgstr "Verplaatst naar ‘%s’."
+
+#: trees.py
+msgid "Moved to the top level."
+msgstr "Verplaatst naar het hoogste niveau."
+
+#: treeview.py
+msgid "This tree is sorted by itself."
+msgstr "Deze boom wordt vanzelf gesorteerd."
+
+#: treeview.py
+#, python-format
+msgid "You may not move “%s”."
+msgstr "U mag ‘%s’ niet verplaatsen."
+
+#: treeview.py
+msgid "You may not move anything there."
+msgstr "U mag daar niets naartoe verplaatsen."
+
+#: treeview.py
+#, python-format
+msgid "“%s” is back where it was."
+msgstr "‘%s’ staat weer op de oude plaats."
+
+#: treeview.py
+#, python-format
+msgid "Moved “%s” to the top level."
+msgstr "‘%s’ is naar het hoogste niveau verplaatst."
+
+#: treeview.py
+#, python-format
+msgid "Moved “%(name)s” into “%(other)s”."
+msgstr "‘%(name)s’ is naar ‘%(other)s’ verplaatst."
+
+#: treeview.py
+#, python-format
+msgid "Moved “%(name)s” above “%(other)s”."
+msgstr "‘%(name)s’ is boven ‘%(other)s’ geplaatst."
+
+#: treeview.py
+#, python-format
+msgid "Moved “%(name)s” below “%(other)s”."
+msgstr "‘%(name)s’ is onder ‘%(other)s’ geplaatst."
+
+#: treeview.py
+msgid "One of these rows is gone. Nothing was moved."
+msgstr "Een van deze rijen is er niet meer. Er is niets verplaatst."
+
+#: treeview.py
+msgid "Someone else has changed this part of the tree. Nothing was moved."
+msgstr "Iemand anders heeft dit deel van de boom gewijzigd. Er is niets verplaatst."
+
+#: views.py
+msgid "That page doesn’t exist any more."
+msgstr "Die pagina bestaat niet meer."
+
+#: views.py
+msgid "The filters in that address don’t work, so everything is shown."
+msgstr "De filters in dat adres werken niet, dus alles wordt getoond."
+
+#: views.py
+#, python-format
+msgid "Someone changed this to “%s” while you had it open. Save again to replace that."
+msgstr "Iemand heeft dit gewijzigd in ‘%s’ terwijl u het open had. Sla opnieuw op om dat te vervangen."
+
+#: views.py
+#, python-format
+msgid "Delete %(name)s"
+msgstr "%(name)s verwijderen"
+
+#: views.py
+#, python-format
+msgid "“%(action)s” isn’t possible for %(object)s any more."
+msgstr "‘%(action)s’ is niet meer mogelijk voor %(object)s."
+
+#: views.py
+#, python-format
+msgid "%s was changed since you opened this page, so nothing was done. Look at it, then try again."
+msgstr "%s is gewijzigd sinds u deze pagina hebt geopend, dus er is niets gedaan. Bekijk het en probeer het opnieuw."
+
+#: widgets.py
+msgctxt "backroom"
+msgid "Date"
+msgstr "Datum"
+
+#: widgets.py
+msgctxt "backroom"
+msgid "Item"
+msgstr "Item"

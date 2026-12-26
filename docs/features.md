@@ -103,8 +103,8 @@ that Django's admin ignores.
 - **You need something proven.** Backroom is a beta, and nobody uses it in production yet.
 - **You rely on a package with admin pages of its own** that isn't on [our
   list](guides/packages.md). Its pages may stay in Django's look.
-- **You need another language.** Our own texts are in English, German, Spanish, French and
-  Hebrew. In others, what comes from Django is translated and the rest is English.
+- **You need another language.** Our own texts are in English, German, Spanish, French, Dutch
+  and Hebrew. In others, what comes from Django is translated and the rest is English.
 
 [Moving over](guides/moving-over.md) says what else is different, and how to run both side by
 side while you compare.

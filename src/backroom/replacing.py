@@ -215,12 +215,12 @@ def is_own_raw_id(widget):
 
 
 def is_own_two_lists(widget):
-    """The same for Django's box with two lists."""
+    """
+    The same for Django's box with two lists. Its own ``render()`` may stay: it mostly
+    puts something around what Django draws, and gets ours for that.
+    """
     base = admin_widgets.FilteredSelectMultiple
-    return isinstance(widget, base) and all(
-        getattr(type(widget), name, None) is getattr(base, name, None)
-        for name in ("template_name", "render")
-    )
+    return isinstance(widget, base) and type(widget).template_name == base.template_name
 
 
 def replacement_for(widget, subclasses=False):

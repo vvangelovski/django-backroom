@@ -256,7 +256,8 @@ question.
 
 A box can also show what's stored somewhere else, such as a text in another language or the members of a
 group. That works the same way if your form reads the value for the object, in `initial` or in its
-`__init__()`, as django-parler's does. In the rows of an inline, such boxes can't be compared: what you
+`__init__()`, as django-parler's does, or if the field is a relation that keeps its text in another table and
+its box looks the text up. In the rows of an inline, such boxes can't be compared: what you
 send counts, and the message asks you to check them.
 
 Two saves at almost the same instant can still overwrite each other, because nothing is locked

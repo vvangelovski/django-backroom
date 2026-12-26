@@ -245,12 +245,11 @@ class FormView(ModelView):
                     continue
                 if name == "last_login":
                     continue  # Changes by itself, and isn't anybody's work.
-                value = changes.as_told(
-                    name,
-                    item.fields[name],
-                    item.cleaned_data.get(name),
-                    inline or self.model_admin,
-                )
+                field, value = item.fields[name], item.cleaned_data.get(name)
+                known = getattr(item, "from_elsewhere", {}).get(name)
+                if isinstance(known, conflicts.Drawn):
+                    value = str(known)
+                value = changes.as_told(name, field, value, inline or self.model_admin)
                 empty = self.model_admin.get_empty_value_display()
                 label = plain(item[name].label)
                 found.append(f"{start}{label}: {value or empty}")

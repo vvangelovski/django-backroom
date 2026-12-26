@@ -9,6 +9,7 @@ user changed the same field. Then they are asked first.
 import json
 import re
 from datetime import datetime, time, timezone
+from html.parser import HTMLParser
 from time import time as clock
 
 from django import forms
@@ -161,6 +162,8 @@ def snapshot(user, form, formsets, admin):
     form.from_elsewhere = {}
     for name in from_elsewhere(form, names):
         value = form.get_initial_for_field(form.fields[name], name)
+        if is_looked_up(form, name):
+            value = drawn(form, name, value)
         if (text := as_entered(form.fields[name], value)) is not None:
             form.from_elsewhere[name] = value
             found[name] = digest(user, type(form.instance), form.stored_key, name, text)
@@ -194,11 +197,79 @@ def from_elsewhere(form, names):
     ]
 
 
+class Drawn(dict):
+    """``{name: [values]}`` for a box, as a browser would send it untouched."""
+
+    def __str__(self):
+        return ", ".join(one for values in self.values() for one in values if one)
+
+
+class Boxes(HTMLParser):
+    """Reads those from HTML."""
+
+    def __init__(self):
+        super().__init__()
+        self.found = Drawn()
+        self.area = self.select = None
+
+    def add(self, name, value):
+        if name:
+            self.found.setdefault(name, []).append(value or "")
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "textarea":
+            self.area = [attrs.get("name"), ""]
+        elif tag == "select":
+            self.select = attrs.get("name")
+        elif tag == "option" and "selected" in attrs:
+            self.add(self.select, attrs.get("value"))
+        elif tag == "input":
+            can_be_off = attrs.get("type") in ("checkbox", "radio")
+            if not can_be_off or "checked" in attrs:
+                self.add(attrs.get("name"), attrs.get("value"))
+
+    def handle_data(self, data):
+        if self.area:
+            self.area[1] += data
+
+    def handle_endtag(self, tag):
+        if tag == "textarea" and self.area:
+            # A browser leaves off the first line break, which Django puts there.
+            name, text = self.area
+            self.add(name, text[1:] if text.startswith("\n") else text)
+            self.area = None
+
+
+def is_looked_up(form, name):
+    """
+    Whether the form starts with a key, and its box looks up the text that belongs to it.
+    Then only the box can say what the text is.
+    """
+    model = type(form.instance)
+    return has_field(model, name) and not isinstance(
+        form.fields[name], (forms.ModelChoiceField, forms.ModelMultipleChoiceField)
+    )
+
+
+def drawn(form, name, value):
+    boxes = Boxes()
+    boxes.feed(str(form.fields[name].widget.render(form.add_prefix(name), value, {})))
+    boxes.close()
+    return boxes.found
+
+
 def as_entered(field, value):
     """
     A value a form starts with, or one that it has checked, as text that's the same for
     both. None if there's no telling.
     """
+    if isinstance(value, Drawn):
+        tidy = {
+            name: [one.replace("\r\n", "\n").strip() for one in values]
+            for name, values in value.items()
+        }
+        return json.dumps(tidy, sort_keys=True)
     if callable(value) and not hasattr(value, "all"):
         return None  # Such as the time it is now.
     if isinstance(field, forms.BooleanField) and not isinstance(
@@ -250,6 +321,11 @@ def settle_elsewhere(user, form, opened, current):
 def sent_elsewhere(user, form, name, data):
     """A digest of what was sent, or None if the form won't accept it."""
     field = form.fields[name]
+    if isinstance(shown := form.from_elsewhere[name], Drawn):
+        # A box that's there now but wasn't then doesn't count.
+        value = Drawn((key, data.getlist(key)) for key in shown if key in data)
+        text = as_entered(field, value)
+        return digest(user, type(form.instance), form.stored_key, name, text)
     value = field.widget.value_from_datadict(data, form.files, form.add_prefix(name))
     try:
         text = as_entered(field, field.clean(value))
@@ -266,6 +342,8 @@ def as_shown(field, value):
 
 def as_cleaned(field, value):
     """A value a form starts with, as the form would have it once it's checked."""
+    if isinstance(value, Drawn):
+        return str(value)
     try:
         return field.clean(as_shown(field, value))
     except (forms.ValidationError, TypeError, ValueError):
@@ -275,6 +353,10 @@ def as_cleaned(field, value):
 def with_value(form, name, value):
     """What was sent, with another value for this field."""
     data, key, field = form.data.copy(), form.add_prefix(name), form.fields[name]
+    if isinstance(value, Drawn):
+        for box, values in value.items():
+            data.setlist(box, values)
+        return data
     value = as_shown(field, value)
     data.pop(key, None)
     if isinstance(value, (list, tuple, set)):
@@ -356,14 +438,22 @@ def is_compared(model, name):
     """
     Whether the object itself tells what's stored in this field. Some relations put a text
     in another table: they read and write it themselves, and their column stays the same.
+    They do that when a form is saved, or as soon as something is assigned to them.
     """
     fields = [*model._meta.concrete_fields, *model._meta.many_to_many]
     field = next((field for field in fields if field.name == name), None)
     if field is None:
         return False
-    owner = next(c for c in type(field).__mro__ if "save_form_data" in vars(c))
-    is_single = field.is_relation and not field.many_to_many
-    return not is_single or owner.__module__.startswith("django.")
+    if not field.is_relation or field.many_to_many:
+        return True
+    return is_djangos(type(field), "save_form_data") and is_djangos(
+        field.forward_related_accessor_class, "__set__"
+    )
+
+
+def is_djangos(cls, name):
+    owner = next(base for base in cls.__mro__ if name in vars(base))
+    return owner.__module__.startswith("django.")
 
 
 def read(data, name=FIELD):

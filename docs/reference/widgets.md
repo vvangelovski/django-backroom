@@ -31,7 +31,8 @@ it's kept as it is, including any script it needs.
 
 Two of Django's can't work without its own scripts, so a subclass of theirs is drawn like ours, with your
 `Media`, `get_context()` and the rest: `FilteredSelectMultiple` and `ForeignKeyRawIdWidget`. If yours has a
-template or a `render()` of its own, it stays as it is, and needs a script of its own too.
+template of its own, it stays as it is, and needs a script of its own too. With a `render()` of its own, the
+box with two lists gets ours from `super().render()`, and the look-up by ID stays as it is.
 
 If your subclass of an admin widget looks out of place, base it on ours instead. They're
 in `backroom.widgets` and take the same arguments as Django's:

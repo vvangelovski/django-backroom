@@ -29,12 +29,14 @@ from django.contrib.staticfiles.storage import staticfiles_storage
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.paginator import Page
 from django.db import connection, models
+from django.db.models.fields.related_descriptors import ForwardManyToOneDescriptor
 from django.http import HttpResponse, QueryDict
 from django.templatetags.static import static
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import path
 from django.utils import timezone
+from django.utils.html import format_html
 from shop.admin import (
     OrderAdmin,
     OrderLineInline,
@@ -1039,6 +1041,104 @@ class ElsewhereTests(AdminTestCase):
             self.assertTrue(conflicts.is_compared(Product, "name"))
 
 
+class Lookup(forms.Textarea):
+    """Gets a key and shows the text that belongs to it, one box for each language."""
+
+    def render(self, name, value, attrs=None, renderer=None):
+        if isinstance(value, dict):  # The form comes back.
+            text = value["en"]
+        else:
+            text = Category.objects.get(pk=value).description
+        return super().render(f"{name}_en", text, attrs, renderer)
+
+    def value_from_datadict(self, data, files, name):
+        return {"en": data.get(f"{name}_en")}
+
+
+class TextsField(forms.Field):
+    widget = Lookup
+
+    def clean(self, value):
+        return value
+
+
+class LookupForm(forms.ModelForm):
+    category = TextsField(label="About")
+
+    class Meta:
+        model = Product
+        fields = ["name", "category"]
+
+
+class Texts(ForwardManyToOneDescriptor):
+    """Assigning texts writes them to the other table."""
+
+    def __set__(self, instance, value):
+        if not isinstance(value, dict):
+            return super().__set__(instance, value)
+        pk = instance.category_id
+        Category.objects.filter(pk=pk).update(description=value["en"])
+
+
+class LookedUpTests(AdminTestCase):
+    """The same with a relation whose key stays, and whose box looks the text up."""
+
+    def setUp(self):
+        super().setUp()
+        Category.objects.update(description="old & <new>")
+        field = Product._meta.get_field("category")
+        for patch in (
+            mock.patch.object(field, "forward_related_accessor_class", Texts),
+            mock.patch.object(Product, "category", Texts(field)),
+        ):
+            patch.start()
+            self.addCleanup(patch.stop)
+        patch_admin(self, ProductAdmin, form=LookupForm, inlines=[])
+        patch_admin(self, ProductAdmin, fieldsets=None, fields=["name", "category"])
+        patch_admin(self, ProductAdmin, conditional_fields={}, rich_text_fields=[])
+        patch_admin(self, ProductAdmin, autocomplete_fields=[], raw_id_fields=[])
+        self.url = f"/admin/shop/product/{self.product.pk}/change/"
+        page = self.client.get(self.url)
+        self.assertContains(page, 'name="category_en"')
+        self.opened = page.context["opened"]
+
+    def save(self, text):
+        data = {"_opened": self.opened, "name": "Tea", "category_en": text}
+        return self.client.post(self.url, data, follow=True)
+
+    def stored(self):
+        return Category.objects.get(pk=self.product.category_id).description
+
+    def test_left_alone(self):
+        Category.objects.update(description="theirs")
+        self.assertContains(self.save("old & <new>"), "About: theirs")
+        self.assertEqual(self.stored(), "theirs")
+        self.assertEqual(Product.objects.get(pk=self.product.pk).name, "Tea")
+
+    def test_only_mine(self):
+        page = self.save("mine")
+        self.assertEqual(len(list(page.context["messages"])), 1)
+        self.assertEqual(self.stored(), "mine")
+
+    def test_changed_by_both(self):
+        Category.objects.update(description="theirs")
+        page = self.save("mine")
+        self.assertContains(page, "Someone changed", status_code=422)
+        self.assertContains(page, "theirs", status_code=422)
+        self.assertEqual(self.stored(), "theirs")
+
+    def test_what_a_browser_would_send(self):
+        boxes = conflicts.Boxes()
+        boxes.feed(
+            '<input name="a" value="1"><input name="b" type="checkbox">'
+            '<input name="c" type="radio" value="2" checked>'
+            '<select name="d"><option value="3"><option value="4" selected></select>'
+            '<textarea name="e">x &amp; y</textarea><input value="no name">'
+        )
+        expected = {"a": ["1"], "c": ["2"], "d": ["4"], "e": ["x & y"]}
+        self.assertEqual(boxes.found, expected)
+
+
 class TwoListsTests(SimpleTestCase):
     def replaced(self, widget):
         class Form(forms.Form):
@@ -1065,6 +1165,16 @@ class TwoListsTests(SimpleTestCase):
         self.assertIn('data-mine="1"', text)
         self.assertNotIn("selectfilter", text)
         self.assertIn("mine.js", str(box.field.widget.media))
+
+    def test_with_something_around_it(self):
+        class Mine(FilteredSelectMultiple):
+            def render(self, name, value, attrs=None, renderer=None):
+                box = super().render(name, value, attrs, renderer)
+                return format_html('<div class="mine">{}</div>', box)
+
+        text = str(self.replaced(Mine("tags", False)))
+        self.assertTrue(text.startswith('<div class="mine">'))
+        self.assertIn("br-picker", text)
 
     def test_drawn_in_another_way(self):
         class Mine(FilteredSelectMultiple):

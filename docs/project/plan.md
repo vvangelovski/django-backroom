@@ -29,7 +29,12 @@ All of this can be tried in the [example projects](../examples/index.md):
 
 ## Later
 
-Small things we know of and haven't done yet. None has a date:
+None of this has a date. One larger thing:
+
+- **A calendar** of our own, without another library: a model's objects by day, week and month, with a column for each
+  person or room, and dragging to move them. For appointments, shifts and bookings.
+
+And small things we know of:
 
 - **Lists:** keep the ticks when sorting or turning the page, go back to the row that was edited,
   and show the number of results above the list too.

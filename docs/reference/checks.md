@@ -90,7 +90,7 @@ scripts, and look at the browser's console.
 
 `backroom.I001`
 : A filter has a template of its own. Backroom only uses it if the filter's choices aren't
-  ordinary links. [Guide](../guides/lists.md#filters)
+  ordinary links, or if "All" is the only one. [Guide](../guides/lists.md#filters)
 
 ## Without the ones you know
 

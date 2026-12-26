@@ -317,12 +317,28 @@ class ArrayTests(SimpleTestCase):
         self.assertEqual(form.cleaned_data, {"names": ["a, b", "c"], "sizes": [4]})
         self.assertFalse(form.has_changed())
 
+    def test_several_typed_in_one_box(self):
+        """As in Django's one box, unless commas belong to the items."""
+        for sent, start, expected in [
+            ("names=&names=a, b", [], ["a", "b"]),
+            ("names=&names=x&names=a,b,", ["x"], ["x", "a", "b"]),
+            ("names=" + quote('["a,b"]'), [], ["a", "b"]),
+            ("names=&names=x, y&names=a,b", ["x, y"], ["x, y", "a,b"]),
+        ]:
+            with self.subTest(sent):
+                form = self.make_form(QueryDict(sent), initial={"names": start})
+                self.assertTrue(form.is_valid(), form.errors)
+                self.assertEqual(form.cleaned_data["names"], expected)
+        # In a number it's a comma, which the box for one accepts.
+        form = self.make_form(QueryDict("sizes=&sizes=1,5"))
+        self.assertEqual(list(form.errors), ["sizes"])
+
     def test_all_items_in_one_value(self):
         # As the page's script sends them. See ArrayController.
         data = QueryDict(mutable=True)
         data["names"] = json.dumps(["a, b", 'say "c"', ""])
         data["sizes"] = "[4"
-        form = self.make_form(data)
+        form = self.make_form(data, initial={"names": ["a, b"]})
         self.assertEqual(form["names"].value(), ["a, b", 'say "c"'])
         self.assertEqual(list(form.errors), ["sizes"])
 

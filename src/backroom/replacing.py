@@ -214,6 +214,15 @@ def is_own_raw_id(widget):
     )
 
 
+def is_own_two_lists(widget):
+    """The same for Django's box with two lists."""
+    base = admin_widgets.FilteredSelectMultiple
+    return isinstance(widget, base) and all(
+        getattr(type(widget), name, None) is getattr(base, name, None)
+        for name in ("template_name", "render")
+    )
+
+
 def replacement_for(widget, subclasses=False):
     """
     What makes our version of a widget. A class of the project's own is kept, unless
@@ -223,6 +232,8 @@ def replacement_for(widget, subclasses=False):
         if type(widget) not in REPLACEMENTS and is_own_raw_id(widget):
             is_list = isinstance(widget, admin_widgets.ManyToManyRawIdWidget)
             return (RawIdListInput if is_list else RawIdInput).from_subclass
+        if type(widget) not in REPLACEMENTS and is_own_two_lists(widget):
+            return TwoListSelect.from_subclass
         return REPLACEMENTS.get(type(widget))
     for cls in type(widget).__mro__:
         if cls in REPLACEMENTS:
@@ -269,8 +280,14 @@ def split_array(form, name, field):
     stored = form.get_initial_for_field(field, name)
     if not isinstance(stored, (list, tuple)):
         stored = ()
+    # A comma can be part of a number, and of a list in the list.
+    is_text = isinstance(item, forms.TextInput) and not isinstance(item, NumberInput)
+    parts = getattr(field.base_field, "delimiter", None)
     field.widget = ArrayInput(
-        item, prepare=field.base_field.prepare_value, stored=stored
+        item,
+        prepare=field.base_field.prepare_value,
+        stored=stored,
+        delimiter=field.delimiter if is_text and parts != field.delimiter else None,
     )
     # The field joins its items into one string for display. Keep them apart.
     field.prepare_value = lambda value: value

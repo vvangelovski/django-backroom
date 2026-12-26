@@ -107,6 +107,47 @@ class RowTests(BrowserTestCase):
             [json.loads(text) for text in sent], [["a, b", "c", 'say "d"']]
         )
 
+    def test_links_beside_a_box_of_the_projects(self):
+        """Select2 has a combobox that's no input, and says nothing when it's used."""
+        self.page.goto("/admin/shop/product/add/")
+        self.page.evaluate(
+            """() => {
+              const select = document.querySelector("[name=category]");
+              select.insertAdjacentHTML("afterend", "<span role=combobox></span>");
+              select.value = select.options[1].value;
+              select.nextElementSibling.append("Drinks");
+            }"""
+        )
+        link = self.page.get_by_role("link", name="Edit selected category")
+        self.expect(link).to_have_attribute(
+            "href", re.compile(r"/category/\d+/change/")
+        )
+
+    def test_a_link_of_a_package_that_opens_a_list(self):
+        category = Category.objects.get()
+        self.page.goto("/admin/shop/supplier/add/")
+        self.page.evaluate(
+            """() => document.querySelector("main form").insertAdjacentHTML("beforeend",
+              `<input id="id_kind"><a class="related-lookup" id="lookup_id_kind"
+                href="/admin/shop/category/">Find one</a>`)"""
+        )
+        with self.page.expect_popup() as opened:
+            self.page.get_by_text("Find one").click()
+        with opened.value.expect_event("close"):
+            opened.value.get_by_role("link", name="Drinks").click()
+        self.expect(self.page.locator("#id_kind")).to_have_value(str(category.pk))
+        self.expect(self.page).to_have_url(re.compile("/supplier/add/$"))
+
+    def test_the_menu_beside_the_styles_of_a_package(self):
+        self.page.goto("/admin/shop/order/")
+        self.page.add_style_tag(content=".hidden { display: none !important }")
+        menu = self.page.get_by_role("navigation", name="Main")
+        self.expect(menu).to_be_visible()
+        self.page.set_viewport_size({"width": 390, "height": 800})
+        self.expect(menu).to_be_hidden()
+        self.page.get_by_role("button", name="Menu").click()
+        self.expect(menu).to_be_visible()
+
     @override_settings(BACKROOM={"ENVIRONMENT": "Staging"})
     def test_which_copy_this_is(self):
         self.page.goto("/admin/shop/order/")

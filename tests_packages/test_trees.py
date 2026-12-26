@@ -10,6 +10,7 @@ from django.contrib.auth.models import User
 from django.db import connection
 from django.db.models import Count
 from django.test.utils import CaptureQueriesContext
+from library.admin import TopicAdmin
 from library.models import Aisle, Area, Genre, Lesson, Shelf, Topic, Zone
 from mptt.exceptions import InvalidMove
 from mptt.models import MPTTModel
@@ -520,6 +521,25 @@ class DeleteTests(TreeTestCase):
             self.assertContains(page, "deep")
             self.client.post(url, {"post": "yes"})
             self.assertEqual(shape(model), "b(b1) c")
+
+    def test_a_projects_own_say_in_deleting(self):
+        """It's asked about what Django would ask about, and is free to look further."""
+        asked = []
+
+        def mine(self, objs, request):
+            asked.append([str(obj) for obj in objs])
+            found = super(TopicAdmin, self).get_deleted_objects(objs, request)
+            asked.append(list(found[1].values()))
+            return (*found[:2], {"something else"}, found[3])
+
+        keys = plant(Topic)
+        url = f"{address(Topic)}{keys['a']}/delete/"
+        with mock.patch.object(TopicAdmin, "get_deleted_objects", mine, create=True):
+            page = self.client.get(url)
+            self.assertEqual(self.client.post(url, {"post": "yes"}).status_code, 403)
+        self.assertEqual(asked[:2], [["a"], [5]])
+        self.assertContains(page, "something else")
+        self.assertTrue(Topic.objects.filter(pk=keys["a"]).exists())
 
     def test_protected_further_down(self):
         keys = plant(Topic)

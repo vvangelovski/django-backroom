@@ -2,11 +2,13 @@
 
 **Is it a small one?** That's a project without `templates/admin/`, `*_template =`, `class Media` or
 overridden admin views, without a content security policy, another template engine than Django's or
-huge tables. Then do "Install" and "Switch" below, look for secrets, and go to
-`jobs/check.md`. It's three lines of code.
+huge tables. Then install it, switch, look for secrets, and go to `jobs/check.md`. It's three lines of code.
 
-Otherwise read `docs/guides/moving-over.md` too: up to "Pages with templates of your own", and of the
-rest what you find in part 1.
+**The steps are in `docs/guides/moving-over.md`,** and only there. This file says what to look for first, in
+which order, and what to ask. For a small project, read the guide's "Install" and "Switch". Otherwise read it up to
+"Pages with templates of your own", and of the rest what you find in part 1.
+
+**On django-unfold?** `docs/guides/from-unfold.md` first. Its tables say what each option becomes.
 
 ## 1. Take stock, before you change anything
 
@@ -33,26 +35,21 @@ Search the project for:
 - [ ] third-party packages with an admin of their own: `jobs/packages.md`
 - [ ] tables with more than 100,000 rows. Set `SEARCH` before anyone logs in
 - [ ] actions that work with nothing ticked. They need a link: `jobs/troubleshoot.md`
-- [ ] the language staff use. Backroom's own texts are in English, German, Spanish, French,
-      Dutch and Hebrew
+- [ ] the language staff use: see "What people will notice" in the guide
 
 Run the project's tests and keep the result.
 
 ## 2. Install
 
-1. Add `django-backroom` where the project lists its requirements, with its exact version.
-2. Add `"backroom"` to the end of `INSTALLED_APPS`. Keep `"django.contrib.admin"`.
-3. Run `manage.py migrate`, then `manage.py check`. Each `backroom.` warning is something to
-   decide on.
+The guide's "Install". Put `"backroom"` at the end of `INSTALLED_APPS`. Each `backroom.` warning of
+`manage.py check` is something to decide on.
 
 ## 3. Switch
 
-Change the line in `urls.py` to `path("admin/", site_urls(admin.site))`. Don't rewrite
-`admin.py` for this.
+The guide's "Switch". Don't rewrite `admin.py` for this.
 
-**If staff use the admin a lot, recommend a second address first,** in staging or production:
-`path("new-admin/", site_urls(admin.site, name="new_admin"))`, beside `admin.site.urls`. They do their
-real work there before you switch. Ask, if the user hasn't said. Check that whatever protects the first
+**If staff use the admin a lot, recommend a second address first,** in staging or production, as in
+"Try it beside Django's admin". Ask, if the user hasn't said. Check that whatever protects the first
 address also protects the second.
 
 **Run the project's tests now,** before you move any page. For tests that fail, see
@@ -60,15 +57,13 @@ address also protects the second.
 
 ## 4. Replace what doesn't carry over
 
-A page that W004 names still works, in Django's look. Start with these and with the project's
-own templates in W003, before you change any fields:
+The guide's "Pages with templates of your own" explains W004. Start with those pages and with the
+project's own templates in W003, before you change any fields:
 
 1. Find what the template adds. Often it's one link, button or warning.
 2. Replace it: `jobs/templates.md` has a table from Django's blocks to ours.
-3. If a template of ours took its place, you're done. If something else did, such as a
-   button, set `django_pages = []` on that class.
-
-**Never set `django_pages = []` just to silence the check.** Buttons or totals would disappear.
+3. If something else than a template took its place, set `django_pages = []` on that class.
+   **Never do that just to silence the check.** Buttons or totals would disappear.
 
 Templates in W003 have no such switch. Once you've replaced what they add, the warning stays until
 they're deleted, or `backroom.W003` is in `SILENCED_SYSTEM_CHECKS`.

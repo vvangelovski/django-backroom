@@ -3,6 +3,8 @@
 Your `admin.py` stays as it is. What changes is one line in `urls.py`. If a coding agent
 does it for you, [give it the skill](coding-agents.md) that comes with the package.
 
+Is your admin on django-unfold? Then [start here](from-unfold.md): your classes go back to Django's first.
+
 You need Django 2.2 or newer, and Python 3.8 or newer. So you can move over first and
 upgrade Django later, with the same `admin.py`. Versions of Django before 5.2 are supported
 as far as we can: [what that means, and what's missing there](older-django.md).
@@ -103,7 +105,8 @@ its `include()`. Django uses the first address that matches.
   [`.br-value`](styling.md#classes).
 - **Packages that extend the admin,** such as django-import-export and django-reversion.
   [Which ones](packages.md)
-- **Widgets you wrote.** Only Django's own classes are replaced.
+- **Widgets you wrote.** Only Django's own classes are replaced. Your version of its box with two lists, or of
+  its look-up by ID, does what you made it do and [looks like ours](../reference/widgets.md#widgets-of-your-own).
 
 ## Templates for the whole admin
 
@@ -170,8 +173,8 @@ says that the page leaves it out, until that class has its own `django_pages`.
 On an `AdminSite`, `index_template`, `app_index_template`, `login_template` and
 `password_change_template` leave those pages to Django too, and W004 lists them. There's
 no `django_pages` there: to get Backroom's page, remove the attribute. If it comes from a
-package's class, set it to `None` on a subclass. Name such a template on the class. After
-`admin.site.index_template = "..."`, the page is Backroom's, and no check says so.
+package's class, set it to `None` on a subclass. It's the same for one that's set on the site itself, as in
+`admin.site.login_template = "..."`. Some packages for single sign-on do that, so their button stays.
 
 ## What doesn't
 
@@ -231,7 +234,7 @@ package's, a link to its page.
 
 - Numbers can be typed with a comma or a point, and scrolling doesn't change them.
 - If someone else saved an object while it was open, saving asks before undoing
-  their change. That goes for the model's fields, not for a box that only your form has.
+  their change. [How that works](forms.md#when-two-people-edit-the-same-object).
 - A box whose stored value is no longer offered, be it one or several, shows it, and saving asks for another.
   Django's admin [loses it without a word](forms.md#choosing-related-objects).
 - The *Documentation* link of `django.contrib.admindocs` isn't there. Its pages work, so you can add a

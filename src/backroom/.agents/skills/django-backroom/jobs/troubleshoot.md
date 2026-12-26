@@ -55,7 +55,7 @@ Find the symptom, check the cause, then fix it. All of these came up in trials.
 | Ctrl K is slow | It searches all models with `search_fields`, also the biggest | `BACKROOM = {"SEARCH": ["shop.Order", …]}` |
 | Ctrl K leaves a model out | It has no `search_fields`, or it was too slow | The log says which. Often a foreign key in `search_fields`: write `customer__name` |
 | Ctrl K doesn't find a record by its name | The name is a secret, or in `secret_fields` | For personal data, use `unrecorded_fields`, which only keeps values out of the history |
-| A filter lacks something it had | It has a template of its own, and its choices are links, so Backroom lists them itself | Offer it as another choice, or use a filter from `docs/guides/lists.md` |
+| A filter lacks something it had | It has a template of its own, and several choices that are links, so Backroom lists them itself | Offer it as another choice, or use a filter from `docs/guides/lists.md` |
 | A filter shows as a chip without a name | A package hid it with an empty `template` | Return `False` from its `has_output()` |
 | A box for a bare number instead of a search | Grappelli's `autocomplete_lookup_fields` | Django's `autocomplete_fields` |
 | A look-up shows too little | It's `str(obj)` | `get_lookup_label(self, obj)` on the other model's class |
@@ -65,7 +65,7 @@ Find the symptom, check the cause, then fix it. All of these came up in trials.
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | A password is enough, though there's a second step | The step was tied to the address, and Backroom has another | Protect the new one as well. Better, put the check in the site's `has_permission()` |
-| Another way to log in is gone, such as single sign-on | A package's `login_template`, set to `None` | Add the button in `login.html`: `jobs/templates.md` |
+| Another way to log in is gone, such as single sign-on | A package's `login_template` was set to `None` | Add the button in `login.html`: `jobs/templates.md` |
 | Someone who may only view runs a bulk action | It names no permission, as in Django | `@admin.action(permissions=["change"])`. Report it, since Django's admin has it too |
 | A secret shows in the history | `HISTORY_VALUES` is on, its field has an ordinary name | `secret_fields`. Take out what was stored before: `docs/guides/access.md` |
 

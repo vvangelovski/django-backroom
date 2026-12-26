@@ -566,6 +566,13 @@
 
     connect() {
       this.refresh();
+      // Select2 fires no event of the browser's when something is chosen. But it writes the name.
+      this.observer = new MutationObserver(() => this.refresh());
+      this.observer.observe(this.element, { childList: true, subtree: true });
+    }
+
+    disconnect() {
+      this.observer.disconnect();
     }
 
     get select() {
@@ -576,7 +583,7 @@
       const value = this.select?.value;
       // While what was typed is being looked up, the links are there already. Otherwise
       // the number of times to press Tab would depend on the connection.
-      const typed = this.element.querySelector("[role=combobox]")?.value.trim();
+      const typed = this.element.querySelector("input[role=combobox]")?.value.trim();
       for (const link of this.oneTargets) {
         link.hidden = !value && !typed;
         link.tabIndex = 0;
@@ -653,6 +660,31 @@
     }
   }
 
+  // Some packages have a link of their own that opens a list, such as django-filer's to choose
+  // a file. Django's script opens those in a window, which tells ours what was chosen. Without
+  // one, the link would lead away from the form.
+  let windows = 0;
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest?.("a.related-lookup[id][href]");
+    if (!link || event.defaultPrevented) return;
+    event.preventDefault();
+    const url = new URL(link.href);
+    url.searchParams.set("_popup", "1");
+    windows += 1;
+    const name = `${link.id.replace(/^lookup_/, "")}__${windows}`;
+    window.open(url, name, "height=768,width=1024,resizable=yes,scrollbars=yes")?.focus();
+  });
+
+  // For the list of ours that such a window may show.
+  window.dismissRelatedLookupPopup ??= (popup, value) => {
+    const input = document.getElementById(popup.name.replace(/__\d+$/, ""));
+    if (!input) return;
+    const isList = input.classList.contains("vManyToManyRawIdAdminField") && input.value;
+    input.value = isList ? `${input.value},${value}` : value;
+    changed(input);
+    popup.close();
+  };
+
   class RawIdController extends Controller {
     static targets = ["names", "lookup"];
     static values = { list: Boolean };
@@ -692,8 +724,8 @@
       event.preventDefault();
       const { value, text } = event.params;
       const opener = window.parent !== window ? window.parent : window.opener;
-      if (opener?.dismissRelatedLookupPopup) {
-        // A form of Django's own, in a window.
+      if (window.parent === window && opener?.dismissRelatedLookupPopup) {
+        // Opened in a window, by a form of Django's own or by someone else's link.
         opener.dismissRelatedLookupPopup(window, value);
         return;
       }

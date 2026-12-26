@@ -140,17 +140,19 @@ class FormView(ModelView):
             return self.show(
                 form, formsets, obj, name=name, status=422, refused=refused
             )
-        form_valid = form.is_valid()
-        both = []
-        if form_valid and opened is not None:
-            both = conflicts.settle(request.user, form, opened, self.opened)
         # The same hooks, in the same order, as Django's own change view.
-        # Some, such as treebeard's, write to the database in save_form(). Undo
-        # that if the form has to come back.
+        # Some, such as treebeard's, write to the database in save_form(), and some
+        # fields as soon as they're valid. Undo that if the form has to come back.
         using = router.db_for_write(model_admin.model)
         # Renamed after Django 6.1.
         create = getattr(transaction, "savepoint_create", transaction.savepoint)
         savepoint = create(using)
+        both = []
+        if opened is not None:
+            both = conflicts.settle_elsewhere(request.user, form, opened, self.opened)
+        form_valid = form.is_valid()
+        if form_valid and opened is not None:
+            both += conflicts.settle(request.user, form, opened, self.opened)
         if form_valid:
             saved = model_admin.save_form(request, form, change=change)
         if form_valid and self.locks_out(saved) and "_lockout" not in request.POST:
@@ -273,12 +275,14 @@ class FormView(ModelView):
         labels = []
         for item in [form, *(row for formset in sets for row in formset.forms)]:
             model, places = item._meta.model, packages.tree_fields(item)
+            known = getattr(item, "from_elsewhere", ())
             labels += [
                 plain(item[name].label)
                 for name in item.base_fields
                 if name in item.fields
                 and name not in places
-                and not conflicts.has_field(model, name)
+                and name not in known
+                and not conflicts.is_compared(model, name)
                 and not item.fields[name].disabled
                 and not item.fields[name].widget.is_hidden
                 # Empty then and now, such as a box to tick for sending an email.
@@ -299,7 +303,9 @@ class FormView(ModelView):
             return []
         found = [
             (
-                compat.label_for_field(name, type(stored), self.model_admin),
+                plain(form[name].label)
+                if name in form.from_elsewhere
+                else compat.label_for_field(name, type(stored), self.model_admin),
                 self.stored_value(form, name, stored),
             )
             for name in fields
@@ -327,6 +333,9 @@ class FormView(ModelView):
             return Value(changes.HIDDEN)
         if isinstance(field.widget, maps.MapInput):
             return Value(_("another shape"))
+        if name in form.from_elsewhere:
+            value = conflicts.as_cleaned(field, form.from_elsewhere[name])
+            return Value(changes.as_told(name, field, value, self.model_admin))
         return display_value(name, stored, self.model_admin)
 
     def refused(self, form):
@@ -470,8 +479,11 @@ class FormView(ModelView):
             page = self.page_of(formset_class, inline, prefix, kwargs)
             formset = formset_class(**kwargs)
             formset.inline = inline
-            if pictures.is_gallery(inline):
-                # Pictures are added by choosing them, not by filling in empty rows.
+            if pictures.is_gallery(inline) or not inline.has_add_permission(
+                request, obj
+            ):
+                # Pictures are added by choosing them, not by filling in empty rows. And
+                # Django has one for a one-to-one relation, whoever may add it.
                 formset.extra = 0
             formset = self.drop_gone(formset_class, inline, formset, kwargs)
             formset.page = page
@@ -552,7 +564,9 @@ class FormView(ModelView):
         Accept them as they are, unless the user ticked delete.
         """
         request, data = self.request, formset.data
-        has_new = formset.total_form_count() > formset.initial_form_count()
+        # A one-to-one relation always has a row to fill in. Without permission, Django
+        # leaves out what's in it, which only matters if there's something.
+        has_new = any(form.changed_data for form in formset.extra_forms)
         if has_new and not inline.has_add_permission(request, obj):
             self.locked.append(inline)
         if inline.has_change_permission(request, obj):

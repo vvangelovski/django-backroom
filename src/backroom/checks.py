@@ -230,8 +230,8 @@ def check_site(site):
             yield checks.Warning(
                 f"The page that {name} is for is Django's own, because "
                 "Backroom's can't use that template.",
-                hint=f"To use Backroom's page, remove {name} from the class. If "
-                f"it's a package's, set {name} = None on a subclass.",
+                hint=f"To use Backroom's page, don't set {name}. If a package "
+                f"does, set {name} = None on a subclass, or on the site after it.",
                 obj=type(site),
                 id="backroom.W004",
             )
@@ -322,7 +322,7 @@ def check_filters(admins):
         yield checks.Info(
             f"The filter {found.__name__} has a template of its own, {found.template}.",
             hint="Backroom only uses it if the filter's choices aren't ordinary "
-            "links. Otherwise it lists the links itself. Look at the filter, and "
+            'links, or if "All" is the only one. Otherwise it lists the links itself. Look at the filter, and '
             "see if something is missing.",
             obj=cls,
             id="backroom.I001",

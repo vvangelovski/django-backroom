@@ -17,7 +17,10 @@ from desk.models import PackedLine
 from django import forms
 from django.contrib import admin
 from django.contrib.admin.models import LogEntry
-from django.contrib.admin.widgets import ForeignKeyRawIdWidget
+from django.contrib.admin.widgets import (
+    FilteredSelectMultiple,
+    ForeignKeyRawIdWidget,
+)
 from django.contrib.auth.models import Permission, User
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.sessions.backends.db import SessionStore
@@ -952,6 +955,122 @@ class LargeProjectTests(AdminTestCase):
         self.assertEqual(problem.obj, Base)
         self.assertIn("OrderAdmin", problem.msg)
         self.assertIn("and 1 more are Django's own", problem.msg)
+
+
+class ProductForm(forms.ModelForm):
+    """With a value from another table, as django-parler's forms have for each text."""
+
+    about = forms.CharField(required=False, label="About the category")
+
+    class Meta:
+        model = Product
+        fields = ["name", "category"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.initial["about"] = self.instance.category.description
+
+    def save(self, commit=True):
+        category = self.instance.category
+        category.description = self.cleaned_data["about"]
+        category.save()
+        return super().save(commit)
+
+
+class ElsewhereTests(AdminTestCase):
+    """Two people, and a text that isn't in the object's own row."""
+
+    def setUp(self):
+        super().setUp()
+        Category.objects.update(description="old")
+        patch_admin(self, ProductAdmin, form=ProductForm, inlines=[])
+        patch_admin(self, ProductAdmin, fieldsets=None, fields=["name", "about"])
+        patch_admin(self, ProductAdmin, conditional_fields={}, rich_text_fields=[])
+        self.url = f"/admin/shop/product/{self.product.pk}/change/"
+        self.opened = self.client.get(self.url).context["opened"]
+        Category.objects.update(description="theirs")
+
+    def save(self, **data):
+        data = {"_opened": self.opened, "name": "Tea", "about": "old", **data}
+        return self.client.post(self.url, data, follow=True)
+
+    def stored(self):
+        return Category.objects.get(pk=self.product.category_id).description
+
+    def test_left_alone(self):
+        self.assertContains(self.save(name="Mine"), "About the category: theirs")
+        self.assertEqual(self.stored(), "theirs")
+        self.assertEqual(Product.objects.get(pk=self.product.pk).name, "Mine")
+
+    def test_changed_by_both(self):
+        page = self.save(about="mine")
+        self.assertContains(page, "Someone changed", status_code=422)
+        self.assertContains(page, "theirs", status_code=422)
+        self.assertEqual(self.stored(), "theirs")
+        self.opened = page.context["opened"]
+        self.assertEqual(self.save(about="mine").status_code, 200)
+        self.assertEqual(self.stored(), "mine")
+
+    def test_the_same_by_both(self):
+        self.assertContains(self.save(about="theirs"), "was changed successfully")
+        self.assertEqual(self.stored(), "theirs")
+
+    def test_what_a_form_starts_with(self):
+        members = forms.ModelMultipleChoiceField(User.objects.all())
+        ana = User.objects.create(username="ana")
+        entered = conflicts.as_entered
+        self.assertEqual(
+            entered(members, User.objects.filter(pk=ana.pk)), entered(members, [ana.pk])
+        )
+        self.assertEqual(entered(forms.BooleanField(), None), "False")
+        self.assertEqual(entered(forms.CharField(), " a\r\nb"), "a\nb")
+        # These would differ each time.
+        self.assertIsNone(entered(forms.DateTimeField(), timezone.now))
+        self.assertIsNone(entered(forms.CharField(), object()))
+
+    def test_a_relation_that_keeps_its_text_elsewhere(self):
+        class Text(models.ForeignKey):
+            def save_form_data(self, instance, data): ...
+
+        field = Text(Category, models.CASCADE, name="category")
+        fields = [field if f.name == "category" else f for f in Product._meta.fields]
+        with mock.patch.object(Product._meta, "concrete_fields", fields):
+            self.assertFalse(conflicts.is_compared(Product, "category"))
+            self.assertTrue(conflicts.is_compared(Product, "name"))
+
+
+class TwoListsTests(SimpleTestCase):
+    def replaced(self, widget):
+        class Form(forms.Form):
+            tags = forms.MultipleChoiceField(choices=[("1", "One")], widget=widget)
+
+        form = Form()
+        replace_widgets(form)
+        return form["tags"]
+
+    def test_of_the_project(self):
+        class Mine(FilteredSelectMultiple):
+            class Media:
+                js = ["mine.js"]
+
+            def get_context(self, name, value, attrs):
+                context = super().get_context(name, value, attrs)
+                context["widget"]["attrs"].update({"data-mine": "1"})
+                return context
+
+        box = self.replaced(Mine("tags", False))
+        self.assertIsInstance(box.field.widget, Mine)
+        text = str(box)
+        self.assertIn("br-picker", text)
+        self.assertIn('data-mine="1"', text)
+        self.assertNotIn("selectfilter", text)
+        self.assertIn("mine.js", str(box.field.widget.media))
+
+    def test_drawn_in_another_way(self):
+        class Mine(FilteredSelectMultiple):
+            template_name = "mine.html"
+
+        self.assertIs(type(self.replaced(Mine("tags", False)).field.widget), Mine)
 
 
 class HashedFilesTests(SimpleTestCase):

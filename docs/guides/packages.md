@@ -340,6 +340,7 @@ tests that run for every version:
 | [django-admin-inline-paginator](https://pypi.org/project/django-admin-inline-paginator/) | 0.4 | Works, but isn't needed: use [`per_page`](inlines.md#many-rows) on an ordinary inline |
 | [django-auditlog](https://django-auditlog.readthedocs.io/) | 3.4 | Works as it is |
 | [django-error-report-2](https://pypi.org/project/django-error-report-2/) | 0.4 | Works as it is |
+| [django-filer](https://django-filer.readthedocs.io/) | 3.6 | [Its box for a file](#django-filer) works. Its folders stay with Django |
 | [django-flags](https://cfpb.github.io/django-flags/) | 5.3 | Works as it is |
 | [django-loginas](https://pypi.org/project/django-loginas/) | 0.3 | Users' pages stay with Django until you [add its button](#django-loginas) |
 | [django-mailbox](https://django-mailbox.readthedocs.io/) | 4.10 | Works as it is |
@@ -363,6 +364,11 @@ from social_django.admin import UserSocialAuthOption
 
 UserSocialAuthOption.secret_fields = ["extra_data"]
 ```
+
+### django-filer
+
+**Choose File** opens the folders in a window, as in Django's admin, and dropping a file on the box works. The
+folders themselves are pages of the package, in Django's look. Its styles come along with the box.
 
 ### django-loginas
 
@@ -476,8 +482,9 @@ template, so that form stays Django's.
 affects pages that are left to Django.
 
 A package's site class may name a template of its own for the log-in page, as
-django-helusers does. To have ours, set it to `None` on a subclass. If the package's page
-had a button for another way to log in, add that button yourself.
+django-helusers does, or set one on `admin.site`, as django-google-sso does. That page is then the package's,
+with its button for another way to log in, and check W004 names it. To have ours, set it to `None` and
+[add the button yourself](templates.md#log-in-page).
 
 ### Those that need a few lines of yours
 

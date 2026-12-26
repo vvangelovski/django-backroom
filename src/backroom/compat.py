@@ -228,6 +228,11 @@ class ModelPages(ModelAdmin):
             return found
         return super().get_search_results(request, queryset, rest)
 
+    def get_deleted_objects(self, objs, request):
+        # A project's own method came before this one, with what Django would give it.
+        objs = packages.with_descendants(self, objs)
+        return super().get_deleted_objects(objs, request)
+
     def changelist_view(self, request, extra_context=None):
         guards.reached(request)
         if uses_django_page(self, "list", request):
@@ -351,7 +356,10 @@ def is_patched(name):
 
 
 def has_template(instance, name):
-    return bool(getattr(instance, name, None)) and is_overridden(type(instance), name)
+    """Whether a project or package chose this template, on a class or on the site itself."""
+    return bool(getattr(instance, name, None)) and (
+        name in vars(instance) or is_overridden(type(instance), name)
+    )
 
 
 def django_page_reasons(model_admin, page):

@@ -254,8 +254,10 @@ A node in a tree of [django-treebeard](lists.md#trees) that they moved
 stays where they put it, unless you move it too. Then it goes where you say, without a
 question.
 
-Boxes that your own form class adds, without a field of the model behind them, can't be compared:
-what you send counts.
+A box can also show what's stored somewhere else, such as a text in another language or the members of a
+group. That works the same way if your form reads the value for the object, in `initial` or in its
+`__init__()`, as django-parler's does. In the rows of an inline, such boxes can't be compared: what you
+send counts, and the message asks you to check them.
 
 Two saves at almost the same instant can still overwrite each other, because nothing is locked
 between the check and the save.

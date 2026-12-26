@@ -145,8 +145,8 @@ narrow down the choices. What's in use shows on the button and can be cleared fr
 Your own `SimpleListFilter` classes work. If one already filters
 before anyone has chosen something, such as "Active only", it's marked as being in use.
 
-A filter with a `template` of its own is drawn with it if its `choices()` aren't ordinary links,
-each with a `display` and a `query_string`. Those that are become a list in Backroom's look. If
+A filter with a `template` of its own is drawn with it if there's nothing to choose but "All", as in one
+with a box for text, or if its `choices()` aren't ordinary links, each with a `display` and a `query_string`. Those that are become a list in Backroom's look. If
 the template adds something to them, such as a second link to leave a choice out, it's
 missing: [check I001](../reference/checks.md#notes) names these filters. Scripts in such a
 template work without `django.jQuery`, or not at all.

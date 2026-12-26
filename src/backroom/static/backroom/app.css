@@ -632,6 +632,9 @@
     padding: calc(var(--br-space) * 2);
   }
   @media (width < 48rem) {
+    .max-md\:hidden {
+      display: none;
+    }
     .max-md\:w-\[calc\(100\%-2rem\)\] {
       width: calc(100% - 2rem);
     }
@@ -645,9 +648,6 @@
     }
     .md\:block {
       display: block;
-    }
-    .md\:flex {
-      display: flex;
     }
     .md\:grid {
       display: grid;

@@ -86,12 +86,13 @@ class Row:
 def draws_itself(spec, choices):
     """
     Whether only the filter's own template knows what to do with its choices. Links are
-    ours to show, also those that a package put into a dropdown with a script.
+    ours to show, also those that a package put into a dropdown with a script. With only
+    "All", there must be something else to choose with, such as a box for text.
     """
     template = getattr(spec, "template", None)
     if not template or template == compat.FieldListFilter.template:
         return False
-    return not choices or any(
+    return len(choices) < 2 or any(
         "query_string" not in c or "display" not in c for c in choices
     )
 
@@ -370,6 +371,10 @@ class ListPage:
                 context = {"title": spec.title, "choices": choices, "spec": spec}
                 html = get_template(spec.template).render(context)
                 html = html if html.strip() else ""
+                typed = [cl.filter_params.get(name) for name in params]
+                summary = summary or ", ".join(
+                    str(compat.last_value(value)) for value in typed if value
+                )
             elif getattr(spec, "searches", False):
                 kind = "search"
                 opts = spec.field.model._meta
@@ -385,6 +390,8 @@ class ListPage:
             # parameter to show for it.
             # Its first choice is usually "All", which says nothing.
             has_own = compat.is_overridden(type(spec), "choices")
+            # And one with a template of its own needn't have choices at all.
+            has_own = has_own and kind != "own"
             first = [c for c in choices[:1] if has_own and c.get("display") != _("All")]
             is_active = any(c.get("selected") for c in [*first, *choices[1:]])
             if is_active:

@@ -1,6 +1,6 @@
 ---
 name: django-backroom
-description: Use when working on a Django project that has, or is getting, django-backroom ("backroom" in INSTALLED_APPS or the requirements, a BACKROOM setting, site_urls(), backroom.W001 to W009 warnings), and when someone asks to build a new admin, back office or internal tool with Backroom, or to replace, modernise, restyle or extend the Django admin with it. Covers starting a new project, with patterns for roles, several clients, approval steps and nested content, moving over from django.contrib.admin, comparing the two, building with options such as status_labels, row_details, row_actions, object_actions, conditional_fields and lazy inlines, branding, templates, Turbo and Stimulus, third-party admin packages, upgrades, and things that don't work.
+description: Use when working on a Django project that has, or is getting, django-backroom ("backroom" in INSTALLED_APPS or the requirements, a BACKROOM setting, site_urls(), backroom.W001 to W009 warnings), and when someone asks to build a new admin, back office or internal tool with Backroom, or to replace, modernise, restyle or extend the Django admin with it. Covers starting a new project, with patterns for roles, several clients, approval steps and nested content, moving over from django.contrib.admin or django-unfold, comparing the two, building with options such as status_labels, row_details, row_actions, object_actions, conditional_fields and lazy inlines, branding, templates, Turbo and Stimulus, third-party admin packages, upgrades, and things that don't work.
 ---
 
 # django-backroom
@@ -17,7 +17,7 @@ what else to open, and when.
 | Job | Read |
 | --- | --- |
 | Build a new project, or solve something larger: roles, several clients, steps of a status, nested content, millions of rows | `jobs/start.md` |
-| Move a project from Django's admin | `jobs/move.md` |
+| Move a project from Django's admin or django-unfold | `jobs/move.md` |
 | Check that nothing was lost, after a move or an upgrade | `jobs/check.md` |
 | Add labels, filters, opening rows, tabs, buttons, inlines, a home page, live updates | `jobs/recipes.md` |
 | Colours, logo, menu, own styles | `jobs/brand.md` |

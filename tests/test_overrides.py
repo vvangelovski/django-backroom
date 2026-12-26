@@ -26,7 +26,12 @@ from django.utils.html import format_html
 from shop.models import Category, Customer, Order, OrderLine, Product, Supplier
 
 from backroom import compat, site_urls
-from backroom.checks import check_engines, check_model_admins, check_templates
+from backroom.checks import (
+    check_engines,
+    check_model_admins,
+    check_site,
+    check_templates,
+)
 from backroom.site import BackroomSite
 
 from . import since
@@ -336,6 +341,15 @@ class SiteTests(OverrideTestCase):
         del site.has_permission
         self.assertEqual(self.client.get("/admin/").status_code, 200)
 
+    def test_a_template_that_a_package_sets_on_the_site(self):
+        site = self.mount((Category, admin.ModelAdmin))
+        site.login_template = "registration/logged_out.html"
+        self.client.logout()
+        page = self.client.get("/admin/login/")
+        self.assertTemplateUsed(page, "registration/logged_out.html")
+        (problem,) = check_site(site)
+        self.assertIn("login_template", problem.msg)
+
     def test_where_logging_out_leads(self):
         self.mount((Category, admin.ModelAdmin))
         with self.settings(LOGOUT_REDIRECT_URL="/bye/"):
@@ -516,6 +530,43 @@ class ListTests(OverrideTestCase):
         self.assertNotContains(response, "yet.")
         self.assertContains(response, "match this search")
 
+    def test_filter_with_a_box_for_text(self):
+        """Its template has the box, and nothing else about it says so."""
+
+        class Named(admin.SimpleListFilter):
+            title, parameter_name, template = "name", "named", "named.html"
+
+            def lookups(self, request, model_admin):
+                return [()]
+
+            def choices(self, changelist):
+                yield next(super().choices(changelist))
+
+            def queryset(self, request, queryset):
+                return queryset.filter(name=self.value()) if self.value() else queryset
+
+        class Bare(Named):
+            def choices(self, changelist):
+                yield {"selected": self.value() is None, "query_parts": []}
+
+        box = engines["django"].from_string('<input name="named">')
+        for one in (Named, Bare):
+            name = f"{one.__name__}List"
+            self.mount(
+                (Category, type(name, (admin.ModelAdmin,), {"list_filter": [one]}))
+            )
+            with self.subTest(one.__name__), mock.patch(
+                "backroom.listing.get_template", return_value=box
+            ):
+                page = self.client.get("/admin/shop/category/")
+                self.assertContains(page, '<input name="named">')
+                (found,) = page.context["list"].filters
+                self.assertFalse(found.is_active)
+                page = self.client.get("/admin/shop/category/?named=Tea")
+                (found,) = page.context["list"].filters
+                self.assertTrue(found.is_active)
+                self.assertEqual(found.summary, "Tea")
+
     def test_html_labels(self):
         class Labelled(admin.ModelAdmin):
             readonly_fields = ["state"]
@@ -553,6 +604,39 @@ class InlinePermissionTests(OverrideTestCase):
         self.assertEqual(self.client.post(url, data).status_code, 302)
         self.product.refresh_from_db()
         self.assertEqual(self.product.name, "Renamed")
+
+    def test_a_row_there_can_only_be_one_of(self):
+        """Django has a blank one, also for someone who may not add it."""
+
+        class Lines(admin.TabularInline):
+            model = OrderLine
+            fields = ["quantity"]
+
+            def get_formset(self, request, obj=None, **kwargs):
+                formset = super().get_formset(request, obj, **kwargs)
+                formset.max_num = formset.extra = 1
+                return formset
+
+        class Few(admin.ModelAdmin):
+            fields = ["name"]
+            inlines = [Lines]
+
+        self.mount((Product, Few))
+        self.login_with(
+            "view_product", "change_product", "view_orderline", "change_orderline"
+        )
+        url = f"/admin/shop/product/{self.product.pk}/change/"
+        page = self.client.get(url)
+        prefix = re.search(r'name="([^"]+)-TOTAL_FORMS"', page.text)[1]
+        self.assertNotContains(page, f'name="{prefix}-0-quantity"')
+        data = {"name": "Renamed", "_opened": page.context["opened"]}
+        for blank, status in [("1", 302), ("7", 422)]:
+            # As a page of Django's has it, and with something typed there.
+            sent = {f"{prefix}-TOTAL_FORMS": 1, f"{prefix}-INITIAL_FORMS": 0}
+            sent[f"{prefix}-0-quantity"] = blank
+            with self.subTest(blank):
+                response = self.client.post(url, {**data, **sent})
+                self.assertEqual(response.status_code, status)
 
 
 class PatchedSiteTests(OverrideTestCase):

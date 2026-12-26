@@ -43,7 +43,7 @@
         {% if environment %}<span class="br-label br-label-{{ environment.kind }} br-environment">{{ environment.text }}</span>{% endif %}
         <button type="button" class="br-button md:hidden" aria-expanded="false" aria-controls="sidebar-body" data-br-sidebar-target="toggle" data-action="br-sidebar#toggle">{% icon "menu" %} {% translate "Menu" context "backroom" %}</button>
       </div>
-      <div class="hidden min-h-0 flex-1 flex-col pt-1 md:flex md:pt-0" id="sidebar-body" data-br-sidebar-target="body">
+      <div class="flex min-h-0 flex-1 flex-col pt-1 max-md:hidden md:pt-0" id="sidebar-body" data-br-sidebar-target="body">
         <button type="button" class="br-button br-search mx-4 mb-2 gap-3 max-md:w-[calc(100%-2rem)]" data-action="br-sidebar#search" aria-keyshortcuts="Control+K Meta+K">{% icon "search" %}{% translate "Search" %}<span class="sr-only">, </span> <kbd class="ms-auto font-sans text-xs font-normal text-muted">Ctrl K</kbd></button>
         <input type="search" class="br-find mx-4 mb-2 w-auto" aria-label="{% translate 'Find a page' %}" placeholder="{% translate 'Find a page' %}" autocomplete="off" data-br-sidebar-target="search" data-action="input->br-sidebar#filter keydown.enter->br-sidebar#open">
         <nav class="flex-1 overflow-y-auto px-2 pb-4 md:ps-3 md:pe-0" aria-label="{% translate 'Main' context "backroom" %}" data-br-sidebar-target="nav">

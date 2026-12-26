@@ -36,7 +36,7 @@ Everything in the pictures comes from [the example projects](examples/index.md) 
   minutes.
 - **New to it?** The [tutorial](tutorial.md) builds a small admin from nothing.
 - **Have a project already?** [Moving over](guides/moving-over.md) has the steps, and
-  what doesn't carry over.
+  what doesn't carry over. [From django-unfold](guides/from-unfold.md), there's one step more.
 - **Building something new?** [The examples](examples/index.md) show how an admin with several
   roles, clients or levels fits together.
 - **Working with a coding agent?** The package brings
@@ -75,6 +75,7 @@ These pages use a few words in the same way throughout:
 features
 tutorial
 guides/moving-over
+guides/from-unfold
 guides/coding-agents
 ```
 

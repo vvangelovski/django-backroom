@@ -265,7 +265,8 @@ Each is a whole project, filled by one command. All but the last have an account
 **What to look at first:** templates and scripts you wrote for Django's admin don't apply to
 Backroom's pages. If you replaced the template of a model's page, that page stays with Django
 until you move it, so nothing disappears without a word. Templates for the whole admin, such as
-`base_site.html`, are dropped. [Moving over](docs/guides/moving-over.md) has all the steps.
+`base_site.html`, are dropped. [Moving over](docs/guides/moving-over.md) has all the steps, and
+[another page](docs/guides/from-unfold.md) is for admins on django-unfold.
 
 ## Documentation
 

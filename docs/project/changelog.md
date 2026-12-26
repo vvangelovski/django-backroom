@@ -5,16 +5,30 @@
 New:
 
 - Backroom is translated into Dutch.
+- A guide to [moving over from django-unfold](../guides/from-unfold.md).
+- A change someone else made to a text in another table, such as django-parler's translations, is kept like
+  one to the object itself, if you left that text alone. If you both changed it, you're asked. It was lost, and
+  the message could say that it was kept.
 
 Fixed:
 
+- With [django-treebeard](../guides/lists.md#trees), a `get_deleted_objects()` of your own was given everything
+  inside the row as well. One that looks there itself found nothing left to forbid, and the rows were deleted.
+- "red, blue" typed in a box of a PostgreSQL `ArrayField` was stored as one item. It's two, as in Django's admin.
+- Someone who may change an inline of a one-to-one relation, but not add to it, couldn't save an object without one.
+- A log-in page that a package sets on `admin.site`, such as django-google-sso's, was left out, without a warning.
+  The same goes for the other [templates of a site](../reference/adminsite.md#options-of-the-site).
+- A project's own version of Django's box with two lists was a plain list, where one click replaces every choice.
+- *Edit* beside a box of your own that uses Select2 led to what was chosen before.
+- **Choose File** of django-filer led away from the form. Its styles also hid the menu, as those of other packages could.
+- A filter with a box for text only offered "All", or was marked as being in use when it wasn't.
 - `manage.py check` only looked at the first of the models that are registered without a `ModelAdmin` class. For the
   others, it didn't say that a box can't work here (`backroom.W008`). One example is django-sortedm2m's, which
   loses rows when the form is saved.
 - `django_pages = ["form"]` also counts in pop-ups. They showed Backroom's form, where such a box lost rows.
 - If `django_pages` is inherited, `backroom.W004` says what a page leaves out of a class below the one that sets it.
-- After two people changed the same object, the message says which boxes to check, if a form has some that
-  aren't fields of the model. It sounded as if the other person's changes there were kept.
+- After two people changed the same object, the message says which boxes to check, if an inline has some that
+  aren't fields of its model. It sounded as if the other person's changes there were kept.
 - django-reversion's pages for bringing back a version or a deleted object were empty if the form is left to Django.
 - A project's own subclass of a django-autocomplete-light widget was a box that did nothing.
 - An admin class with `typing.Generic` as its first base, and one of the [packages](../guides/packages.md) that

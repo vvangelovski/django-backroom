@@ -43,7 +43,7 @@ On Django before 5.2, name the package's version from the table "On an older Dja
    | A template with a warning | `messages.warning()` in `change_view()`, on `GET` |
    | A template drawn by its own script, such as a tree | Leave that page to Django |
    | A page that extends `admin/base_site.html` | It works, in Django's look. To match, a copy of its template that extends `backroom/base.html`, and a `TemplateResponse` |
-   | A site class with `login_template` | A subclass with `login_template = None`. **Say so if the package's page had another way to log in** |
+   | `login_template`, on a site class or set on `admin.site` | W004: the page stays the package's. Leave it, or set it to `None` and add its button. **Say so if it had another way to log in** |
    | A second step to log in | Keep it, and try to get in with only a password |
    | A field with a secret under an ordinary name | `secret_fields` on its class |
 

@@ -608,25 +608,29 @@ class MpttPages(PackagePages):
 class TreebeardPages(PackagePages):
     """Its list is ours. See ``trees.py``."""
 
-    def get_deleted_objects(self, objs, request):
-        """
-        It deletes what's inside a row as well, which Django doesn't see. So those count
-        for what else goes, for who may do it, and for what forbids it.
-        """
-        objs = list(objs)
-        manager, known, more = self.model.objects, {obj.pk for obj in objs}, []
-        for obj in objs:
-            inside = (
-                manager.get_descendants(obj)
-                if hasattr(manager, "get_descendants")
-                else obj.get_descendants()
-            )
-            more += [node.pk for node in inside if node.pk not in known]
-            known.update(more)
-        # Of this model, which may inherit its tree from another one.
-        for start in range(0, len(more), 500):
-            objs += self.model._base_manager.filter(pk__in=more[start : start + 500])
-        return super().get_deleted_objects(objs, request)
+
+def with_descendants(model_admin, objs):
+    """
+    What goes when these are deleted. django-treebeard deletes what's inside a row as
+    well, which Django doesn't see. So those count for what else goes, for who may do it,
+    and for what forbids it.
+    """
+    if not isinstance(model_admin, TreebeardPages):
+        return objs
+    objs, model = list(objs), model_admin.model
+    manager, known, more = model.objects, {obj.pk for obj in objs}, []
+    for obj in objs:
+        inside = (
+            manager.get_descendants(obj)
+            if hasattr(manager, "get_descendants")
+            else obj.get_descendants()
+        )
+        more += [node.pk for node in inside if node.pk not in known]
+        known.update(more)
+    # Of this model, which may inherit its tree from another one.
+    for start in range(0, len(more), 500):
+        objs += model._base_manager.filter(pk__in=more[start : start + 500])
+    return objs
 
 
 # Lists that a package draws with its own scripts, which need Django's page. Its

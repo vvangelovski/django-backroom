@@ -281,9 +281,14 @@ class ArrayInput(forms.Widget):
     template_name = "backroom/widgets/array.html"
     use_fieldset = True
 
-    def __init__(self, item, attrs=None, prepare=None, stored=()):
+    def __init__(self, item, attrs=None, prepare=None, stored=(), delimiter=None):
         super().__init__(attrs)
         self.item = item
+        # As in Django's one box for all of them, where people type "red, blue". But not
+        # if an item that's stored already has a comma in it.
+        if any(delimiter and delimiter in str(value) for value in stored):
+            delimiter = None
+        self.delimiter = delimiter
         self.prepare = prepare or (lambda value: value)
         self.stored_blanks = sum(value in (None, "") for value in stored)
 
@@ -312,6 +317,8 @@ class ArrayInput(forms.Widget):
             values = read_array(values[0])
         elif values and values[0] == "":
             values = values[1:]
+        if self.delimiter:
+            values = [part.strip() for v in values for part in v.split(self.delimiter)]
         found, blanks = [], self.stored_blanks
         for value in values:
             if value != "" or blanks > 0:
@@ -358,6 +365,29 @@ class TwoListSelect(forms.SelectMultiple):
         attrs.pop("multiple", None)
         if attrs.pop("required", False):
             attrs["aria-required"] = "true"
+        return context
+
+    @classmethod
+    def from_subclass(cls, old):
+        """For a project's own version of Django's box. What it does is kept, but not
+        what it's drawn with, which needs a script of Django's admin."""
+        new = copy.deepcopy(old)
+        new.__class__ = type(type(old).__name__, (OwnTwoListSelect, type(old)), {})
+        return new
+
+
+class OwnTwoListSelect(TwoListSelect):
+    def get_context(self, name, value, attrs):
+        context = super().get_context(name, value, attrs)
+        attrs = context["widget"]["attrs"]
+        # What Django's script looks for.
+        for key in ("data-field-name", "data-is-stacked"):
+            attrs.pop(key, None)
+        names = str(attrs.pop("class", "")).split()
+        if names := [
+            n for n in names if n not in ("selectfilter", "selectfilterstacked")
+        ]:
+            attrs["class"] = " ".join(names)
         return context
 
 

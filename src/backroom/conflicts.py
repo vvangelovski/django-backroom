@@ -85,6 +85,7 @@ def is_outdated(seen, user, obj, names):
 
 
 def digests(user, obj, key, names):
+    names = {name for name in names if is_compared(type(obj), name)}
     return {
         name: digest(user, type(obj), key, name, value)
         for name, value in stored(obj, names).items()
@@ -157,11 +158,135 @@ def snapshot(user, form, formsets, admin):
     names = open_fields(form.base_fields, [form], admin)
     form.stored_key = form.instance.pk
     found = digests(user, form.instance, form.stored_key, names)
+    form.from_elsewhere = {}
+    for name in from_elsewhere(form, names):
+        value = form.get_initial_for_field(form.fields[name], name)
+        if (text := as_entered(form.fields[name], value)) is not None:
+            form.from_elsewhere[name] = value
+            found[name] = digest(user, type(form.instance), form.stored_key, name, text)
     if packages.tree_fields(form):
         found[TREE] = [place_digest(user, form)]
     for formset in formsets:
         found[f"{formset.prefix}-"] = snapshot_rows(user, formset)
     return found
+
+
+# Values that aren't in the object's own row, such as a translated text or the members of
+# a group. Only the form knows where they are: it starts with them, and saves them.
+
+
+def from_elsewhere(form, names):
+    """Names of those in this form."""
+    places = packages.tree_fields(form)
+    return [
+        name
+        for name in names
+        if name in form.fields
+        and name not in places
+        and not form.fields[name].disabled
+        and not isinstance(form.fields[name], forms.FileField)
+        and not is_compared(type(form.instance), name)
+        # Without either, it starts the same for every object, whatever is stored.
+        and (
+            name in form.initial
+            or form.fields[name].initial is not form.base_fields[name].initial
+        )
+    ]
+
+
+def as_entered(field, value):
+    """
+    A value a form starts with, or one that it has checked, as text that's the same for
+    both. None if there's no telling.
+    """
+    if callable(value) and not hasattr(value, "all"):
+        return None  # Such as the time it is now.
+    if isinstance(field, forms.BooleanField) and not isinstance(
+        field, forms.NullBooleanField
+    ):
+        return str(bool(value))
+    if hasattr(value, "all"):
+        value = list(value.all())
+    if isinstance(field, forms.ModelChoiceField):
+        value = field.prepare_value(value)
+    if value in EMPTY_VALUES:
+        return ""
+    if isinstance(value, (list, tuple, set)):
+        return json.dumps(sorted(str(getattr(one, "pk", one)) for one in value))
+    if isinstance(value, datetime) and is_aware(value):
+        value = value.astimezone(timezone.utc)
+    if isinstance(value, (datetime, time)):
+        return value.isoformat(timespec="seconds")
+    if type(value).__str__ is object.__str__:
+        return None  # It would say where it is in memory.
+    return str(value).replace("\r\n", "\n").replace("\r", "\n").strip()
+
+
+def settle_elsewhere(user, form, opened, current):
+    """
+    ``settle()`` for those, before the form is validated: some write to the database then.
+    So whoever left a field alone gets someone else's value as if they had sent it.
+    """
+    form.meanwhile, both = [], []
+    for name, value in form.from_elsewhere.items():
+        now = current[name]
+        if opened.get(name, now) == now:
+            continue
+        sent = sent_elsewhere(user, form, name, form.data)
+        if sent == now:
+            form.meanwhile.append(name)
+        elif sent == opened[name]:
+            data = with_value(form, name, value)
+            if sent_elsewhere(user, form, name, data) == now:
+                form.data = data
+                form.meanwhile.append(name)
+            else:
+                both.append(name)
+        elif sent is not None:
+            both.append(name)
+    return both
+
+
+def sent_elsewhere(user, form, name, data):
+    """A digest of what was sent, or None if the form won't accept it."""
+    field = form.fields[name]
+    value = field.widget.value_from_datadict(data, form.files, form.add_prefix(name))
+    try:
+        text = as_entered(field, field.clean(value))
+    except forms.ValidationError:
+        return None
+    return digest(user, type(form.instance), form.stored_key, name, text)
+
+
+def as_shown(field, value):
+    if hasattr(value, "all"):
+        value = list(value.all())
+    return field.prepare_value(value)
+
+
+def as_cleaned(field, value):
+    """A value a form starts with, as the form would have it once it's checked."""
+    try:
+        return field.clean(as_shown(field, value))
+    except (forms.ValidationError, TypeError, ValueError):
+        return value
+
+
+def with_value(form, name, value):
+    """What was sent, with another value for this field."""
+    data, key, field = form.data.copy(), form.add_prefix(name), form.fields[name]
+    value = as_shown(field, value)
+    data.pop(key, None)
+    if isinstance(value, (list, tuple, set)):
+        data.setlist(key, [str(getattr(one, "pk", one)) for one in value])
+    elif value is True:
+        data[key] = "on"
+    elif value not in (None, False):
+        shown = field.widget.format_value(value)
+        data[key] = shown if isinstance(shown, str) else str(value)
+    else:
+        data[key] = ""
+    return data
 
 
 # Not a field of the model, so it's in a list to keep it apart from those.
@@ -216,7 +341,7 @@ def pack(values, names):
 
 def unpack(text, names, model):
     """The reverse, or nothing if the row had other fields then."""
-    names = [name for name in names if has_field(model, name)]
+    names = [name for name in names if is_compared(model, name)]
     if not isinstance(text, str) or len(text) != SHORT * len(names):
         return {}
     return {name: text[i * SHORT : (i + 1) * SHORT] for i, name in enumerate(names)}
@@ -225,6 +350,20 @@ def unpack(text, names, model):
 def has_field(model, name):
     fields = [*model._meta.concrete_fields, *model._meta.many_to_many]
     return any(field.name == name for field in fields)
+
+
+def is_compared(model, name):
+    """
+    Whether the object itself tells what's stored in this field. Some relations put a text
+    in another table: they read and write it themselves, and their column stays the same.
+    """
+    fields = [*model._meta.concrete_fields, *model._meta.many_to_many]
+    field = next((field for field in fields if field.name == name), None)
+    if field is None:
+        return False
+    owner = next(c for c in type(field).__mro__ if "save_form_data" in vars(c))
+    is_single = field.is_relation and not field.many_to_many
+    return not is_single or owner.__module__.startswith("django.")
 
 
 def read(data, name=FIELD):
@@ -256,12 +395,17 @@ def settle(user, form, opened, current, ordering=None):
     fields that both changed. ``form.meanwhile`` gets the names of the others, which
     includes those where both entered the same.
     """
-    form.meanwhile = []
+    # Some are settled already, by settle_elsewhere().
+    form.meanwhile = [*getattr(form, "meanwhile", ())]
+    elsewhere = getattr(form, "from_elsewhere", {})
     keep_place(user, form, opened, current)
     stale = [
         name
         for name, now in current.items()
-        if isinstance(now, str) and opened.get(name, now) != now and name != ordering
+        if isinstance(now, str)
+        and opened.get(name, now) != now
+        and name != ordering
+        and name not in elsewhere
     ]
     if not stale:
         return []

@@ -599,7 +599,8 @@
 
     toggle() {
       const open = this.toggleTarget.getAttribute("aria-expanded") !== "true";
-      this.bodyTarget.classList.toggle("hidden", !open);
+      // Not "hidden", which some packages have a rule of their own for.
+      this.bodyTarget.classList.toggle("max-md:hidden", !open);
       this.toggleTarget.setAttribute("aria-expanded", open);
     }
 

@@ -8,6 +8,25 @@
   }
 })();
 
+// The sidebar's width, also before the page is drawn. Until someone chooses, a small
+// window gets only the icons, because a list needs the room more.
+(() => {
+  const root = document.documentElement;
+  const roomy = matchMedia("(min-width: 64rem)");
+  const apply = () => {
+    let chosen;
+    try {
+      chosen = localStorage.getItem("backroom-sidebar");
+    } catch {
+      // Storage can be blocked. Then the window decides.
+    }
+    root.dataset.sidebar = chosen || (roomy.matches ? "wide" : "narrow");
+    dispatchEvent(new Event("backroom:sidebar"));
+  };
+  roomy.addEventListener?.("change", apply);
+  apply();
+})();
+
 // Lets a page refuse the browser's Back button. This has to be listening before
 // Turbo is, and Turbo loads next.
 addEventListener("popstate", (event) => {

@@ -579,9 +579,10 @@
   let sidebarScroll = 0;
 
   class SidebarController extends Controller {
-    static targets = ["body", "toggle", "search", "nav", "section", "link", "empty"];
+    static targets = ["body", "toggle", "fold", "search", "nav", "section", "link", "empty"];
 
     connect() {
+      this.describe();
       if (!this.hasNavTarget) return;
       const nav = this.navTarget;
       nav.scrollTop = sidebarScroll;
@@ -604,7 +605,31 @@
       this.toggleTarget.setAttribute("aria-expanded", open);
     }
 
-    // On a wide screen it's always there, without a button.
+    // Down to a strip of icons, and back.
+    fold() {
+      const root = document.documentElement;
+      const width = root.dataset.sidebar === "narrow" ? "wide" : "narrow";
+      root.dataset.sidebar = width;
+      try {
+        localStorage.setItem("backroom-sidebar", width);
+      } catch {
+        // The choice lasts until the next full page load.
+      }
+      // Its box is out of sight now, and nobody could tell why links are missing.
+      if (width === "narrow" && this.hasSearchTarget && this.searchTarget.value) {
+        this.searchTarget.value = "";
+        this.filter();
+      }
+      this.describe();
+    }
+
+    describe() {
+      if (!this.hasFoldTarget) return;
+      const isWide = document.documentElement.dataset.sidebar !== "narrow";
+      this.foldTarget.setAttribute("aria-expanded", isWide);
+    }
+
+    // On a wide screen it's always there, without this button.
     escape(event) {
       if (event.defaultPrevented || !this.hasToggleTarget) return;
       if (!this.toggleTarget.offsetParent) return;

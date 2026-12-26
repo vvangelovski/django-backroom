@@ -4,6 +4,8 @@
 
 - [`manage.py backroom_audit`](../reference/audit.md) lists every page of every model, whether Backroom or Django's admin draws it,
   and why. It can write JSON too, to compare before and after an upgrade.
+- [The sidebar folds](../guides/look.md#a-narrow-sidebar) to a strip of icons, which leaves a list more room. In a window less than
+  1024 pixels wide it starts that way.
 - **Saving could change values that nobody touched.** Forms and lists are now compared with the whole database, before
   and after saving, beside Django's admin. That found these:
   - With `USE_THOUSAND_SEPARATOR` and a localized whole number, in languages that write a thousand as 1.000, such as

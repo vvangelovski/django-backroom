@@ -123,7 +123,8 @@ Something under the sidebar's links:
 {% endblock %}
 ```
 
-On a phone, that stays in sight above the *Menu* button. If you need it only in the menu, use
+On a phone, that stays in sight above the *Menu* button. While the sidebar is
+[folded](look.md#a-narrow-sidebar), it's hidden. If you need it only in the menu, use
 [`SIDEBAR`](look.md#sidebar).
 
 `content` is the page itself, so filling it in `base.html` changes nothing on pages that

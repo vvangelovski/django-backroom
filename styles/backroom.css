@@ -11,6 +11,18 @@
 @source "../src/backroom/static/backroom/*.js";
 
 /*
+ * The sidebar as a strip of icons. early.js sets the attribute. Without the button to
+ * undo it, as in a project's own sidebar, it stays wide. Phones have a menu instead.
+ */
+@custom-variant narrow {
+  @media (width >= 48rem) {
+    :root[data-sidebar="narrow"]:has(.br-fold) & {
+      @slot;
+    }
+  }
+}
+
+/*
  * Public variables. Projects override these in plain CSS. theme.css sets
  * --br-brand, --br-on-brand and --br-accent from BACKROOM["ACCENT"]; every
  * neutral is mixed with the brand, so one colour tints the whole interface.
@@ -387,6 +399,46 @@
   }
   .br-find:not([type="hidden"]) {
     @apply min-h-8! border-transparent! bg-transparent! hover:border-control! focus:border-control! focus:bg-surface!;
+  }
+  .br-fold {
+    @apply hidden size-8 cursor-pointer items-center justify-center rounded-md text-muted hover:text-ink md:inline-flex;
+  }
+  .br-fold:hover {
+    background: color-mix(in oklab, var(--br-panel), var(--br-text) 7%);
+  }
+  .br-sidebar {
+    /* Names come out over the page. */
+    @variant narrow {
+      @apply z-20;
+    }
+  }
+  .br-sidebar nav a {
+    @variant narrow {
+      @apply min-h-8 md:me-2;
+    }
+  }
+  .br-sidebar nav a[aria-current] {
+    @variant narrow {
+      @apply md:me-0;
+    }
+  }
+  /* What a project adds has no room. It's back when the sidebar is wide. */
+  .br-sidebar > :not(:first-child, #sidebar-body) {
+    @variant narrow {
+      @apply hidden;
+    }
+  }
+  .br-rail-name {
+    @variant narrow {
+      @apply sr-only;
+    }
+  }
+  /* Fixed, or the part that scrolls would cut it off. Without a "top" it stays beside
+     its icon. */
+  :is(a, button):is(:hover, :focus-visible) > .br-rail-name {
+    @variant narrow {
+      @apply not-sr-only fixed start-13 z-20 -my-1 rounded-md border border-line bg-surface px-2.5 py-1 text-sm font-medium whitespace-nowrap text-ink shadow-md;
+    }
   }
   .br-account {
     @apply border-t border-line px-4 pt-3 pb-4 text-sm md:px-5;

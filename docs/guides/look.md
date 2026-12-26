@@ -63,6 +63,17 @@ hides the link. The page behind it needs a check of its own.
 
 For another menu for each role, or none, see [](apps.md#a-smaller-menu-or-none).
 
+### A narrow sidebar
+
+The button beside the site's name folds the sidebar to a strip of icons, and opens it again. The name of
+an entry shows when the mouse is on it, or when it has the keyboard's focus. The strip leaves out
+the box *Find a page*, the account, the theme and the name of the environment.
+
+In a window less than 1024 pixels wide it starts as a strip. Once someone presses the button, their
+browser remembers that choice for every window. On a phone, there's the *Menu* button instead.
+
+If you fill the `sidebar` block without `{{ block.super }}`, there's no such button, and your sidebar stays wide.
+
 ## Icons
 
 Every model has an icon in the sidebar and on the home page. Backroom guesses it from the name of

@@ -36,31 +36,32 @@
 </head>
 <body class="{% if opts %}app-{{ opts.app_label }} model-{{ opts.model_name }}{% endif %}"{% if is_popup %} data-popup{% endif %}{% if environment %} data-environment="{{ environment.kind }}"{% endif %}>
   <a class="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-2 focus:z-50 focus:bg-surface focus:p-2" href="#main" data-turbo="false">{% translate "Skip to main content" %}</a>
-  <div class="{% if not is_popup %}min-h-screen md:grid md:grid-cols-[15rem_minmax(0,1fr)]{% endif %}" data-controller="br-sidebar" data-action="keydown.esc->br-sidebar#escape">
+  <div class="{% if not is_popup %}min-h-screen md:grid md:grid-cols-[15rem_minmax(0,1fr)] narrow:grid-cols-[3.5rem_minmax(0,1fr)]{% endif %}" data-controller="br-sidebar" data-action="keydown.esc->br-sidebar#escape backroom:sidebar@window->br-sidebar#describe">
     {% block menu %}{% if has_permission and not is_popup and not no_menu %}
     <aside class="br-sidebar">{% block sidebar %}
-      <div class="flex items-center justify-between gap-4 px-4 py-3 md:block md:px-5 md:pt-5">
-        <a class="text-lg/snug font-bold tracking-tight text-ink no-underline" href="{% url 'admin:index' %}">{% if logo %}<img class="max-h-10 max-w-full" src="{{ logo }}" alt="{{ site_header }}">{% else %}{{ site_header }}{% endif %}</a>
-        {% if environment %}<span class="br-label br-label-{{ environment.kind }} br-environment">{{ environment.text }}</span>{% endif %}
+      <div class="flex items-center justify-between gap-4 px-4 py-3 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:items-start md:gap-x-2 md:gap-y-0 md:pt-5 md:ps-5 md:pe-3 narrow:flex narrow:flex-col narrow:items-center narrow:gap-1 narrow:px-0 narrow:pb-1">
+        <a class="text-lg/snug font-bold tracking-tight text-ink no-underline narrow:flex narrow:size-8 narrow:items-center narrow:justify-center narrow:rounded-md narrow:text-muted" href="{% url 'admin:index' %}"><span class="hidden narrow:contents">{% icon "house" %}</span><span class="br-rail-name">{% if logo %}<img class="max-h-10 max-w-full" src="{{ logo }}" alt="{{ site_header }}">{% else %}{{ site_header }}{% endif %}</span></a>
+        {% if environment %}<span class="br-label br-label-{{ environment.kind }} br-environment narrow:hidden">{{ environment.text }}</span>{% endif %}
         <button type="button" class="br-button md:hidden" aria-expanded="false" aria-controls="sidebar-body" data-br-sidebar-target="toggle" data-action="br-sidebar#toggle">{% icon "menu" %} {% translate "Menu" context "backroom" %}</button>
+        <button type="button" class="br-fold" aria-expanded="true" aria-controls="sidebar-body" aria-label="{% translate 'Toggle navigation' %}" title="{% translate 'Toggle navigation' %}" data-br-sidebar-target="fold" data-action="br-sidebar#fold">{% icon "menu" %}</button>
       </div>
       <div class="flex min-h-0 flex-1 flex-col pt-1 max-md:hidden md:pt-0" id="sidebar-body" data-br-sidebar-target="body">
-        {% if "search" in sidebar_tools %}<button type="button" class="br-button br-search mx-4 mb-2 gap-3 max-md:w-[calc(100%-2rem)]" data-action="br-sidebar#search" aria-keyshortcuts="Control+K Meta+K">{% icon "search" %}{% translate "Search" %}<span class="sr-only">, </span> <kbd class="ms-auto font-sans text-xs font-normal text-muted">Ctrl K</kbd></button>{% endif %}
-        {% if "find" in sidebar_tools %}<input type="search" class="br-find mx-4 mb-2 w-auto" aria-label="{% translate 'Find a page' %}" placeholder="{% translate 'Find a page' %}" autocomplete="off" data-br-sidebar-target="search" data-action="input->br-sidebar#filter keydown.enter->br-sidebar#open">{% endif %}
-        <nav class="flex-1 overflow-y-auto px-2 pb-4 md:ps-3 md:pe-0" aria-label="{% translate 'Main' context "backroom" %}" data-br-sidebar-target="nav">
+        {% if "search" in sidebar_tools %}<button type="button" class="br-button br-search mx-4 mb-2 gap-3 max-md:w-[calc(100%-2rem)] narrow:mx-2 narrow:justify-center narrow:px-0" data-action="br-sidebar#search" aria-keyshortcuts="Control+K Meta+K">{% icon "search" %}<span class="br-rail-name">{% translate "Search" %}</span><span class="sr-only">, </span> <kbd class="ms-auto font-sans text-xs font-normal text-muted narrow:sr-only">Ctrl K</kbd></button>{% endif %}
+        {% if "find" in sidebar_tools %}<input type="search" class="br-find mx-4 mb-2 w-auto narrow:hidden" aria-label="{% translate 'Find a page' %}" placeholder="{% translate 'Find a page' %}" autocomplete="off" data-br-sidebar-target="search" data-action="input->br-sidebar#filter keydown.enter->br-sidebar#open">{% endif %}
+        <nav class="flex-1 overflow-y-auto px-2 pb-4 md:ps-3 md:pe-0 narrow:ps-2 narrow:[scrollbar-width:none]" aria-label="{% translate 'Main' context "backroom" %}" data-br-sidebar-target="nav">
           {% for section in sidebar %}
-          <section data-br-sidebar-target="section">
-            {% if section.title %}<h2 class="mx-3 mt-4 mb-1 text-[0.8125rem] font-medium text-muted">{{ section.title }}</h2>{% endif %}
+          <section class="narrow:not-first:mt-2 narrow:not-first:border-t narrow:not-first:border-line narrow:not-first:pt-2" data-br-sidebar-target="section">
+            {% if section.title %}<h2 class="mx-3 mt-4 mb-1 text-[0.8125rem] font-medium text-muted narrow:sr-only">{{ section.title }}</h2>{% endif %}
             <ul>
               {% for item in section.items %}
-              <li><a href="{{ item.url }}"{% if item.outside %} data-turbo="false"{% endif %} data-br-sidebar-target="link"{% if item.url == request.path %} aria-current="page"{% elif item.is_current %} aria-current="true"{% endif %}>{% if item.icon %}{% icon item.icon %}{% endif %}<span>{{ item.label }}</span></a></li>
+              <li><a href="{{ item.url }}"{% if item.outside %} data-turbo="false"{% endif %} data-br-sidebar-target="link"{% if item.url == request.path %} aria-current="page"{% elif item.is_current %} aria-current="true"{% endif %}>{% if item.icon %}{% icon item.icon %}{% endif %}<span class="br-rail-name">{{ item.label }}</span></a></li>
               {% endfor %}
             </ul>
           </section>
           {% endfor %}
           <p class="text-muted" data-br-sidebar-target="empty" hidden>{% translate "No page matches." %}</p>
         </nav>
-        <div class="br-account">
+        <div class="br-account narrow:hidden">
           <span class="font-semibold wrap-anywhere">{% firstof request.user.get_short_name request.user.get_username %}</span>
           <div class="mt-0.5 mb-2.5 flex flex-wrap gap-x-4 gap-y-1 *:min-h-6">
             {% if site_url %}<a href="{{ site_url }}" data-turbo="false">{% translate "View site" %}</a>{% endif %}

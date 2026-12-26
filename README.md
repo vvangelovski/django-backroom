@@ -6,6 +6,10 @@
 </p>
 
 <p align="center">
+  <a href="docs/guides/apps.md">Build the whole back office on it</a>, not only the admin.
+</p>
+
+<p align="center">
   <a href="https://pypi.org/project/django-backroom/"><img alt="Version on PyPI" src="https://img.shields.io/pypi/v/django-backroom?include_prereleases&amp;label=PyPI"></a>
   <a href="https://pypi.org/project/django-backroom/"><img alt="Python 3.8 or newer" src="https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Fvvangelovski%2Fdjango-backroom%2Fmain%2Fpyproject.toml&amp;label=Python"></a>
   <a href="docs/guides/moving-over.md"><img alt="Django 2.2 to 6.1" src="https://img.shields.io/badge/Django-2.2_to_6.1-blue"></a>

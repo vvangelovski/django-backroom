@@ -1,0 +1,8 @@
+[Unit]
+Description=Start the Backroom demo shop afresh every hour
+
+[Timer]
+OnCalendar=hourly
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,6 @@
+[Unit]
+Description=Start the Backroom demo shop afresh
+
+[Service]
+Type=oneshot
+ExecStart=systemctl --user try-restart backroom-demo.service

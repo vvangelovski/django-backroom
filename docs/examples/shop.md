@@ -77,6 +77,10 @@ Change something and reload the page. Try another `ACCENT` first: it's one line.
 These settings are for your own computer only. `DEBUG` is on, and the `SECRET_KEY` is in the
 repository.
 
+To put the shop on the internet for others to try, see
+[the shop as a public demo](https://github.com/vvangelovski/django-backroom/blob/main/examples/shop/demo/README.md).
+It has settings of its own, one account that everyone shares, and runs in containers with Podman.
+
 ## Start again
 
 The database is `examples/shop/db.sqlite3`, and uploaded pictures are in `examples/shop/media`.

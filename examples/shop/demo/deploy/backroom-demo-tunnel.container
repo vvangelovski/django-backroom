@@ -1,0 +1,38 @@
+[Unit]
+Description=The way to the Backroom demo shop from the internet
+Wants=backroom-demo.service
+After=backroom-demo.service
+
+[Container]
+Image=docker.io/tailscale/tailscale:stable
+ContainerName=backroom-demo-tunnel
+AutoUpdate=registry
+Network=backroom-demo.network
+Volume=backroom-demo-socket.volume:/socket
+Volume=backroom-demo-tunnel.volume:/var/lib/tailscale
+Volume=%h/.config/backroom-demo/tunnel:/config:ro
+Environment=TS_STATE_DIR=/var/lib/tailscale
+Environment=TS_SERVE_CONFIG=/config/serve.json
+# The first part of the address.
+Environment=TS_HOSTNAME=backroom-demo
+# The key is only used the first time.
+Environment=TS_AUTH_ONCE=true
+Secret=backroom-demo-key,type=env,target=TS_AUTHKEY
+ReadOnly=true
+ReadOnlyTmpfs=false
+Tmpfs=/tmp:size=16m
+Tmpfs=/run:size=16m
+DropCapability=all
+NoNewPrivileges=true
+
+[Service]
+ExecStartPost=/bin/sh %h/.config/backroom-demo/block-private.sh
+Restart=always
+RestartSec=30
+MemoryMax=256M
+MemorySwapMax=0
+CPUQuota=50%
+TasksMax=100
+
+[Install]
+WantedBy=default.target

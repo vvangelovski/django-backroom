@@ -707,7 +707,7 @@
   };
 
   class RawIdController extends Controller {
-    static targets = ["names", "lookup"];
+    static targets = ["names"];
     static values = { list: Boolean };
 
     connect() {

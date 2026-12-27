@@ -1793,6 +1793,3 @@ msgstr "Geben Sie auch ein Datum ein."
 
 msgid "Enter a time as well."
 msgstr "Geben Sie auch eine Uhrzeit ein."
-
-#~ msgid "object"
-#~ msgstr "Objekt"

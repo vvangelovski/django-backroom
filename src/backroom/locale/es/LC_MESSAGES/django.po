@@ -1799,6 +1799,3 @@ msgstr "Introduzca también una fecha."
 
 msgid "Enter a time as well."
 msgstr "Introduzca también una hora."
-
-#~ msgid "object"
-#~ msgstr "objeto"

@@ -441,12 +441,6 @@ class AutocompleteMixin:
         self.admin_site = admin_site
         self.db = using
 
-    def __deepcopy__(self, memo):
-        clone = copy.copy(self)
-        clone.attrs = self.attrs.copy()
-        memo[id(self)] = clone
-        return clone
-
     def get_context(self, name, value, attrs):
         context = super().get_context(name, value, attrs)
         attrs = context["widget"]["attrs"]
@@ -526,12 +520,6 @@ class RawIdInput(forms.TextInput):
         self.rel = rel
         self.admin_site = admin_site
         self.db = using
-
-    def __deepcopy__(self, memo):
-        clone = copy.copy(self)
-        clone.attrs = self.attrs.copy()
-        memo[id(self)] = clone
-        return clone
 
     def get_context(self, name, value, attrs):
         context = super().get_context(name, value, attrs)

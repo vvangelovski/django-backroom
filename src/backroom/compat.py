@@ -69,12 +69,6 @@ from django.utils.translation import gettext_lazy as _lazy
 from . import guards, packages
 
 try:
-    # New in Django 5.0.
-    from django.contrib.admin.options import IS_FACETS_VAR as FACETS_VAR
-except ImportError:
-    FACETS_VAR = "_facets"
-
-try:
     # New in Django 6.1.
     from django.contrib.admin.options import SOURCE_MODEL_VAR
 except ImportError:
@@ -95,14 +89,12 @@ __all__ = [
     "ALL_VAR",
     "CUSTOM_PAGES",
     "ERROR_FLAG",
-    "FACETS_VAR",
     "ORDER_VAR",
     "PAGE_VAR",
     "POPUP_VAR",
     "SEARCH_VAR",
     "SOURCE_MODEL_VAR",
     "TO_FIELD_VAR",
-    "AdminAuthenticationForm",
     "DateFieldListFilter",
     "DisallowedModelAdminToField",
     "FieldListFilter",
@@ -115,7 +107,6 @@ __all__ = [
     "admin_widgets",
     "app_list",
     "clone_site",
-    "complete_list",
     "copy_of",
     "count_log_entries",
     "custom_site_urls",
@@ -850,8 +841,6 @@ def newest_change(obj, key):
 
 def is_registered(model):
     """Whether any admin site has this model, in every kind of process."""
-    from django.contrib.admin.sites import all_sites
-
     return any(model in site._registry for site in all_sites)
 
 

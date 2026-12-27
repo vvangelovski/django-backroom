@@ -389,6 +389,17 @@ class TypingTests(BrowserTestCase):
             self.expect(option).to_be_hidden()
             self.assertEqual(self.page.evaluate(CUSTOMER), [[str(other.pk)], 1])
 
+    def test_a_middle_click_pastes_nothing(self):
+        """On Linux, it pastes what was selected last into the box that has the focus."""
+        self.open_order()
+        self.page.get_by_role("combobox", name="Product").first.click(click_count=3)
+        self.page.keyboard.press("Escape")
+        box, customer, _, option = self.open_customers()
+        option.click(button="middle")
+        self.page.wait_for_timeout(300)  # Pasting would start a search.
+        self.expect(box).to_have_value(customer.company)
+        self.expect(option).to_be_visible()
+
     def test_control_click_chooses_except_on_a_mac(self):
         """There, it's how to right-click, but the browser reports the main button."""
         for platform, chooses in [("MacIntel", False), ("Win32", True)]:

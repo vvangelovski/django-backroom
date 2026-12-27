@@ -963,6 +963,8 @@
           event.preventDefault();
           if (!isSecondary(event)) this.choose(option);
         });
+        // On Linux, letting go of the middle button pastes into the input, which has the focus.
+        option.addEventListener("mouseup", (event) => event.preventDefault());
         return option;
       });
       if (append) {

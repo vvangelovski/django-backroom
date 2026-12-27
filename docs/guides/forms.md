@@ -236,6 +236,23 @@ A form with mistakes in it comes back with status
 The check is for every form with `method="post"` on a page that extends
 `backroom/base.html`. Add `data-unchecked` to a form to leave it out.
 
+### What a failed save leaves behind
+
+An object, its rows, its relations and the entry in the history are saved in one transaction, as in
+Django's admin. If anything fails on the way, also in your own `save_model()` or `save_related()`, none
+of it is stored, and what they typed can be sent again. Some things are outside of that, in Django's
+admin too:
+
+- A file that was uploaded stays in the storage, though nothing points to it. The old file stays as well.
+- Mail and calls to other services can't be taken back. Start them in
+  {func}`~django.db.transaction.on_commit`, which only runs once everything is stored.
+- A second database has transactions of its own.
+- Some constraints are only checked at the very end. If one fails there, nothing is stored and the page
+  says so, but the next page may still show Django's message that it was changed.
+- If the answer got lost after the save, sending the form again adds its new rows, or a new object, a second
+  time. So look at the stored version first, as the message says.
+- If someone deletes the object in the instant between the check that it's there and `save()`, Django adds it again.
+
 ## When two people edit the same object
 
 In Django's admin, the second one to save silently undoes what the first one did. Here, say

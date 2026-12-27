@@ -2,15 +2,18 @@
 
 import time
 from io import StringIO
+from tempfile import TemporaryDirectory
 from unittest import mock
 
+from django.contrib.admin.models import LogEntry
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import User
+from django.contrib.auth.models import Permission, User
 from django.contrib.sessions.models import Session
 from django.core.handlers.wsgi import WSGIHandler
 from django.core.management import call_command
 from django.http import HttpResponse, HttpResponseRedirect
 from django.template.response import TemplateResponse
+from PIL import Image
 from shop.admin import OrderAdmin
 from shop.models import Category, Order, Product, Shipper
 
@@ -51,8 +54,8 @@ class InterruptionTests(BrowserTestCase):
     def save(self):
         self.page.get_by_role("button", name="Save", exact=True).click()
 
-    def log_in(self, page):
-        page.get_by_label("Username").fill("root")
+    def log_in(self, page, name="root"):
+        page.get_by_label("Username").fill(name)
         page.get_by_label("Password").fill("pw")
         page.get_by_role("button", name="Log in").click()
 
@@ -123,8 +126,87 @@ class InterruptionTests(BrowserTestCase):
         # Turbo reports it as well.
         self.assertEqual(self.problems, ["Failed to fetch"])
         self.problems.clear()
+        product.refresh_from_db()
+        self.assertEqual(product.name, "Ajvar")
         self.save()
         self.expect(self.page.get_by_text("changed successfully")).to_be_visible()
+
+    def save_and_lose_the_answer(self, address, model):
+        """The server stores it, and only then does the connection break."""
+        sent = []
+
+        def lose(route):
+            if route.request.method != "POST":
+                return route.continue_()
+            answer = route.fetch(max_redirects=0)
+            count = model.objects.filter(name="Hot ajvar").count()
+            sent.append((answer.status, count))
+            return route.abort()
+
+        self.page.goto(address)
+        self.page.get_by_label("Name").fill("Hot ajvar")
+        self.page.route(f"**{address}", lose)
+        with self.page.expect_event("pageerror"):  # Turbo reports it as well.
+            self.save()
+        self.expect(self.page.get_by_role("alert")).to_contain_text(
+            "may or may not have been saved"
+        )
+        self.assertEqual(self.problems, ["Failed to fetch"])
+        self.problems.clear()
+        # What the message says to do.
+        tab = self.page.context.new_page()
+        tab.goto(address.split(model._meta.model_name)[0] + model._meta.model_name)
+        found = tab.locator("tbody").get_by_role("link", name="Hot ajvar", exact=True)
+        self.expect(found).to_have_count(1)
+        tab.close()
+        # Nothing was sent a second time, and what they typed is still there.
+        self.assertEqual(sent, [(302, 1)])
+        self.expect(self.page.get_by_label("Name")).to_have_value("Hot ajvar")
+        self.assertEqual(LogEntry.objects.count(), 1)
+
+    def test_answer_lost_after_a_change_was_saved(self):
+        product = Product.objects.get(name="Ajvar")
+        address = f"/admin/shop/product/{product.pk}/change/"
+        self.save_and_lose_the_answer(address, Product)
+        self.page.unroute(f"**{address}")
+        self.save()
+        self.expect(self.page.get_by_text("changed successfully")).to_be_visible()
+        self.assertEqual(Product.objects.filter(name="Hot ajvar").count(), 1)
+
+    def test_answer_lost_after_a_new_object_was_saved(self):
+        self.save_and_lose_the_answer("/admin/shop/shipper/add/", Shipper)
+        self.assertEqual(Shipper.objects.filter(name="Hot ajvar").count(), 1)
+
+    def test_save_that_fails_after_the_rows_were_written(self):
+        order = Order.objects.filter(status="open", lines__isnull=False).first()
+        line = order.lines.first()
+        self.page.goto(f"/admin/shop/order/{order.pk}/change/")
+        quantity = self.page.get_by_label("Quantity").first
+        quantity.fill("77")
+        original, reached = OrderAdmin.save_related, []
+
+        def fail(*args, **kwargs):
+            original(*args, **kwargs)
+            line.refresh_from_db()
+            reached.append(line.quantity)
+            raise RuntimeError("After the rows")
+
+        before = line.quantity
+        failing = mock.patch.object(OrderAdmin, "save_related", fail)
+        with failing, self.assertLogs("django.request", "ERROR"):
+            self.save()
+            self.expect(self.page.get_by_role("alert")).to_contain_text("error 500")
+        self.problems.clear()
+        self.assertEqual(reached, [77])
+        line.refresh_from_db()
+        self.assertEqual(line.quantity, before)
+        self.assertFalse(LogEntry.objects.exists())
+        self.expect(quantity).to_have_value("77")
+        self.save()
+        self.expect(self.page.get_by_text("changed successfully")).to_be_visible()
+        line.refresh_from_db()
+        self.assertEqual(line.quantity, 77)
+        self.assertEqual(LogEntry.objects.count(), 1)
 
     def test_server_error_while_saving(self):
         product = Product.objects.get(name="Ajvar")
@@ -181,6 +263,72 @@ class InterruptionTests(BrowserTestCase):
         self.expect(self.page.get_by_label("Name")).to_have_value("Hot ajvar")
         self.save()
         self.expect(self.page.get_by_text("changed successfully")).to_be_visible()
+
+    def test_chosen_file_after_the_login_expired(self):
+        product = Product.objects.get(name="Ajvar")
+        with TemporaryDirectory() as media, self.settings(MEDIA_ROOT=media):
+            Image.new("RGB", (40, 40), "red").save(f"{media}/new.png")
+            self.page.goto(f"/admin/shop/product/{product.pk}/change/")
+            self.page.get_by_label("Name").fill("Hot ajvar")
+            self.page.locator("input[type=file]").first.set_input_files(
+                f"{media}/new.png"
+            )
+            Session.objects.all().delete()
+            self.save()
+            self.expect(self.page.get_by_role("alert")).to_contain_text("logged out")
+            before = product.image.name
+            product.refresh_from_db()
+            self.assertEqual((product.name, product.image.name), ("Ajvar", before))
+            with self.page.context.expect_page() as tab:
+                self.page.get_by_role("link", name="Log in in a new tab").click()
+            self.log_in(tab.value)
+            self.expect(tab.value.get_by_text("Close this tab")).to_be_visible()
+            tab.value.close()
+            self.save()
+            self.expect(self.page.get_by_text("changed successfully")).to_be_visible()
+            product.refresh_from_db()
+            self.assertEqual(product.name, "Hot ajvar")
+            self.assertIn("new", product.image.name)
+
+    def test_permission_taken_away_while_the_form_is_open(self):
+        user = User.objects.create_user("farah", password="pw", is_staff=True)
+        user.user_permissions.set(
+            Permission.objects.filter(codename__in=["view_shipper", "change_shipper"])
+        )
+        shipper = Shipper.objects.get(name="Quick Parcel")
+        context = self.new_context()
+        self.addCleanup(context.close)
+        page = context.new_page()
+        page.goto(f"/admin/shop/shipper/{shipper.pk}/change/")
+        self.log_in(page, "farah")
+        page.get_by_label("Phone").fill("555 0100")
+        user.user_permissions.remove(Permission.objects.get(codename="change_shipper"))
+        page.get_by_role("button", name="Save", exact=True).click()
+        self.expect(page.get_by_role("alert")).to_contain_text(
+            "refused this (error 403)"
+        )
+        self.expect(page.get_by_label("Phone")).to_have_value("555 0100")
+        shipper.refresh_from_db()
+        self.assertEqual(shipper.phone, "")
+        self.assertFalse(LogEntry.objects.exists())
+
+    def test_object_deleted_in_another_session(self):
+        shipper = Shipper.objects.create(name="Slow Parcel")
+        count = Shipper.objects.count()
+        self.page.goto(f"/admin/shop/shipper/{shipper.pk}/change/")
+        self.page.get_by_label("Phone").fill("555 0100")
+        User.objects.create_superuser("farah", password="pw")
+        context = self.new_context()
+        self.addCleanup(context.close)
+        other = context.new_page()
+        other.goto(f"/admin/shop/shipper/{shipper.pk}/delete/")
+        self.log_in(other, "farah")
+        other.get_by_role("button", name="Yes, delete").click()
+        self.expect(other.get_by_text("deleted successfully")).to_be_visible()
+        self.save()
+        self.expect(self.page.get_by_text("Perhaps it was deleted?")).to_be_visible()
+        self.assertEqual(Shipper.objects.count(), count - 1)
+        self.assertFalse(Shipper.objects.filter(phone="555 0100").exists())
 
     def test_action_and_list_after_the_login_expired(self):
         self.page.goto("/admin/shop/order/?status__exact=open")
@@ -427,6 +575,52 @@ class InterruptionTests(BrowserTestCase):
         self.expect(self.page.get_by_text("added successfully")).to_be_visible()
         self.page.wait_for_timeout(1000)
         self.assertEqual(Category.objects.filter(name="Twice").count(), 1)
+
+    def test_double_click_saves_once(self):
+        sent = []
+        self.page.on(
+            "request", lambda r: sent.append(r.url) if r.method == "POST" else None
+        )
+        self.slow(FormView, "post")
+        self.page.goto("/admin/shop/shipper/add/")
+        button = self.page.get_by_role("button", name="Save", exact=True)
+        button.dblclick()
+        self.expect(self.page.get_by_text("This field is required.")).to_be_visible()
+        self.assertEqual(len(sent), 1)
+        # A mistake doesn't leave the button dead.
+        self.page.get_by_label("Name").fill("Twice")
+        button.dblclick()
+        self.expect(self.page.get_by_text("added successfully")).to_be_visible()
+        self.assertEqual(len(sent), 2)
+        self.assertEqual(Shipper.objects.filter(name="Twice").count(), 1)
+
+    def test_back_and_forward_after_saving(self):
+        sent = []
+        self.page.on(
+            "request", lambda r: sent.append(r.url) if r.method == "POST" else None
+        )
+        name = self.page.get_by_label("Name", exact=True)
+        self.page.goto("/admin/shop/shipper/add/")
+        name.fill("Once")
+        self.save()
+        self.expect(self.page.get_by_text("added successfully")).to_be_visible()
+        self.page.go_back()
+        self.expect(self.heading("Add shipper")).to_be_visible()
+        self.expect(name).to_have_value("")
+        self.page.go_forward()
+        self.expect(self.heading("Shippers")).to_be_visible()
+        self.page.get_by_role("link", name="Once", exact=True).click()
+        name.fill("Changed")
+        self.save()
+        self.expect(self.page.get_by_text("changed successfully")).to_be_visible()
+        self.page.go_back()
+        self.expect(self.heading("Changed")).to_be_visible()
+        self.expect(name).to_have_value("Changed")
+        self.page.go_forward()
+        self.expect(self.heading("Shippers")).to_be_visible()
+        self.assertEqual(len(sent), 2)
+        self.assertEqual(Shipper.objects.filter(name="Changed").count(), 1)
+        self.assertFalse(Shipper.objects.filter(name="Once").exists())
 
     def test_someone_else_logged_in(self):
         product = Product.objects.get(name="Ajvar")

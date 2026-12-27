@@ -11,7 +11,7 @@ from django.utils import timezone
 from shop.models import Customer, Order, Product
 
 from .browser import browser_options
-from .test_accessibility import PHONE, UNSEEN, KeyboardTestCase
+from .test_accessibility import PHONE, KeyboardTestCase
 from .test_typing import PASTE
 
 WIDE = {"width": 1280, "height": 900}
@@ -357,7 +357,7 @@ class RightToLeftTests(LocaleTestCase):
                     keyboard.press("Tab")
                     box = page.locator(f"#id_lines-0-{name}")
                     self.expect(box).to_be_focused()
-                    self.assertEqual(page.evaluate(UNSEEN), "")
+                    self.assert_seen()
                     places.append(box.bounding_box()["x"])
                 if size == WIDE:
                     self.assertEqual(places, sorted(places, reverse=True))

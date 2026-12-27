@@ -66,11 +66,20 @@ class KeyboardTestCase(BrowserTestCase):
         super().setUp()
         self.keyboard = self.page.keyboard
 
+    def assert_seen(self):
+        """The place with the focus is in sight. WebKit scrolls to it a moment later."""
+        for _ in range(20):
+            problem = self.page.evaluate(UNSEEN)
+            if not problem:
+                return
+            self.page.wait_for_timeout(50)
+        self.fail(problem)
+
     def tab_to(self, target, key="Tab", most=80):
         """Presses Tab until it's there, and looks at each stop on the way."""
         for _ in range(most):
             self.keyboard.press(key)
-            self.assertEqual(self.page.evaluate(UNSEEN), "")
+            self.assert_seen()
             if target.evaluate("(element) => element === document.activeElement"):
                 return
         self.fail(f"{key} never got to {target}")
@@ -146,14 +155,14 @@ class KeyboardTests(KeyboardTestCase):
         for name in ["product", "unit_price", "quantity"]:
             keyboard.press("Tab")
             self.expect(page.locator(f"#id_lines-0-{name}")).to_be_focused()
-            self.assertEqual(page.evaluate(UNSEEN), "")
+            self.assert_seen()
         quantity = self.box("lines-0-quantity")
         keyboard.type("0")
         self.tab_to(self.button("Save"))
         keyboard.press("Enter")
         mistake = page.get_by_role("link", name="Order lines 1: Quantity")
         self.expect(mistake).to_be_focused()
-        self.assertEqual(page.evaluate(UNSEEN), "")
+        self.assert_seen()
         keyboard.press("Enter")
         self.expect(quantity).to_be_focused()
         self.expect(quantity).to_have_value("0")
@@ -197,7 +206,7 @@ class KeyboardTests(KeyboardTestCase):
         keyboard.press("Escape")
         self.expect(menu).to_have_attribute("aria-expanded", "false")
         self.expect(menu).to_be_focused()
-        self.assertEqual(page.evaluate(UNSEEN), "")
+        self.assert_seen()
 
     def assert_focus_stays_in_front(self):
         """Tab may leave for the browser's own buttons, and never for the page behind."""
@@ -341,7 +350,7 @@ class KeyboardTests(KeyboardTestCase):
         remove.focus()
         self.keyboard.press("Enter")
         self.expect(add).to_be_focused()
-        self.assertEqual(page.evaluate(UNSEEN), "")
+        self.assert_seen()
         status = page.locator("#lines-group [role=status][data-removed]")
         self.expect(status).to_have_text("Removed wrong")
         self.assertEqual(page.evaluate(REPEATED_IDS), [])

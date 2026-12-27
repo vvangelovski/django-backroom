@@ -1,4 +1,4 @@
-"""What ``Forms`` reads from a page is what a browser sends. Chromium gets the same tests."""
+"""What ``Forms`` reads from a page is what a browser sends. A browser gets the same tests."""
 
 from django.test import SimpleTestCase
 
@@ -145,8 +145,24 @@ class FormsTests(WhatIsSent, SimpleTestCase):
         return Forms(html).forms[0]["entries"]
 
 
-class ChromiumTests(WhatIsSent, BrowserTestCase):
+# ``Forms`` does as Chromium and WebKit do. Firefox keeps what these boxes hold as written,
+# and takes one number more. Django reads the first two as the same time.
+FIREFOX = {
+    "2026-12-27 09:30:05.120": "2026-12-27T09:30:05.120",
+    "2026-12-27T09:30:00.050": "2026-12-27T09:30:00.050",
+    "02026-12-27 09:30": "02026-12-27T09:30",
+    "1.": "1",
+}
+
+
+class BrowserFormsTests(WhatIsSent, BrowserTestCase):
+    def assert_shown(self, kind, values):
+        if self.browser.browser_type.name == "firefox":
+            values = {value: FIREFOX.get(value, values[value]) for value in values}
+        super().assert_shown(kind, values)
+
     def sent(self, html):
-        self.page.set_content(html)
+        # Firefox may never say that such a page has loaded, and it has nothing to load.
+        self.page.set_content(html, wait_until="domcontentloaded")
         entries = self.page.evaluate("Array.from(new FormData(document.forms[0]))")
         return [tuple(entry) for entry in entries]

@@ -27,14 +27,17 @@ class DeskTests(BrowserTestCase):
         self.page.goto(f"/admin/desk/deskorder/{order.pk}/change/")
 
     def test_slow_part_and_a_copy_button(self):
-        self.page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+        # The others let any button copy.
+        if self.browser.browser_type.name == "chromium":
+            self.page.context.grant_permissions(["clipboard-write"])
         self.open_order()
         courier = self.page.locator("#courier")
         self.expect(courier).to_contain_text("On its way to")
         courier.get_by_role("button", name="Copy").click()
         self.expect(courier.get_by_role("button")).to_have_text("Copied")
-        text = self.page.evaluate("navigator.clipboard.readText()")
-        self.assertEqual(text, f"HW-{self.order.pk:06}")
+        self.page.get_by_role("searchbox", name="Find a page").focus()
+        self.page.keyboard.press("ControlOrMeta+v")
+        self.expect(self.page.locator(":focus")).to_have_value(f"HW-{self.order.pk:06}")
 
     def test_courier_does_not_answer(self):
         with mock.patch("desk.courier.where_is", side_effect=OSError):

@@ -32,7 +32,10 @@ DROP = """([target, files, event]) => {
   const place = document.querySelector(target);
   const options = { bubbles: true, cancelable: true };
   if (event === "paste") {
-    place.dispatchEvent(new ClipboardEvent("paste", { ...options, clipboardData: data }));
+    const pasting = new Event("paste", options);
+    // Firefox leaves it empty when a script gives it to a ClipboardEvent.
+    Object.defineProperty(pasting, "clipboardData", { value: data });
+    place.dispatchEvent(pasting);
     return;
   }
   for (const kind of ["dragover", "drop"]) {

@@ -100,6 +100,9 @@ class LaterTests(BrowserTestCase):
         self.show_in()
         self.page.wait_for_timeout(500)
         self.assertEqual(self.asked, [])
+        self.page.mouse.move(
+            550, 150
+        )  # In Firefox, the wheel does nothing before that.
         self.page.mouse.wheel(0, 3000)
         self.expect(self.page.locator("[name=lines-1-quantity]")).to_be_visible()
         self.assertEqual(len(self.asked), 1)

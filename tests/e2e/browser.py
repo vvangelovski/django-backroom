@@ -10,6 +10,46 @@ from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from django.core.handlers.wsgi import WSGIHandler
 from django.test import override_settings, tag
 
+# All browsers say so when drawing a chart changes the size of the box it's in, and carry
+# on. Only WebKit's Playwright passes it on as an error.
+CHART_DRAWN = "ResizeObserver loop completed with undelivered notifications."
+# What each browser says when a request gets no answer.
+NO_ANSWER = {
+    "Failed to fetch",
+    "NetworkError when attempting to fetch resource.",
+    "TypeError: Load failed",
+}
+# With real keys and the real clipboard, but without asking for a permission that only
+# Chromium knows.
+COPY = """([kind, text]) => {
+  const box = document.createElement("textarea");
+  box.value = "something to copy";
+  box.addEventListener("copy", (event) => {
+    event.clipboardData.setData(kind, text);
+    event.preventDefault();
+  });
+  document.body.append(box);
+  box.select();
+  window.copyFrom = box;
+}"""
+ENGINES = ("chromium", "firefox", "webkit")
+
+
+def browser_options():
+    """
+    The browser that ``E2E_BROWSER`` asks for, and what to start it with. A name that
+    isn't one of these is a mistake: another browser would hide it.
+    """
+    engine = os.environ.get("E2E_BROWSER", "chromium")
+    if engine not in ENGINES:
+        raise ValueError(
+            f"E2E_BROWSER must be chromium, firefox or webkit, not {engine!r}."
+        )
+    options = {}
+    if engine == "chromium" and os.environ.get("E2E_CHROMIUM"):
+        options["executable_path"] = os.environ["E2E_CHROMIUM"]
+    return engine, options
+
 
 @tag("e2e")
 class BrowserTestCase(StaticLiveServerTestCase):
@@ -19,6 +59,7 @@ class BrowserTestCase(StaticLiveServerTestCase):
 
     @classmethod
     def setUpClass(cls):
+        engine, options = browser_options()
         # Imported here so the other tests don't need Playwright installed.
         from playwright.sync_api import expect, sync_playwright
 
@@ -38,9 +79,7 @@ class BrowserTestCase(StaticLiveServerTestCase):
         cls.expect = staticmethod(expect)
         playwright = sync_playwright().start()
         cls.addClassCleanup(playwright.stop)
-        cls.browser = playwright.chromium.launch(
-            executable_path=os.environ.get("E2E_CHROMIUM") or None
-        )
+        cls.browser = getattr(playwright, engine).launch(**options)
         cls.addClassCleanup(cls.browser.close)
 
     def setUp(self):
@@ -55,7 +94,7 @@ class BrowserTestCase(StaticLiveServerTestCase):
         self.addCleanup(context.close)
         self.page = context.new_page()
         self.problems = []
-        self.page.on("pageerror", lambda error: self.problems.append(str(error)))
+        self.page.on("pageerror", self.note_error)
         self.page.on("request", self.check_request)
         self.prepare(context)
         self.page.goto("/admin/")
@@ -63,6 +102,32 @@ class BrowserTestCase(StaticLiveServerTestCase):
         self.page.get_by_label("Password").fill("pw")
         self.page.get_by_role("button", name="Log in").click()
         self.expect(self.page).to_have_url(f"{self.live_server_url}/admin/")
+
+    def note_error(self, error):
+        if str(error) != CHART_DRAWN:
+            self.problems.append(str(error))
+
+    def forget_no_answer(self):
+        """A lost connection is reported as an error too, and that's fine for once."""
+        self.assertLessEqual(set(self.problems), NO_ANSWER)
+        self.problems.clear()
+
+    def click_at_rest(self, link):
+        """
+        For what's below pictures in a list. Each one that arrives moves the page a little,
+        also between pressing the mouse and letting go.
+        """
+        link.scroll_into_view_if_needed()
+        self.page.wait_for_function(
+            "() => [...document.querySelectorAll('#list img')].every((i) => i.complete)"
+        )
+        link.click()
+
+    def copy(self, text, kind="text/plain"):
+        """Puts it on the clipboard, for ``ControlOrMeta+v``. Moves the focus."""
+        self.page.evaluate(COPY, [kind, text])
+        self.page.keyboard.press("ControlOrMeta+c")
+        self.page.evaluate("window.copyFrom.remove()")
 
     def answer_one_at_a_time(self):
         """

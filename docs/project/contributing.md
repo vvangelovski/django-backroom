@@ -52,6 +52,34 @@ Before the first browser test, run
 `tox -e e2e --notest && .tox/e2e/bin/playwright install chromium`. To use a Chromium you have
 already, put its path in `E2E_CHROMIUM`.
 
+### Other browsers
+
+`E2E_BROWSER` chooses the browser for all browser tests: `chromium`, which is the default, `firefox` or `webkit`.
+CI only runs Chromium, so try the others before a release, and after changing a script that has a hand in typing or
+saving. Install them once for each environment:
+
+```sh
+tox -e e2e,roundtrips --notest
+.tox/e2e/bin/playwright install --with-deps firefox webkit
+.tox/roundtrips/bin/playwright install --with-deps firefox webkit
+```
+
+The tests with the tag `browsers` are the ones that matter most: saving, dates, numbers, looking things up, going back
+and forth, and small windows. They take one to two minutes in each browser:
+
+```sh
+E2E_BROWSER=firefox .tox/e2e/bin/python manage.py test tests --tag browsers
+E2E_BROWSER=firefox .tox/roundtrips/bin/python tests_roundtrips/manage.py test tests_roundtrips --tag browsers
+```
+
+All of them take ten to fifteen minutes, with `E2E_BROWSER=firefox tox -e e2e` and `E2E_BROWSER=firefox tox -e roundtrips`.
+tox installs the package as it is at that moment, so run it again after a change, or run `pip install -e .` in its
+environment.
+
+A test for all browsers doesn't ask for permission to use the clipboard, which only Chromium knows. `self.copy()` puts
+something on it, and `ControlOrMeta+v` pastes it. WebKit here is the engine of Safari, not Safari itself: try that on a
+Mac or an iPhone.
+
 The settings of these are in `pyproject.toml`, and Biome's in `biome.jsonc`.
 
 GitHub measures the coverage after each push to `main` and sends it to

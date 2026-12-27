@@ -50,8 +50,9 @@
 
   // Date boxes ignore what's pasted, so read it for them.
   document.addEventListener("paste", (event) => {
-    const { target } = event;
-    if (target.type !== "date" || target.readOnly) return;
+    // Firefox says that it goes to the page around the box.
+    const target = event.target.type === "date" ? event.target : document.activeElement;
+    if (target?.type !== "date" || target.readOnly) return;
     const text = event.clipboardData.getData("text").trim();
     const date = readDate(text);
     event.preventDefault();
@@ -92,7 +93,7 @@
   document.addEventListener("pointerdown", ({ target }) => {
     // Pressing the mouse elsewhere comes before this box is left, so it doesn't count.
     if (target === typed.input) {
-      Object.assign(typed, { keys: "", digits: `${typed.digits} `, key: "" });
+      Object.assign(typed, { keys: "", digits: `${typed.digits} ` });
     }
   });
 
@@ -102,23 +103,27 @@
 
   document.addEventListener("keydown", (event) => {
     const { target, key } = event;
-    if (target.type !== "date" || event.ctrlKey || event.metaKey) return;
+    // Shift changes nothing yet: it may be for a slash, or for Tab.
+    if (target.type !== "date" || event.ctrlKey || event.metaKey || key === "Shift") return;
     if (target !== typed.input) startTyping(target);
     // The keys that change a date. With Alt, or others, the calendar opens.
     const isEdit = /^(\d|ArrowUp|ArrowDown|Backspace|Delete)$/.test(key) && !event.altKey;
-    typed.key = isEdit ? key : "";
+    // Firefox reads a year only as they go on from it, so until then the key before counts.
+    const isNext = /^([./-]|ArrowLeft|ArrowRight|Tab|Enter)$/.test(key) && !event.altKey;
+    if (!isNext) typed.key = isEdit ? key : "";
     typed.digits += /^\d$/.test(key) ? key : " ";
     if (/^[\d./-]$/.test(key)) typed.keys += key;
     // Anything else, such as an arrow, changes what the keys before it meant.
     else if (key !== "Enter" && key !== "Tab") typed.keys = "";
   });
 
-  document.addEventListener("input", ({ target }) => {
-    // As they leave, Chromium turns a year of 0 into 1. That's no edit of theirs.
-    if (target !== typed.input || target !== document.activeElement) return;
+  document.addEventListener("input", ({ target, isTrusted }) => {
+    if (target !== typed.input) return;
     const { key } = typed;
+    // As they leave, Chromium turns a year of 0 into 1. That's no edit of theirs.
+    if (!key && target !== document.activeElement) return;
     // From the calendar, or a script.
-    if (!key) return startTyping(target);
+    if (!key || !isTrusted) return startTyping(target);
     typed.key = "";
     const year = yearOf(target);
     // Empty while a part is missing.
@@ -189,6 +194,11 @@
     "submit",
     (event) => {
       for (const input of event.target.querySelectorAll("input[type=date]")) {
+        // With Enter, Firefox would send the date from before the year was typed.
+        if (input === typed.input && typed.key && input === document.activeElement) {
+          input.blur();
+          input.focus();
+        }
         useTyped(input);
         completeYear(input);
       }

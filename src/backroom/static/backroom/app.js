@@ -632,6 +632,8 @@
     // On a wide screen it's always there, without this button.
     escape(event) {
       if (event.defaultPrevented || !this.hasToggleTarget) return;
+      // It closes the search that's open over the menu, and nothing else.
+      if (event.target.closest("dialog")) return;
       if (!this.toggleTarget.offsetParent) return;
       if (this.toggleTarget.getAttribute("aria-expanded") !== "true") return;
       event.preventDefault();
@@ -1006,6 +1008,8 @@
     }
 
     key(event) {
+      // They gave up, so an answer that's still on its way mustn't choose anything.
+      if (event.key === "Escape") this.stop();
       if (!["ArrowDown", "ArrowUp", "Enter"].includes(event.key)) return;
       event.preventDefault();
       if (!this.isSearching) this.press(event.key);
@@ -1052,12 +1056,15 @@
   class PaletteController extends ComboboxController {
     connect() {
       this.opened = () => this.open();
+      this.closed = () => this.stop();
       this.element.addEventListener("palette:open", this.opened);
+      this.element.addEventListener("close", this.closed);
     }
 
     disconnect() {
       super.disconnect();
       this.element.removeEventListener("palette:open", this.opened);
+      this.element.removeEventListener("close", this.closed);
       if (this.element.open) this.element.close();
     }
 

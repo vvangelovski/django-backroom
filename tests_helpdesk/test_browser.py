@@ -42,7 +42,7 @@ class TogetherTests(HelpDesk, BrowserTestCase):
         context = self.new_context()
         self.addCleanup(context.close)
         page = context.new_page()
-        page.on("pageerror", lambda error: self.problems.append(str(error)))
+        page.on("pageerror", self.note_error)
         page.goto("/admin/")
         page.get_by_label("Username").fill(user.username)
         page.get_by_label("Password").fill("pw")

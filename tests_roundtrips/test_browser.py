@@ -1,12 +1,15 @@
-"""The same in Chromium, for whatever a script has a hand in before it's sent."""
+"""The same in a browser, for whatever a script has a hand in before it's sent."""
 
 import datetime
 import uuid
 from decimal import Decimal
 from unittest import skipUnless
+from urllib.parse import parse_qs
 
 from django.core.files.base import ContentFile
 from django.db import connection
+from django.test import override_settings, tag
+from django.utils import translation
 from records import models
 
 from tests.e2e.browser import BrowserTestCase
@@ -14,6 +17,7 @@ from tests.round_trips import RoundTripMixin, differences, tables
 from tests_roundtrips.base import RecordMixin, make_coded, make_places, utc
 
 
+@tag("browsers")
 class BrowserTests(RecordMixin, RoundTripMixin, BrowserTestCase):
     def setUp(self):
         self.use_own_media()
@@ -28,13 +32,12 @@ class BrowserTests(RecordMixin, RoundTripMixin, BrowserTestCase):
             before = tables(self.ignored_tables)
         old = self.page.locator("form[data-controller~=br-unsaved]").element_handle()
         self.page.get_by_role("button", name=button, exact=True).click()
-        if button == "Save changes":  # In a list, which is loaded as a whole.
-            self.expect(self.page.locator(".br-message-success")).to_be_visible()
-        else:
+        if button != "Save changes":  # In a list, which is loaded as a whole.
             self.page.wait_for_function("form => !form.isConnected", arg=old)
+        # A form that was refused changes nothing either.
+        self.expect(self.page.locator(".br-message-success")).to_be_visible()
         with self.lock:
             found = differences(before, tables(self.ignored_tables))
-        self.expect(self.page.locator(".br-error-summary")).to_have_count(0)
         return self.new_values(self.without_meant(found))
 
     def assert_unchanged(self, *objects):
@@ -196,6 +199,66 @@ class BrowserTests(RecordMixin, RoundTripMixin, BrowserTestCase):
 
     # One change, and nothing else
 
+    def test_change_of_something_else(self):
+        mixed = models.Text.objects.create(name="One", long="a\nb\r\nc")
+        moment = models.Moment.objects.create(
+            name="One", day=datetime.date(900, 1, 1), at=utc(2026, 12, 24, 12, 0, 30)
+        )
+        places = make_places()
+        relation = models.Relation.objects.create(
+            name="One", plain=places[2], searched=places[2], raw=places[2]
+        )
+        for obj in (mixed, moment, relation):
+            with self.subTest(obj=obj._meta.label):
+                self.open(obj)
+                self.page.locator("[name=name]").fill("Two")
+                self.assertEqual(self.save_page(), {self.key(obj, "name"): "Two"})
+                self.assertEqual(self.save_page(), {})
+        box = self.page.get_by_role("combobox", name="Searched", exact=True)
+        self.expect(box).to_have_value("Place 1234")
+
+    def test_numbers_as_the_language_writes_them(self):
+        for language, shown, typed in [
+            ("de", "1.234,567", "7.654,321"),
+            ("en", "1,234.567", "7,654.321"),
+        ]:
+            for model in (models.LocalNumber, models.BoxedNumber):
+                changed = override_settings(
+                    LANGUAGE_CODE=language, USE_THOUSAND_SEPARATOR=True
+                )
+                with self.subTest(language=language, model=model.__name__), changed:
+                    self.check_numbers(model, language, shown, typed)
+
+    def check_numbers(self, model, language, shown, typed):
+        obj = model.objects.create(
+            name="One",
+            weight=Decimal("1234.567"),
+            price=Decimal("1234.50"),
+            whole=-1000,
+        )
+        with translation.override(language):
+            button = translation.gettext("Save and continue editing")
+        sent = []
+        self.page.on(
+            "request",
+            lambda r: (
+                sent.append(parse_qs(r.post_data)) if r.method == "POST" else None
+            ),
+        )
+        self.open(obj)
+        weight = self.page.locator("[name=weight]")
+        self.expect(weight).to_have_value(shown)
+        self.assertEqual(self.save_page(button), {})
+        self.assertEqual(sent.pop()["weight"], [shown])
+        self.page.locator("[name=name]").fill("Two")
+        key = f"records.Number {obj.pk}"
+        self.assertEqual(self.save_page(button), {f"{key} name": "Two"})
+        self.assertEqual(sent.pop()["weight"], [shown])
+        weight.fill(typed)
+        self.assertEqual(self.save_page(button), {f"{key} weight": Decimal("7654.321")})
+        self.assertEqual(sent.pop()["weight"], [typed])
+        self.expect(weight).to_have_value(typed)
+
     def test_change_of_text(self):
         obj = models.Text.objects.create(
             name="One", long="a\nb", rich="<h2>One</h2><p>Two</p>"
@@ -237,7 +300,9 @@ class BrowserTests(RecordMixin, RoundTripMixin, BrowserTestCase):
         popup.get_by_role("link", name="Place 2", exact=True).click()
         self.expect(page.locator("[name=raw]")).to_have_value("2")
         self.assertEqual(self.save_page(), {self.key(obj, "raw_id"): 2})
-        page.get_by_role("combobox", name="Many searched").fill("Place 2")
+        box = page.get_by_role("combobox", name="Many searched")
+        box.click()  # Nobody types in a box they can't see. WebKit doesn't scroll to it.
+        box.fill("Place 2")
         page.locator("li[role=option]", has_text="Place 2").first.click()
         self.assertEqual(list(self.save_page().values()), ["added"])
         with self.lock:
@@ -251,6 +316,7 @@ class BrowserTests(RecordMixin, RoundTripMixin, BrowserTestCase):
         field = self.page.locator("[data-field=many_searched]")
         chips = field.locator(".br-chips li")
         self.expect(chips).to_have_count(1)
+        field.get_by_role("combobox").click()  # As above.
         field.get_by_role("combobox").fill("Place 2")
         option = self.page.locator("li[role=option]", has_text="Place 2").first
         for button in ["right", "middle"]:
@@ -261,6 +327,7 @@ class BrowserTests(RecordMixin, RoundTripMixin, BrowserTestCase):
         # Nothing is left of the clicks, also not in what's sent.
         field.get_by_role("combobox").press("Escape")
         self.assertEqual(self.save_page(), {})
+        field.get_by_role("combobox").click()
         field.get_by_role("combobox").fill("Place 2")
         option.click()
         self.expect(chips).to_have_count(2)
@@ -303,6 +370,41 @@ class BrowserTests(RecordMixin, RoundTripMixin, BrowserTestCase):
         page.locator("[name=paged-0-DELETE]").check()
         gone = parent.paged.order_by("pk")[0]
         self.assertEqual(self.save_page(), {self.key(gone): "deleted"})
+
+    def test_mistake_in_a_row(self):
+        parent = self.make_parent()
+        first, second, _third = parent.lines.order_by("pk")
+        self.open(parent)
+        page = self.page
+        with self.lock:
+            before = tables(self.ignored_tables)
+        page.locator("[name=name]").fill("Two")
+        page.locator("[name=lines-0-note]").fill("new")
+        page.locator("[name=lines-1-name]").fill("")
+        page.locator("[name=lines-3-name]").fill("added")
+        page.get_by_role("button", name="Save and continue editing").click()
+        self.expect(page.get_by_text("Nothing was saved yet")).to_be_visible()
+        self.expect(page.get_by_text("This field is required.").first).to_be_visible()
+        with self.lock:
+            self.assertEqual(differences(before, tables(self.ignored_tables)), {})
+        # The rest is still there, and is saved once.
+        self.expect(page.locator("[name=name]")).to_have_value("Two")
+        self.expect(page.locator("[name=lines-0-note]")).to_have_value("new")
+        self.expect(page.locator("[name=lines-3-name]")).to_have_value("added")
+        page.locator("[name=lines-1-name]").fill("right")
+        found = self.save_page()
+        with self.lock:
+            added = parent.lines.get(name="added")
+        self.assertEqual(
+            found,
+            {
+                self.key(parent, "name"): "Two",
+                self.key(first, "note"): "new",
+                self.key(second, "name"): "right",
+                self.key(added): "added",
+            },
+        )
+        self.assertEqual(self.save_page(), {})
 
     def test_list(self):
         rows = [

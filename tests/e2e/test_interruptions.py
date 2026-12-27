@@ -118,14 +118,14 @@ class InterruptionTests(BrowserTestCase):
             route.abort() if is_save else route.continue_()
 
         self.page.route("**/change/", lose)
-        self.save()
+        with self.page.expect_event("pageerror"):  # Turbo reports it as well.
+            self.save()
         self.expect(self.page.get_by_role("alert")).to_contain_text(
             "may or may not have been saved"
         )
         self.page.unroute("**/change/")
-        # Turbo reports it as well.
-        self.assertEqual(self.problems, ["Failed to fetch"])
-        self.problems.clear()
+        self.assertEqual(len(self.problems), 1)
+        self.forget_no_answer()
         product.refresh_from_db()
         self.assertEqual(product.name, "Ajvar")
         self.save()
@@ -151,8 +151,8 @@ class InterruptionTests(BrowserTestCase):
         self.expect(self.page.get_by_role("alert")).to_contain_text(
             "may or may not have been saved"
         )
-        self.assertEqual(self.problems, ["Failed to fetch"])
-        self.problems.clear()
+        self.assertEqual(len(self.problems), 1)
+        self.forget_no_answer()
         # What the message says to do.
         tab = self.page.context.new_page()
         tab.goto(address.split(model._meta.model_name)[0] + model._meta.model_name)
@@ -361,8 +361,7 @@ class InterruptionTests(BrowserTestCase):
         self.page.get_by_role("searchbox", name="Search").fill("smoked")
         self.page.get_by_role("button", name="Search", exact=True).click()
         self.expect(self.page.get_by_role("alert")).to_contain_text("still the old one")
-        self.assertLessEqual(set(self.problems), {"Failed to fetch"})
-        self.problems.clear()
+        self.forget_no_answer()
 
     def test_one_action_at_a_time(self):
         self.page.goto("/admin/shop/order/?status__exact=open")
@@ -531,19 +530,21 @@ class InterruptionTests(BrowserTestCase):
         before = Order.objects.filter(status="open").count()
         button = self.page.get_by_role("button", name="Mark as shipped").first
         spot = button.bounding_box()
-        late = self.page.context.new_cdp_session(self.page)
-        late.send("Network.setCacheDisabled", {"cacheDisabled": True})
+        late = []
 
         def wait(route):
+            late.append(route)
             time.sleep(1)
             route.continue_()
 
+        # With a route, Playwright also turns off the cache of the browser.
         self.page.route("**/backroom/app.js", wait)
         button.click(no_wait_after=True)
         for _ in range(15):
             self.page.wait_for_timeout(150)
             self.page.mouse.click(spot["x"] + 20, spot["y"] + 8)
         self.page.wait_for_timeout(1500)
+        self.assertTrue(late)
         self.assertEqual(Order.objects.filter(status="open").count(), before - 1)
 
     def test_action_that_answers_with_a_page(self):

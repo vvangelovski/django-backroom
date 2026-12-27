@@ -7,6 +7,14 @@
 - **Fixed: *Look up* and the add button of a form of your own,** if its widget names the site, as in
   `ForeignKeyRawIdWidget(rel, admin.site)`. With both admins side by side, they opened Django's list inside Backroom's
   page, and choosing a row there did nothing. Nothing wrong was saved.
+- **Fixed: in Firefox, a year typed with two digits was saved as it was typed.** 01/02/26 became the year 26 instead
+  of 2026. That came with 0.1.0b8. Saving with Enter right after the year sent the date from before it.
+- Fixed: in Firefox, a date pasted into a date box was ignored.
+- Fixed: in all browsers, Shift made a date box forget what was typed without zeros, such as 1/5/2027. Shift is part of
+  the slash on many keyboards.
+- Fixed: Enter in the search for everything waits for the answer. If someone pressed Escape or clicked beside the search
+  meanwhile, the page still opened. The same in a box that looks something up, where it could choose the first result.
+- Fixed: on a phone, Escape closed the menu behind the search for everything, and left the search open.
 
 ## 0.1.0b8
 

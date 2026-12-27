@@ -8,26 +8,24 @@ from urllib.parse import parse_qsl
 
 from django.core.management import call_command
 from django.db.models import Count
+from django.test import tag
 from shop.models import Customer, Order, Product
 
-from .browser import BrowserTestCase
+from .browser import BrowserTestCase, browser_options
 
 PASTE = """(element, [type, text]) => {
   const clipboardData = new DataTransfer();
   clipboardData.setData(type, text);
-  const options = { clipboardData, bubbles: true, cancelable: true };
-  element.dispatchEvent(new ClipboardEvent("paste", options));
+  const event = new Event("paste", { bubbles: true, cancelable: true });
+  // Firefox leaves it empty when a script gives it to a ClipboardEvent.
+  Object.defineProperty(event, "clipboardData", { value: clipboardData });
+  element.dispatchEvent(event);
 }"""
 
 # Remembers which boxes said that they changed.
 WATCH = """() => {
   window.changes = [];
   document.addEventListener("change", ({ target }) => changes.push(target.name));
-}"""
-
-COPY = """html => {
-  const parts = { "text/html": new Blob([html], { type: "text/html" }) };
-  return navigator.clipboard.write([new ClipboardItem(parts)]);
 }"""
 
 # How often a choice was changed, and what would be sent.
@@ -61,15 +59,31 @@ class TypingTests(BrowserTestCase):
 
     # Dates
 
+    def type_date(self, box, keys):
+        """
+        Someone in a hurry types only digits. In WebKit they have to go on to the next part
+        themselves, or all digits end up in the first one.
+        """
+        box.focus()
+        parts = [keys]
+        if self.browser.browser_type.name == "webkit" and keys.isdigit():
+            parts = [keys[:2], keys[2:4], keys[4:]]
+        self.page.keyboard.type(parts[0])
+        for part in parts[1:]:
+            self.page.keyboard.press("ArrowRight")
+            self.page.keyboard.type(part)
+
+    @tag("browsers")
     def test_year_of_two_digits(self):
         order = self.open_order()
-        self.page.get_by_label("Ordered").press_sequentially("12222026")
-        self.page.get_by_label("Required").press_sequentially("122226")
+        self.type_date(self.page.get_by_label("Ordered"), "12222026")
+        self.type_date(self.page.get_by_label("Required"), "122226")
         self.save()
         self.expect(self.page.get_by_text("changed successfully")).to_be_visible()
         order.refresh_from_db()
         self.assertEqual(order.required, datetime.date(2026, 12, 22))
 
+    @tag("browsers")
     def test_year_of_two_digits_without_zeros(self):
         order = self.open_order()
         self.page.get_by_label("Required").press_sequentially("1/12/40")
@@ -151,7 +165,7 @@ class TypingTests(BrowserTestCase):
         for keys in ["01020026", "1/2/0026"]:
             with self.subTest(keys=keys):
                 order = self.open_old_order(required=None)
-                self.page.get_by_label("Required").press_sequentially(keys)
+                self.type_date(self.page.get_by_label("Required"), keys)
                 self.assert_sends(order, "Enter", required="0026-01-02")
 
     def test_pasted_old_year_stays(self):
@@ -160,7 +174,7 @@ class TypingTests(BrowserTestCase):
         # What was typed before it no longer counts.
         for keys in ["01/05/2027", "010226"]:
             box.fill("")
-            box.press_sequentially(keys)
+            self.type_date(box, keys)
             box.evaluate(PASTE, ["text", "0026-01-02"])
             box.press("Tab")
             self.page.get_by_label("Ordered").focus()
@@ -178,12 +192,16 @@ class TypingTests(BrowserTestCase):
             for put_back in [pick, "box => box.form.reset()"]:
                 with self.subTest(keys=keys, put_back=put_back):
                     box.focus()
-                    box.press_sequentially(keys)
+                    self.type_date(box, keys)
                     box.evaluate(put_back)
                     self.page.get_by_label("Ordered").focus()
                     self.expect(box).to_have_value("0026-01-02")
 
+    @tag("browsers")
     def test_two_digits_are_a_short_year(self):
+        # Firefox doesn't tell when the same year as before is typed over it.
+        is_firefox = self.browser.browser_type.name == "firefox"
+        old = "0027-03-04" if is_firefox else "0026-03-04"
         for keys, value in [
             ("010226", "2026-01-02"),
             ("011005", "2005-01-10"),
@@ -192,12 +210,14 @@ class TypingTests(BrowserTestCase):
         ]:
             for key in ["Tab", "Enter"]:
                 with self.subTest(keys=keys, key=key):
-                    order = self.open_old_order(required="0026-03-04")
+                    order = self.open_old_order(required=old)
                     box = self.page.get_by_label("Required")
-                    box.press_sequentially(keys)
+                    self.type_date(box, keys)
                     if key == "Tab":
-                        box.press("Tab")
+                        # Out of the year, and then out of the box.
                         self.page.keyboard.press("Tab")
+                        self.page.keyboard.press("Tab")
+                        self.expect(box).not_to_be_focused()
                         self.expect(box).to_have_value(value)
                         self.assert_sends(order, required=value)
                     else:
@@ -207,26 +227,35 @@ class TypingTests(BrowserTestCase):
         self.open_old_order(required="2031-01-02")
         box = self.page.get_by_label("Required")
         box.focus()
-        for key in ["ArrowRight", "ArrowRight", "2", "6"]:
+        # Firefox changes the box only on the way to another part of it.
+        for key in ["ArrowRight", "ArrowRight", "2", "6", "ArrowLeft"]:
             self.page.keyboard.press(key)
         self.expect(box).to_have_value("0026-01-02")
         # Going back to correct the day doesn't undo that.
-        for key in ["ArrowLeft", "ArrowUp", "1", "5"]:
+        for key in ["ArrowUp", "1", "5"]:
             self.page.keyboard.press(key)
         self.page.get_by_label("Ordered").click()
         self.expect(box).to_have_value("2026-01-15")
 
     def test_two_digits_where_the_year_comes_first(self):
-        # The boxes go by the language of the browser itself.
-        swedish = self.browser.browser_type.launch(
-            executable_path=os.environ.get("E2E_CHROMIUM") or None,
-            env={**os.environ, "LANGUAGE": "sv"},
-        )
-        self.addCleanup(swedish.close)
-        context = swedish.new_context(
+        browser, options = self.browser, {}
+        name = browser.browser_type.name
+        if name == "firefox":
+            self.skipTest("Playwright's Firefox only has date boxes in English.")
+        elif name == "webkit":
+            options["locale"] = "sv-SE"
+        else:
+            # The boxes go by the language of the browser itself.
+            _, start = browser_options()
+            env = {**os.environ, "LANGUAGE": "sv"}
+            browser = browser.browser_type.launch(**start, env=env)
+            self.addCleanup(browser.close)
+        context = browser.new_context(
             base_url=self.live_server_url,
             storage_state=self.page.context.storage_state(),
+            **options,
         )
+        self.addCleanup(context.close)
         self.page = context.new_page()
         for between in ["Tab", "ArrowRight"]:
             for year, value in [("26", "2026-01-05"), ("0026", "0026-01-05")]:
@@ -236,9 +265,25 @@ class TypingTests(BrowserTestCase):
                     box.focus()
                     self.page.keyboard.type(year)
                     self.page.keyboard.press(between)
-                    self.page.keyboard.type("0105")
+                    self.page.keyboard.type("01")
+                    if name == "webkit":  # See type_date().
+                        self.page.keyboard.press("ArrowRight")
+                    self.page.keyboard.type("05")
                     self.page.locator("[name=ordered]").focus()
                     self.expect(box).to_have_value(value)
+
+    def test_shift_belongs_to_the_next_key(self):
+        """To go back with Tab, and for the slash on many keyboards."""
+        for keys, value in [("010226", "2026-01-02"), ("1/5/2027", "2027-01-05")]:
+            with self.subTest(keys=keys):
+                self.open_old_order(required="2031-03-04")
+                box = self.page.get_by_label("Required")
+                self.type_date(box, keys)
+                # Through the other parts of the box, and out of it.
+                for _ in range(4):
+                    self.page.keyboard.press("Shift+Tab")
+                self.expect(box).not_to_be_focused()
+                self.expect(box).to_have_value(value)
 
     def test_half_a_date_is_not_sent(self):
         order = self.open_old_order(required="0026-01-02")
@@ -292,19 +337,18 @@ class TypingTests(BrowserTestCase):
     # With real keys: the box also remembers what was typed, and reads it when it's left.
 
     def paste_with_the_keyboard(self, box, typed=""):
-        permissions = ["clipboard-read", "clipboard-write"]
-        self.page.context.grant_permissions(permissions)
-        self.page.evaluate("navigator.clipboard.writeText('2026-12-25')")
+        self.copy("2026-12-25")
         box.focus()
         if typed:
             self.page.keyboard.type(typed)
             self.expect(box).to_have_value("2027-01-15")
-        self.page.keyboard.press("Control+v")
+        self.page.keyboard.press("ControlOrMeta+v")
         self.expect(box).to_have_value("2026-12-25")
 
     def submit_by_script(self):
         self.page.evaluate("document.activeElement.form.requestSubmit()")
 
+    @tag("browsers")
     def test_pasted_date_replaces_a_typed_one_on_leaving(self):
         order = self.open_order()
         box = self.page.get_by_label("Required")
@@ -314,11 +358,13 @@ class TypingTests(BrowserTestCase):
         self.expect(box).to_have_value("2026-12-25")
         self.assert_sends(order, required="2026-12-25")
 
+    @tag("browsers")
     def test_pasted_date_replaces_a_typed_one_on_saving(self):
         order = self.open_order()
         self.paste_with_the_keyboard(self.page.get_by_label("Required"), "01/15/2027")
         self.assert_sends(order, required="2026-12-25")
 
+    @tag("browsers")
     def test_pasted_date_replaces_a_typed_one_while_still_in_the_box(self):
         order = self.open_order()
         box = self.page.get_by_label("Required")
@@ -326,6 +372,7 @@ class TypingTests(BrowserTestCase):
         self.expect(box).to_be_focused()
         self.assert_sends(order, submit=self.submit_by_script, required="2026-12-25")
 
+    @tag("browsers")
     def test_pasted_date_without_typing_first(self):
         order = self.open_order()
         box = self.page.get_by_label("Required")
@@ -369,6 +416,7 @@ class TypingTests(BrowserTestCase):
         self.expect(option).to_be_visible()
         return box, order.customer, other, option
 
+    @tag("browsers")
     def test_only_the_main_button_chooses(self):
         for button in ["right", "middle"]:
             with self.subTest(button=button):
@@ -547,11 +595,10 @@ class TypingTests(BrowserTestCase):
     def test_pasted_files_are_left_out(self):
         editor = self.open_text("<div>Ajvar</div>")
         editor.click()
-        permissions = ["clipboard-read", "clipboard-write"]
-        self.page.context.grant_permissions(permissions)
         html = '<div>Hot<img src="file:///C:/a.png"> stuff</div>'
-        self.page.evaluate(COPY, html)
-        self.page.keyboard.press("Control+v")
+        self.copy(html, "text/html")
+        editor.focus()
+        self.page.keyboard.press("ControlOrMeta+v")
         self.expect(editor).to_contain_text("stuff")
         self.expect(editor.locator("img")).to_have_count(0)
 
@@ -642,11 +689,10 @@ class TypingTests(BrowserTestCase):
     def test_paste_a_table(self):
         editor = self.open_editor()
         editor.click()
-        permissions = ["clipboard-read", "clipboard-write"]
-        self.page.context.grant_permissions(permissions)
         table = "<table><tr><td>Size</td><td>Weight</td></tr></table>"
-        self.page.evaluate(COPY, table)
-        self.page.keyboard.press("Control+v")
+        self.copy(table, "text/html")
+        editor.focus()
+        self.page.keyboard.press("ControlOrMeta+v")
         self.expect(editor).to_contain_text("Size | Weight")
 
     def test_row_action_keeps_the_place_in_the_list(self):
@@ -656,10 +702,13 @@ class TypingTests(BrowserTestCase):
         self.expect(self.page.get_by_text("is marked as shipped")).to_be_in_viewport()
         self.assertGreater(self.page.evaluate("window.scrollY"), 50)
 
+    def open_last_row(self):
+        self.click_at_rest(self.page.locator("#list tbody a").last)
+
     def test_the_list_is_where_it_was_after_a_save(self):
         self.page.set_viewport_size({"width": 1100, "height": 400})
         self.page.goto("/admin/shop/product/")
-        self.page.locator("#list tbody th a, #list tbody a").last.click()
+        self.open_last_row()
         self.expect(self.page.get_by_label("Name", exact=True)).to_be_visible()
         self.save()
         self.expect(self.page.get_by_text("changed successfully")).to_be_in_viewport()
@@ -676,7 +725,7 @@ class TypingTests(BrowserTestCase):
               setTimeout(event.detail.resume, 200);
             }, { once: true })"""
         )
-        self.page.locator("#list tbody a").last.click()
+        self.open_last_row()
         self.expect(self.page.get_by_label("Name", exact=True)).to_be_visible()
         self.save()
         self.expect(self.page.get_by_text("changed successfully")).to_be_in_viewport()
@@ -703,7 +752,7 @@ class TypingTests(BrowserTestCase):
               };
             }"""
         )
-        self.page.locator("#list tbody a").last.click()
+        self.open_last_row()
         self.expect(self.page.get_by_label("Name", exact=True)).to_be_visible()
         self.assertTrue(self.page.evaluate("window.wasList"))
         self.save()

@@ -33,7 +33,8 @@ class ShopTests(BrowserTestCase):
 
     def test_paging(self):
         self.page.get_by_role("link", name="Products").first.click()
-        self.page.get_by_role("link", name="Next").click()
+        self.expect(self.heading("Products")).to_be_visible()
+        self.click_at_rest(self.page.get_by_role("link", name="Next"))
         self.expect(
             self.page.get_by_label("Pagination").locator("[aria-current]")
         ).to_have_text("2")
@@ -260,6 +261,8 @@ class ShopTests(BrowserTestCase):
         self.assertEqual(str(order.lines.last().unit_price), "2.50")
 
     def test_reorder_lines_by_dragging_and_by_keyboard(self):
+        # Playwright's Firefox never hears of a mouse button let go outside the window.
+        self.page.set_viewport_size({"width": 1280, "height": 1100})
         order = self.make_order("Ajvar", "Olives", "Salt cod")
         handles = self.page.get_by_role("button", name="Move.")
         handles.nth(0).scroll_into_view_if_needed()
@@ -620,8 +623,12 @@ class ShopTests(BrowserTestCase):
         self.page.get_by_role("tab", name="Description").click()
         self.expect(self.page.locator("trix-editor")).to_be_visible()
         self.expect(self.page.locator("[data-trix-dialog]")).to_be_hidden()
-        # Two libraries add styles that app.css already has.
-        self.assertEqual([t for t in blocked if "inline style" not in t], [])
+        # Two libraries add styles that app.css already has. WebKit has its own words for
+        # that, and also tells what this policy has nothing to do with.
+        known = ["inline style", "apply a stylesheet because its hash", "SharedArray"]
+        self.assertEqual(
+            [text for text in blocked if not any(one in text for one in known)], []
+        )
 
     def test_enter_saves_the_editable_list(self):
         self.page.goto("/admin/shop/shipper/")
@@ -673,7 +680,7 @@ class ShopTests(BrowserTestCase):
     def test_next_page_starts_at_the_top(self):
         self.page.set_viewport_size({"width": 1000, "height": 500})
         self.page.goto("/admin/shop/product/")
-        self.page.get_by_role("link", name="Next").click()
+        self.click_at_rest(self.page.get_by_role("link", name="Next"))
         self.expect(self.page.get_by_label("Pagination")).to_contain_text("Previous")
         self.expect(self.rows().first).to_be_in_viewport()
 

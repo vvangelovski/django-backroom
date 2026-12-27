@@ -1,5 +1,6 @@
 """Rows that open, and a filter for several choices. See also tests/test_rows.py."""
 
+import contextlib
 import json
 import re
 from unittest import mock
@@ -124,6 +125,8 @@ class RowTests(BrowserTestCase):
         )
 
     def test_a_link_of_a_package_that_opens_a_list(self):
+        from playwright.sync_api import Error
+
         category = Category.objects.get()
         self.page.goto("/admin/shop/supplier/add/")
         self.page.evaluate(
@@ -133,7 +136,8 @@ class RowTests(BrowserTestCase):
         )
         with self.page.expect_popup() as opened:
             self.page.get_by_text("Find one").click()
-        with opened.value.expect_event("close"):
+        # In Firefox the window may be gone before the click is over.
+        with opened.value.expect_event("close"), contextlib.suppress(Error):
             opened.value.get_by_role("link", name="Drinks").click()
         self.expect(self.page.locator("#id_kind")).to_have_value(str(category.pk))
         self.expect(self.page).to_have_url(re.compile("/supplier/add/$"))

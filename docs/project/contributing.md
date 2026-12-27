@@ -56,8 +56,8 @@ already, put its path in `E2E_CHROMIUM`.
 ### Other browsers
 
 `E2E_BROWSER` chooses the browser for all browser tests: `chromium`, which is the default, `firefox` or `webkit`.
-CI only runs Chromium, so try the others before a release, and after changing a script that has a hand in typing or
-saving. Install them once for each environment:
+CI runs all of the tests in Chromium, and those that matter most in the other two. After changing a script that has a
+hand in typing or saving, try the others yourself. Install them once for each environment:
 
 ```sh
 tox -e e2e,roundtrips --notest
@@ -66,11 +66,10 @@ tox -e e2e,roundtrips --notest
 ```
 
 The tests with the tag `browsers` are the ones that matter most: saving, dates, numbers, looking things up, going back
-and forth, and small windows. They take one to two minutes in each browser:
+and forth, and small windows. They take one to two minutes in each browser, whose name is behind that of each test:
 
 ```sh
-E2E_BROWSER=firefox .tox/e2e/bin/python manage.py test tests --tag browsers
-E2E_BROWSER=firefox .tox/roundtrips/bin/python tests_roundtrips/manage.py test tests_roundtrips --tag browsers
+E2E_BROWSER=firefox tox -e e2e,roundtrips -- --tag browsers
 ```
 
 All of them take ten to fifteen minutes, with `E2E_BROWSER=firefox tox -e e2e` and `E2E_BROWSER=firefox tox -e roundtrips`.

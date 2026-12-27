@@ -80,6 +80,29 @@ jobs:
         run: tox -e helpdesk
       - if: ${{ !cancelled() }}
         run: tox -e examples
+  # Saving, dates, look-ups and rows, which matter most. "e2e" has all the tests in Chromium.
+  browsers:
+    name: browsers (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    env:
+      E2E_BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install "tox>=4.22"
+      - run: tox -e e2e,roundtrips --notest
+      - run: .tox/e2e/bin/playwright install --with-deps "$E2E_BROWSER"
+      - run: tox -e e2e -- --tag browsers
+      - if: ${{ !cancelled() }}
+        run: tox -e roundtrips -- --tag browsers
   # Always on Django 5.2 too, for as long as Django supports it.
   packages:
     runs-on: ubuntu-latest

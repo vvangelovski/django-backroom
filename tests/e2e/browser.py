@@ -82,6 +82,10 @@ class BrowserTestCase(StaticLiveServerTestCase):
         cls.browser = getattr(playwright, engine).launch(**options)
         cls.addClassCleanup(cls.browser.close)
 
+    def __str__(self):
+        """What a failure is called: the same test can fail in one browser only."""
+        return f"{super().__str__()} [{browser_options()[0]}]"
+
     def setUp(self):
         self.lock = self.answer_one_at_a_time()
         if not self.is_live:

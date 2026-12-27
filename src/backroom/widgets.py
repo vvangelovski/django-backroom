@@ -19,6 +19,7 @@ from django.db.models import CASCADE
 from django.forms.utils import to_current_timezone
 from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
+from django.utils.formats import get_format
 from django.utils.http import urlencode
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext, pgettext_lazy
@@ -129,6 +130,9 @@ class NumberInput(forms.TextInput):
     def read(self, text):
         value = self.normalize(text)
         if self.is_whole and re.fullmatch(r"-?\d{1,3}\.\d{3}", value):
+            if self.is_localized and get_format("DECIMAL_SEPARATOR") == ",":
+                # The page itself writes a thousand like this, in German for one.
+                return value.replace(".", "")
             # Django reads "10.000" as 10. It could mean ten thousand, so leave it
             # for the field to reject, as "10,000" is.
             value = value.replace(".", ",")
@@ -290,6 +294,9 @@ class ArrayInput(forms.Widget):
             delimiter = None
         self.delimiter = delimiter
         self.prepare = prepare or (lambda value: value)
+        text = "".join(value for value in stored if isinstance(value, str))
+        # The kind of line breaks to keep, see keep_line_breaks().
+        self.line_break = "\n" if "\n" in text and "\r\n" not in text else "\r\n"
         self.stored_blanks = sum(value in (None, "") for value in stored)
 
     def __deepcopy__(self, memo):
@@ -319,6 +326,7 @@ class ArrayInput(forms.Widget):
             values = values[1:]
         if self.delimiter:
             values = [part.strip() for v in values for part in v.split(self.delimiter)]
+        values = [re.sub(r"\r?\n", self.line_break, value) for value in values]
         found, blanks = [], self.stored_blanks
         for value in values:
             if value != "" or blanks > 0:

@@ -28,6 +28,9 @@ jobs:
           - django: python39
             python: "3.9"
             os: ubuntu-24.04
+          - django: roundtrips22
+            python: "3.8"
+            os: ubuntu-24.04
           - django: django30
             python: "3.8"
             os: ubuntu-24.04

@@ -107,6 +107,7 @@ ignore = [
 "tests_gis/**" = ["S"]
 "tests_helpdesk/**" = ["S"]
 "tests_packages/**" = ["S"]
+"tests_roundtrips/**" = ["S"]
 "examples/**" = ["S105", "S106", "S311"]
 # Django has to be set up before models can be imported.
 "benchmarks/**" = ["E402"]
@@ -173,7 +174,7 @@ replacement = '](https://github.com/vvangelovski/django-backroom/blob/v$HFPR_VER
 "docs/tutorial.md" = "backroom/.agents/skills/django-backroom/docs/tutorial.md"
 
 [tool.tox]
-env_list = ["lint", "scripts", "python38", "python39", "python310", "django22", "django30", "django31", "django32", "django40", "django41", "django42", "django50", "django51", "django52", "django60", "django61", "djangomain", "e2e", "helpdesk", "examples", "gis", "packages", "packages22", "packages32", "packages42", "packages52", "packages60", "packagesmain", "docs"]
+env_list = ["lint", "scripts", "python38", "python39", "python310", "django22", "django30", "django31", "django32", "django40", "django41", "django42", "django50", "django51", "django52", "django60", "django61", "djangomain", "e2e", "roundtrips", "roundtrips22", "helpdesk", "examples", "gis", "packages", "packages22", "packages32", "packages42", "packages52", "packages60", "packagesmain", "docs"]
 
 [tool.tox.env_run_base]
 set_env = { PYTHONWARNINGS = "default" }
@@ -231,6 +232,16 @@ deps = ["Django~=6.1.0"]
 dependency_groups = ["e2e"]
 pass_env = ["PLAYWRIGHT_BROWSERS_PATH", "E2E_*"]
 commands = [["python", "manage.py", "test", "tests", "--tag", "e2e"]]
+# Opens forms, saves them and compares the whole database, beside Django's own admin.
+[tool.tox.env.roundtrips]
+deps = ["Django~=6.1.0"]
+dependency_groups = ["e2e"]
+pass_env = ["PLAYWRIGHT_BROWSERS_PATH", "E2E_*"]
+commands = [["python", "tests_roundtrips/manage.py", "test", "tests_roundtrips"]]
+[tool.tox.env.roundtrips22]
+base_python = ["3.8"]
+deps = ["Django~=2.2.0", "psycopg2-binary<2.9"]
+commands = [["python", "tests_roundtrips/manage.py", "test", "tests_roundtrips", "--exclude-tag", "e2e"]]
 # The help desk example: who may see what, and two people at once in a browser.
 [tool.tox.env.helpdesk]
 deps = ["Django~=6.1.0"]
@@ -257,18 +268,22 @@ pass_env = ["PLAYWRIGHT_BROWSERS_PATH", "E2E_*", "PG*", "REDIS_URL"]
 commands = [
   ["coverage", "erase"],
   ["coverage", "run", "manage.py", "test", "tests"],
+  ["coverage", "run", "tests_roundtrips/manage.py", "test", "tests_roundtrips"],
   ["coverage", "run", "examples/helpdesk/manage.py", "test", "tests_helpdesk"],
   ["coverage", "run", "examples/maps/manage.py", "test", "tests_gis"],
   ["coverage", "run", "tests_packages/manage.py", "test", "tests_packages"],
   ["coverage", "combine"],
   ["coverage", "report"],
 ]
-# Instant updates. Needs a PostgreSQL to connect to, by way of the PG* variables, and a
+# Instant updates, and saving forms with the fields that only PostgreSQL has. Needs a PostgreSQL to connect to, by way of the PG* variables, and a
 # Redis at REDIS_URL.
 [tool.tox.env.postgres]
 deps = ["Django~=6.1.0"]
 pass_env = ["PG*", "REDIS_URL"]
-commands = [["python", "manage.py", "test", "tests.test_stream", "tests.test_live"]]
+commands = [
+  ["python", "manage.py", "test", "tests.test_stream", "tests.test_live"],
+  ["python", "tests_roundtrips/manage.py", "test", "tests_roundtrips", "--exclude-tag", "e2e"],
+]
 # Needs GDAL, GEOS and SpatiaLite. See examples/maps/README.md.
 [tool.tox.env.gis]
 deps = ["Django~=6.1.0", "django-treebeard", "nh3"]

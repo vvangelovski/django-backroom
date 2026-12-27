@@ -1,0 +1,297 @@
+"""The same in Chromium, for whatever a script has a hand in before it's sent."""
+
+import datetime
+import uuid
+from decimal import Decimal
+from unittest import skipUnless
+
+from django.core.files.base import ContentFile
+from django.db import connection
+from records import models
+
+from tests.e2e.browser import BrowserTestCase
+from tests.round_trips import RoundTripMixin, differences, tables
+from tests_roundtrips.base import RecordMixin, make_coded, make_places, utc
+
+
+class BrowserTests(RecordMixin, RoundTripMixin, BrowserTestCase):
+    def setUp(self):
+        self.use_own_media()
+        self.lock = self.answer_one_at_a_time()
+        super().setUp()
+
+    def open(self, obj, page="change"):
+        self.page.goto(self.address(self.backroom, obj, page))
+
+    def save_page(self, button="Save and continue editing"):
+        """What it changes in the database, as ``new_values()`` has it."""
+        with self.lock:
+            before = tables(self.ignored_tables)
+        old = self.page.locator("form[data-controller~=br-unsaved]").element_handle()
+        self.page.get_by_role("button", name=button, exact=True).click()
+        if button == "Save changes":  # In a list, which is loaded as a whole.
+            self.expect(self.page.locator(".br-message-success")).to_be_visible()
+        else:
+            self.page.wait_for_function("form => !form.isConnected", arg=old)
+        with self.lock:
+            found = differences(before, tables(self.ignored_tables))
+        self.expect(self.page.locator(".br-error-summary")).to_have_count(0)
+        return self.new_values(self.without_meant(found))
+
+    def assert_unchanged(self, *objects):
+        for obj in objects:
+            with self.subTest(obj=repr(obj)):
+                self.open(obj)
+                self.assertEqual(self.save_page(), {})
+
+    def key(self, obj, field=""):
+        return f"{obj._meta.label} {obj.pk} {field}".strip()
+
+    # Saved as they are
+
+    def test_values(self):
+        rich = {
+            "table": "<table><tbody><tr><td>x</td></tr></tbody></table>",
+            "headings": "<h2>One</h2>\n<p>Two <u>three</u></p>",
+            "ours": "<div>One<br><strong>two</strong></div>",
+        }
+        self.assert_unchanged(
+            models.Text.objects.create(
+                name="é & <b>",
+                long="a\nb\n\n  c",
+                slug="ünï",
+                email="A.B@Example.COM",
+                link="https://example.com/ä?q=a%20b",
+                key=uuid.UUID(int=5),
+                address="::1",
+            ),
+            models.Text.objects.create(name="CRLF", long="a\r\nb"),
+            *(models.Text.objects.create(name=n, rich=h) for n, h in rich.items()),
+            models.Number.objects.create(
+                name="Numbers",
+                whole=-1000,
+                big=2**62,
+                real=1 / 3,
+                price=Decimal("1234.50"),
+                weight=Decimal("1.234"),
+                yes=True,
+            ),
+            models.Moment.objects.create(
+                name="Moments",
+                day=datetime.date(900, 1, 1),
+                hour=datetime.time(12, 30, 45),
+                at=utc(2026, 12, 24, 12, 0, 30),
+                lasts=datetime.timedelta(days=400, microseconds=5),
+            ),
+            models.Moment.objects.create(name="Whole minute", at=utc(2026, 1, 1, 5)),
+            models.Choice.objects.create(name="Choices", level=1, colour="b"),
+        )
+        if models.HAS_JSON:
+            value = {"b": 1, "a": [1, 2.0, None], "é": "x\ny"}
+            self.assert_unchanged(
+                models.Json.objects.create(name="J", anything=value, always=value)
+            )
+
+    def test_relations(self):
+        places, coded = make_places(), make_coded()
+        ones = "plain by_code searched searched_by_code raw raw_by_code radio one"
+        obj = models.Relation.objects.create(
+            name="One", raw_coded=coded[0], **dict.fromkeys(ones.split(), places[2])
+        )
+        for name in [
+            "many",
+            "many_two_lists",
+            "many_searched",
+            "many_raw",
+            "many_ticked",
+        ]:
+            getattr(obj, name).set(places)
+        obj.many_coded.set(coded)
+        self.assert_unchanged(obj, models.Relation.objects.create(name="Empty"))
+
+    def test_own_and_hidden(self):
+        own = models.Own.objects.create(
+            name="One",
+            price=1250,
+            flags="a,c",
+            amount="1.5 l",
+            shout="LOUD",
+            german_day=datetime.date(2026, 5, 6),
+            moment=utc(2026, 1, 1, 1, 1, 1),
+        )
+        own.places.set(make_places())
+        hidden = models.Hidden.objects.create(
+            name="One", secret="s", data=b"\0", read_only=" a\nb ", left_out=" kept "
+        )
+        file = models.Attachment(name="File")
+        file.file.save("ä b.txt", ContentFile(b"kept"))
+        self.assert_unchanged(own, hidden, file)
+
+    def make_parent(self):
+        self.places = make_places()
+        parent = models.Parent.objects.create(name="One")
+        rows = {"parent": parent, "note": "a\nb"}
+        for index in range(3):
+            line = models.Line.objects.create(
+                name=f"line {index}",
+                amount=Decimal("1234.50"),
+                day=datetime.date(2020, 1, 1),
+                at=utc(2020, 1, 1, 1, 1, 1),
+                place=self.places[index],
+                **rows,
+            )
+            line.places.set(self.places)
+            models.Ordered.objects.create(
+                parent=parent, name=f"ordered {index}", position=index + 1
+            )
+            models.Paged.objects.create(name=f"paged {index}", **rows)
+            models.Later.objects.create(name=f"later {index}", **rows)
+            models.Keyed.objects.create(parent=parent, name=f"keyed {index}")
+            models.Membership.objects.create(parent=parent, place=self.places[index])
+        models.Only.objects.create(parent=parent, text="a\nb")
+        return parent
+
+    def test_rows(self):
+        parent = self.make_parent()
+        self.assert_unchanged(parent)
+        # Opened this time, so the rows that load later are sent.
+        self.page.get_by_role("heading", name="Laters").scroll_into_view_if_needed()
+        self.expect(self.page.locator("[name=later-2-name]")).to_have_value("later 2")
+        self.assertEqual(self.save_page(), {})
+
+    @skipUnless(connection.vendor == "postgresql", "Set PGDATABASE.")
+    def test_arrays(self):
+        obj = models.Several.objects.create(
+            name="One",
+            words=["a, b", '["x"]', "é"],
+            words_or_none=["one, two", "three\nfour"],
+            numbers=[1, -2],
+            days=[datetime.date(2026, 1, 2)],
+            chosen=["b", "a"],
+            pairs=[[1, 2]],
+            store={"a": "1", "b": None},
+        )
+        self.assert_unchanged(obj)
+        page = self.page
+        texts = page.locator("textarea[name=words_or_none]")
+        texts.nth(0).fill("one, 2")
+        box = page.locator(".br-array", has=page.locator("[name=words_or_none]"))
+        box.get_by_role("button", name="Add another").click()
+        page.keyboard.type("five")
+        page.keyboard.press("Enter")
+        page.keyboard.type("six")
+        words = page.locator(".br-array", has=page.locator("[name=words]"))
+        words.get_by_role("button", name="Remove").nth(1).click()
+        self.assertEqual(
+            self.save_page(),
+            {
+                self.key(obj, "words_or_none"): ["one, 2", "three\nfour", "five\nsix"],
+                self.key(obj, "words"): ["a, b", "é"],
+            },
+        )
+
+    # One change, and nothing else
+
+    def test_change_of_text(self):
+        obj = models.Text.objects.create(
+            name="One", long="a\nb", rich="<h2>One</h2><p>Two</p>"
+        )
+        self.open(obj)
+        self.page.get_by_label("Long").press("ControlOrMeta+End")
+        self.page.keyboard.press("Enter")
+        self.page.keyboard.type("c")
+        self.assertEqual(self.save_page(), {self.key(obj, "long"): "a\nb\nc"})
+
+    def test_change_of_a_date(self):
+        obj = models.Moment.objects.create(
+            name="One", at=utc(2026, 12, 24, 12, 0, 30), day=datetime.date(900, 1, 1)
+        )
+        self.open(obj)
+        self.page.locator("[name=at_0]").fill("2026-12-25")
+        self.assertEqual(
+            self.save_page(), {self.key(obj, "at"): utc(2026, 12, 25, 12, 0, 30)}
+        )
+        own = models.Own.objects.create(name="One")
+        self.open(own)
+        self.page.locator("[name=german_day]").fill("2026-05-07")
+        self.assertEqual(
+            self.save_page(), {self.key(own, "german_day"): datetime.date(2026, 5, 7)}
+        )
+
+    def test_change_of_relations(self):
+        places = make_places()
+        obj = models.Relation.objects.create(name="One", raw=places[0])
+        obj.many_two_lists.set(places[:1])
+        obj.many_searched.set(places[:1])
+        self.open(obj)
+        page = self.page
+        page.get_by_role("combobox", name="Searched", exact=True).fill("1234")
+        page.locator("li[role=option]", has_text="Place 1234").first.click()
+        self.assertEqual(self.save_page(), {self.key(obj, "searched_id"): 1234})
+        page.locator("[data-field=raw]").get_by_role("link", name="Look up").click()
+        popup = page.frame_locator("dialog iframe")
+        popup.get_by_role("link", name="Place 2", exact=True).click()
+        self.expect(page.locator("[name=raw]")).to_have_value("2")
+        self.assertEqual(self.save_page(), {self.key(obj, "raw_id"): 2})
+        page.get_by_role("combobox", name="Many searched").fill("Place 2")
+        page.locator("li[role=option]", has_text="Place 2").first.click()
+        self.assertEqual(list(self.save_page().values()), ["added"])
+        with self.lock:
+            self.assertEqual({p.pk for p in obj.many_searched.all()}, {1, 2})
+
+    def test_conditional_fields(self):
+        obj = models.Conditional.objects.create(
+            name="One",
+            only_b="kept",
+            below_b="deep",
+            only_special=utc(2026, 1, 1, 5, 5, 5),
+            only_high=Decimal("5.50"),
+        )
+        obj.places.set(make_places())
+        self.assert_unchanged(obj)
+        self.expect(self.page.get_by_label("Only b")).to_be_hidden()
+        self.page.get_by_label("Kind").select_option("b")
+        self.expect(self.page.get_by_label("Only b")).to_have_value("kept")
+        self.assertEqual(self.save_page(), {self.key(obj, "kind"): "b"})
+        # Typed, and then hidden again.
+        self.page.get_by_label("Only b").fill("typed")
+        self.page.get_by_label("Kind").select_option("a")
+        self.assertEqual(self.save_page(), {self.key(obj, "kind"): "a"})
+
+    def test_change_of_rows(self):
+        parent = self.make_parent()
+        first, second, _third = parent.ordered.order_by("pk")
+        self.open(parent)
+        page = self.page
+        page.locator("[name=lines-1-name]").fill("new")
+        line = parent.lines.order_by("pk")[1]
+        self.assertEqual(self.save_page(), {self.key(line, "name"): "new"})
+        section = page.locator(".br-inline, fieldset, section").filter(
+            has=page.locator("[name=ordered-0-name]")
+        )
+        section.last.locator(".br-handle").first.press("ArrowDown")
+        self.assertEqual(
+            self.save_page(),
+            {self.key(first, "position"): 2, self.key(second, "position"): 1},
+        )
+        page.locator("[name=paged-0-DELETE]").check()
+        gone = parent.paged.order_by("pk")[0]
+        self.assertEqual(self.save_page(), {self.key(gone): "deleted"})
+
+    def test_list(self):
+        rows = [
+            models.Listed.objects.create(
+                name=f"row {index}",
+                text="a\nb",
+                amount=Decimal("1234.50"),
+                at=utc(2026, 1, 1, 1, 1, 1),
+                level=2,
+                place=place,
+            )
+            for index, place in enumerate(make_places())
+        ]
+        self.open(rows[0], "changelist")
+        self.page.locator("[name=form-1-amount]").fill("3")
+        self.assertEqual(
+            self.save_page("Save changes"), {self.key(rows[1], "amount"): 3}
+        )

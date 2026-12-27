@@ -4,6 +4,16 @@
 
 - [`manage.py backroom_audit`](../reference/audit.md) lists every page of every model, whether Backroom or Django's admin draws it,
   and why. It can write JSON too, to compare before and after an upgrade.
+- **Saving could change values that nobody touched.** Forms and lists are now compared with the whole database, before
+  and after saving, beside Django's admin. That found these:
+  - With `USE_THOUSAND_SEPARATOR` and a localized whole number, in languages that write a thousand as 1.000, such as
+    German or Dutch: -1000 was saved as -1, and other thousands were refused.
+  - An item with a comma in a PostgreSQL `ArrayField` of `TextField` was split in two, and one with several lines lost
+    its line breaks. These have a box for each item now, as the others do.
+  - *Save as new* with two inlines of one model: rows of the second one were copied twice if it had `per_page`, and its
+    files were left out.
+  - `list_editable` with a `TextField`: saving the list rewrote the line breaks in all of its rows.
+- A date field with `input_formats` of its own, such as `["%d.%m.%Y"]`, refused every date.
 - A list could open at its top after a save, if a picture in it was still loading when the row was clicked.
 
 ## 0.1.0b7

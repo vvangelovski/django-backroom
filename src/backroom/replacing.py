@@ -269,19 +269,22 @@ def split_array(form, name, field):
     if type(field.widget) not in (forms.TextInput, admin_widgets.AdminTextInputWidget):
         return  # The project chose something else.
     item = field.base_field.widget
-    if type(item) not in (forms.TextInput, forms.NumberInput, forms.Select) and (
-        type(item) not in REPLACEMENTS
-    ):
+    simple_ones = (forms.TextInput, forms.Textarea, forms.NumberInput, forms.Select)
+    if type(item) not in simple_ones and type(item) not in REPLACEMENTS:
         return
     if type(item) is forms.Select:
         item = ItemSelect(item.attrs, item.choices)
     elif make := REPLACEMENTS.get(type(item)):
         item = make(item)
+    if isinstance(item, forms.Textarea):
+        item.attrs = {**item.attrs, "rows": 1}
     stored = form.get_initial_for_field(field, name)
     if not isinstance(stored, (list, tuple)):
         stored = ()
     # A comma can be part of a number, and of a list in the list.
-    is_text = isinstance(item, forms.TextInput) and not isinstance(item, NumberInput)
+    is_text = isinstance(item, (forms.TextInput, forms.Textarea)) and not isinstance(
+        item, NumberInput
+    )
     parts = getattr(field.base_field, "delimiter", None)
     field.widget = ArrayInput(
         item,
@@ -313,12 +316,26 @@ def adapt_translation(widget):
         widget.attrs["dir"] = "rtl"
 
 
+def accept_iso(field, widget):
+    """
+    Browsers send a date as 2026-05-06, whatever the page looks like. A field with formats
+    of its own may not know that one, or read it with the day and the month swapped.
+    """
+    if isinstance(widget, SplitDateTimeInput):
+        for part, box in zip(getattr(field, "fields", ()), widget.widgets):
+            accept_iso(part, box)
+    formats = {DateInput: ["%Y-%m-%d"], TimeInput: ["%H:%M:%S", "%H:%M"]}
+    if type(widget) in formats and hasattr(field, "input_formats"):
+        field.input_formats = [*formats[type(widget)], *field.input_formats]
+
+
 def put(field, new, wrapper=None):
     """Give a field this widget, and the widget what it takes from its field."""
     if isinstance(new, FileInput):
         new.is_image = isinstance(field, forms.ImageField)
     new.is_required = field.required
     new.is_localized = field.localize
+    accept_iso(field, new)
     if hasattr(new, "choices") and hasattr(field, "choices"):
         new.choices = field.choices
     if wrapper is not None:
@@ -376,6 +393,25 @@ def replace_widgets(form, admin=None, subclasses=False):
             new.stored = stored if hasattr(stored, "srid") else None
             maps.explain(field)
         put(field, new, wrapper)
+
+
+def keep_line_breaks(form):
+    """
+    Text keeps the kind of line breaks it was stored with. Otherwise saving a form
+    unchanged would rewrite it, and log that. New text gets what browsers send.
+    """
+    for name, form_field in form.fields.items():
+        key = form.add_prefix(name)
+        text = form.data.get(key)
+        if not isinstance(form_field.widget, forms.Textarea) or not text:
+            continue
+        stored = form.get_initial_for_field(form_field, name)
+        plain = text.replace("\r\n", "\n")
+        is_unix = isinstance(stored, str) and "\n" in stored and "\r\n" not in stored
+        wanted = plain if is_unix else plain.replace("\n", "\r\n")
+        if wanted != text:
+            form.data = form.data.copy()
+            form.data[key] = wanted
 
 
 # For a form on a page of the project's own

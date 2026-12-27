@@ -3990,6 +3990,9 @@
     align-items: center;
     gap: calc(var(--br-space) * 3);
   }
+  .br-array-item textarea {
+    field-sizing: content;
+  }
   .br-dashboard {
     margin-top: calc(var(--br-space) * 5);
     display: grid;

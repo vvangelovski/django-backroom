@@ -46,12 +46,11 @@ def add_files(view, object_id):
     if original is None:
         return
     copy_files(request, original)
-    for formset_class, inline in model_admin.get_formsets_with_inlines(
-        request, original
+    for prefix, formset_class, inline in compat.formsets_of(
+        model_admin, request, original
     ):
         if not any(isinstance(f, FileField) for f in inline.model._meta.fields):
             continue
-        prefix = formset_class.get_default_prefix()
         queryset = formset_class(
             instance=original, prefix=prefix, queryset=inline.get_queryset(request)
         ).get_queryset()
@@ -74,10 +73,9 @@ def add_rows(view, object_id, saved):
     original = original_of(view, object_id)
     if original is None:
         return
-    for formset_class, inline in model_admin.get_formsets_with_inlines(
-        request, original
+    for prefix, formset_class, inline in compat.formsets_of(
+        model_admin, request, original
     ):
-        prefix = formset_class.get_default_prefix()
         link = getattr(formset_class, "fk", None)
         is_partial = (
             getattr(inline, "per_page", None)

@@ -1155,6 +1155,21 @@ def app_list(site, request, app_label=None):
     return found
 
 
+def formsets_of(model_admin, request, obj=None):
+    """
+    ``(prefix, formset class, inline)`` for each inline. A second one of the same model gets
+    a number in its prefix, as in Django's admin.
+    """
+    used = {}
+    args = [request] if obj is None else [request, obj]
+    for formset_class, inline in model_admin.get_formsets_with_inlines(*args):
+        prefix = formset_class.get_default_prefix()
+        used[prefix] = used.get(prefix, 0) + 1
+        if used[prefix] != 1 or not prefix:
+            prefix = f"{prefix}-{used[prefix]}"
+        yield prefix, formset_class, inline
+
+
 def formset_kwargs(model_admin, request, obj, inline, prefix):
     if hasattr(model_admin, "get_formset_kwargs"):
         # New in Django 4.0.

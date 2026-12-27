@@ -1,6 +1,5 @@
 import json
 
-from django import forms
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
@@ -27,27 +26,8 @@ from . import (
 from .display import Value, display_value
 from .formpage import RowBuilder, build_inline, plain, split_tabs
 from .older import BadRequest
-from .replacing import replace_widgets
+from .replacing import keep_line_breaks, replace_widgets
 from .views import ModelView, as_links
-
-
-def keep_line_breaks(form):
-    """
-    Text keeps the kind of line breaks it was stored with. Otherwise saving a form
-    unchanged would rewrite it, and log that. New text gets what browsers send.
-    """
-    for name, form_field in form.fields.items():
-        key = form.add_prefix(name)
-        text = form.data.get(key)
-        if not isinstance(form_field.widget, forms.Textarea) or not text:
-            continue
-        stored = form.get_initial_for_field(form_field, name)
-        plain = text.replace("\r\n", "\n")
-        is_unix = isinstance(stored, str) and "\n" in stored and "\r\n" not in stored
-        wanted = plain if is_unix else plain.replace("\n", "\r\n")
-        if wanted != text:
-            form.data = form.data.copy()
-            form.data[key] = wanted
 
 
 class FormView(ModelView):
@@ -446,15 +426,10 @@ class FormView(ModelView):
         """
         request, model_admin = self.request, self.model_admin
         pairs = []
-        used = {}
         # Rows deleted by someone else, and inlines that can't be changed any more.
         self.gone, self.locked, self.inline_models = [], [], set()
         args = [request] if obj is None else [request, obj]
-        for formset_class, inline in model_admin.get_formsets_with_inlines(*args):
-            prefix = formset_class.get_default_prefix()
-            used[prefix] = used.get(prefix, 0) + 1
-            if used[prefix] != 1 or not prefix:
-                prefix = f"{prefix}-{used[prefix]}"
+        for prefix, formset_class, inline in compat.formsets_of(model_admin, *args):
             if only not in (None, prefix):
                 continue
             kwargs = compat.formset_kwargs(

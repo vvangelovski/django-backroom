@@ -21,7 +21,7 @@ from django.views import View
 from . import actions, changes, compat, conflicts, details, live, packages, treeview
 from .listing import ListPage
 from .older import BadRequest
-from .replacing import keep_unoffered, replace_widgets
+from .replacing import keep_line_breaks, keep_unoffered, replace_widgets
 
 
 def known_effects(model_admin, method, objects):
@@ -357,6 +357,7 @@ class ListView(ModelView):
         formset = self.model_admin.get_changelist_formset(self.request)(*args, **kwargs)
         for form in formset.forms:
             replace_widgets(form)
+            keep_line_breaks(form)
             keep_unoffered(form, self.request, self.model_admin.admin_site)
             if not self.model_admin.has_change_permission(self.request, form.instance):
                 self.refuse_changes(form)

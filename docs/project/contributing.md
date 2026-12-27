@@ -35,10 +35,11 @@ python manage.py test tests.test_forms --exclude-tag e2e
 | `tox -e django61` | The Python tests on one version of Django |
 | `tests_upgrade/journey.sh` | One shop and one database through every version of Django, in a browser. Not part of `tox` |
 | `tox -e e2e` | The example shop in a real browser, with Playwright |
+| `tox -e roundtrips` | [Round trips](#round-trips): saves forms and compares the whole database, beside Django's admin. `roundtrips22` does so on Django 2.2 |
 | `tox -e helpdesk` | The [help desk example](../examples/helpdesk.md): who may see what, also in a browser |
 | `tox -e examples` | The [holiday rentals](../examples/rentals.md), the [online courses](../examples/courses.md) and the [cold chain](../examples/coldchain.md) |
 | `tox -e gis` | Maps, and the [parks example](../examples/parks.md). Needs [GeoDjango's system libraries](../examples/maps.md#start-it) |
-| `tox -e postgres` | [Instant updates](../guides/instant-updates.md). Needs a PostgreSQL, named by variables such as `PGHOST`, and a Redis at `REDIS_URL`. Not part of `tox` |
+| `tox -e postgres` | [Instant updates](../guides/instant-updates.md), and round trips with arrays, ranges and the like. Needs a PostgreSQL, named by variables such as `PGHOST`, and a Redis at `REDIS_URL`. Not part of `tox` |
 | `tox -e packages` | The [packages](../guides/packages.md) that Backroom has pages for. `packages22` to `packages60` do so on older versions of Django, and `packagesmain` on the next one |
 | `tox -e screenshots` | Retakes the pictures in these pages, also the moving ones. Needs GeoDjango's libraries. Not part of `tox` |
 | `tox -e coverage` | Which lines no test runs, with all of the above on one version of Django. Fails under 92%. Not part of `tox`, because it needs PostgreSQL, Redis and GeoDjango's libraries |
@@ -56,6 +57,37 @@ GitHub measures the coverage after each push to `main` and sends it to
 [Codecov](https://app.codecov.io/gh/vvangelovski/django-backroom). What it doesn't count, or
 shows as missed, is mostly for older versions of Django. Those have tests of their own, one
 environment for each version.
+
+## Round trips
+
+Saving a form that nobody touched has to leave the database as it was, and a change to one box has to change one
+value. `tests/round_trips.py` checks that. It opens a form, sends back what a browser would, and compares every row of
+every table before and after. Then it does the same in Django's admin, which has to leave the same behind:
+
+```python
+class ProductTests(RoundTripMixin, TestCase):
+    def test_product(self):
+        self.client.force_login(self.user)
+        self.assert_untouched(self.product)
+        self.assert_saves(self.product, {"price": "3.50"}, {"price": Decimal("3.50")})
+```
+
+`tests_roundtrips` has a model for each kind of field, relation and inline. The examples and the packages have a
+`test_round_trips.py` too. A new widget, or a script that changes what's sent, needs a test there. If saving is meant to
+change something, such as a time stamp, name it in `touched_by_saving` or `ignored_tables`.
+
+Some values don't fit in a form, so saving changes them in Django's admin and in Backroom alike:
+
+| Stored | After saving |
+| --- | --- |
+| Blanks around a text | Without them |
+| `""` in a text field with `null=True` | `None` |
+| Text with several kinds of line breaks | One kind |
+| Parts of a second in a time | Whole seconds |
+| A time in the hour that comes twice when summer time ends | The form asks for another one |
+| `None` in an `ArrayField` or `HStoreField` | An empty one |
+| A range without an end on either side, or an empty one | `None` |
+| A range of decimals that includes its upper end | One that doesn't |
 
 ## Security scans
 

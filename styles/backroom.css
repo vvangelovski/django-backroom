@@ -1691,6 +1691,10 @@
   .br-array-item {
     @apply mb-1.5 flex items-center gap-3;
   }
+  .br-array-item textarea {
+    /* One line, and more if there's more in it. */
+    field-sizing: content;
+  }
 
   /* Home page */
   .br-dashboard {

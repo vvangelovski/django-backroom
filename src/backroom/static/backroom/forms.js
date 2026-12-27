@@ -405,7 +405,7 @@
 
     add() {
       this.listTarget.append(this.blankTarget.content.cloneNode(true));
-      this.listTarget.lastElementChild.querySelector("input, select").focus();
+      this.listTarget.lastElementChild.querySelector("input, select, textarea").focus();
     }
 
     remove(event) {

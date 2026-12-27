@@ -2,6 +2,10 @@
 
 ## Not released yet
 
+- **Fixed: a typed date could be saved with its day and month swapped,** such as 5/6/2027 as 6 May instead of 5 June.
+  It happened where the date boxes of a browser don't follow the language that it asks pages for: Chrome in English
+  that asks for German pages first, or on a computer set to another region. The box turned the date around on leaving it
+  or saving. It now keeps what the box showed. Reading 1/5/2027 without zeros and pasting follow the box as well.
 - **Fixed: a box that looks something up didn't tell screen readers that it was wrong,** neither after a mistake the
   server found nor for text that names nothing. Now it does, and the message is read out with it.
 - Fixed: the mistake and the help of a field with several parts, such as a date with a time or radio buttons, weren't

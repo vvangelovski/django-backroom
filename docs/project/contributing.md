@@ -123,6 +123,18 @@ try this, with [NVDA](https://www.nvaccess.org) and Firefox on Windows, or with 
 | 10. Press Escape | The link *Add another customer*, which has the focus again |
 | 11. Press *Save* | The list, and that the order was changed |
 
+### With an input method
+
+Tests put letters into a box at once. Someone who writes Chinese, Japanese or Korean, or accents with a dead key, builds
+them up from several keys. Before a release that changes boxes, try this with a real input method, in one browser on
+each system:
+
+| Step | What should happen |
+| --- | --- |
+| 1. Open an order, start a word in *Customer*, and choose from the input method's own list with Enter | The word stays in the box, and no customer is chosen yet |
+| 2. Do the same in the *Company* of a customer | The form isn't sent |
+| 3. Save, and open the customer again | The name as you wrote it |
+
 ## Round trips
 
 Saving a form that nobody touched has to leave the database as it was, and a change to one box has to change one

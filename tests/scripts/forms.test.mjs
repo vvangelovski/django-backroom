@@ -16,6 +16,35 @@ test("a date is read in the order of the browser's language", () => {
   }
 });
 
+test("a box shows which order it has by what it makes of the keys", () => {
+  // The keys, and what Chromium and Firefox make of them with the day first and the month first.
+  const cases = {
+    "5/6/2027": ["2027-06-05", "2027-05-06"],
+    "1/5/2027": ["0027-02-15", "0027-12-20"],
+    "1/12/2027": ["2027-02-11", "0027-11-22"],
+    "2/3/2027": ["0027-02-23", ""],
+    "3/2/2027": ["", "0027-03-22"],
+    "5/6/27": ["0027-06-05", "0027-05-06"],
+  };
+  for (const [keys, [dayFirst, monthFirst]] of Object.entries(cases)) {
+    // Where a script would think otherwise.
+    for (const [language, value, date] of [
+      ["en-US", dayFirst, "2027-08-07"],
+      ["en-GB", monthFirst, "2027-07-08"],
+    ]) {
+      const { learnOrder, readDate } = load("forms.js", ["learnOrder", "readDate"], { language });
+      learnOrder(keys, value);
+      assert.equal(readDate("7/8/2027"), date, `${keys} became ${value}`);
+    }
+  }
+  // Nothing to learn from these.
+  const { learnOrder, readDate } = load("forms.js", ["learnOrder", "readDate"]);
+  learnOrder("12/1/2027", "0027-12-12");
+  learnOrder("5.6.2027", "2027-06-05");
+  learnOrder("2027-05-06", "2027-05-06");
+  assert.equal(readDate("7/8/2027"), "2027-07-08");
+});
+
 test("some dates read the same everywhere", () => {
   const { readDate } = load("forms.js", ["readDate"]);
   const dates = {

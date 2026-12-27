@@ -259,6 +259,48 @@ class BrowserTests(RecordMixin, RoundTripMixin, BrowserTestCase):
         self.assertEqual(sent.pop()["weight"], [typed])
         self.expect(weight).to_have_value(typed)
 
+    def test_a_wrong_number_and_its_correction(self):
+        """German and Dutch write 1.234,567 and English 1,234.567. The browser is English."""
+        german = ("1,2,3", "-7.654,321", "-7654.321", "1.234,567")
+        english = ("1,2.3,4", "-7,654.321", "-7654.321", "1,234.567")
+        for language, texts in {"de": german, "nl": german, "en": english}.items():
+            changed = override_settings(
+                LANGUAGE_CODE=language, USE_THOUSAND_SEPARATOR=True
+            )
+            with self.subTest(language=language), changed:
+                self.check_a_wrong_number(models.LocalNumber, language, *texts)
+
+    def check_a_wrong_number(self, model, language, wrong, typed, stored, before):
+        obj = model.objects.create(
+            name="One", weight=Decimal("1234.567"), price=Decimal("0.10"), whole=5
+        )
+        with translation.override(language):
+            button = translation.gettext("Save and continue editing")
+        key = f"records.Number {obj.pk}"
+        self.open(obj)
+        weight = self.page.locator("[name=weight]")
+        self.expect(weight).to_have_value(before)
+        weight.fill(wrong)
+        with self.lock:
+            unchanged = tables()
+        self.page.get_by_role("button", name=button, exact=True).click()
+        self.expect(self.page.locator("#id_weight_error")).to_be_visible()
+        with self.lock:
+            self.assertEqual(differences(unchanged, tables()), {})
+        # It still says what they typed, for them to correct.
+        self.expect(weight).to_have_value(wrong)
+        weight.fill(typed)
+        self.page.locator("[name=price]").fill("0")
+        self.page.locator("[name=whole]").fill("")
+        found = self.save_page(button)
+        changes = {"weight": Decimal(stored), "price": Decimal(0), "whole": None}
+        self.assertEqual(found, {f"{key} {name}": v for name, v in changes.items()})
+        self.page.reload()
+        self.expect(weight).to_have_value(typed)
+        self.expect(self.page.locator("[name=whole]")).to_have_value("")
+        self.assertIn(self.page.locator("[name=price]").input_value(), ["0,00", "0.00"])
+        self.assertEqual(self.save_page(button), {})
+
     def test_change_of_text(self):
         obj = models.Text.objects.create(
             name="One", long="a\nb", rich="<h2>One</h2><p>Two</p>"

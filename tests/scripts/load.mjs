@@ -42,7 +42,11 @@ export function load(
     window,
     found,
     document: { ...listens, referrer: "" },
-    navigator: { language },
+    // Browsers have their own language as the default, and Node that of the system.
+    Intl: Object.create(Intl, {
+      DateTimeFormat: { value: Intl.DateTimeFormat.bind(null, language) },
+    }),
+    navigator: {},
     sessionStorage: { getItem: () => null, removeItem() {} },
     CSS: { escape: (text) => text },
     Stimulus: window.Stimulus,

@@ -143,6 +143,7 @@
   function useTyped(input) {
     if (typed.input !== input || input.readOnly) return;
     const isWhole = /\d{4}$|^\d{4}\D|^\d+([./-])\d+\1\d\d$/.test(typed.keys);
+    if (isWhole) learnOrder(typed.keys, input.value);
     const date = isWhole && readDate(typed.keys);
     typed.keys = "";
     if (!date || date === input.value) return;
@@ -160,6 +161,40 @@
     remark(target, isSeveral ? "severalCells" : "");
   });
 
+  // Whether the month comes first in a date box. Pages aren't told. It goes by the browser's own
+  // language, which isn't always navigator.language, the one that pages are asked for in. On
+  // Windows and macOS the system's settings count too, so also see what a box makes of the keys.
+  const names = new Intl.DateTimeFormat().formatToParts().map(({ type }) => type);
+  const order = { isMonthFirst: names.indexOf("month") < names.indexOf("day") };
+
+  function learnOrder(keys, value) {
+    const [first, second, year] = keys.split(/[/-]/);
+    if (!year || first.length > 2) return;
+    const fits = [true, false].filter((isMonthFirst) => {
+      const [month, day] = isMonthFirst ? [first, second] : [second, first];
+      const read = `-${month.padStart(2, 0)}-${day.padStart(2, 0)}`;
+      return value.endsWith(read) || value === misread(keys, isMonthFirst);
+    });
+    if (fits.length === 1) [order.isMonthFirst] = fits;
+  }
+
+  // Chromium and Firefox go on to the next part once no other digit fits, whatever is typed
+  // between them. So 1/5/2027 becomes 15/2/0027, or 12/20/0027 with the month first. There's no
+  // value if that's no day: 3/2/2027 becomes 31/2/0027.
+  function misread(keys, isMonthFirst) {
+    let digits = keys.replace(/\D/g, "");
+    const take = (most) => {
+      const length = digits[0] * 10 > most ? 1 : 2;
+      const number = Math.min(digits.slice(0, length), most);
+      digits = digits.slice(length);
+      return String(number).padStart(2, 0);
+    };
+    const [first, second] = isMonthFirst ? [take(12), take(31)] : [take(31), take(12)];
+    const [month, day] = isMonthFirst ? [first, second] : [second, first];
+    const date = `${digits.padStart(4, 0)}-${month}-${day}`;
+    return isDay(date) ? date : "";
+  }
+
   function readDate(text) {
     const match = /^\s*(\d{1,4})\s*([./-])\s*(\d{1,2})\s*\2\s*(\d{1,4})\.?\s*$/.exec(text);
     if (!match) return null;
@@ -167,16 +202,18 @@
     let [year, month, day] = [first, second, third];
     if (first.length < 3) {
       // With slashes, in the order the box itself uses.
-      const parts = new Intl.DateTimeFormat(navigator.language).formatToParts();
-      const names = parts.map(({ type }) => type);
-      const isMonthFirst = separator !== "." && names.indexOf("month") < names.indexOf("day");
+      const isMonthFirst = separator !== "." && order.isMonthFirst;
       year = third.length < 3 ? `${third < 69 ? 20 : 19}${third.padStart(2, 0)}` : third;
       [month, day] = isMonthFirst ? [first, second] : [second, first];
     }
     const date = `${year}-${month.padStart(2, 0)}-${day.padStart(2, 0)}`;
-    // Refuses 31 February, and a month of 13.
+    return isDay(date) ? date : null;
+  }
+
+  // Not 31 February, or a month of 13.
+  function isDay(date) {
     const parsed = new Date(`${date}T00:00:00Z`);
-    return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(date) ? date : null;
+    return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(date);
   }
 
   // Browsers cut what's too long for a box without a word.

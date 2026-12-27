@@ -90,13 +90,13 @@ class TypingTests(BrowserTestCase):
         self.page.evaluate(WATCH)
         return order
 
-    def assert_sends(self, order, press=None, **dates):
+    def assert_sends(self, order, press=None, submit=None, **dates):
         """Check what the browser sends, and what's stored for it."""
         with self.page.expect_request(lambda request: request.method == "POST") as sent:
             if press:
                 self.page.keyboard.press(press)
             else:
-                self.save()
+                (submit or self.save)()
         values = dict(parse_qsl(sent.value.post_data, keep_blank_values=True))
         self.expect(self.page.get_by_text("changed successfully")).to_be_visible()
         self.assertEqual({name: values[name] for name in dates}, dates)
@@ -288,6 +288,63 @@ class TypingTests(BrowserTestCase):
         ]:
             box.evaluate(PASTE, ["text", text])
             self.expect(box).to_have_value(value)
+
+    # With real keys: the box also remembers what was typed, and reads it when it's left.
+
+    def paste_with_the_keyboard(self, box, typed=""):
+        permissions = ["clipboard-read", "clipboard-write"]
+        self.page.context.grant_permissions(permissions)
+        self.page.evaluate("navigator.clipboard.writeText('2026-12-25')")
+        box.focus()
+        if typed:
+            self.page.keyboard.type(typed)
+            self.expect(box).to_have_value("2027-01-15")
+        self.page.keyboard.press("Control+v")
+        self.expect(box).to_have_value("2026-12-25")
+
+    def submit_by_script(self):
+        self.page.evaluate("document.activeElement.form.requestSubmit()")
+
+    def test_pasted_date_replaces_a_typed_one_on_leaving(self):
+        order = self.open_order()
+        box = self.page.get_by_label("Required")
+        self.paste_with_the_keyboard(box, typed="01/15/2027")
+        self.page.get_by_role("combobox", name="Customer").focus()
+        self.expect(box).not_to_be_focused()
+        self.expect(box).to_have_value("2026-12-25")
+        self.assert_sends(order, required="2026-12-25")
+
+    def test_pasted_date_replaces_a_typed_one_on_saving(self):
+        order = self.open_order()
+        self.paste_with_the_keyboard(self.page.get_by_label("Required"), "01/15/2027")
+        self.assert_sends(order, required="2026-12-25")
+
+    def test_pasted_date_replaces_a_typed_one_while_still_in_the_box(self):
+        order = self.open_order()
+        box = self.page.get_by_label("Required")
+        self.paste_with_the_keyboard(box, typed="01/15/2027")
+        self.expect(box).to_be_focused()
+        self.assert_sends(order, submit=self.submit_by_script, required="2026-12-25")
+
+    def test_pasted_date_without_typing_first(self):
+        order = self.open_order()
+        box = self.page.get_by_label("Required")
+        self.paste_with_the_keyboard(box)
+        self.assert_sends(order, submit=self.submit_by_script, required="2026-12-25")
+
+    def test_typed_date_while_still_in_the_box(self):
+        order = self.open_order()
+        box = self.page.get_by_label("Required")
+        box.press_sequentially("1/5/2099")
+        self.assert_sends(order, submit=self.submit_by_script, required="2099-01-05")
+
+    def test_typed_date_stays_after_pasting_something_else(self):
+        order = self.open_order()
+        box = self.page.get_by_label("Required")
+        box.press_sequentially("1/5/2099")
+        box.evaluate(PASTE, ["text", "next Friday"])
+        self.expect(self.page.get_by_role("alert")).to_contain_text("next Friday")
+        self.assert_sends(order, submit=self.submit_by_script, required="2099-01-05")
 
     # Lookups
 

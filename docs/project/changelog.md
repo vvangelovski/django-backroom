@@ -21,6 +21,7 @@
   - A date before the year 100 moved to this century or the last one, such as 0026 to 2026, when anything on its page
     was saved. Only a year typed with two digits is completed now.
 - A date field with `input_formats` of its own, such as `["%d.%m.%Y"]`, refused every date.
+- A date pasted over one that was just typed was replaced by the typed one on leaving the box or saving.
 - A list could open at its top after a save, if a picture in it was still loading when the row was clicked.
 - In a box that searches, a click with the right or the middle button chose the result under it.
 

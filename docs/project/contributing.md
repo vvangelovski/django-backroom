@@ -34,6 +34,7 @@ python manage.py test tests.test_forms --exclude-tag e2e
 | `tox` | Everything, except what says "not part of `tox`" below. It needs all versions of Python from 3.8 on |
 | `tox -e django61` | The Python tests on one version of Django |
 | `tests_upgrade/journey.sh` | One shop and one database through every version of Django, in a browser. Not part of `tox` |
+| `tox -e goingback` | A small project goes from Django's admin to Backroom and back, until the package is gone, on one database and with processes of its own. Takes less than a minute. `tox -e goingback -- --django "5.2.*"` tries another Django, and `--keep` keeps the files |
 | `tox -e e2e` | The example shop in a real browser, with Playwright |
 | `tox -e roundtrips` | [Round trips](#round-trips): saves forms and compares the whole database, beside Django's admin. `roundtrips22` does so on Django 2.2 |
 | `tox -e properties` | Round trips with [values that are made up](#made-up-values): numbers, line breaks and dates |

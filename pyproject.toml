@@ -110,6 +110,7 @@ ignore = [
 "tests_packages/**" = ["S"]
 "tests_properties/**" = ["S"]
 "tests_roundtrips/**" = ["S"]
+"tests_upgrade/**" = ["S"]
 "examples/**" = ["S105", "S106", "S311"]
 # Django has to be set up before models can be imported.
 "benchmarks/**" = ["E402"]
@@ -176,7 +177,7 @@ replacement = '](https://github.com/vvangelovski/django-backroom/blob/v$HFPR_VER
 "docs/tutorial.md" = "backroom/.agents/skills/django-backroom/docs/tutorial.md"
 
 [tool.tox]
-env_list = ["lint", "scripts", "python38", "python39", "python310", "django22", "django30", "django31", "django32", "django40", "django41", "django42", "django50", "django51", "django52", "django60", "django61", "djangomain", "e2e", "roundtrips", "roundtrips22", "properties", "helpdesk", "examples", "gis", "packages", "packages22", "packages32", "packages42", "packages52", "packages60", "packagesmain", "docs"]
+env_list = ["lint", "scripts", "python38", "python39", "python310", "django22", "django30", "django31", "django32", "django40", "django41", "django42", "django50", "django51", "django52", "django60", "django61", "djangomain", "e2e", "roundtrips", "roundtrips22", "properties", "goingback", "helpdesk", "examples", "gis", "packages", "packages22", "packages32", "packages42", "packages52", "packages60", "packagesmain", "docs"]
 
 [tool.tox.env_run_base]
 set_env = { PYTHONWARNINGS = "default" }
@@ -250,6 +251,13 @@ deps = ["Django~=6.1.0"]
 dependency_groups = ["properties"]
 pass_env = ["PG*", "PROPERTY_EXAMPLES"]
 commands = [["python", "tests_roundtrips/manage.py", "test", "tests_properties"]]
+# From Django's admin to Backroom and back, until the package is gone. It makes environments of
+# its own, with the same Django. "tox -e goingback -- --django 5.2.*" tries another one.
+[tool.tox.env.goingback]
+skip_install = true
+deps = ["Django~=6.1.0", "pip"]
+dependency_groups = []
+commands = [["python", "tests_upgrade/going_back.py", { replace = "posargs", extend = true }]]
 # The help desk example: who may see what, and two people at once in a browser.
 [tool.tox.env.helpdesk]
 deps = ["Django~=6.1.0"]

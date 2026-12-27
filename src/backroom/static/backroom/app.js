@@ -1250,6 +1250,11 @@
   });
 
   const application = Application.start();
+  // Stimulus 3.2.2 keeps an element that's taken away alone, such as the buttons of a removed
+  // row, and with it the page that it was in. Unless it's told to drop what nobody listens to.
+  const { dispatcher } = application;
+  dispatcher.bindingDisconnected = (binding) =>
+    Object.getPrototypeOf(dispatcher).bindingDisconnected.call(dispatcher, binding, true);
   application.register("br-message", MessageController);
   application.register("br-notice", NoticeController);
   application.register("br-unsaved", UnsavedController);

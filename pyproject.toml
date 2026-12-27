@@ -245,6 +245,13 @@ set_env = { PYTHONWARNINGS = "default", E2E_AXE = "1" }
 pass_env = ["PLAYWRIGHT_BROWSERS_PATH", "E2E_*"]
 allowlist_externals = ["npm"]
 commands = [["npm", "ci", "--ignore-scripts"], ["python", "manage.py", "test", "tests", "--tag", "axe"]]
+# One page that stays open: 50 rounds through a list, a form and back, and what's left behind.
+[tool.tox.env.long]
+deps = ["Django~=6.1.0"]
+dependency_groups = ["e2e"]
+set_env = { PYTHONWARNINGS = "default", E2E_CYCLES = "50" }
+pass_env = ["PLAYWRIGHT_BROWSERS_PATH", "E2E_BROWSER", "E2E_CHROMIUM", "E2E_LONG_REPORT"]
+commands = [["python", "manage.py", "test", "tests", "--tag", "long"]]
 # Opens forms, saves them and compares the whole database, beside Django's own admin.
 [tool.tox.env.roundtrips]
 deps = ["Django~=6.1.0"]

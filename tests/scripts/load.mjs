@@ -18,6 +18,7 @@ export function load(
 ) {
   const controllers = {};
   const application = {
+    dispatcher: {},
     register: (name, controller) => {
       controllers[name] = controller;
     },

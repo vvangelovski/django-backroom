@@ -37,6 +37,7 @@ python manage.py test tests.test_forms --exclude-tag e2e
 | `tox -e goingback` | A small project goes from Django's admin to Backroom and back, until the package is gone, on one database and with processes of its own. Takes less than a minute. `tox -e goingback -- --django "5.2.*"` tries another Django, and `--keep` keeps the files |
 | `tox -e e2e` | The example shop in a real browser, with Playwright |
 | `tox -e axe` | [Accessibility](#accessibility): looks for mistakes with axe-core, on the most important pages. Needs Node |
+| `tox -e long` | One page that stays open for 50 rounds from a list to a form and back. What listens, runs or is held has to stay the same. `E2E_LONG_REPORT`, a path, gets the numbers, also of the memory. Not part of `tox`: a short version is in `e2e` |
 | `tox -e roundtrips` | [Round trips](#round-trips): saves forms and compares the whole database, beside Django's admin. `roundtrips22` does so on Django 2.2 |
 | `tox -e properties` | Round trips with [values that are made up](#made-up-values): numbers, line breaks and dates |
 | `tox -e helpdesk` | The [help desk example](../examples/helpdesk.md): who may see what, also in a browser |

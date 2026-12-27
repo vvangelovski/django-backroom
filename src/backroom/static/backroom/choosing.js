@@ -510,7 +510,13 @@
     }
   }
 
-  // Pop-ups: another admin page in a frame, which posts its outcome back.
+  // Pop-ups: another admin page in a frame, which posts its outcome back. There's one at a
+  // time. The browser's Back button takes it away with the page, without closing it.
+  let popup = null;
+  window.addEventListener("message", ({ origin, source, data }) => {
+    const isOurs = origin === window.location.origin && source === popup?.frame.contentWindow;
+    if (source && isOurs) popup.receive(data);
+  });
 
   function openPopup(link, closeLabel, onResult) {
     const dialog = document.createElement("dialog");
@@ -553,23 +559,23 @@
       form?.setAttribute("data-br-unsaved-dirty-value", "false");
       dialog.close();
     };
-    const receive = (event) => {
-      const isOurs =
-        event.origin === window.location.origin && event.source === frame.contentWindow;
-      if (isOurs && event.data?.backroom === "leave") leave();
-      if (!isOurs || event.data?.backroom !== "popup") return;
-      dialog.close();
-      onResult(event.data);
+    popup = {
+      frame,
+      receive(data) {
+        if (data?.backroom === "leave") leave();
+        if (data?.backroom !== "popup") return;
+        dialog.close();
+        onResult(data);
+      },
     };
-    window.addEventListener("message", receive);
     close.addEventListener("click", leave);
     dialog.addEventListener("cancel", (event) => {
       event.preventDefault();
       leave();
     });
     dialog.addEventListener("close", () => {
-      window.removeEventListener("message", receive);
       dialog.remove();
+      if (popup?.frame === frame) popup = null;
     });
     document.body.append(dialog);
     dialog.showModal();

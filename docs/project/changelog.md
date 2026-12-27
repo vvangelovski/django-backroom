@@ -11,6 +11,8 @@
 - Fixed: the mistake and the help of a field with several parts, such as a date with a time or radio buttons, weren't
   tied to it for screen readers. The same for the help of a field in a table of rows.
 - Fixed: a pop-up had no name for screen readers until its page had loaded.
+- Fixed: a window that stays open all day kept old pages in memory, one for each time someone removed a row from a form
+  or left a pop-up with the browser's Back button.
 - Fixed: after removing a new row, the links in the list of mistakes above the form could lead to another row. Those of
   the removed row are gone now.
 - [Going back to Django's admin](../guides/going-back.md): what to prepare before you switch, the steps, and what

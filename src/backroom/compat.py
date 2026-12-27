@@ -116,6 +116,7 @@ __all__ = [
     "app_list",
     "clone_site",
     "complete_list",
+    "copy_of",
     "count_log_entries",
     "custom_site_urls",
     "display_for_field",
@@ -531,6 +532,8 @@ def clone_site(site, name, backroom):
     clone = copy_with_pages(copy.copy(site), SitePages)
     clone.name = name
     clone.backroom = backroom
+    # Django's default site is a proxy.
+    clone.copied_from = getattr(site, "_wrapped", site)
     clone._registry = {}
     clone.followed = []
     for model, model_admin in registry.items():
@@ -558,9 +561,20 @@ def clone_site(site, name, backroom):
         clone._registry[model] = model_admin
         clone.followed.append(Followed(registry[model], model_admin))
     add_log(clone)
-    # Django's default site is a proxy, and what's set on it lands on the real one.
-    clone.followed.append(Followed(getattr(site, "_wrapped", site), clone))
+    # What's set on the default site lands on the real one.
+    clone.followed.append(Followed(clone.copied_from, clone))
     return clone
+
+
+def copy_of(site, admin):
+    """
+    A widget in a form of the project's own names the site that they registered with. Its
+    links belong to the copy that ``admin`` is on: the other one can have an address too.
+    """
+    clone = getattr(admin, "admin_site", None)
+    original = getattr(clone, "copied_from", None)
+    same = original is not None and getattr(site, "_wrapped", site) is original
+    return clone if same else site
 
 
 class Followed:

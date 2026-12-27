@@ -117,6 +117,9 @@ way: `site_urls(my_site)`.
 **If a framework or package includes the admin URLs for you,** put your line above
 its `include()`. Django uses the first address that matches.
 
+Not sure it will stay? [Going back](going-back.md) is that one line again, and what people saved in Backroom
+is still there. Read what to prepare before you switch.
+
 ## What carries over
 
 - **Options:** every documented `ModelAdmin` and inline option except those listed
@@ -328,7 +331,7 @@ URLs, status codes and form data are as before, with these differences:
 
 ## Leaving Django's admin for good
 
-Once nobody uses Django's admin any more, you can delete what only it used: templates in
+Wait with this until you're sure that you won't [go back](going-back.md). Once nobody uses Django's admin any more, you can delete what only it used: templates in
 `templates/admin/`, options such as `change_form_template` together with
 `django_pages = []`, and scripts for its HTML. Keep `"django.contrib.admin"` in
 `INSTALLED_APPS`.

@@ -376,6 +376,8 @@ def replace_widgets(form, admin=None, subclasses=False):
         if make is None and wrapper is None and name not in rich_text:
             continue
         new = make(old) if make else old
+        if make and hasattr(new, "admin_site"):
+            new.admin_site = compat.copy_of(new.admin_site, admin)
         if name in rich_text and isinstance(new, forms.Textarea):
             new = RichTextEditor(attrs=new.attrs)
         if isinstance(new, NumberInput):
@@ -400,6 +402,8 @@ def replace_widgets(form, admin=None, subclasses=False):
             new.stored = stored if hasattr(stored, "srid") else None
             maps.explain(field)
         put(field, new, wrapper)
+        if isinstance(field.widget, RelatedWidget):
+            field.widget.admin_site = compat.copy_of(field.widget.admin_site, admin)
 
 
 def keep_line_breaks(form):

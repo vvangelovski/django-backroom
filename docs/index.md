@@ -76,6 +76,7 @@ These pages use a few words in the same way throughout:
 features
 tutorial
 guides/moving-over
+guides/going-back
 guides/from-unfold
 guides/coding-agents
 ```

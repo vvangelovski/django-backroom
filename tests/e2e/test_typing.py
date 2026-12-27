@@ -1,8 +1,10 @@
 """What people type, paste and press, and what is stored for it."""
 
 import datetime
+import os
 import time
 from io import StringIO
+from urllib.parse import parse_qsl
 
 from django.core.management import call_command
 from django.db.models import Count
@@ -15,6 +17,12 @@ PASTE = """(element, [type, text]) => {
   clipboardData.setData(type, text);
   const options = { clipboardData, bubbles: true, cancelable: true };
   element.dispatchEvent(new ClipboardEvent("paste", options));
+}"""
+
+# Remembers which boxes said that they changed.
+WATCH = """() => {
+  window.changes = [];
+  document.addEventListener("change", ({ target }) => changes.push(target.name));
 }"""
 
 COPY = """html => {
@@ -57,6 +65,178 @@ class TypingTests(BrowserTestCase):
         self.expect(self.page.get_by_text("changed successfully")).to_be_visible()
         order.refresh_from_db()
         self.assertEqual(order.required, datetime.date(2040, 1, 12))
+
+    # Years before 100, which only become 20.. or 19.. when typed with two digits
+
+    def open_old_order(self, **dates):
+        """An order with old years in it, and its page."""
+        order = Order.objects.filter(status="open").first()
+        # An order can't be required before it was made.
+        dates = {"ordered": "0026-01-01", **dates}
+        Order.objects.filter(pk=order.pk).update(**dates)
+        self.page.goto(f"/admin/shop/order/{order.pk}/change/")
+        self.page.evaluate(WATCH)
+        return order
+
+    def assert_sends(self, order, press=None, **dates):
+        """Check what the browser sends, and what's stored for it."""
+        with self.page.expect_request(lambda request: request.method == "POST") as sent:
+            if press:
+                self.page.keyboard.press(press)
+            else:
+                self.save()
+        values = dict(parse_qsl(sent.value.post_data, keep_blank_values=True))
+        self.expect(self.page.get_by_text("changed successfully")).to_be_visible()
+        self.assertEqual({name: values[name] for name in dates}, dates)
+        order.refresh_from_db()
+        stored = {name: getattr(order, name).isoformat() for name in dates}
+        self.assertEqual(stored, dates)
+
+    def test_old_years_stay_when_something_else_is_edited(self):
+        for ordered, required, new_price in [
+            ("0026-01-02", "0099-03-04", "7.77"),
+            ("0068-01-02", "0069-03-04", "8.88"),
+        ]:
+            with self.subTest(ordered=ordered, required=required):
+                order = self.open_old_order(ordered=ordered, required=required)
+                price = self.page.get_by_label("Unit price").first
+                price_name = price.get_attribute("name")
+                price.fill(new_price)
+                price.press("Tab")
+                self.assertEqual(self.page.evaluate("changes"), [price_name])
+                self.assert_sends(order, ordered=ordered, required=required)
+                self.assertTrue(order.lines.filter(unit_price=new_price).exists())
+
+    def test_old_year_stays_when_its_box_is_only_visited(self):
+        order = self.open_old_order(required="0026-01-02")
+        box = self.page.get_by_label("Required")
+        box.focus()
+        self.page.get_by_label("Ordered").focus()
+        self.expect(box).to_have_value("0026-01-02")
+        box.click()
+        self.page.get_by_role("combobox", name="Customer").focus()
+        self.expect(box).to_have_value("0026-01-02")
+        self.assertEqual(self.page.evaluate("changes"), [])
+        self.assert_sends(order, required="0026-01-02")
+
+    def test_old_year_stays_when_its_box_sends_the_form(self):
+        order = self.open_old_order(required="0026-01-02")
+        self.page.get_by_label("Required").focus()
+        self.assert_sends(order, "Enter", required="0026-01-02")
+
+    def test_old_year_stays_when_only_the_day_is_typed(self):
+        order = self.open_old_order(required="0026-01-02")
+        box = self.page.get_by_label("Required")
+        box.focus()
+        self.page.keyboard.press("ArrowRight")
+        # Also when the box was incomplete for a moment.
+        self.page.keyboard.press("Backspace")
+        self.page.keyboard.type("26")
+        self.expect(box).to_have_value("0026-01-26")
+        self.assert_sends(order, required="0026-01-26")
+
+    def test_year_typed_with_four_digits_stays(self):
+        for keys in ["01020026", "1/2/0026"]:
+            with self.subTest(keys=keys):
+                order = self.open_old_order(required=None)
+                self.page.get_by_label("Required").press_sequentially(keys)
+                self.assert_sends(order, "Enter", required="0026-01-02")
+
+    def test_pasted_old_year_stays(self):
+        order = self.open_old_order(required=None)
+        box = self.page.get_by_label("Required")
+        # What was typed before it no longer counts.
+        for keys in ["01/05/2027", "010226"]:
+            box.fill("")
+            box.press_sequentially(keys)
+            box.evaluate(PASTE, ["text", "0026-01-02"])
+            box.press("Tab")
+            self.page.get_by_label("Ordered").focus()
+            self.expect(box).to_have_value("0026-01-02")
+        self.assert_sends(order, required="0026-01-02")
+
+    def test_picked_or_reset_old_year_stays(self):
+        self.open_old_order(required="0026-01-02")
+        box = self.page.get_by_label("Required")
+        pick = """box => {
+          box.value = "0026-01-02";
+          box.dispatchEvent(new Event("input", { bubbles: true }));
+        }"""
+        for keys in ["01/05/2027", "010226"]:
+            for put_back in [pick, "box => box.form.reset()"]:
+                with self.subTest(keys=keys, put_back=put_back):
+                    box.focus()
+                    box.press_sequentially(keys)
+                    box.evaluate(put_back)
+                    self.page.get_by_label("Ordered").focus()
+                    self.expect(box).to_have_value("0026-01-02")
+
+    def test_two_digits_are_a_short_year(self):
+        for keys, value in [
+            ("010226", "2026-01-02"),
+            ("011005", "2005-01-10"),
+            ("010268", "2068-01-02"),
+            ("010269", "1969-01-02"),
+        ]:
+            for key in ["Tab", "Enter"]:
+                with self.subTest(keys=keys, key=key):
+                    order = self.open_old_order(required="0026-03-04")
+                    box = self.page.get_by_label("Required")
+                    box.press_sequentially(keys)
+                    if key == "Tab":
+                        box.press("Tab")
+                        self.page.keyboard.press("Tab")
+                        self.expect(box).to_have_value(value)
+                        self.assert_sends(order, required=value)
+                    else:
+                        self.assert_sends(order, "Enter", required=value)
+
+    def test_two_digits_typed_into_the_year_alone(self):
+        self.open_old_order(required="2031-01-02")
+        box = self.page.get_by_label("Required")
+        box.focus()
+        for key in ["ArrowRight", "ArrowRight", "2", "6"]:
+            self.page.keyboard.press(key)
+        self.expect(box).to_have_value("0026-01-02")
+        # Going back to correct the day doesn't undo that.
+        for key in ["ArrowLeft", "ArrowUp", "1", "5"]:
+            self.page.keyboard.press(key)
+        self.page.get_by_label("Ordered").click()
+        self.expect(box).to_have_value("2026-01-15")
+
+    def test_two_digits_where_the_year_comes_first(self):
+        # The boxes go by the language of the browser itself.
+        swedish = self.browser.browser_type.launch(
+            executable_path=os.environ.get("E2E_CHROMIUM") or None,
+            env={**os.environ, "LANGUAGE": "sv"},
+        )
+        self.addCleanup(swedish.close)
+        context = swedish.new_context(
+            base_url=self.live_server_url,
+            storage_state=self.page.context.storage_state(),
+        )
+        self.page = context.new_page()
+        for between in ["Tab", "ArrowRight"]:
+            for year, value in [("26", "2026-01-05"), ("0026", "0026-01-05")]:
+                with self.subTest(between=between, year=year):
+                    self.open_old_order(required=None)
+                    box = self.page.locator("[name=required]")
+                    box.focus()
+                    self.page.keyboard.type(year)
+                    self.page.keyboard.press(between)
+                    self.page.keyboard.type("0105")
+                    self.page.locator("[name=ordered]").focus()
+                    self.expect(box).to_have_value(value)
+
+    def test_half_a_date_is_not_sent(self):
+        order = self.open_old_order(required="0026-01-02")
+        box = self.page.get_by_label("Required")
+        box.focus()
+        self.page.keyboard.press("Backspace")
+        self.save()
+        self.assertTrue(box.evaluate("box => box.validity.badInput"))
+        order.refresh_from_db()
+        self.assertEqual(order.required, datetime.date(26, 1, 2))
 
     def test_following_an_error_selects_the_value(self):
         self.open_order()

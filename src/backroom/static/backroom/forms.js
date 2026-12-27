@@ -32,10 +32,12 @@
   // For the scripts after this one.
   Object.assign(window.Backroom, { arrows, changed, FIELDS, reveal });
 
-  // Date boxes read "26" as the year 26. Same rule as Django's own admin.
+  // Date boxes read "26" as the year 26. Same rule as Django's own admin. Only for a year
+  // they've just typed that way: a stored 0026 looks the same, and stays.
   function completeYear(input) {
-    const [, year, rest] = /^00(\d\d)(-.*)$/.exec(input.value) ?? [];
-    if (!year) return;
+    if (typed.input !== input || !typed.short || typed.short !== input.value) return;
+    typed.short = "";
+    const [, year, rest] = /^00(\d\d)(-.*)$/.exec(input.value);
     input.value = `${year < 69 ? "20" : "19"}${year}${rest}`;
     changed(input);
   }
@@ -56,28 +58,82 @@
     remark(target, date || !text ? "" : "badDate", text.slice(0, 40));
     if (!date) return;
     target.value = date;
+    // What they typed before no longer counts.
+    startTyping(target);
     changed(target);
   });
 
   // Typing "1/5/2027" without zeros confuses some browsers, which move on to the next
   // part too early. So keep track of the keys, and read those once they're a whole date.
-  const typed = { input: null, keys: "" };
+  const typed = { input: null };
 
-  // Pressing the mouse elsewhere comes before this box is left, so it doesn't count.
-  function startTyping({ target }) {
-    if (target.type === "date") Object.assign(typed, { input: target, keys: "" });
+  function startTyping(input) {
+    Object.assign(typed, {
+      input,
+      keys: "",
+      // All digits since they came to the box, with a space where they went to another part.
+      digits: "",
+      // The last key, until the box has changed because of it.
+      key: "",
+      year: yearOf(input),
+      // The box's value, if its year was typed with two digits.
+      short: "",
+    });
   }
 
-  for (const name of ["focusin", "pointerdown"]) {
-    document.addEventListener(name, startTyping);
+  function yearOf(input) {
+    return input.value.split("-")[0];
   }
+
+  document.addEventListener("focusin", ({ target }) => {
+    if (target.type === "date") startTyping(target);
+  });
+
+  document.addEventListener("pointerdown", ({ target }) => {
+    // Pressing the mouse elsewhere comes before this box is left, so it doesn't count.
+    if (target === typed.input) {
+      Object.assign(typed, { keys: "", digits: `${typed.digits} `, key: "" });
+    }
+  });
+
+  document.addEventListener("reset", ({ target }) => {
+    if (typed.input?.form === target) typed.input = null;
+  });
 
   document.addEventListener("keydown", (event) => {
-    if (event.target !== typed.input || event.ctrlKey || event.metaKey) return;
-    if (/^[\d./-]$/.test(event.key)) typed.keys += event.key;
+    const { target, key } = event;
+    if (target.type !== "date" || event.ctrlKey || event.metaKey) return;
+    if (target !== typed.input) startTyping(target);
+    // The keys that change a date. With Alt, or others, the calendar opens.
+    const isEdit = /^(\d|ArrowUp|ArrowDown|Backspace|Delete)$/.test(key) && !event.altKey;
+    typed.key = isEdit ? key : "";
+    typed.digits += /^\d$/.test(key) ? key : " ";
+    if (/^[\d./-]$/.test(key)) typed.keys += key;
     // Anything else, such as an arrow, changes what the keys before it meant.
-    else if (event.key !== "Enter" && event.key !== "Tab") typed.keys = "";
+    else if (key !== "Enter" && key !== "Tab") typed.keys = "";
   });
+
+  document.addEventListener("input", ({ target }) => {
+    // As they leave, Chromium turns a year of 0 into 1. That's no edit of theirs.
+    if (target !== typed.input || target !== document.activeElement) return;
+    const { key } = typed;
+    // From the calendar, or a script.
+    if (!key) return startTyping(target);
+    typed.key = "";
+    const year = yearOf(target);
+    // Empty while a part is missing.
+    if (!year) return;
+    if (year !== typed.year) typed.short = /\d/.test(key) && isShort(year) ? target.value : "";
+    else if (typed.short) typed.short = target.value;
+    typed.year = year;
+  });
+
+  // Whether they typed "26" for 0026, and not "0026". A day before it, or a month, may
+  // run into it: "122226" or "121026".
+  function isShort(year) {
+    const isTyped = new RegExp(`(^|[ 1-9]|[1-3]0)${year.slice(2)}( |$)`).test(typed.digits);
+    return year.startsWith("00") && isTyped && !typed.digits.includes(year);
+  }
 
   function useTyped(input) {
     if (typed.input !== input || input.readOnly) return;

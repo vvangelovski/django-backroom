@@ -2,6 +2,7 @@
 
 import json
 import re
+from decimal import Decimal
 from html import unescape
 from unittest import mock
 from urllib.parse import quote
@@ -10,6 +11,7 @@ from django import forms
 from django.contrib import admin
 from django.http import HttpResponse, QueryDict
 from django.test import SimpleTestCase, override_settings
+from django.utils import translation
 from shop.admin import OrderAdmin, OrderLineInline, SupplierAdmin
 from shop.models import Customer, Order, OrderLine, Product, Supplier
 
@@ -332,6 +334,26 @@ class ArrayTests(SimpleTestCase):
         # In a number it's a comma, which the box for one accepts.
         form = self.make_form(QueryDict("sizes=&sizes=1,5"))
         self.assertEqual(list(form.errors), ["sizes"])
+
+    @override_settings(USE_L10N=True, USE_THOUSAND_SEPARATOR=True)
+    def test_localized_decimals(self):
+        from django.contrib.postgres.forms import SimpleArrayField
+
+        class Form(forms.Form):
+            weights = SimpleArrayField(
+                forms.DecimalField(localize=True, widget=forms.NumberInput)
+            )
+
+        stored = {"weights": [Decimal("1234.567")]}
+        with translation.override("de"):
+            form = Form(initial=stored)
+            replace_widgets(form)
+            self.assertIn('value="1.234,567"', str(form["weights"]))
+            data = QueryDict("weights=&weights=1.234,567")
+            form = Form(data, initial=stored)
+            replace_widgets(form)
+            self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data, stored)
 
     def test_all_items_in_one_value(self):
         # As the page's script sends them. See ArrayController.

@@ -52,6 +52,13 @@ class LocalNumber(Number):
         proxy = True
 
 
+class BoxedNumber(Number):
+    """The same again, in boxes for numbers. See its form in admin.py."""
+
+    class Meta:
+        proxy = True
+
+
 class Moment(Named):
     day = models.DateField(null=True, blank=True)
     hour = models.TimeField(null=True, blank=True)

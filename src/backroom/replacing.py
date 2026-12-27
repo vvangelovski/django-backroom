@@ -65,7 +65,9 @@ def number(old):
     for name in ("min", "max", "step"):
         attrs.pop(name, None)
     attrs["class"] = f"br-number {attrs.get('class', '')}".strip()
-    return NumberInput(attrs)
+    new = NumberInput(attrs)
+    new.is_localized = old.is_localized
+    return new
 
 
 # Keyed by exact class: a project's own subclass is deliberate, so it's kept.
@@ -242,7 +244,7 @@ def replacement_for(widget, subclasses=False):
     return None
 
 
-def adapt_parts(widget):
+def adapt_parts(field, widget):
     """For a field in several boxes, such as an amount and its currency."""
     if type(widget).__module__.startswith("backroom."):
         return
@@ -251,6 +253,10 @@ def adapt_parts(widget):
         make(part) if (make := REPLACEMENTS.get(type(part))) else part
         for part in widget.widgets
     ]
+    for part, box in zip(getattr(field, "fields", ()), widget.widgets):
+        if isinstance(box, NumberInput):
+            # Each part is read by a field of its own, localized or not.
+            box.is_localized = getattr(part, "localize", False)
     if type(widget).__module__.startswith("djmoney."):
         widget.template_name = "backroom/widgets/money.html"
         labels = [pgettext("backroom", "Amount"), pgettext("backroom", "Currency")]
@@ -365,7 +371,7 @@ def replace_widgets(form, admin=None, subclasses=False):
             or light.make_for(old)
         )
         if make is None and isinstance(old, forms.MultiWidget):
-            adapt_parts(old)
+            adapt_parts(field, old)
         if make is None and wrapper is None and name not in rich_text:
             continue
         new = make(old) if make else old

@@ -34,6 +34,23 @@ class LocalNumberAdmin(admin.ModelAdmin):
     form = LocalForm
 
 
+class BoxedForm(forms.ModelForm):
+    """Django gives a localized decimal a box for text, unless a project asks for this."""
+
+    class Meta(LocalForm.Meta):
+        model = models.BoxedNumber
+        widgets = {
+            "real": forms.NumberInput,
+            "price": forms.NumberInput,
+            "weight": forms.NumberInput,
+        }
+
+
+@admin.register(models.BoxedNumber)
+class BoxedNumberAdmin(admin.ModelAdmin):
+    form = BoxedForm
+
+
 @admin.register(models.Choice)
 class ChoiceAdmin(admin.ModelAdmin):
     radio_fields = {"radio": admin.HORIZONTAL, "radio_or_none": admin.VERTICAL}

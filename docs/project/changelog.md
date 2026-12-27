@@ -8,6 +8,9 @@
   and after saving, beside Django's admin. That found these:
   - With `USE_THOUSAND_SEPARATOR` and a localized whole number, in languages that write a thousand as 1.000, such as
     German or Dutch: -1000 was saved as -1, and other thousands were refused.
+  - With the same setting and languages, and a localized number with decimals that was given `forms.NumberInput`:
+    1.234,567 was saved as 1234567. Only numbers from 1,000 up that show exactly three decimals
+    were affected, and not in the box that Django gives a localized `DecimalField` or `FloatField` by itself.
   - An item with a comma in a PostgreSQL `ArrayField` of `TextField` was split in two, and one with several lines lost
     its line breaks. These have a box for each item now, as the others do.
   - *Save as new* with two inlines of one model: rows of the second one were copied twice if it had `per_page`, and its

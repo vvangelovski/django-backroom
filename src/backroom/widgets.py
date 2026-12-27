@@ -128,7 +128,10 @@ class NumberInput(forms.TextInput):
         return value
 
     def read(self, text):
-        value = self.normalize(text)
+        # A localized field takes out the points that its language groups thousands with,
+        # so the decimals have to follow the separator it expects.
+        point = get_format("DECIMAL_SEPARATOR") if self.is_localized else "."
+        value = self.normalize(text, point)
         if self.is_whole and re.fullmatch(r"-?\d{1,3}\.\d{3}", value):
             if self.is_localized and get_format("DECIMAL_SEPARATOR") == ",":
                 # The page itself writes a thousand like this, in German for one.
@@ -139,8 +142,11 @@ class NumberInput(forms.TextInput):
         return value
 
     @staticmethod
-    def normalize(text):
-        """Accept a comma as the decimal separator where that's unambiguous."""
+    def normalize(text, point="."):
+        """
+        Accept a comma or a point before the decimals where that's unambiguous, and put
+        ``point`` there.
+        """
         text = text.strip()
         if len(text) > 1000:
             # Not a number, and slow to look through. The field says so.
@@ -158,10 +164,10 @@ class NumberInput(forms.TextInput):
         comma, dot = plain.rfind(","), plain.rfind(".")
         if comma >= 0 and dot >= 0:
             # Both are there, so the last one separates the decimals.
-            thousands = "," if dot > comma else "."
-            return plain.replace(thousands, "").replace(",", ".")
+            thousands, decimal = (",", ".") if dot > comma else (".", ",")
+            return plain.replace(thousands, "").replace(decimal, point)
         if plain.count(",") == 1 and len(plain) - comma - 1 != 3:
-            return plain.replace(",", ".")
+            return plain.replace(",", point)
         # "1,250" could mean either, so leave it for the field to reject.
         return plain
 

@@ -6,10 +6,14 @@ import uuid
 from decimal import Decimal
 from unittest import skipUnless
 
-from django.test import override_settings
+from django import forms
+from django.contrib import admin
+from django.test import RequestFactory, override_settings
 from django.utils import translation
 from records import models
 
+from backroom.replacing import replace_widgets
+from backroom.widgets import NumberInput
 from tests.round_trips import DIFFERENT, NOT_TRIED
 from tests_roundtrips.base import RecordTestCase, utc
 
@@ -257,6 +261,7 @@ class LanguageTests(RecordTestCase):
         plain = {"whole": [1234567], "weight": [Decimal("1234.567")]}
         objects = [
             *self.in_few(models.LocalNumber, NUMBERS),
+            *self.in_few(models.BoxedNumber, NUMBERS),
             *self.in_few(models.Moment, moments),
             *self.in_few(models.Number, plain),
         ]
@@ -277,3 +282,99 @@ class LanguageTests(RecordTestCase):
         self.assert_untouched(obj)
         self.assert_saves(obj, {"name": "Neu"}, {"name": "Neu"})
         self.assert_saves(obj, {"whole": "2.500"}, {"whole": 2500})
+
+    def test_decimals_in_boxes_for_numbers(self):
+        # In German, 1.234,567 was saved as 1234567.
+        def check():
+            for text in ("1234.567", "-1234.567", "1234.000", "1234567.891", "0.125"):
+                obj = models.BoxedNumber.objects.create(
+                    name="One",
+                    weight=Decimal(text),
+                    price=Decimal("-1234.50"),
+                    real=text,
+                )
+                self.assert_untouched(obj, django=NOT_TRIED)
+                changes = {"name": "Neu"}
+                self.assert_saves(obj, changes, changes, django=NOT_TRIED)
+
+        self.in_each_language(check)
+
+    @override_settings(LANGUAGE_CODE="de", USE_THOUSAND_SEPARATOR=True)
+    def test_decimals_in_german(self):
+        obj = models.BoxedNumber.objects.create(
+            name="One", whole=1250, weight=Decimal("1234.567"), price=5, real=1234.567
+        )
+        with translation.override("de"):
+            request = RequestFactory().get("/")
+            request.user = self.user
+            form = admin.site._registry[type(obj)].get_form(request)(instance=obj)
+            self.assertIs(type(form.fields["weight"].widget), forms.NumberInput)
+            replace_widgets(form)
+            self.assertIs(type(form.fields["weight"].widget), NumberInput)
+        shown = self.open_form(self.address(self.backroom, obj))
+        self.assertEqual(shown["weight"], ["1.234,567"])
+        self.assertEqual(shown["real"], ["1.234,567"])
+        for field, typed, stored in [
+            ("weight", "1.234,568", Decimal("1234.568")),
+            ("weight", "-1.234,567", Decimal("-1234.567")),
+            ("weight", "1.234,000", Decimal(1234)),
+            ("weight", "1234,568", Decimal("1234.568")),
+            ("weight", "1 234,568", Decimal("1234.568")),
+            ("weight", "1.234,568 €", Decimal("1234.568")),
+            ("weight", "1,234.568", Decimal("1234.568")),
+            ("weight", "1234,5", Decimal("1234.5")),
+            ("weight", "1234.5", Decimal("1234.5")),
+            ("weight", "1.234", Decimal(1234)),
+            ("price", "1.234,50", Decimal("1234.50")),
+            ("real", "1.234,568", 1234.568),
+            ("whole", "2.500", 2500),
+            ("whole", "2.500,000", 2500),
+        ]:
+            with self.subTest(field=field, typed=typed):
+                self.assert_saves(
+                    obj, {field: typed}, {field: stored}, django=NOT_TRIED
+                )
+        for typed in ("1.234,5678", "1.2.3,4,5", "1,2.3,4"):
+            with self.subTest(refused=typed):
+                self.assert_refused(obj, {"weight": typed}, django=NOT_TRIED)
+        values = {**shown, "weight": ["1.234,567"], "name": [""]}
+        response = self.client.post(self.address(self.backroom, obj), values)
+        self.assertContains(response, 'value="1.234,567"', count=2, status_code=422)
+
+    @override_settings(LANGUAGE_CODE="de", USE_THOUSAND_SEPARATOR=True)
+    def test_decimals_in_several_boxes(self):
+        """What a box makes of a number depends on the field that reads it."""
+
+        class Pair(forms.MultiWidget):
+            def decompress(self, value):
+                return value or [None, None]
+
+        class PairField(forms.MultiValueField):
+            def __init__(self, inner, outer):
+                parts = [forms.DecimalField(localize=inner) for _ in range(2)]
+                widget = Pair([forms.NumberInput(), forms.NumberInput()])
+                super().__init__(parts, widget=widget, localize=outer)
+
+            def compress(self, values):
+                return values
+
+        pair = [Decimal("1234.567"), Decimal("-1234.000")]
+        for inner, outer in [(True, True), (False, True), (False, False)]:
+            with self.subTest(inner=inner, outer=outer), translation.override("de"):
+
+                class PairForm(forms.Form):
+                    pair = PairField(inner, outer)
+
+                form = PairForm(initial={"pair": pair})
+                replace_widgets(form)
+                boxes = form["pair"].subwidgets[0].data["subwidgets"]
+                sent = {box["name"]: box["value"] for box in boxes}
+                self.assertEqual(sent["pair_0"], "1.234,567" if outer else "1234.567")
+                form = PairForm(sent, initial={"pair": pair})
+                replace_widgets(form)
+                self.assertIsInstance(
+                    form.fields["pair"].widget.widgets[0], NumberInput
+                )
+                self.assertTrue(form.is_valid(), form.errors)
+                self.assertEqual(form.cleaned_data["pair"], pair)
+                self.assertEqual(form.changed_data, [])

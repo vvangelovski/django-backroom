@@ -75,6 +75,7 @@ packages = [
   "djangorestframework",
   "djangorestframework-api-key",
 ]
+properties = ["hypothesis", { include-group = "test" }]
 # New versions of djLint often come with new rules.
 lint = ["ruff", "djlint~=1.54.0"]
 coverage = ["coverage", { include-group = "test" }, { include-group = "packages" }]
@@ -107,6 +108,7 @@ ignore = [
 "tests_gis/**" = ["S"]
 "tests_helpdesk/**" = ["S"]
 "tests_packages/**" = ["S"]
+"tests_properties/**" = ["S"]
 "tests_roundtrips/**" = ["S"]
 "examples/**" = ["S105", "S106", "S311"]
 # Django has to be set up before models can be imported.
@@ -174,7 +176,7 @@ replacement = '](https://github.com/vvangelovski/django-backroom/blob/v$HFPR_VER
 "docs/tutorial.md" = "backroom/.agents/skills/django-backroom/docs/tutorial.md"
 
 [tool.tox]
-env_list = ["lint", "scripts", "python38", "python39", "python310", "django22", "django30", "django31", "django32", "django40", "django41", "django42", "django50", "django51", "django52", "django60", "django61", "djangomain", "e2e", "roundtrips", "roundtrips22", "helpdesk", "examples", "gis", "packages", "packages22", "packages32", "packages42", "packages52", "packages60", "packagesmain", "docs"]
+env_list = ["lint", "scripts", "python38", "python39", "python310", "django22", "django30", "django31", "django32", "django40", "django41", "django42", "django50", "django51", "django52", "django60", "django61", "djangomain", "e2e", "roundtrips", "roundtrips22", "properties", "helpdesk", "examples", "gis", "packages", "packages22", "packages32", "packages42", "packages52", "packages60", "packagesmain", "docs"]
 
 [tool.tox.env_run_base]
 set_env = { PYTHONWARNINGS = "default" }
@@ -242,6 +244,12 @@ commands = [["python", "tests_roundtrips/manage.py", "test", "tests_roundtrips"]
 base_python = ["3.8"]
 deps = ["Django~=2.2.0", "psycopg2-binary<2.9"]
 commands = [["python", "tests_roundtrips/manage.py", "test", "tests_roundtrips", "--exclude-tag", "e2e"]]
+# The same with values that Hypothesis makes up. PROPERTY_EXAMPLES=150 tries more of them.
+[tool.tox.env.properties]
+deps = ["Django~=6.1.0"]
+dependency_groups = ["properties"]
+pass_env = ["PG*", "PROPERTY_EXAMPLES"]
+commands = [["python", "tests_roundtrips/manage.py", "test", "tests_properties"]]
 # The help desk example: who may see what, and two people at once in a browser.
 [tool.tox.env.helpdesk]
 deps = ["Django~=6.1.0"]

@@ -75,6 +75,8 @@ jobs:
       - if: ${{ !cancelled() }}
         run: tox -e roundtrips
       - if: ${{ !cancelled() }}
+        run: tox -e properties
+      - if: ${{ !cancelled() }}
         run: tox -e helpdesk
       - if: ${{ !cancelled() }}
         run: tox -e examples

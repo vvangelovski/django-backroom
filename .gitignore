@@ -1,6 +1,7 @@
 __pycache__/
 *.egg-info/
 .tox/
+.hypothesis/
 .venv/
 dist/
 db.sqlite3

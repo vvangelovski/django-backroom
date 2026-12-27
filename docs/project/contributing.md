@@ -36,6 +36,7 @@ python manage.py test tests.test_forms --exclude-tag e2e
 | `tests_upgrade/journey.sh` | One shop and one database through every version of Django, in a browser. Not part of `tox` |
 | `tox -e e2e` | The example shop in a real browser, with Playwright |
 | `tox -e roundtrips` | [Round trips](#round-trips): saves forms and compares the whole database, beside Django's admin. `roundtrips22` does so on Django 2.2 |
+| `tox -e properties` | Round trips with [values that are made up](#made-up-values): numbers, line breaks and dates |
 | `tox -e helpdesk` | The [help desk example](../examples/helpdesk.md): who may see what, also in a browser |
 | `tox -e examples` | The [holiday rentals](../examples/rentals.md), the [online courses](../examples/courses.md) and the [cold chain](../examples/coldchain.md) |
 | `tox -e gis` | Maps, and the [parks example](../examples/parks.md). Needs [GeoDjango's system libraries](../examples/maps.md#start-it) |
@@ -90,6 +91,22 @@ Some values don't fit in a form, so saving changes them in Django's admin and in
 
 The other way round, Django's admin gives every line break in a text the same kind, and Backroom keeps them as they
 are as long as nobody changes the text. After a change to a text with several kinds, it has one kind in Backroom too.
+
+### Made-up values
+
+`tests_properties` saves numbers, text with several kinds of line breaks, and dates that
+[Hypothesis](https://hypothesis.readthedocs.io) makes up, in English, German and Dutch. The numbers go through each kind
+of box, with and without thousands separators. A run tries 20 values for each test, the same ones every time. Before
+you change how a value is shown or read, try more of them, which are new in each run:
+
+```console
+$ PROPERTY_EXAMPLES=150 tox -e properties
+```
+
+A failure ends with the simplest values that still fail. Add those to `tests_roundtrips` as a test of their own, so
+that it runs without Hypothesis and on every version of Django. With `PGDATABASE` set, this uses PostgreSQL. To use
+several processors, run
+`.tox/properties/bin/python tests_roundtrips/manage.py test tests_properties --parallel`.
 
 ## Security scans
 

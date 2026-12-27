@@ -93,6 +93,15 @@ class UnchangedTests(RecordTestCase):
         check = functools.partial(self.assert_untouched, django=DIFFERENT)
         self.each(check, models.Text, values)
 
+    def test_mixed_line_breaks(self):
+        values = {
+            "long": ["a\nb\r\nc", "a\r\nb\nc", "a\rb", "a\r\n\n\rb"],
+            "rich": ["<p>a</p>\n<p>b</p>\r\n<p>c</p>"],
+        }
+        # Django's writes "\r\n".
+        check = functools.partial(self.assert_untouched, django=DIFFERENT)
+        self.each(check, models.Text, values)
+
     def test_numbers(self):
         self.each(self.assert_untouched, models.Number, NUMBERS)
 
@@ -130,8 +139,8 @@ class ParityLimitTests(RecordTestCase):
             ("optional", "", None),
             ("unique_or_none", "", None),
             ("long", "\r\n  in  \r\n", "in"),
-            ("long", "a\rb", "a\r\nb"),
-            ("long", "a\r\nb\nc", "a\r\nb\r\nc"),
+            # The line breaks around it go, the one in it stays.
+            ("long", "\r\na\r\nb\n", "a\r\nb"),
         ]:
             self.assert_becomes(models.Text, field, stored, becomes)
 
@@ -185,6 +194,17 @@ class ChangedTests(RecordTestCase):
         obj = models.Text.objects.create(name="One", long="a\nb")
         changes = {"long": "a\r\nb\r\nc"}
         self.assert_saves(obj, changes, {"long": "a\nb\nc"}, django=DIFFERENT)
+
+    def test_a_change_beside_text_with_mixed_line_breaks(self):
+        obj = models.Text.objects.create(name="One", long="a\nb\r\nc")
+        self.assert_saves(obj, {"name": "Two"}, {"name": "Two"}, django=DIFFERENT)
+
+    def test_a_change_to_text_with_mixed_line_breaks(self):
+        # There's no telling which line is which any more, so all get the usual kind.
+        obj = models.Text.objects.create(name="One", long="a\nb\r\nc")
+        for typed in ["a\r\nb\r\nd", "a\r\nb", "c\r\nb\r\na", "a\r\n\r\nb\r\nc", ""]:
+            with self.subTest(typed=typed):
+                self.assert_saves(obj, {"long": typed}, {"long": typed})
 
     def test_numbers(self):
         others = {

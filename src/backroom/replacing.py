@@ -29,6 +29,7 @@ from .widgets import (
     URLInput,
     add_unoffered,
     keep_attrs,
+    with_plain_breaks,
 )
 
 
@@ -403,8 +404,9 @@ def replace_widgets(form, admin=None, subclasses=False):
 
 def keep_line_breaks(form):
     """
-    Text keeps the kind of line breaks it was stored with. Otherwise saving a form
-    unchanged would rewrite it, and log that. New text gets what browsers send.
+    Text that's unchanged keeps each line break as it's stored. Otherwise saving a form
+    would rewrite it, and log that, because browsers send all of them as "\\r\\n". Text
+    that did change keeps "\\n" if it had no other kind, and else gets what browsers send.
     """
     for name, form_field in form.fields.items():
         key = form.add_prefix(name)
@@ -412,9 +414,15 @@ def keep_line_breaks(form):
         if not isinstance(form_field.widget, forms.Textarea) or not text:
             continue
         stored = form.get_initial_for_field(form_field, name)
+        if not isinstance(stored, str):
+            stored = ""
         plain = text.replace("\r\n", "\n")
-        is_unix = isinstance(stored, str) and "\n" in stored and "\r\n" not in stored
-        wanted = plain if is_unix else plain.replace("\n", "\r\n")
+        if with_plain_breaks(text) == with_plain_breaks(stored):
+            wanted = stored
+        elif "\n" in stored and "\r\n" not in stored:
+            wanted = plain
+        else:
+            wanted = plain.replace("\n", "\r\n")
         if wanted != text:
             form.data = form.data.copy()
             form.data[key] = wanted

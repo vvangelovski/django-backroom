@@ -82,12 +82,14 @@ Some values don't fit in a form, so saving changes them in Django's admin and in
 | --- | --- |
 | Blanks around a text | Without them |
 | `""` in a text field with `null=True` | `None` |
-| Text with several kinds of line breaks | One kind |
 | Parts of a second in a time | Whole seconds |
 | A time in the hour that comes twice when summer time ends | The form asks for another one |
 | `None` in an `ArrayField` or `HStoreField` | An empty one |
 | A range without an end on either side, or an empty one | `None` |
 | A range of decimals that includes its upper end | One that doesn't |
+
+The other way round, Django's admin gives every line break in a text the same kind, and Backroom keeps them as they
+are as long as nobody changes the text. After a change to a text with several kinds, it has one kind in Backroom too.
 
 ## Security scans
 

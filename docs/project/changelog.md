@@ -16,6 +16,8 @@
   - *Save as new* with two inlines of one model: rows of the second one were copied twice if it had `per_page`, and its
     files were left out.
   - `list_editable` with a `TextField`: saving the list rewrote the line breaks in all of its rows.
+  - Text with several kinds of line breaks got one kind for all of them, and so did all the items of an `ArrayField`.
+    Now text that nobody changed keeps each one, and so does each item, also if another one is added, changed or moved.
 - A date field with `input_formats` of its own, such as `["%d.%m.%Y"]`, refused every date.
 - A list could open at its top after a save, if a picture in it was still loading when the row was clicked.
 

@@ -164,7 +164,7 @@ class BrowserTests(RecordMixin, RoundTripMixin, BrowserTestCase):
         obj = models.Several.objects.create(
             name="One",
             words=["a, b", '["x"]', "é"],
-            words_or_none=["one, two", "three\nfour"],
+            words_or_none=["one, two", "three\nfour", "a\r\nb\nc"],
             numbers=[1, -2],
             days=[datetime.date(2026, 1, 2)],
             chosen=["b", "a"],
@@ -185,7 +185,12 @@ class BrowserTests(RecordMixin, RoundTripMixin, BrowserTestCase):
         self.assertEqual(
             self.save_page(),
             {
-                self.key(obj, "words_or_none"): ["one, 2", "three\nfour", "five\nsix"],
+                self.key(obj, "words_or_none"): [
+                    "one, 2",
+                    "three\nfour",
+                    "a\r\nb\nc",
+                    "five\r\nsix",
+                ],
                 self.key(obj, "words"): ["a, b", "é"],
             },
         )

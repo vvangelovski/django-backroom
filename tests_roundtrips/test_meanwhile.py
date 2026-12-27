@@ -49,6 +49,11 @@ class MeanwhileTests(RecordTestCase):
         }
         self.assert_all_stay(models.Text, changes)
 
+    def test_mixed_line_breaks(self):
+        mixed = "a\nb\r\nc"
+        for change in [(mixed, "a\nd"), ("a\nd", mixed), (mixed, "a\r\nb\nc")]:
+            self.assert_all_stay(models.Text, {"long": change})
+
     def test_numbers_and_times(self):
         changes = {
             "whole": (1, 2),
@@ -109,7 +114,7 @@ class MeanwhileTests(RecordTestCase):
         for field, value in {
             "name": "new",
             "amount": Decimal(5),
-            "note": "a\nb",
+            "note": "a\nb\r\nc",
             "day": datetime.date(2020, 1, 1),
             "at": utc(2027, 1, 1),
             "place": places[1],

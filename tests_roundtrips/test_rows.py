@@ -222,6 +222,15 @@ class ListTests(RecordTestCase):
             obj, {"form-1-amount": "3"}, {"amount": 3}, button="list", django=NOT_TRIED
         )
 
+    def test_mixed_line_breaks(self):
+        obj = self.make("a\nb\r\nc")
+        options = {"button": "list", "django": DIFFERENT}
+        self.assert_untouched(obj, **options)
+        self.assert_saves(obj, {"form-1-amount": "3"}, {"amount": 3}, **options)
+        # One of its two texts.
+        typed = "a\r\nb\r\nd"
+        self.assert_saves(obj, {"form-1-text": typed}, {"text": typed}, **options)
+
     def test_one_change(self):
         obj = self.make("a\r\nb")
         for name, typed, field, stored in [

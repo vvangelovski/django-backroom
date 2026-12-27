@@ -300,8 +300,9 @@ class ArrayInput(forms.Widget):
             delimiter = None
         self.delimiter = delimiter
         self.prepare = prepare or (lambda value: value)
-        text = "".join(value for value in stored if isinstance(value, str))
-        # The kind of line breaks to keep, see keep_line_breaks().
+        self.stored = [value if isinstance(value, str) else "" for value in stored]
+        text = "".join(self.stored)
+        # The kind of line breaks for new text, see keep_line_breaks().
         self.line_break = "\n" if "\n" in text and "\r\n" not in text else "\r\n"
         self.stored_blanks = sum(value in (None, "") for value in stored)
 
@@ -330,15 +331,36 @@ class ArrayInput(forms.Widget):
             values = read_array(values[0])
         elif values and values[0] == "":
             values = values[1:]
-        if self.delimiter:
-            values = [part.strip() for v in values for part in v.split(self.delimiter)]
-        values = [re.sub(r"\r?\n", self.line_break, value) for value in values]
+        read = []
+        for value, old in zip(values, unchanged_items(self.stored, values)):
+            value = re.sub(r"\r?\n", self.line_break, value) if old is None else old
+            if self.delimiter:
+                read += [part.strip() for part in value.split(self.delimiter)]
+            else:
+                read.append(value)
         found, blanks = [], self.stored_blanks
-        for value in values:
+        for value in read:
             if value != "" or blanks > 0:
                 found.append(value)
             blanks -= value == ""
         return found
+
+
+def with_plain_breaks(text):
+    """Text to compare with other text, whatever kinds of line breaks they have."""
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
+def unchanged_items(stored, sent):
+    """
+    For each item that was sent, the stored one with the same text, or None. They go by
+    their text and not by their place, since items are added, removed and moved.
+    """
+    left = {}
+    for item in reversed(stored):
+        left.setdefault(with_plain_breaks(item), []).append(item)
+    found = (left.get(with_plain_breaks(item)) for item in sent)
+    return [items.pop() if items else None for items in found]
 
 
 def read_array(text):

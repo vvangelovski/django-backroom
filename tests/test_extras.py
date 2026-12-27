@@ -364,6 +364,41 @@ class ArrayTests(SimpleTestCase):
         self.assertEqual(form["names"].value(), ["a, b", 'say "c"'])
         self.assertEqual(list(form.errors), ["sizes"])
 
+    def test_items_keep_their_line_breaks(self):
+        for stored, sent, expected in [
+            (["a\nb", "c\r\nd"], ["a\nb", "c\nd"], ["a\nb", "c\r\nd"]),
+            # The same text twice.
+            (["a\nb", "a\r\nb"], ["a\nb", "new", "a\nb"], ["a\nb", "new", "a\r\nb"]),
+            # New ones, and new versions of old ones, get the kind the others have.
+            (["a\nb"], ["a\nb", "a\nb", "c\nd"], ["a\nb", "a\nb", "c\nd"]),
+            (["a\r\nb"], ["a\nc"], ["a\r\nc"]),
+            (["a\nb", "c\r\nd"], ["a\nc", "c\nd"], ["a\r\nc", "c\r\nd"]),
+            # Blanks around an item go, as before, and it's still the same one.
+            (["a\nb\n", "c\r\nd"], ["a\nb\n", "c\nd"], ["a\nb", "c\r\nd"]),
+            # Several typed in one box, beside one that's unchanged.
+            (["a\nb\r\nc"], ["a\nb\nc", "x, y"], ["a\nb\r\nc", "x", "y"]),
+        ]:
+            apart = QueryDict(mutable=True)
+            apart.setlist("names", ["", *(v.replace("\n", "\r\n") for v in sent)])
+            joined = QueryDict(mutable=True)
+            joined["names"] = json.dumps(sent)
+            for data in (apart, joined):
+                with self.subTest(stored=stored, data=data):
+                    before = data.copy()
+                    form = self.make_form(data, initial={"names": stored})
+                    self.assertTrue(form.is_valid(), form.errors)
+                    self.assertEqual(form.cleaned_data["names"], expected)
+                    self.assertEqual(data, before)
+
+    def test_blank_items_beside_mixed_line_breaks(self):
+        # One that's stored stays, for the field to judge. Others are boxes left empty.
+        widget = ArrayInput(forms.Textarea(), stored=["a\nb", "", None, "c\r\nd"])
+        data = QueryDict(mutable=True)
+        data.setlist("names", ["", "a\r\nb", "", "", "c\r\nd", ""])
+        self.assertEqual(
+            widget.value_from_datadict(data, {}, "names"), ["a\nb", "", "", "c\r\nd"]
+        )
+
     def test_a_default_is_no_change(self):
         # Django compares a default that's worked out with a hidden box beside the field.
         from django.contrib.postgres.forms import SimpleArrayField

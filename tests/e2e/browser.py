@@ -106,6 +106,9 @@ class BrowserTestCase(StaticLiveServerTestCase):
         self.page.get_by_label("Password").fill("pw")
         self.page.get_by_role("button", name="Log in").click()
         self.expect(self.page).to_have_url(f"{self.live_server_url}/admin/")
+        # Leaving a page that's still loading makes Firefox drop a script and run the ones
+        # after it, which then report what's missing. On a page that stays, it doesn't.
+        self.page.wait_for_load_state()
 
     def note_error(self, error):
         if str(error) != CHART_DRAWN:

@@ -3,6 +3,27 @@
 Moving from Django's admin should take one line, and later upgrades of Django shouldn't break it.
 That's what decides what goes in.
 
+## Before 0.1.0
+
+The features stay as they are while we check what happens to existing projects. If you open an order, change its
+delivery date and save, everything else in the order and its lines should stay as it was. Your own rules about who
+may change it should still apply. So this comes first:
+
+- **Saving:** compare what Backroom and Django's admin store, also when a form has mistakes, a list edits several
+  rows or [two people work on the same object](../guides/forms.md#when-two-people-edit-the-same-object).
+- **Upgrades:** try existing admin classes, widgets and [packages](../guides/packages.md) from one version of Django
+  to the next, on the pages that [Django still draws](../guides/moving-over.md#pages-with-templates-of-your-own) as
+  well as on Backroom's.
+- **People, and not only simulated ones,** use it on a project they know. We note where they get stuck, what changes
+  unexpectedly, and whether they can switch back.
+- **Translations:** someone who speaks the language reads each of them, German, Spanish, French, Dutch and Hebrew,
+  on the pages where they appear.
+- **What still differs** is written down, for [moving over](../guides/moving-over.md),
+  [older versions of Django](../guides/older-django.md) and going back.
+
+A fault in something that's already there gets fixed, also if it's in a part that isn't getting new features. The
+[changelog](changelog.md) says what was fixed, and who should update soon.
+
 ## Built
 
 All of this can be tried in the [example projects](../examples/index.md):
@@ -22,39 +43,31 @@ All of this can be tried in the [example projects](../examples/index.md):
 - [Skills for coding agents](../guides/coding-agents.md), for starting, moving, customising and upgrading.
 - German, Spanish, French, Dutch and Hebrew.
 
-## Still open before 0.1.0
+## Ideas without a date
 
-- Someone who speaks each language reads the translations.
-- People, and not only simulated ones, work with it.
+Up to 0.1.0b8, this page planned six additions for 0.1.0 that [django-unfold](../guides/from-unfold.md) has. They
+aren't part of 0.1.0 any more, because each is one more thing to keep working with every version of Django. None has
+been started:
 
-What [django-unfold](../guides/from-unfold.md) has and Backroom doesn't, planned for 0.1.0 and not started yet:
-
-- **Rows to drag in any list,** to put them in order. So far that works in inlines, galleries and trees.
-- **Inlines inside inlines.**
+- **Rows to drag in any list.** It works in [inlines](../guides/inlines.md#rows-that-can-be-dragged),
+  [galleries](../guides/pictures.md) and [trees](../guides/lists.md#trees).
+- **Inlines inside inlines.** Instead, give the middle model [a page of its own](../examples/courses.md).
 - **Datasets:** the list of another model on an object's page, with its own search, filters and actions.
 - **More kinds of filters,** such as a slider, and choices that are always in sight.
-- **More parts for the home page** than figures, charts and tables, such as progress bars, and use of them on
-  pages of your own.
+- **More parts for the home page,** such as progress bars, and use of them on pages of your own.
 - **A language switcher** in the menu.
 
-## Later
+These have no date either:
 
-None of this has a date. One larger thing:
-
-- **A calendar** of our own, without another library: a model's objects by day, week and month, with a column for each
-  person or room, and dragging to move them. For appointments, shifts and bookings.
-
-And small things we know of:
-
-- **Lists:** keep the ticks when sorting or turning the page, go back to the row that was edited,
-  and show the number of results above the list too.
-- **Actions** that need no ticked rows.
-- **Forms:** paste a time, and show formatted text in the history as text.
-- **Phones and 400% zoom:** larger places to tap, dragging rows near the edge of the screen, and
-  more room for the bar of ticked rows.
-- **Charts:** long values and labels that are cut or overlap.
-- **Impersonating someone:** say so on every page.
+- **A calendar** for appointments, shifts and bookings, with a column for each person or room.
+- **Lists:** keep the ticks when sorting or turning the page, and show the number of results above the list too.
+- **Actions** that need no ticked rows. For now, [a link above the list](../guides/moving-over.md#look-at-your-bulk-actions)
+  does that.
+- **Small comforts:** paste a time, drag rows near the edge of a phone's screen, larger places to tap, more room for
+  long labels in charts, and a sign on every page while you impersonate someone.
 - **More languages.**
+
+A project that can't do its work without one of these would be a reason to look at it again.
 
 ## What we won't do
 

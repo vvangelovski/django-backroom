@@ -4,6 +4,10 @@
 
 - [Going back to Django's admin](../guides/going-back.md): what to prepare before you switch, the steps, and what
   happens to forms that are open meanwhile.
+- **Fixed: saving a second time could undo someone else's change without a word.** It happened if they saved while you
+  had the page open, and yours then came back for another reason: a mistake in a list you edit, a permission you lost
+  meanwhile, or the question about removing your own access. In the first two, that included boxes you never touched.
+  Now those keep what they saved, and you're asked about what you both changed.
 - **Fixed: *Look up* and the add button of a form of your own,** if its widget names the site, as in
   `ForeignKeyRawIdWidget(rel, admin.site)`. With both admins side by side, they opened Django's list inside Backroom's
   page, and choosing a row there did nothing. Nothing wrong was saved.

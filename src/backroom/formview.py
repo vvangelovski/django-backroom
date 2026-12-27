@@ -117,6 +117,11 @@ class FormView(ModelView):
         if change:
             self.opened = self.snapshot(form, sets)
         if refused := self.refused(form):
+            # Nobody is told here what someone else changed, so the next time still
+            # compares with what the user first saw. Only not what's no longer theirs.
+            self.opened = {
+                name: opened.get(name, now) for name, now in self.opened.items()
+            }
             return self.show(
                 form, formsets, obj, name=name, status=422, refused=refused
             )
@@ -137,6 +142,7 @@ class FormView(ModelView):
             saved = model_admin.save_form(request, form, change=change)
         if form_valid and self.locks_out(saved) and "_lockout" not in request.POST:
             transaction.savepoint_rollback(savepoint, using)
+            self.opened = opened or self.opened
             return self.show(
                 form, formsets, obj, name=name, status=422, confirm_lockout=True
             )

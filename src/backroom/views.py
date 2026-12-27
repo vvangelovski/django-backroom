@@ -390,7 +390,12 @@ class ListView(ModelView):
         formset = self.make_formset(
             self.without_gone(rows), request.FILES, queryset=rows
         )
-        if not formset.is_valid() or self.find_conflicts(formset):
+        if not formset.is_valid():
+            # Still compare with what the user first saw.
+            for form in formset.forms:
+                form.opened = self.sent_opened(formset, form) or form.opened
+            return self.show(formset, status=422)
+        if self.find_conflicts(formset):
             return self.show(formset, status=422)
 
         count = 0
@@ -421,6 +426,12 @@ class ListView(ModelView):
             )
         return HttpResponseRedirect(escape_leading_slashes(request.get_full_path()))
 
+    @staticmethod
+    def sent_opened(formset, form):
+        """What a row carried about its values when the list was opened."""
+        # Not from the request: see without_gone().
+        return conflicts.read(formset.data, f"{form.prefix}-{conflicts.FIELD}")
+
     def find_conflicts(self, formset):
         """
         Mark what someone else changed since the list was opened, if saving would
@@ -429,8 +440,7 @@ class ListView(ModelView):
         """
         found = False
         for form in formset.forms:
-            # Not from the request: see without_gone().
-            opened = conflicts.read(formset.data, f"{form.prefix}-{conflicts.FIELD}")
+            opened = self.sent_opened(formset, form)
             if not opened:
                 continue
             for name in conflicts.settle(self.request.user, form, opened, form.opened):

@@ -8,6 +8,7 @@ from unittest import skipUnless
 
 from django.contrib.admin.models import LogEntry
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from django.test import Client
 from records import models
 
@@ -274,3 +275,81 @@ class ThirdEditTests(RecordTestCase):
         )
         self.assertEqual(set(parent.lines.all()), {other, line})
         self.assertEqual(self.entries(self.alice, parent), 1)
+
+
+class UnseenEditTests(RecordTestCase):
+    """
+    The form comes back for another reason, and doesn't tell that someone else saved.
+    Saving again asks then, and what the user never touched stays as it's stored.
+    """
+
+    def comes_back(self, address, values, changes):
+        with self.assertRaises(Refused) as caught:
+            self.send(address, with_changes(values, changes), "_save")
+        return caught.exception.response
+
+    def test_a_mistake_in_the_list(self):
+        listed = models.Listed.objects.create(name="One", text="A", amount=1)
+        address = self.address(self.backroom, listed, "changelist")
+        for typed, stored in {"A": "B", "C": "C"}.items():
+            with self.subTest(typed=typed):
+                models.Listed.objects.update(text="A", amount=1)
+                form = self.open_form(address)
+                models.Listed.objects.update(text="B")
+                changes = {"form-0-text": typed, "form-0-amount": "x"}
+                page = self.comes_back(address, form, changes)
+                self.assertNotContains(page, "Someone changed", status_code=422)
+                form, changes = filled_in(page), {"form-0-amount": "2"}
+                if typed == "C":
+                    page = self.comes_back(address, form, changes)
+                    self.assertContains(
+                        page, "Someone changed this to “B”", status_code=422
+                    )
+                    form = filled_in(page)
+                self.send(address, with_changes(form, changes), "_save")
+                listed.refresh_from_db()
+                self.assertEqual((listed.text, listed.amount), (stored, 2))
+
+    def test_removing_your_own_access(self):
+        address = self.address(self.backroom, self.user)
+        form = self.open_form(address)
+        get_user_model().objects.update(first_name="B")
+        changes = {"first_name": "C", "is_superuser": None}
+        page = self.comes_back(address, form, changes)
+        self.assertTrue(page.context["confirm_lockout"])
+        page = self.comes_back(address, filled_in(page), {"_lockout": "1"})
+        ((label, value),) = page.context["conflicts"]
+        self.assertEqual((label, value.content), ("first name", "B"))
+        self.user.refresh_from_db()
+        self.assertEqual((self.user.first_name, self.user.is_superuser), ("B", True))
+        self.send(address, {**filled_in(page), "_lockout": ["1"]}, "_save")
+        self.user.refresh_from_db()
+        self.assertEqual((self.user.first_name, self.user.is_superuser), ("C", False))
+
+    def test_rights_that_were_taken_away(self):
+        clerk = get_user_model().objects.create_user("clerk", is_staff=True)
+        self.client.force_login(clerk)
+        rows = {"view_ordered", "change_ordered"}
+        for left in (set(), {"view_ordered"}):
+            for typed, stored in {"A": "B", "C": "C"}.items():
+                with self.subTest(left=left, typed=typed):
+                    self.allow(clerk, "view_parent", "change_parent", *rows)
+                    parent = models.Parent.objects.create(name="A")
+                    parent.ordered.create(name="row")
+                    address = self.address(self.backroom, parent)
+                    form = self.open_form(address)
+                    self.allow(clerk, "view_parent", "change_parent", *left)
+                    models.Parent.objects.filter(pk=parent.pk).update(name="B")
+                    page = self.comes_back(address, form, {"name": typed})
+                    self.assertEqual(page.context["refused"], ["Ordereds"])
+                    if typed == "C":
+                        page = self.comes_back(address, filled_in(page), {})
+                        ((label, value),) = page.context["conflicts"]
+                        self.assertEqual((label, value.content), ("name", "B"))
+                    self.send(address, filled_in(page), "_save")
+                    parent.refresh_from_db()
+                    self.assertEqual(parent.name, stored)
+
+    @staticmethod
+    def allow(user, *codenames):
+        user.user_permissions.set(Permission.objects.filter(codename__in=codenames))

@@ -790,8 +790,9 @@ class MapProjectTests(AdminTestCase):
             answer = self.client.post(address, {"post": "yes"})
             self.assertContains(answer, "Contract: 2026", status_code=422)
             data = {"action": "delete_selected", "_selected_action": supplier.pk}
-            answer = self.client.post("/admin/shop/supplier/", data)
-            self.assertContains(answer, "Contract: 2026")
+            for more in ({}, {"post": "yes"}):
+                answer = self.client.post("/admin/shop/supplier/", {**data, **more})
+                self.assertContains(answer, "Contract: 2026")
         self.assertTrue(Supplier.objects.filter(pk=supplier.pk).exists())
 
     def test_middleware_that_reads_the_session(self):

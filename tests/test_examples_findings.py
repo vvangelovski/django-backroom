@@ -32,8 +32,12 @@ class ProtectedTests(AdminTestCase):
 
     def test_several(self):
         data = {"action": "delete_selected", "_selected_action": self.product.pk}
-        response = self.client.post("/admin/shop/product/", data)
-        self.assertContains(response, "Still in the window")
+        # Also if someone confirms it all the same.
+        for more in ({}, {"post": "yes"}):
+            response = self.client.post("/admin/shop/product/", {**data, **more})
+            self.assertContains(response, "Still in the window")
+            self.assertNotContains(response, "Yes, I’m sure")
+        self.assertTrue(Product.objects.filter(pk=self.product.pk).exists())
 
 
 class RichTextTests(AdminTestCase):

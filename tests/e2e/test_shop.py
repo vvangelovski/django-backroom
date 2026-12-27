@@ -7,7 +7,7 @@ from unittest import mock
 
 from django.core.management import call_command
 from PIL import Image
-from shop.admin import OrderAdmin
+from shop.admin import OrderAdmin, ProductAdmin
 from shop.models import Order, OrderLine, Product, Supplier, Tag
 
 from .browser import BrowserTestCase
@@ -110,6 +110,29 @@ class ShopTests(BrowserTestCase):
         self.page.get_by_role("button", name="Run").click()
         self.expect(self.page.get_by_text("3 published.")).to_be_visible()
         self.expect(self.rows()).to_have_count(total - 3)
+
+    def test_select_all_reaches_every_page_of_a_filtered_list_and_no_more(self):
+        category = Product.objects.first().category
+        others = set(Product.objects.values_list("pk", flat=True))
+        for number in range(5):
+            Product.objects.create(
+                name=f"Spare {number}", category=category, unit_price=1
+            )
+        with mock.patch.object(ProductAdmin, "list_per_page", 2):
+            self.page.goto("/admin/shop/product/?q=spare")
+            self.expect(self.rows()).to_have_count(2)
+            self.page.get_by_role("checkbox", name="Select all").check()
+            bar = self.page.locator(".br-selection-bar")
+            self.expect(bar).to_contain_text("2 selected on this page")
+            bar.get_by_role("button", name="Select all 5").click()
+            self.expect(bar).to_contain_text("All 5 selected")
+            self.page.get_by_label("Action").select_option("delete_selected")
+            self.page.get_by_role("button", name="Run").click()
+            self.expect(self.page.get_by_text("Products: 5")).to_be_visible()
+            self.assertEqual(Product.objects.count(), len(others) + 5)
+            self.page.get_by_role("button", name="Yes, I’m sure").click()
+            self.expect(self.page.locator(".br-message-success")).to_be_visible()
+        self.assertEqual(set(Product.objects.values_list("pk", flat=True)), others)
 
     def test_edit_in_the_list(self):
         self.page.goto("/admin/shop/shipper/")

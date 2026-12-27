@@ -541,6 +541,26 @@ class DeleteTests(TreeTestCase):
         self.assertContains(page, "something else")
         self.assertTrue(Topic.objects.filter(pk=keys["a"]).exists())
 
+    def test_a_projects_own_say_in_deleting_several(self):
+        """Here it protects what's inside a ticked row, which isn't ticked itself."""
+
+        def mine(self, objs, request):
+            found = super(TopicAdmin, self).get_deleted_objects(objs, request)
+            kept = ["deep is kept"] if "deep" in str(found[0]) else []
+            return (*found[:3], [*found[3], *kept])
+
+        keys = plant(Topic)
+        data = {"action": "delete_selected", "index": "0", "post": "yes"}
+        with mock.patch.object(TopicAdmin, "get_deleted_objects", mine, create=True):
+            ticked = {"_selected_action": [keys["a"], keys["c"]]}
+            page = self.client.post(address(Topic), {**data, **ticked})
+            self.assertContains(page, "deep is kept")
+            self.assertEqual(shape(Topic), "a(a1 a2(deep) a3) b(b1) c")
+            # The others can still go.
+            ticked = {"_selected_action": [keys["b"], keys["c"]]}
+            self.client.post(address(Topic), {**data, **ticked})
+        self.assertEqual(shape(Topic), "a(a1 a2(deep) a3)")
+
     def test_protected_further_down(self):
         keys = plant(Topic)
         Lesson.objects.create(name="Knots", topic_id=keys["deep"])

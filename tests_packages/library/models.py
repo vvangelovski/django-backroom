@@ -207,3 +207,23 @@ class Parcel(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class Supplier(models.Model):  # The recipe in docs/guides/price-lists.md
+    name = models.CharField(max_length=50, unique=True)
+
+    def __str__(self):
+        return self.name
+
+
+class Product(models.Model):
+    supplier = models.ForeignKey(Supplier, models.CASCADE)
+    code = models.CharField(max_length=20)
+    name = models.CharField(max_length=50)
+    price = models.DecimalField(max_digits=8, decimal_places=2)
+
+    class Meta:
+        unique_together = [("supplier", "code")]
+
+    def __str__(self):
+        return self.name

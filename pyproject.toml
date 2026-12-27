@@ -58,7 +58,7 @@ packages = [
   "django-guardian",
   "django-hijack",
   "django-impersonate",
-  "django-import-export",
+  "django-import-export[xlsx]",
   "django-modeltranslation",
   "django-money",
   "django-mptt",

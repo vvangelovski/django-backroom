@@ -154,6 +154,7 @@ guides/turbo
 guides/deploying
 guides/access
 guides/packages
+guides/price-lists
 guides/older-django
 guides/reusable-apps
 guides/using-it

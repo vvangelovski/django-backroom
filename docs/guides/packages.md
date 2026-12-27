@@ -114,6 +114,9 @@ They can be combined on one class, as their own documentation describes.
 **Anyone who may see a list can import into it,** unless `IMPORT_EXPORT_IMPORT_PERMISSION_CODE` names a permission.
 That's django-import-export's default, in Django's admin too. `"change"` or `"add"` closes it.
 
+**For files from others, such as price lists,** use [the recipe](price-lists.md). Without it, an import says nothing
+if a column is missing, and keeps the old values.
+
 ### Boxes that search
 
 [django-autocomplete-light](https://django-autocomplete-light.readthedocs.io/)'s widgets for Select2 and

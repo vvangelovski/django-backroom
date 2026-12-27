@@ -216,6 +216,45 @@ def comparable(field, obj):
     return type(value).__name__, value
 
 
+def mismatch(wanted, value, place=""):
+    """
+    The first place where two values from JSON differ, in words. ``""`` if there's none.
+    In a list or a dictionary too, 1, 1.0 and True aren't the same.
+    """
+    inside = None
+    if isinstance(wanted, dict) and isinstance(value, dict):
+        if wanted.keys() == value.keys():
+            inside = [(key, wanted[key], value[key]) for key in wanted]
+    elif isinstance(wanted, list) and isinstance(value, list):
+        if len(wanted) == len(value):
+            inside = zip(range(len(value)), wanted, value)
+    elif type(wanted) is type(value) and wanted == value:
+        inside = []
+    if inside is None:
+        kinds = type(wanted).__name__, type(value).__name__
+        return f"{place}: expected {wanted!r} ({kinds[0]}), got {value!r} ({kinds[1]})"
+    found = (mismatch(one, other, f"{place}[{key!r}]") for key, one, other in inside)
+    return next(filter(None, found), "")
+
+
+def is_same(old, new):
+    """For two values from ``comparable()``."""
+    if isinstance(old, tuple) and isinstance(old[1], (dict, list)):
+        return old[0] == new[0] and not mismatch(old[1], new[1])
+    return old == new
+
+
+def holds_json(key):
+    """If a key of ``differences()`` names a field with JSON, of Django or a package."""
+    label, *_key, name = key.split(" ")
+    return any(
+        kind.__name__ == "JSONField"
+        for field in apps.get_model(label)._meta.concrete_fields
+        if field.attname == name
+        for kind in type(field).__mro__
+    )
+
+
 def tables(ignore=()):
     """``{"shop.Tag": {key: {"name": value}}}`` for every table."""
     found = {}
@@ -242,7 +281,7 @@ def differences(before, after):
             found[f"{label} {key}"] = "deleted"
         for key in old.keys() & new.keys():
             for name, value in old[key].items():
-                if value != new[key][name]:
+                if not is_same(value, new[key][name]):
                     found[f"{label} {key} {name}"] = (value, new[key][name])
     return found
 
@@ -368,16 +407,23 @@ class RoundTripMixin:
             for key, value in expected.items()
         }
         ours = self.outcome(self.backroom, obj, changes, **options)
-        self.assertEqual(self.new_values(ours), wanted, f"Backroom, {obj!r}")
+        self.assert_stored(ours, wanted, f"Backroom, {obj!r}")
         if django == NOT_TRIED:
             return
         theirs = self.outcome(self.django, obj, changes, **options)
         if django == SAME:
-            self.assertEqual(self.new_values(theirs), wanted, f"Django, {obj!r}")
-        else:
+            self.assert_stored(theirs, wanted, f"Django, {obj!r}")
+        elif not self.json_mismatches(theirs, wanted):
             self.assertNotEqual(
                 self.new_values(theirs), wanted, f"Django is right now, {obj!r}"
             )
+
+    def assert_stored(self, found, wanted, who):
+        wrong = self.json_mismatches(found, wanted)
+        message = "\n".join([who, *wrong])
+        self.assertEqual(self.new_values(found), wanted, message)
+        if wrong:  # Equal to Python, but not in JSON.
+            self.fail(message)
 
     def assert_all_untouched(self, each=3, django=SAME, leave_out=()):
         """
@@ -411,6 +457,19 @@ class RoundTripMixin:
         if django == SAME:
             theirs = self.outcome(self.django, obj, changes, **options)
             self.assertIsInstance(theirs, str, f"Django saved {obj!r}: {theirs}")
+
+    @staticmethod
+    def json_mismatches(found, wanted):
+        """What's wrong with the JSON among the changes, in words. A list."""
+        wrong = []
+        for key, change in () if isinstance(found, str) else found.items():
+            if isinstance(change, tuple) and holds_json(key):
+                (_kind, old), (_kind, new) = change
+                # What isn't expected to change should be as it was.
+                text = mismatch(wanted.get(key, old), new)
+                if text:
+                    wrong.append(key + text)
+        return wrong
 
     @staticmethod
     def new_values(found):

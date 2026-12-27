@@ -12,7 +12,7 @@ the last column says what to write.
 
 | | Django's admin | Backroom | |
 | --- | --- | --- | --- |
-| Two people save the same object | The second silently undoes the first | Changes to different fields are both kept. For the same field, [it asks](guides/forms.md#when-two-people-edit-the-same-object) | By itself |
+| Two people save the same object | The second silently undoes the first | What only the first one changed is kept. For the same field, [it asks](guides/forms.md#when-two-people-edit-the-same-object) | By itself |
 | The login runs out while someone types | What they typed is gone | The page says so [and keeps it](guides/forms.md#a-save-that-cant-get-through) | By itself |
 | The connection breaks | The browser's error page | The same: it's kept | By itself |
 | Leaving a form with changes | Nothing is said | It asks first | By itself |
@@ -20,11 +20,15 @@ the last column says what to write.
 
 ![A message above the form says that someone changed the order lines](_static/screenshots/conflict.webp)
 
+There are two limits. Two saves at almost the same instant can still overlap, because nothing is locked
+between the check and the save. And if the connection breaks during a save, it may have gone through all the
+same: look at the stored version before you save again, above all if you added rows.
+
 ## You see what others do
 
 | | Django's admin | Backroom | |
 | --- | --- | --- | --- |
-| Someone else has the form open | You can't tell | ["Ana is editing this"](guides/live.md) | By itself |
+| Someone else has the form open | You can't tell | ["Ana is editing this"](guides/live.md) | By itself. SQLite needs [a setting](guides/live.md#sqlite) and Django 5.1 |
 | A list that's open | Stays as it was | Changed rows update, new ones are offered | By itself |
 | An import or another long job | People wait for the page | [How far it is](guides/progress.md), on every page | A few lines in the job |
 

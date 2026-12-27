@@ -23,13 +23,42 @@ python manage.py runserver
 | <http://localhost:8000/admin/> | The shop in Backroom |
 | <http://localhost:8000/django-admin/> | The same `admin.py` and the same data in Django's admin |
 
+When you [try Backroom in your own project](../guides/moving-over.md#try-it-beside-djangos-admin), it's the
+other way round: `/admin/` stays Django's for the time being.
+
 Log in to both with the account you just made. There's nothing at <http://localhost:8000/>
 itself. The products have drawn pictures, so you don't need any files of your own.
+
+## Compare one save
+
+This shows that a change made in Backroom is an ordinary change to your data:
+
+1. Open the newest order, *Order 60*, in [Backroom](http://localhost:8000/admin/shop/order/60/change/), and in
+   another tab in [Django's admin](http://localhost:8000/django-admin/shop/order/60/change/). Both show the same
+   quantities.
+2. In Backroom, add one to the first quantity and press *Save*. The list opens and says that the order was
+   changed. It may also warn about stock or drafts, which is the shop's own code in `save_related()`.
+3. Reload the tab with Django's admin. The first quantity is the new one, and everything else is as it was.
+4. Press *History* there. It names the one line that you changed.
+
+## Two people at once
+
+1. Under *Users*, add someone. After the first save, tick *Staff status* and *Superuser
+   status*, and save again.
+2. Log in as them in a private window, or in another browser. Two tabs of one browser share a
+   login.
+3. Open the same order in both, and change a quantity in one. Within about ten seconds, the
+   other says who is editing. This needs Django 5.1 or newer, [because of
+   SQLite](../guides/live.md#sqlite).
+4. Save there. Then change the same quantity in the other, and save that too. Nothing is saved yet: the
+   form comes back with the quantity that's stored now, and only replaces it if you save again.
+5. Do the same with two different boxes, such as the date in *Required* and a quantity. Both changes are
+   kept, and a message says what the other person changed.
 
 ## What to try
 
 **Compare.** Open *Orders* in both admins. The code behind them is one class, `OrderAdmin` in
-`examples/shop/shop/admin.py`.
+`examples/shop/shop/admin.py`. The coloured labels and the buttons in Backroom are options in it.
 
 **Find something.** Press Ctrl K, or ⌘ K on a Mac, type "smoked" and press Enter.
 
@@ -40,18 +69,6 @@ shipped* is only on orders that are still open.
 
 **A long job.** In *Products*, tick a few, choose *Check selected products* and press *Run*. A
 strip at the top says how far it is, also when you go to another page.
-
-**Two people at once.**
-
-1. Under *Users*, add someone. After the first save, tick *Staff status* and *Superuser
-   status*, and save again.
-2. Log in as them in a private window, or in another browser. Two tabs of one browser share a
-   login.
-3. Open the same order in both, and change a quantity in one. Within about ten seconds, the
-   other says who is editing. This needs Django 5.1 or newer, [because of
-   SQLite](../guides/live.md#sqlite).
-4. Save there. Then change the same quantity in the other, and save that too. It asks before it
-   replaces anything.
 
 **Someone who may do less.** Give an account *Staff status* and a few permissions in place of
 *Superuser status*, and see what they get.

@@ -3,7 +3,11 @@
 Backroom runs on Django 2.2 and newer. For versions before 5.2, and for Python 3.8 and 3.9,
 that's meant broadly:
 
-- All our tests run on each of them, except for what's missing below.
+- Backroom's Python tests run on every version from 2.2 on, and leave out what's missing below. Saving is
+  also compared with Django's admin on 2.2 and 6.1. The browser tests of our own pages run on 6.1 only.
+- Each push runs [the oldest and the newest version](https://github.com/vvangelovski/django-backroom/blob/main/.github/workflows/ci.yml).
+  [All of them](https://github.com/vvangelovski/django-backroom/blob/main/.github/workflows/full.yml) run once a
+  week and before each release.
 - Django and Python no longer fix security problems in them, and we can't do that for them.
   Use them on the way to a newer version, not as a place to stay.
 - A new feature may need a newer version. If keeping an old one would hold back the rest,

@@ -1,30 +1,46 @@
 # Backroom
 
-A modern Django admin built on [Turbo](https://turbo.hotwired.dev) and
-[Stimulus](https://stimulus.hotwired.dev).
+Keep your `admin.py`, and change the admin that your team works in. Backroom calls the permissions,
+forms and save hooks of the {class}`~django.contrib.admin.ModelAdmin` classes you have, and shows them
+with pages of its own.
+
+- **[Check my project](guides/moving-over.md#install):** install it, and see which pages would change
+  before you change any address.
+- **[Compare the same shop](examples/shop.md)** in both admins. It takes a few minutes.
+- **[What stays with Django?](guides/moving-over.md#pages-with-templates-of-your-own)** Pages whose
+  templates you replaced, until you move them.
+
+Starting something new? The [tutorial](tutorial.md) builds a small admin from nothing.
 
 ![The home page of the example shop, with figures, charts and a table](_static/screenshots/home.webp)
 
-Keep your `admin.py`. Backroom reads the same
-{class}`~django.contrib.admin.ModelAdmin` classes as Django's admin and shows them
-with its own pages, widgets and scripts. It uses no Django admin templates, no Django
-admin JavaScript and no jQuery, so there's little that an upgrade of Django
-can break. [How it works](project/how-it-works.md) explains why.
-
-This is the whole switch:
+Once it's [installed](guides/moving-over.md#install), this is the line that changes in `urls.py`:
 
 ```python
+from django.contrib import admin
+from django.urls import path
+
+from backroom import site_urls
+
 urlpatterns = [
     path("admin/", site_urls(admin.site)),  # was: admin.site.urls
 ]
 ```
+
+[Going back](guides/going-back.md) is that line again. What people saved in the meantime stays saved.
+
+Backroom is built on [Turbo](https://turbo.hotwired.dev) and
+[Stimulus](https://stimulus.hotwired.dev). Its pages use no Django admin templates, no Django admin
+JavaScript and no jQuery, so an upgrade of Django has less to break.
+[How it works](project/how-it-works.md) explains why, and what can still break.
 
 :::{admonition} This is a beta
 Install it with `pip install django-backroom`, then follow [the steps](guides/moving-over.md#install).
 Names of settings, template blocks and CSS classes can still change before 0.1.0.
 
 If your team uses the admin a lot, first
-[serve it beside Django's admin](guides/moving-over.md#try-it-beside-djangos-admin), in staging or production.
+[serve it beside Django's admin](guides/moving-over.md#try-it-beside-djangos-admin), in staging before
+production. Both write to the same database, and what guards the first address has to guard the second.
 :::
 
 Everything in the pictures comes from [the example projects](examples/index.md) in the repository.

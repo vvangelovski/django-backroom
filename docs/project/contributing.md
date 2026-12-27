@@ -265,9 +265,13 @@ Without it, our word for a link would replace a project's word for a status.
 
 ## Releases
 
-1. Set `version` in `pyproject.toml`, and commit it.
-2. Make a release on GitHub with a new tag, `v` and that version, such as `v0.1.0`.
-3. The workflow `publish.yml` builds the package and runs all the tests. Then it waits: open the
+1. In one commit, set `version` in `pyproject.toml`, name the same version in
+   [](../guides/moving-over.md#install), and give "Not released yet" in the [changelog](changelog.md) the version
+   and a date. A test compares the first two. The README names no version.
+2. Look at what PyPI will show: run `python -m build`, and read the description in the wheel's `METADATA`. It's the
+   README, with links and pictures that lead to the new tag on GitHub, so they only work once the tag exists.
+3. Make a release on GitHub with a new tag, `v` and that version, such as `v0.1.0`.
+4. The workflow `publish.yml` builds the package and runs all the tests. Then it waits: open the
    run under *Actions* and approve it. That puts the package on [PyPI](https://pypi.org).
 
 A version on PyPI can't be replaced, only followed by a newer one.

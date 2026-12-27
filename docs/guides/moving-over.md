@@ -1,13 +1,25 @@
 # Moving over from Django's admin
 
-Your `admin.py` stays as it is. What changes is one line in `urls.py`. If a coding agent
-does it for you, [give it the skill](coding-agents.md) that comes with the package.
+Your `admin.py` stays as it is. Once Backroom is installed, one line in `urls.py` changes, and
+[going back](going-back.md) is that line again. If a coding agent does it for you, [give it the skill](coding-agents.md) that comes with the package.
 
 Is your admin on django-unfold? Then [start here](from-unfold.md): your classes go back to Django's first.
 
 You need Django 2.2 or newer, and Python 3.8 or newer. So you can move over first and
 upgrade Django later, with the same `admin.py`. Versions of Django before 5.2 are supported
 as far as we can: [what that means, and what's missing there](older-django.md).
+
+## What to check first
+
+| Your project has | Check this first |
+| --- | --- |
+| Plain `ModelAdmin` classes and forms | Run `check` and [the list of pages](#list-every-page). Then compare one save in both admins, as somebody with ordinary permissions |
+| Templates for one app or model | [Which pages stay with Django](#pages-with-templates-of-your-own). Look at the list, the form and the form in a pop-up one by one: they can differ |
+| Templates or styles for the whole admin | [They don't apply](#templates-for-the-whole-admin). Set [your colours and logo](look.md) in Backroom |
+| Scripts or widgets of your own | [Whether they need jQuery](jquery.md) |
+| Classes from django-unfold | [The guide for that](from-unfold.md). Changing the address isn't enough |
+| Django before 5.2 | [What's missing there](older-django.md) |
+| Packages that extend the admin | [Which ones we test, and in which version](packages.md) |
 
 ## Install
 
@@ -20,7 +32,9 @@ as far as we can: [what that means, and what's missing there](older-django.md).
    something in your project counts on the order of the apps. Then put it last. Keep `"django.contrib.admin"`, which holds your
    registrations and the change log.
 3. Run `python manage.py check`. Warnings starting with `backroom.` name your
-   customisations that need a look, such as [templates](#pages-with-templates-of-your-own).
+   customisations that need a look, such as [templates](#pages-with-templates-of-your-own). Then run
+   `python manage.py backroom_audit`, which lists [who would draw each page](#list-every-page). Both
+   work before you change any address.
 4. Run `python manage.py migrate`. There are two small tables, for
    [who has what open](live.md) and the [progress](progress.md) of long jobs. Until they're there,
    only those parts are missing.
@@ -35,12 +49,20 @@ as far as we can: [what that means, and what's missing there](older-django.md).
 
 ## Try it beside Django's admin
 
-**If your team uses the admin a lot, do this before you switch,** in staging or in production.
+**If your team uses the admin a lot, do this before you switch,** in staging first and then in production.
 Both admins work with the same data and permissions, so people can do their real work in the new one
 and go back to the old one at any time. Checks and tests don't find everything: a script of a
 package's that no longer runs only shows when someone uses it.
 
+> **Both addresses write to the same database, so guard both.** If a proxy rule, middleware or a
+> second login step protects `/admin/` by its path, it doesn't protect
+> `/new-admin/`. Extend it before you share the new address. List secrets with an ordinary name in
+> [`secret_fields`](access.md#secrets), too.
+
 ```python
+from django.contrib import admin
+from django.urls import path
+
 from backroom import site_urls
 
 urlpatterns = [
@@ -52,9 +74,8 @@ urlpatterns = [
 `name` tells the two apart, for {func}`~django.urls.reverse`. Only give one to Backroom. Django's
 admin has to keep its own name, `admin`, or the links between its pages break.
 
-> **Check what guards the first address.** If a proxy rule, middleware or a
-> second login step protects `/admin/` by its path, it doesn't protect
-> `/new-admin/`. The same is true for any second address, whoever serves it.
+In [the example shop](../examples/shop.md) it's the other way round: `/admin/` is Backroom there, and
+Django's admin is at `/django-admin/`.
 
 [A script in the package](coding-agents.md#check-that-nothing-was-lost) compares the two for you. It
 opens every model's pages in both, with different permissions, and lists what's different.
@@ -92,6 +113,15 @@ Look at these (3)
 Below that are the pages that are up to your own code, those that are Django's by choice, and all the others. It opens no
 page and reads no objects. [What it lists, and its JSON](../reference/audit.md)
 
+In this example, the order's form is Django's and its pop-up is Backroom's. So open both, and check that
+people can still use what your template adds. If they need it and Backroom's page doesn't have it, keep
+Django's with `django_pages = ["form"]`, which goes for the pop-up too.
+[What decides it](#pages-with-templates-of-your-own)
+
+That the command ends without an error only means that the list is complete. Look at these yourself, because
+it leaves them out: pages of your own, those of the site such as the log-in page, and the page that asks
+before several rows are deleted.
+
 Three tools, for three questions:
 
 | When | Run | It says |
@@ -104,7 +134,14 @@ None of them proves that people can do their work. The list of tasks above does.
 
 ## Switch
 
+This is the line that changes, once Backroom is installed:
+
 ```python
+from django.contrib import admin
+from django.urls import path
+
+from backroom import site_urls
+
 urlpatterns = [
     path("admin/", site_urls(admin.site)),  # was: admin.site.urls
 ]
@@ -328,6 +365,17 @@ URLs, status codes and form data are as before, with these differences:
   boxes that belong to the menu.
 - Where something isn't allowed, the status is 403 as before, but the page is ours and
   doesn't say "403 Forbidden".
+
+## If something isn't right
+
+| What you see | Look here |
+| --- | --- |
+| A page is still in Django's look, or lacks what you added | [The list of pages](#list-every-page) says who draws it, and why |
+| Pages without styles, or a server error on each once `DEBUG` is off | [`collectstatic`](deploying.md) hasn't run |
+| A pop-up stays blank | [The content security policy](deploying.md#content-security-policy) needs `'self'` for frames |
+| A look-up or a script does nothing | Checks [W008 and W009](../reference/checks.md), then the browser's console. [What to do about jQuery](jquery.md) |
+| You can't see who else has a form open | `migrate` hasn't run, or [SQLite needs a setting](live.md#sqlite) |
+| You don't know if a save went through | [Look at the stored version](forms.md#a-save-that-cant-get-through) before you save again |
 
 ## Leaving Django's admin for good
 

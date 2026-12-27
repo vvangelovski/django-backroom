@@ -8,7 +8,9 @@ $ python manage.py backroom_audit --format json
 This lists five pages for each registered model, and says for each whether Backroom or Django's admin draws it, and
 why. [How to use it when you move over](../guides/moving-over.md#list-every-page).
 
-It goes by what's registered on each site, as the [system checks](checks.md) do, and not by the addresses in
+It doesn't run the [system checks](checks.md), so run `python manage.py check` as well.
+
+It goes by what's registered on each site, as those checks do, and not by the addresses in
 `urls.py`. So it says what `site_urls()` makes of a site, also of one that you haven't given to it yet.
 
 **It doesn't prove that a page works.** It can't see a script that no longer runs, or a page that fails.

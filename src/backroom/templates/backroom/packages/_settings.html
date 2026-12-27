@@ -1,7 +1,7 @@
 {% load i18n static %}{% for item in config_values %}{% with field=item.form_field %}
 <div class="br-field{% if field.errors %} br-field-invalid{% endif %}" id="{{ item.name|slugify }}" data-controller="br-default">
   {% if field.use_fieldset %}<span id="{{ field.auto_id }}_label">{{ item.name }}</span>{% else %}<label for="{{ field.id_for_label }}">{{ item.name }}</label>{% endif %}
-  <div{% if field.use_fieldset %} role="group" aria-labelledby="{{ field.auto_id }}_label"{% endif %}>
+  <div{% if field.use_fieldset %} role="group" aria-labelledby="{{ field.auto_id }}_label"{% if field.aria_describedby %} aria-describedby="{{ field.aria_describedby }}"{% endif %}{% endif %}>
     {% if item.is_file and item.value %}<p>{% translate "Current file" context "backroom" %}: <a href="{% get_media_prefix %}{{ item.value }}" target="_blank" rel="noopener">{{ item.value }}</a></p>{% endif %}
     <div data-br-default-target="field">{{ field }}</div>
     {{ field.errors }}

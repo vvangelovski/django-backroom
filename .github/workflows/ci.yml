@@ -71,7 +71,9 @@ jobs:
       - run: tox -e e2e --notest
       - run: .tox/e2e/bin/playwright install --with-deps chromium
       - run: tox -e e2e
-      # Uses the same browser, so it doesn't need a machine of its own.
+      # These use the same browser, so they don't need a machine of their own.
+      - if: ${{ !cancelled() }}
+        run: tox -e axe
       - if: ${{ !cancelled() }}
         run: tox -e roundtrips
       - if: ${{ !cancelled() }}

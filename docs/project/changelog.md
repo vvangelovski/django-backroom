@@ -2,6 +2,13 @@
 
 ## Not released yet
 
+- **Fixed: a box that looks something up didn't tell screen readers that it was wrong,** neither after a mistake the
+  server found nor for text that names nothing. Now it does, and the message is read out with it.
+- Fixed: the mistake and the help of a field with several parts, such as a date with a time or radio buttons, weren't
+  tied to it for screen readers. The same for the help of a field in a table of rows.
+- Fixed: a pop-up had no name for screen readers until its page had loaded.
+- Fixed: after removing a new row, the links in the list of mistakes above the form could lead to another row. Those of
+  the removed row are gone now.
 - [Going back to Django's admin](../guides/going-back.md): what to prepare before you switch, the steps, and what
   happens to forms that are open meanwhile.
 - **Fixed: saving a second time could undo someone else's change without a word.** It happened if they saved while you

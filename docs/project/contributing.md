@@ -36,6 +36,7 @@ python manage.py test tests.test_forms --exclude-tag e2e
 | `tests_upgrade/journey.sh` | One shop and one database through every version of Django, in a browser. Not part of `tox` |
 | `tox -e goingback` | A small project goes from Django's admin to Backroom and back, until the package is gone, on one database and with processes of its own. Takes less than a minute. `tox -e goingback -- --django "5.2.*"` tries another Django, and `--keep` keeps the files |
 | `tox -e e2e` | The example shop in a real browser, with Playwright |
+| `tox -e axe` | [Accessibility](#accessibility): looks for mistakes with axe-core, on the most important pages. Needs Node |
 | `tox -e roundtrips` | [Round trips](#round-trips): saves forms and compares the whole database, beside Django's admin. `roundtrips22` does so on Django 2.2 |
 | `tox -e properties` | Round trips with [values that are made up](#made-up-values): numbers, line breaks and dates |
 | `tox -e helpdesk` | The [help desk example](../examples/helpdesk.md): who may see what, also in a browser |
@@ -86,6 +87,41 @@ GitHub measures the coverage after each push to `main` and sends it to
 [Codecov](https://app.codecov.io/gh/vvangelovski/django-backroom). What it doesn't count, or
 shows as missed, is mostly for older versions of Django. Those have tests of their own, one
 environment for each version.
+
+## Accessibility
+
+`tests/e2e/test_accessibility.py` works with the keyboard alone: from logging in to a saved order, in a small window,
+zoomed in, and with rows that come and go. At each stop of Tab it checks that the focus can be seen. It runs in all
+browsers. After changing a widget or a script that moves the focus, add to it.
+
+`tox -e axe` looks at the most important pages with [axe-core](https://github.com/dequelabs/axe-core), in the version
+that `package.json` names. Nothing of it gets into the package. To read what it found, and what it couldn't decide:
+
+```sh
+E2E_AXE_REPORT=/tmp/axe.json tox -e axe
+```
+
+`UNDECIDED` in `tests/e2e/test_axe.py` has what it can't decide and why that's fine. Don't leave out a whole rule there.
+
+### With a screen reader
+
+Neither can tell whether a page makes sense when it's read out. Before a release that changes forms, someone should
+try this, with [NVDA](https://www.nvaccess.org) and Firefox on Windows, or with VoiceOver and Safari on a Mac. Start the
+[example shop](../examples/shop.md), and write down what you hear at each step:
+
+| Step | What should be read out |
+| --- | --- |
+| 1. Open an order that's open. Go to *Quantity* of the first line with Tab | The name of the box, that it's required, and its value |
+| 2. Type 0. Press *Add order line*, type 5 as its price, and leave its product empty | In the new line, first *Product*, as a box with choices |
+| 3. Press *Save* | "Nothing was saved yet. Please correct:", and the first link, "Order lines 1: Quantity" |
+| 4. Press Enter on that link | *Quantity*, that it's invalid, and "Ensure this value is greater than or equal to 1" |
+| 5. Type 7. Go on to the empty product | *Product*, that it's invalid, and "This field is required" |
+| 6. Type "tro" and wait. Press the down arrow | That there are choices, then "Smoked trout" and that it's selected |
+| 7. Press Escape, then *Remove* in that line | "Removed", and the button *Add order line*, which has the focus |
+| 8. Press the link *Add another customer* | A dialog, its name "Add customer", and the box *Company* |
+| 9. Press Tab until it starts again | Nothing of the page behind it |
+| 10. Press Escape | The link *Add another customer*, which has the focus again |
+| 11. Press *Save* | The list, and that the order was changed |
 
 ## Round trips
 

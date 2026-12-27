@@ -404,13 +404,39 @@
     static targets = ["link"];
 
     connect() {
+      // Rows get another number when one before them is removed, so remember the places
+      // themselves.
+      this.places = new Map(this.linkTargets.map((link) => [link, this.named(link)]));
+      this.forget = ({ detail }) => this.removed(detail.formsetName);
+      document.addEventListener("formset:removed", this.forget);
       // Once Turbo has finished its own focus handling.
       requestAnimationFrame(() => this.linkTargets[0]?.focus());
     }
 
+    disconnect() {
+      document.removeEventListener("formset:removed", this.forget);
+      this.places.clear();
+    }
+
+    named(link) {
+      return document.getElementById(link.getAttribute("href").slice(1));
+    }
+
+    // A row that's gone took its mistakes along.
+    removed(prefix) {
+      for (const [link, place] of this.places) {
+        const isInRow = link.getAttribute("href").includes(`${prefix}-`);
+        if (!isInRow || !place || place.isConnected) continue;
+        this.places.delete(link);
+        link.closest("li").remove();
+        if (!this.places.size) this.element.remove();
+      }
+    }
+
     go(event) {
-      const id = event.currentTarget.getAttribute("href").slice(1);
-      let target = document.getElementById(id);
+      const link = event.currentTarget;
+      const known = this.places.get(link);
+      let target = known?.isConnected ? known : this.named(link);
       if (!target) return;
       event.preventDefault();
       reveal(target);

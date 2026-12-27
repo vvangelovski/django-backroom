@@ -448,7 +448,9 @@
     complain(isWrong) {
       this.problemTarget.hidden = !isWrong;
       for (const box of [this.latitudeTarget, this.longitudeTarget]) {
-        box.toggleAttribute("aria-invalid", isWrong);
+        // Without "true", it would count as false.
+        if (isWrong) box.setAttribute("aria-invalid", "true");
+        else box.removeAttribute("aria-invalid");
       }
     }
 

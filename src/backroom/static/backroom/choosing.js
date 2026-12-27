@@ -142,6 +142,8 @@
     static values = { remove: String, source: Object };
 
     connect() {
+      // What the server said about it stays until the form is sent again.
+      this.isRefused ??= this.inputTarget.getAttribute("aria-invalid") === "true";
       this.form = this.element.closest("form");
       this.guard = (event) => this.refuseUnresolved(event);
       this.form?.addEventListener("submit", this.guard, true);
@@ -277,8 +279,17 @@
 
     // Text that names nothing must not look like a choice.
     complain(isWrong) {
-      this.problemTarget.hidden = !isWrong;
-      this.inputTarget.toggleAttribute("aria-invalid", isWrong);
+      const { inputTarget: input, problemTarget: problem } = this;
+      problem.hidden = !isWrong;
+      if (isWrong || this.isRefused) input.setAttribute("aria-invalid", "true");
+      else input.removeAttribute("aria-invalid");
+      // Read out with the box, for someone who comes back to it.
+      const notes = new Set((input.getAttribute("aria-describedby") ?? "").split(/\s+/));
+      if (isWrong) notes.add(problem.id);
+      else notes.delete(problem.id);
+      const text = [...notes].filter(Boolean).join(" ");
+      if (text) input.setAttribute("aria-describedby", text);
+      else input.removeAttribute("aria-describedby");
     }
 
     refuseUnresolved(event) {
@@ -501,7 +512,7 @@
 
   // Pop-ups: another admin page in a frame, which posts its outcome back.
 
-  function openPopup(url, closeLabel, onResult) {
+  function openPopup(link, closeLabel, onResult) {
     const dialog = document.createElement("dialog");
     dialog.className = "br-dialog";
     const close = document.createElement("button");
@@ -510,7 +521,11 @@
     close.textContent = "×";
     close.setAttribute("aria-label", closeLabel);
     const frame = document.createElement("iframe");
-    frame.src = url;
+    frame.src = link.href;
+    // Until its page is there and has a title.
+    const name = link.getAttribute("aria-label") ?? link.textContent.trim();
+    frame.title = name;
+    dialog.setAttribute("aria-label", name);
     frame.addEventListener("load", () => {
       if (!frame.contentDocument) {
         // The browser says nothing but shows an empty box.
@@ -600,7 +615,7 @@
       if (!event.currentTarget.href) return;
       if (event.ctrlKey || event.metaKey || event.shiftKey) return;
       event.preventDefault();
-      openPopup(event.currentTarget.href, this.closeValue, (result) => {
+      openPopup(event.currentTarget, this.closeValue, (result) => {
         this.dispatch("picked", { detail: result });
         this.apply(result);
       });

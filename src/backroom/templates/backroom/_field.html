@@ -2,7 +2,7 @@
   {% if row.bound %}
   {% if row.bound.use_fieldset %}<span id="{{ row.bound.auto_id }}_label"{% if row.bound.field.required %} class="br-required"{% endif %}>{{ row.label }}</span>
   {% else %}<label for="{{ row.bound.id_for_label }}"{% if row.bound.field.required %} class="br-required"{% endif %}>{{ row.label }}</label>{% endif %}
-  <div{% if row.bound.use_fieldset %} role="group" aria-labelledby="{{ row.bound.auto_id }}_label"{% endif %}>
+  <div{% if row.bound.use_fieldset %} role="group" aria-labelledby="{{ row.bound.auto_id }}_label"{% if row.bound.aria_describedby %} aria-describedby="{{ row.bound.aria_describedby }}"{% endif %}{% endif %}>
     {{ row.bound }}
     {{ row.bound.errors }}
     {% if row.copied_file %}<input type="hidden" name="{{ row.source_name }}" value="{{ row.copied_from }}"><p class="br-help">{% blocktranslate with name=row.copied_file %}“{{ name }}” is copied along.{% endblocktranslate %}</p>{% endif %}

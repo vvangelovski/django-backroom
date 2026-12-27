@@ -271,6 +271,38 @@ class FormFeatureTests(AdminTestCase):
         self.assertContains(response, "(2 mistakes)", count=1, status_code=422)
         self.assertNotContains(self.client.get(self.url), "br-count")
 
+    def references(self, page):
+        """What each ``aria-describedby`` names, and whether that's on the page."""
+        names = " ".join(re.findall(r'aria-describedby="([^"]*)"', page)).split()
+        return {name: f' id="{name}"' in page for name in names}
+
+    @since(5, 2)
+    def test_a_field_in_parts_names_its_mistake_and_help(self):
+        field = Product._meta.get_field("offer_ends")
+        with mock.patch.object(field, "help_text", "In the shop's own time."):
+            data = self.product_data(offer_ends_0="nonsense", offer_ends_1="")
+            page = self.client.post(self.url, data).text
+        (group,) = re.findall(r'<div (role="group"[^>]*offer_ends[^>]*)>', page)
+        self.assertIn(
+            'aria-describedby="id_offer_ends_helptext id_offer_ends_error"', group
+        )
+        found = self.references(page)
+        self.assertEqual([name for name, is_there in found.items() if not is_there], [])
+
+    @since(5, 0)
+    def test_help_in_a_table_of_rows_is_tied_to_its_box(self):
+        field = OrderLine._meta.get_field("quantity")
+        with mock.patch.object(field, "help_text", "Cases, not bottles."):
+            page = self.client.get("/admin/shop/order/add/").text
+        found = self.references(page)
+        self.assertEqual(
+            {name: found[name] for name in found if "quantity" in name},
+            {
+                "id_lines-0-quantity_helptext": True,
+                "id_lines-__prefix__-quantity_helptext": True,
+            },
+        )
+
     def test_hidden_field_keeps_its_value(self):
         before = self.product.offer_ends
         response = self.client.post(

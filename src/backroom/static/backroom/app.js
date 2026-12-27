@@ -853,6 +853,12 @@
     }
   }
 
+  // Any button but the main one. On a Mac, Control and a click is a right-click, though most
+  // browsers report the main button.
+  function isSecondary(event) {
+    return event.button !== 0 || (event.ctrlKey && /^Mac/.test(navigator.platform));
+  }
+
   // A text box that searches the server. Follows the ARIA combobox pattern.
   class ComboboxController extends Controller {
     static targets = ["input", "value", "list", "status"];
@@ -955,7 +961,7 @@
         // Mousedown, because a click would blur the input first.
         option.addEventListener("mousedown", (event) => {
           event.preventDefault();
-          this.choose(option);
+          if (!isSecondary(event)) this.choose(option);
         });
         return option;
       });

@@ -8,7 +8,7 @@ from urllib.parse import parse_qsl
 
 from django.core.management import call_command
 from django.db.models import Count
-from shop.models import Order, Product
+from shop.models import Customer, Order, Product
 
 from .browser import BrowserTestCase
 
@@ -28,6 +28,18 @@ WATCH = """() => {
 COPY = """html => {
   const parts = { "text/html": new Blob([html], { type: "text/html" }) };
   return navigator.clipboard.write([new ClipboardItem(parts)]);
+}"""
+
+# How often a choice was changed, and what would be sent.
+COUNT_CHANGES = """() => {
+  window.changes = 0;
+  document.addEventListener("change", (event) => {
+    if (event.target.matches("select")) window.changes += 1;
+  });
+}"""
+CUSTOMER = """() => {
+  const select = document.querySelector("[name=customer]");
+  return [new FormData(select.form).getAll("customer"), window.changes];
 }"""
 
 
@@ -287,6 +299,80 @@ class TypingTests(BrowserTestCase):
         self.expect(box).to_have_value("")
         self.save()
         self.expect(self.page.get_by_text("Nothing was saved yet")).to_be_visible()
+
+    def open_customers(self):
+        """The box, the ID that's chosen, and one of the others in the open list."""
+        order = self.open_order()
+        self.page.evaluate(COUNT_CHANGES)
+        box = self.page.get_by_role("combobox", name="Customer")
+        self.expect(box).to_have_value(order.customer.company)
+        box.click()
+        other = Customer.objects.exclude(pk=order.customer_id).order_by("company")[0]
+        option = self.page.get_by_role("option", name=other.company, exact=True)
+        self.expect(option).to_be_visible()
+        return box, order.customer, other, option
+
+    def test_only_the_main_button_chooses(self):
+        for button in ["right", "middle"]:
+            with self.subTest(button=button):
+                box, customer, _, option = self.open_customers()
+                option.click(button=button)
+                self.expect(box).to_have_value(customer.company)
+                self.assertEqual(self.page.evaluate(CUSTOMER), [[str(customer.pk)], 0])
+                # The list is still there, for the keyboard too.
+                self.expect(option).to_be_visible()
+                self.expect(box).to_be_focused()
+                box.press("Escape")
+                self.expect(option).to_be_hidden()
+                self.expect(box).to_have_value(customer.company)
+        with self.subTest(button="left"):
+            box, _, other, option = self.open_customers()
+            option.click()
+            self.expect(box).to_have_value(other.company)
+            self.expect(option).to_be_hidden()
+            self.assertEqual(self.page.evaluate(CUSTOMER), [[str(other.pk)], 1])
+
+    def test_control_click_chooses_except_on_a_mac(self):
+        """There, it's how to right-click, but the browser reports the main button."""
+        for platform, chooses in [("MacIntel", False), ("Win32", True)]:
+            with self.subTest(platform=platform):
+                self.page.add_init_script(
+                    "Object.defineProperty(navigator, 'platform', "
+                    f"{{ get: () => '{platform}', configurable: true }})"
+                )
+                box, customer, other, option = self.open_customers()
+                option.click(modifiers=["Control"])
+                chosen = other if chooses else customer
+                self.expect(box).to_have_value(chosen.company)
+                self.assertEqual(
+                    self.page.evaluate(CUSTOMER), [[str(chosen.pk)], int(chooses)]
+                )
+
+    def test_a_tap_chooses(self):
+        context = self.browser.new_context(
+            base_url=self.live_server_url,
+            has_touch=True,
+            storage_state=self.page.context.storage_state(),
+        )
+        self.addCleanup(context.close)
+        self.page = context.new_page()
+        box, _, other, option = self.open_customers()
+        option.tap()
+        self.expect(box).to_have_value(other.company)
+        self.assertEqual(self.page.evaluate(CUSTOMER), [[str(other.pk)], 1])
+
+    def test_only_the_main_button_opens_what_was_found(self):
+        self.page.goto("/admin/")  # Its scripts have started then.
+        self.page.keyboard.press("Control+k")
+        box = self.page.get_by_role("combobox", name="Search pages and records")
+        box.press_sequentially("trout")
+        option = self.page.get_by_role("option", name="Smoked trout")
+        for button in ["right", "middle"]:
+            option.click(button=button)
+            self.expect(box).to_be_focused()
+            self.expect(option).to_be_visible()
+        option.click()
+        self.expect(self.heading("Smoked trout")).to_be_visible()
 
     def test_choices_stay_inside_a_small_window(self):
         self.page.set_viewport_size({"width": 640, "height": 400})

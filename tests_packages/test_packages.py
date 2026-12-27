@@ -1019,8 +1019,16 @@ class BrowserTests(BrowserTestCase):
         branch.click()
         self.expect(page.locator("li[role=option]")).to_have_text(["Quay"])
         branch.fill("Mole")
-        page.get_by_role("option", name="Mole").click()
+        mole = page.get_by_role("option", name="Mole")
+        made = []
+        page.on("request", lambda sent: sent.method == "POST" and made.append(sent.url))
+        for button in ["right", "middle"]:
+            mole.click(button=button)
+            self.expect(mole).to_be_visible()
+            self.assertEqual(made, [])
+        mole.click()
         self.expect(branch).to_have_value("Mole")
+        self.assertEqual(len(made), 1)
         others = page.get_by_role("combobox", name="Also to")
         others.fill("Lo")
         page.get_by_role("option", name="Loft").click()

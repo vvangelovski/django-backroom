@@ -244,6 +244,28 @@ class BrowserTests(RecordMixin, RoundTripMixin, BrowserTestCase):
         with self.lock:
             self.assertEqual({p.pk for p in obj.many_searched.all()}, {1, 2})
 
+    def test_only_the_main_button_adds_a_choice(self):
+        places = make_places()
+        obj = models.Relation.objects.create(name="One", raw=places[0])
+        obj.many_searched.set(places[:1])
+        self.open(obj)
+        field = self.page.locator("[data-field=many_searched]")
+        chips = field.locator(".br-chips li")
+        self.expect(chips).to_have_count(1)
+        field.get_by_role("combobox").fill("Place 2")
+        option = self.page.locator("li[role=option]", has_text="Place 2").first
+        for button in ["right", "middle"]:
+            with self.subTest(button=button):
+                option.click(button=button)
+                self.expect(option).to_be_visible()
+                self.expect(chips).to_have_count(1)
+        # Nothing is left of the clicks, also not in what's sent.
+        field.get_by_role("combobox").press("Escape")
+        self.assertEqual(self.save_page(), {})
+        field.get_by_role("combobox").fill("Place 2")
+        option.click()
+        self.expect(chips).to_have_count(2)
+
     def test_conditional_fields(self):
         obj = models.Conditional.objects.create(
             name="One",

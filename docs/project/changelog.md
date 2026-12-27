@@ -22,6 +22,7 @@
     was saved. Only a year typed with two digits is completed now.
 - A date field with `input_formats` of its own, such as `["%d.%m.%Y"]`, refused every date.
 - A list could open at its top after a save, if a picture in it was still loading when the row was clicked.
+- In a box that searches, a click with the right or the middle button chose the result under it.
 
 ## 0.1.0b7
 

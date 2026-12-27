@@ -1,39 +1,54 @@
 # Changelog
 
-## Not released yet
+## 0.1.0b9
 
-- **Fixed: a typed date could be saved with its day and month swapped,** such as 5/6/2027 as 6 May instead of 5 June.
-  It happened where the date boxes of a browser don't follow the language that it asks pages for: Chrome in English
-  that asks for German pages first, or on a computer set to another region. The box turned the date around on leaving it
-  or saving. It now keeps what the box showed. Reading 1/5/2027 without zeros and pasting follow the box as well.
-- **Fixed: a box that looks something up didn't tell screen readers that it was wrong,** neither after a mistake the
-  server found nor for text that names nothing. Now it does, and the message is read out with it.
-- Fixed: the mistake and the help of a field with several parts, such as a date with a time or radio buttons, weren't
-  tied to it for screen readers. The same for the help of a field in a table of rows.
-- Fixed: a pop-up had no name for screen readers until its page had loaded.
-- Fixed: check `backroom.W006` asked for `psycopg` or `redis` where it was installed and only failed to load, such as
-  `psycopg` without PostgreSQL's client library. Its hint now says what went wrong.
-- Fixed: a window that stays open all day kept old pages in memory, one for each time someone removed a row from a form
-  or left a pop-up with the browser's Back button.
-- Fixed: after removing a new row, the links in the list of mistakes above the form could lead to another row. Those of
-  the removed row are gone now.
+2026-12-27. Some faults could save a wrong date, or undo someone else's change. Update soon if one of these fits:
+
+- **You're on 0.1.0b8 and someone uses Firefox:** a year typed with two digits was saved as it was typed, so 01/02/26
+  became the year 26 instead of 2026. That came with 0.1.0b8.
+- **Someone's browser has date boxes that don't follow the language it asks pages for,** such as Chrome in English that
+  asks for German pages first, or on a computer set to another region. A typed date could be saved with its day and
+  month swapped: 5/6/2027 as 6 May instead of 5 June. The box turned the date around on leaving it or saving. It now
+  keeps what the box showed. Reading 1/5/2027 without zeros and pasting follow the box as well.
+- **Two people edit the same objects:** saving a second time could undo the other's change without a word. It happened
+  if they saved while you had the page open, and yours then came back for another reason: a mistake in a list you edit,
+  a permission you lost meanwhile, or the question about removing your own access. In the first two, that included
+  boxes you never touched. Now those keep what they saved, and you're asked about what you both changed.
+
+There's nothing to do before you update, and there are no new migrations. Updating doesn't repair values that were
+already saved wrongly. To find the years, filter for dates before the year 100. A swapped day and month can't be told
+from a right one.
+
+New:
+
 - [Going back to Django's admin](../guides/going-back.md): what to prepare before you switch, the steps, and what
   happens to forms that are open meanwhile.
-- **Fixed: saving a second time could undo someone else's change without a word.** It happened if they saved while you
-  had the page open, and yours then came back for another reason: a mistake in a list you edit, a permission you lost
-  meanwhile, or the question about removing your own access. In the first two, that included boxes you never touched.
-  Now those keep what they saved, and you're asked about what you both changed.
-- **Fixed: *Look up* and the add button of a form of your own,** if its widget names the site, as in
+- The most important browser tests also run in Firefox and WebKit now.
+
+Fixed:
+
+- *Look up* and the add button of a form of your own, if its widget names the site, as in
   `ForeignKeyRawIdWidget(rel, admin.site)`. With both admins side by side, they opened Django's list inside Backroom's
   page, and choosing a row there did nothing. Nothing wrong was saved.
-- **Fixed: in Firefox, a year typed with two digits was saved as it was typed.** 01/02/26 became the year 26 instead
-  of 2026. That came with 0.1.0b8. Saving with Enter right after the year sent the date from before it.
-- Fixed: in Firefox, a date pasted into a date box was ignored.
-- Fixed: in all browsers, Shift made a date box forget what was typed without zeros, such as 1/5/2027. Shift is part of
+- In Firefox, saving with Enter right after typing a year sent the date from before it, and a date pasted into a date
+  box was ignored.
+- In all browsers, Shift made a date box forget what was typed without zeros, such as 1/5/2027. Shift is part of
   the slash on many keyboards.
-- Fixed: Enter in the search for everything waits for the answer. If someone pressed Escape or clicked beside the search
+- Enter in the search for everything waits for the answer. If someone pressed Escape or clicked beside the search
   meanwhile, the page still opened. The same in a box that looks something up, where it could choose the first result.
-- Fixed: on a phone, Escape closed the menu behind the search for everything, and left the search open.
+- After removing a new row, the links in the list of mistakes above the form could lead to another row. Those of
+  the removed row are gone now.
+- A window that stays open all day kept old pages in memory, one for each time someone removed a row from a form
+  or left a pop-up with the browser's Back button.
+- On a phone, Escape closed the menu behind the search for everything, and left the search open.
+- For screen readers:
+  - A box that looks something up didn't say that it was wrong, neither after a mistake the server found nor for text
+    that names nothing. Now it does, and the message is read out with it.
+  - The mistake and the help of a field with several parts, such as a date with a time or radio buttons, weren't tied
+    to it. The same for the help of a field in a table of rows.
+  - A pop-up had no name until its page had loaded.
+- Check `backroom.W006` asked for `psycopg` or `redis` where it was installed and only failed to load, such as
+  `psycopg` without PostgreSQL's client library. Its hint now says what went wrong.
 
 ## 0.1.0b8
 

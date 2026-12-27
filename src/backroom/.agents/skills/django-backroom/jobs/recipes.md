@@ -19,6 +19,11 @@ it. Copy the shape, change the names. Open the guide only for what the recipe do
 | Figures and charts on the home page | `BACKROOM["HOME"]` | `docs/guides/home-page.md` |
 | Pages that keep up with others | On already. `BACKROOM["LIVE"]` | `docs/guides/live.md` |
 | How far an import is | `backroom.progress` | `docs/guides/progress.md` |
+| Long work that ends with a file to fetch | A model for the file, `backroom.progress` | `docs/guides/long-jobs.md` |
+| A PDF of an object, or of several | An action, with WeasyPrint | `docs/guides/pdf.md` |
+| Notes by colleagues on any object | A small app with a mixin | `docs/guides/notes.md` |
+| An export with other columns | A resource of django-import-export | `docs/guides/exports.md` |
+| To import a supplier's price list | A resource that checks the file | `docs/guides/price-lists.md` |
 
 ## Lists
 

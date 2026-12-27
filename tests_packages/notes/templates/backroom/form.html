@@ -1,0 +1,10 @@
+{% extends "backroom/form.html" %}
+{% block below %}
+  {{ block.super }}
+  {% if notes_url and original and not is_popup %}
+    <section class="br-section">
+      <h2>Notes</h2>
+      <turbo-frame id="notes" src="{{ notes_url }}">Loading…</turbo-frame>
+    </section>
+  {% endif %}
+{% endblock %}

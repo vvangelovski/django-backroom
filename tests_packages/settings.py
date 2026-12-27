@@ -66,6 +66,9 @@ if find_spec("django_celery_beat"):
     INSTALLED_APPS.append("django_celery_beat")
 if find_spec("allauth.mfa"):  # Since django-allauth 0.56.
     INSTALLED_APPS.append("allauth.mfa")
+if find_spec("weasyprint"):  # Only with new versions of Django and Python.
+    INSTALLED_APPS = ["notes", "shop", *INSTALLED_APPS]
+    PRIVATE_ROOT = Path(__file__).parent / "private"
 AUTHENTICATION_BACKENDS = [
     "axes.backends.AxesBackend",
     "django.contrib.auth.backends.ModelBackend",

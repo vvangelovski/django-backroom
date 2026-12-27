@@ -336,7 +336,7 @@ commands = [
 ]
 # The packages that Backroom has pages for.
 [tool.tox.env.packages]
-deps = ["Django~=6.1.0"]
+deps = ["Django~=6.1.0", "weasyprint", "pypdf"]
 dependency_groups = ["packages"]
 pass_env = ["PLAYWRIGHT_BROWSERS_PATH", "E2E_*"]
 commands = [["python", "tests_packages/manage.py", "test", "tests_packages"]]
@@ -365,7 +365,7 @@ pass_env = ["PLAYWRIGHT_BROWSERS_PATH", "E2E_*"]
 commands = [["python", "tests_packages/manage.py", "test", "tests_packages"]]
 # The oldest version that Django itself still supports.
 [tool.tox.env.packages52]
-deps = ["Django~=5.2.0", "django-celery-beat"]
+deps = ["Django~=5.2.0", "django-celery-beat", "weasyprint", "pypdf"]
 dependency_groups = ["packages"]
 pass_env = ["PLAYWRIGHT_BROWSERS_PATH", "E2E_*"]
 commands = [["python", "tests_packages/manage.py", "test", "tests_packages"]]

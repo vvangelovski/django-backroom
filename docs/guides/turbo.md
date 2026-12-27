@@ -308,6 +308,8 @@ One view shows the notes and takes new ones:
 It's an ordinary Django view: a redirect after saving, and the form again after a mistake.
 Turbo only needs the status 422 to tell a mistake from success.
 
+For notes on several models, use [the recipe](notes.md) with one table for all.
+
 ## Change one value in a list
 
 Click a status, choose another, save. Only that cell changes, so the search, the page and the

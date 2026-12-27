@@ -6,6 +6,9 @@ is, on every page they open, and says when it's done.
 
 ![Someone starts a check of products. A strip above the list counts up to 20 and then shows the result](../_static/screenshots/progress-moving.webp)
 
+[A recipe](long-jobs.md) has all the code of one such job, from the button to the file it makes. This page explains the
+parts.
+
 It doesn't run anything for you. Use what you have, be it Celery, Django's own tasks, a
 command or a thread. All it takes is that the work can write to the same database, and that
 `migrate` has run.

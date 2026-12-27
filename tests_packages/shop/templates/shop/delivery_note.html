@@ -1,0 +1,27 @@
+{% load i18n %}{% get_current_language as language %}<!doctype html>
+<html lang="{{ language }}">
+<head>
+  <meta charset="utf-8">
+  <title>Delivery note {{ order.pk }}</title>
+  <style>
+    @page { size: A4; margin: 2cm; @bottom-right { content: counter(page) " / " counter(pages); } }
+    body { font: 10pt sans-serif; }
+    table { width: 100%; border-collapse: collapse; }
+    thead { display: table-header-group; }  /* Again on each page. */
+    tr { break-inside: avoid; }
+    th, td { padding: 4pt; border-bottom: 0.5pt solid #999; text-align: left; }
+  </style>
+</head>
+<body>
+  <h1>Delivery note {{ order.pk }}</h1>
+  <p>{{ order.customer }}, {{ order.ordered }}</p>
+  <table>
+    <thead><tr><th>Product</th><th>Quantity</th></tr></thead>
+    <tbody>
+      {% for line in order.lines.all %}
+        <tr><td>{{ line.product }}</td><td>{{ line.quantity }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>

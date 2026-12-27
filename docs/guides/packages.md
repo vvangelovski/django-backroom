@@ -115,7 +115,8 @@ They can be combined on one class, as their own documentation describes.
 That's django-import-export's default, in Django's admin too. `"change"` or `"add"` closes it.
 
 **For files from others, such as price lists,** use [the recipe](price-lists.md). Without it, an import says nothing
-if a column is missing, and keeps the old values.
+if a column is missing, and keeps the old values. There's one [for exports](exports.md) too, with headings and columns
+people ask for.
 
 ### Boxes that search
 

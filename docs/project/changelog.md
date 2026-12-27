@@ -11,6 +11,8 @@
 - Fixed: the mistake and the help of a field with several parts, such as a date with a time or radio buttons, weren't
   tied to it for screen readers. The same for the help of a field in a table of rows.
 - Fixed: a pop-up had no name for screen readers until its page had loaded.
+- Fixed: check `backroom.W006` asked for `psycopg` or `redis` where it was installed and only failed to load, such as
+  `psycopg` without PostgreSQL's client library. Its hint now says what went wrong.
 - Fixed: a window that stays open all day kept old pages in memory, one for each time someone removed a row from a form
   or left a pop-up with the browser's Back button.
 - Fixed: after removing a new row, the links in the list of mistakes above the form could lead to another row. Those of

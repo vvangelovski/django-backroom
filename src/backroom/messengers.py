@@ -22,6 +22,7 @@ KEEPALIVE = {"idle": 30, "interval": 10, "count": 3}
 class Postgres:
     """Needs nothing else to run. Messages belong to one database."""
 
+    package = "psycopg"
     advice = (
         "If the database is behind a connection pooler, set "
         "BACKROOM['LIVE_DATABASE'] to one that isn't."
@@ -29,9 +30,6 @@ class Postgres:
 
     def is_possible(self):
         return connections["default"].vendor == "postgresql"
-
-    def is_installed(self):
-        return can_import("psycopg")
 
     def send(self, message):
         with connections["default"].cursor() as cursor:
@@ -62,13 +60,11 @@ class Postgres:
 class Redis:
     """For any database. Messages belong to one ``SECRET_KEY``."""
 
+    package = "redis"
     advice = "Look at BACKROOM['LIVE_REDIS']."
 
     def is_possible(self):
         return True
-
-    def is_installed(self):
-        return can_import("redis")
 
     def send(self, message):
         redis_client(conf.get("LIVE_REDIS")).publish(channel(), message)
@@ -96,12 +92,13 @@ class Redis:
             await client.aclose()
 
 
-def can_import(name):
+def import_error(name):
+    """Why a package can't be used: it's missing, or something in it doesn't work here."""
     try:
         __import__(name)
-    except ImportError:
-        return False
-    return True
+    except ImportError as error:
+        return error
+    return None
 
 
 def channel():

@@ -2,6 +2,7 @@
 
 import json
 import re
+import sys
 from datetime import timedelta
 from unittest import mock, skipIf
 
@@ -375,6 +376,25 @@ class StreamTests(AdminTestCase):
         with mock.patch.dict(connection.settings_dict, ATOMIC_REQUESTS=True):
             response = self.client.get("/admin/live/stream/?topic=x")
         self.assertEqual(response.status_code, 404)
+
+    @override_settings(BACKROOM={"LIVE": "stream", "LIVE_REDIS": "redis://localhost"})
+    def test_a_library_that_is_there_but_broken(self):
+        """Installing it won't help then, so the check says what's wrong with it."""
+        for error, is_told in [
+            (ModuleNotFoundError("No module named 'redis'", name="redis"), False),
+            (ModuleNotFoundError("No module named 'other'", name="other"), True),
+            (ImportError("cannot import name 'x' from 'redis'", name="redis"), True),
+            (ImportError("no pq wrapper available."), True),
+        ]:
+            broken = mock.Mock(**{"find_spec.side_effect": error})
+            finders = [broken, *sys.meta_path]
+            with self.subTest(error=error), mock.patch.dict(sys.modules):
+                for name in [n for n in sys.modules if n.split(".")[0] == "redis"]:
+                    del sys.modules[name]
+                with mock.patch.object(sys, "meta_path", finders):
+                    (warning,) = hints.check_stream(None)
+                self.assertIn("needs the package redis", warning.msg)
+                self.assertEqual(str(error) in (warning.hint or ""), is_told)
 
     @skipIf(
         connection.vendor == "postgresql" and django.VERSION >= (4, 2),

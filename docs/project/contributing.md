@@ -35,6 +35,7 @@ python manage.py test tests.test_forms --exclude-tag e2e
 | `tox -e django61` | The Python tests on one version of Django |
 | `tests_upgrade/journey.sh` | One shop and one database through every version of Django, in a browser. Not part of `tox` |
 | `tox -e goingback` | A small project goes from Django's admin to Backroom and back, until the package is gone, on one database and with processes of its own. Takes less than a minute. `tox -e goingback -- --django "5.2.*"` tries another Django, and `--keep` keeps the files |
+| `tox -e cleaninstall` | The wheel in an empty environment: its files, the ordinary work, and what happens without Pillow or Redis. `tox -e cleaninstall -- --django "5.2.*" --python python3.10` tries another pair. Needs `redis-server` for its last part |
 | `tox -e e2e` | The example shop in a real browser, with Playwright |
 | `tox -e axe` | [Accessibility](#accessibility): looks for mistakes with axe-core, on the most important pages. Needs Node |
 | `tox -e long` | One page that stays open for 50 rounds from a list to a form and back. What listens, runs or is held has to stay the same. `E2E_LONG_REPORT`, a path, gets the numbers, also of the memory. Not part of `tox`: a short version is in `e2e` |

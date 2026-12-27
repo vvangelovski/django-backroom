@@ -36,7 +36,8 @@ They only name what needs a look. For every page of every model, there's [a list
 `backroom.W006`
 : `LIVE` is `"stream"`, but something it needs is missing. That's either PostgreSQL as the default
   database with psycopg 3, or `LIVE_REDIS` with the package `redis`, and Django 4.2 or newer.
-  Pages ask every ten seconds instead. [Guide](../guides/instant-updates.md)
+  Pages ask every ten seconds instead. If the package is installed and only fails to load, the hint
+  says why. [Guide](../guides/instant-updates.md)
 
 `backroom.W008`
 : A form has a box whose scripts need the jQuery of Django's admin, which Backroom's pages don't

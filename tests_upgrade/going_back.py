@@ -199,10 +199,12 @@ class Person:
         self.opener = build_opener(ProxyHandler({}), HTTPCookieProcessor())
         self.address = None
 
-    def open(self, path, data=None):
+    def open(self, path, data=None, headers=()):
+        """``data`` is what a form sends, or the body itself."""
         url = self.address + path
-        body = urlencode(data, doseq=True).encode() if data is not None else None
-        request = Request(url, body, {"Referer": url})
+        if data is not None and not isinstance(data, bytes):
+            data = urlencode(data, doseq=True).encode()
+        request = Request(url, data, {"Referer": url, **dict(headers)})
         try:
             answer = self.opener.open(request)
         except HTTPError as error:
@@ -213,7 +215,7 @@ class Person:
             path=answer.url[len(self.address) :],
             content=content,
             charset="utf-8",
-            text=unescape(content.decode()),
+            text=unescape(content.decode(errors="replace")),
         )
 
     def go_to(self, address):
@@ -512,4 +514,5 @@ def main():
             shutil.rmtree(folder)
 
 
-main()
+if __name__ == "__main__":
+    main()

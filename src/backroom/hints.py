@@ -291,7 +291,12 @@ def check_stream(app_configs, **kwargs):
                 id="backroom.E008",
             )
         ]
-    if value == "stream" and not (is_on() and messengers.current().is_installed()):
+    if value != "stream":
+        return []
+    package = messengers.current().package
+    error = messengers.import_error(package)
+    if error or not is_on():
+        is_missing = isinstance(error, ModuleNotFoundError) and error.name == package
         needs = (
             "the package redis"
             if conf.get("LIVE_REDIS")
@@ -301,6 +306,11 @@ def check_stream(app_configs, **kwargs):
             checks.Warning(
                 f"BACKROOM['LIVE'] is 'stream', which needs {needs} and Django 4.2 or "
                 "later. Pages ask for changes every few seconds instead.",
+                hint=(
+                    f"{package} is installed, but importing it fails: {error}"
+                    if error and not is_missing
+                    else None
+                ),
                 id="backroom.W006",
             )
         ]

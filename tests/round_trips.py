@@ -14,6 +14,7 @@ admin, and it has to leave the same behind. ``django=DIFFERENT`` names what Djan
 wrong and Backroom doesn't, and fails once that isn't true any more.
 """
 
+import calendar
 import hashlib
 import re
 from html.parser import HTMLParser
@@ -74,9 +75,15 @@ class Forms(HTMLParser):
         elif tag == "select":
             self.select = {"name": attrs.get("name"), "off": is_disabled, "options": []}
             self.select["many"] = "multiple" in attrs
+            self.select["rows"] = rows_shown(attrs.get("size", ""))
+            self.select["group off"] = False
+        elif tag == "optgroup" and self.select is not None:
+            self.end_option()
+            self.select["group off"] = is_disabled
         elif tag == "option" and self.select is not None:
             self.end_option()
-            self.option = {"value": attrs.get("value"), "text": "", "off": is_disabled}
+            is_off = is_disabled or self.select["group off"]
+            self.option = {"value": attrs.get("value"), "text": "", "off": is_off}
             self.option["chosen"] = "selected" in attrs
         elif tag == "input" and not is_disabled:
             self.handle_input(attrs)
@@ -122,16 +129,27 @@ class Forms(HTMLParser):
                 self.add(area["name"], text.replace("\n", "\r\n"))
         elif tag == "option" and self.select is not None:
             self.end_option()
+        elif tag == "optgroup" and self.select is not None:
+            self.end_option()
+            self.select["group off"] = False
         elif tag == "select" and self.select is not None:
             self.end_option()
             select, self.select = self.select, None
             chosen = [o for o in select["options"] if o["chosen"]]
             if not select["many"]:
-                usable = [o for o in select["options"] if not o["off"]]
-                chosen = chosen[-1:] or usable[:1]
+                chosen = chosen[-1:]
+                # A closed one always shows an option. A list may have none chosen.
+                if not chosen and select["rows"] == 1:
+                    chosen = [o for o in select["options"] if not o["off"]][:1]
             for option in chosen:
                 if not option["off"] and not select["off"]:
                     self.add(select["name"], option["value"])
+
+
+def rows_shown(size):
+    """How many rows a select has that isn't ``multiple``."""
+    number = re.match(r"\s*\+?(\d+)", size)
+    return int(number[1]) or 1 if number else 1
 
 
 NUMBER = r"-?(\d+(\.\d+)?|\.\d+)([eE][-+]?\d+)?"
@@ -147,16 +165,37 @@ KINDS = {
 }
 
 
+def is_real_day(value):
+    """Whether a value that starts with a date names a day that exists, in any year."""
+    year, month, day = map(int, re.match(r"(\d+)-(\d+)-(\d+)", value).groups())
+    # The calendar repeats after 400 years, and Python's stops at 9999.
+    return year > 0 and day <= calendar.monthrange(2000 + year % 400, month)[1]
+
+
+def shortest(value):
+    """A date with a time, as a browser writes it: no seconds if they're zero."""
+    date, time = re.split("[T ]", value)
+    year, rest = date.split("-", 1)
+    if "." in time:
+        time = time.rstrip("0").rstrip(".")
+    if re.fullmatch(r"\d+:\d+:00", time):
+        time = time[:-3]
+    return f"{int(year):04}-{rest}T{time}"
+
+
 def shown(kind, value):
     """The value of a box, once the browser has read the one in the page."""
     if kind == "hidden":
         return re.sub(r"\r\n|\r|\n", "\r\n", value)
-    value = re.sub(r"[\r\n]", "", value)
-    if kind in ("email", "url", *KINDS):
-        value = value.strip()
+    if kind != "number":  # There, a blank or a line break leaves the box empty.
+        value = re.sub(r"[\r\n]", "", value)
+        if kind in ("email", "url", *KINDS):
+            value = value.strip()
     if kind in KINDS and not re.fullmatch(KINDS[kind], value):
         return ""
-    return value
+    if kind in ("date", "datetime-local") and not is_real_day(value):
+        return ""
+    return shortest(value) if kind == "datetime-local" else value
 
 
 def filled_in(response, holding=None):

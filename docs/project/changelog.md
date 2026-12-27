@@ -1,28 +1,37 @@
 # Changelog
 
-## Not released yet
+## 0.1.0b8
 
-- [`manage.py backroom_audit`](../reference/audit.md) lists every page of every model, whether Backroom or Django's admin draws it,
-  and why. It can write JSON too, to compare before and after an upgrade.
+2026-12-27. **Saving a form or a list could change values that nobody touched.** Our tests now compare the whole
+database before and after saving, beside Django's admin, and found these. Update soon if you have one of these:
+
+- **`USE_THOUSAND_SEPARATOR` and localized numbers,** in languages that write a thousand as 1.000, such as German or
+  Dutch. A whole number of -1000 was saved as -1, and other thousands were refused. A number with decimals that was
+  given `forms.NumberInput` went from 1.234,567 to 1234567. That one needs a number from 1,000 up that shows
+  exactly three decimals, and doesn't happen in the box that Django itself gives a localized `DecimalField` or `FloatField`.
+- **A PostgreSQL `ArrayField` of `TextField`:** an item with a comma was split in two, and one with several lines lost
+  its line breaks. These have a box for each item now, as the others do.
+- ***Save as new* with two inlines of one model:** rows of the second one were copied twice if it had `per_page`, and
+  its files were left out.
+- **`list_editable` with a `TextField`:** saving the list rewrote the line breaks in all of its rows.
+- **Dates before the year 100:** they moved to this century or the last one, such as 0026 to 2026, when anything on
+  their page was saved. Only a year typed with two digits is completed now.
+- **A date field with `input_formats` of its own,** such as `["%d.%m.%Y"]`: it refused every date.
+
+There's nothing to do before you update, and there are no new migrations. Updating doesn't repair values that were
+already saved wrongly.
+
+New:
+
 - [The sidebar folds](../guides/look.md#a-narrow-sidebar) to a strip of icons, which leaves a list more room. In a window less than
   1024 pixels wide it starts that way.
-- **Saving could change values that nobody touched.** Forms and lists are now compared with the whole database, before
-  and after saving, beside Django's admin. That found these:
-  - With `USE_THOUSAND_SEPARATOR` and a localized whole number, in languages that write a thousand as 1.000, such as
-    German or Dutch: -1000 was saved as -1, and other thousands were refused.
-  - With the same setting and languages, and a localized number with decimals that was given `forms.NumberInput`:
-    1.234,567 was saved as 1234567. Only numbers from 1,000 up that show exactly three decimals
-    were affected, and not in the box that Django gives a localized `DecimalField` or `FloatField` by itself.
-  - An item with a comma in a PostgreSQL `ArrayField` of `TextField` was split in two, and one with several lines lost
-    its line breaks. These have a box for each item now, as the others do.
-  - *Save as new* with two inlines of one model: rows of the second one were copied twice if it had `per_page`, and its
-    files were left out.
-  - `list_editable` with a `TextField`: saving the list rewrote the line breaks in all of its rows.
-  - Text with several kinds of line breaks got one kind for all of them, and so did all the items of an `ArrayField`.
-    Now text that nobody changed keeps each one, and so does each item, also if another one is added, changed or moved.
-  - A date before the year 100 moved to this century or the last one, such as 0026 to 2026, when anything on its page
-    was saved. Only a year typed with two digits is completed now.
-- A date field with `input_formats` of its own, such as `["%d.%m.%Y"]`, refused every date.
+- [`manage.py backroom_audit`](../reference/audit.md) lists every page of every model, whether Backroom or Django's admin draws it,
+  and why. It can write JSON too, to compare before and after an upgrade.
+
+Fixed:
+
+- Text with several kinds of line breaks got one kind for all of them, and so did all the items of an `ArrayField`.
+  Now text that nobody changed keeps each one, and so does each item, also if another one is added, changed or moved.
 - A date pasted over one that was just typed was replaced by the typed one on leaving the box or saving.
 - A list could open at its top after a save, if a picture in it was still loading when the row was clicked.
 - In a box that searches, a click with the right or the middle button chose the result under it.

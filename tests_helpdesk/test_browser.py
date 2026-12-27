@@ -18,7 +18,6 @@ class TogetherTests(HelpDesk, BrowserTestCase):
     is_live = True
 
     def setUp(self):
-        self.answer_one_at_a_time()
         patch = mock.patch.object(live, "POLL", 1)
         patch.start()
         self.addCleanup(patch.stop)

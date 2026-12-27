@@ -44,6 +44,7 @@ class BrowserTestCase(StaticLiveServerTestCase):
         cls.addClassCleanup(cls.browser.close)
 
     def setUp(self):
+        self.lock = self.answer_one_at_a_time()
         if not self.is_live:
             own = {**getattr(settings, "BACKROOM", {}), "LIVE": False}
             changed = override_settings(BACKROOM=own)
@@ -65,8 +66,9 @@ class BrowserTestCase(StaticLiveServerTestCase):
 
     def answer_one_at_a_time(self):
         """
-        For a page that asks for several things at once. They'd share one connection to
-        SQLite, which can't do that. Hold the lock to write to the database meanwhile.
+        All requests share one connection to SQLite, which can't do several things at once.
+        A page asks for several, and an earlier one may still be busy with a look-up. Hold
+        the lock to write to the database meanwhile.
         """
         lock = threading.RLock()
         answer = WSGIHandler.get_response

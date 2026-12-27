@@ -29,7 +29,6 @@ class ShopFilmTestCase(FilmTestCase):
 
 class DeskAnimations(ShopFilmTestCase):
     def setUp(self):
-        self.lock = self.answer_one_at_a_time()
         delay = mock.patch("desk.courier.DELAY", 0)
         delay.start()
         self.addCleanup(delay.stop)

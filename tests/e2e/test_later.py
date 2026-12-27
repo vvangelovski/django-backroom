@@ -24,7 +24,6 @@ class LaterTests(BrowserTestCase):
                 position=number + 1,
             )
         self.url = f"/admin/shop/order/{self.order.pk}/change/"
-        self.lock = self.answer_one_at_a_time()
         super().setUp()
         self.asked = []
         self.page.on(

@@ -17,7 +17,6 @@ from tests_roundtrips.base import RecordMixin, make_coded, make_places, utc
 class BrowserTests(RecordMixin, RoundTripMixin, BrowserTestCase):
     def setUp(self):
         self.use_own_media()
-        self.lock = self.answer_one_at_a_time()
         super().setUp()
 
     def open(self, obj, page="change"):

@@ -63,7 +63,6 @@ class ColdChainCamera(ExampleCamera):
         ):
             patch.__enter__()
             self.addCleanup(patch.__exit__, None, None, None)
-        self.lock = self.answer_one_at_a_time()
         super().setUp()
         self.simulation = Simulation(speed=20, seed=5)
         # Nothing happens by chance.

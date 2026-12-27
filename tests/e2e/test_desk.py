@@ -18,7 +18,6 @@ class DeskTests(BrowserTestCase):
         changed = mock.patch("desk.courier.DELAY", 0.3)
         changed.start()
         self.addCleanup(changed.stop)
-        self.lock = self.answer_one_at_a_time()
         super().setUp()
         self.page.set_default_timeout(8000)
         self.order = Order.objects.filter(status="shipped").first()

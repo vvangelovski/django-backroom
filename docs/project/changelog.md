@@ -1,5 +1,10 @@
 # Changelog
 
+## Not released yet
+
+- The package names the licences of what comes with it from others, beside MIT: BSD-2-Clause, ISC, OFL-1.1, Apache-2.0
+  and 0BSD. Their texts were already in it, and nothing has changed in what you may do with it.
+
 ## 0.1.0b9
 
 2026-12-27. Some faults could save a wrong date, or undo someone else's change. Update soon if one of these fits:

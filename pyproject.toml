@@ -8,7 +8,10 @@ version = "0.1.0b9"
 description = "A modern Django admin built on Turbo and Stimulus"
 dynamic = ["readme"]
 requires-python = ">=3.8"
-license = "MIT"
+# Backroom itself is under MIT. The rest is for what comes with it: Leaflet (BSD-2-Clause), the icons (ISC),
+# the typeface (OFL-1.1), DOMPurify inside Trix (Apache-2.0) and Idiomorph inside Turbo (0BSD). The whole
+# list is in src/backroom/static/backroom/vendor/README.md, and a test compares the two.
+license = "MIT AND BSD-2-Clause AND ISC AND OFL-1.1 AND Apache-2.0 AND 0BSD"
 license-files = [
   "LICENSE",
   "src/backroom/icons.LICENSE",

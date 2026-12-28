@@ -7,6 +7,7 @@ import backroom
 
 PACKAGE = Path(backroom.__file__).parent
 VENDOR = PACKAGE / "static/backroom/vendor"
+REPOSITORY = Path(__file__).parent.parent
 
 
 class LicenceTests(SimpleTestCase):
@@ -26,3 +27,32 @@ class LicenceTests(SimpleTestCase):
             {name for name in listed if "/" not in name},
             {path.name for path in VENDOR.glob("*.LICENSE")},
         )
+
+    def test_the_package_names_each_licence(self):
+        project = (REPOSITORY / "pyproject.toml").read_text("utf-8")
+        told = re.search(r'^license = "(.+)"$', project, re.M).group(1).split(" AND ")
+        text = (VENDOR / "README.md").read_text("utf-8")
+        # Such as "ISC and MIT, `icons.LICENSE`".
+        found = re.findall(r"(?:(\S+) and )?(\S+), `[\w./]+(?:\.LICENSE|\.txt)`", text)
+        self.assertEqual(
+            sorted(told),
+            sorted({"MIT", *(name for row in found for name in row if name)}),
+        )
+
+    def test_the_package_comes_with_each_licence(self):
+        project = (REPOSITORY / "pyproject.toml").read_text("utf-8")
+        patterns = re.search(
+            r"^license-files = \[(.+?)^\]", project, re.M | re.S
+        ).group(1)
+        told = {
+            path
+            for name in re.findall(r'"(.+)"', patterns)
+            for path in REPOSITORY.glob(name)
+        }
+        source = REPOSITORY / "src/backroom"
+        there = {
+            *source.rglob("*LICENSE*"),
+            *source.rglob("OFL*.txt"),
+            REPOSITORY / "LICENSE",
+        }
+        self.assertEqual(told, there)

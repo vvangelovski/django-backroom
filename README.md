@@ -212,5 +212,13 @@ data.
 
 ## Licence
 
-[MIT](LICENSE). What Backroom ships from others, such as Turbo and Stimulus, keeps
-[its own licence](src/backroom/static/backroom/vendor/README.md).
+Backroom is under the [MIT licence](LICENSE). What it ships from others
+[keeps its own](src/backroom/static/backroom/vendor/README.md):
+
+- Turbo, Stimulus, Trix and the base styles of Tailwind CSS: MIT. Trix has DOMPurify inside, which we use under
+  Apache-2.0, and Turbo has Idiomorph, which is under 0BSD.
+- Leaflet, for the maps: BSD-2-Clause.
+- The icons, from Lucide: ISC, and MIT for those that began in Feather.
+- The typeface, Golos Text: SIL Open Font License 1.1.
+
+All of them allow use in open source and in closed projects.

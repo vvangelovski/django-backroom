@@ -95,6 +95,9 @@ scripts, and look at the browser's console.
 `backroom.E013`
 : `page_labels` names something that isn't on our pages. [What it can name](../guides/apps.md#words)
 
+`backroom.E014`
+: [`SIDEBAR_COLOR`](settings.md#sidebar_color) is neither `"accent"` nor a colour written as `#rrggbb`.
+
 ## Notes
 
 `backroom.I001`

@@ -99,7 +99,7 @@ and files show what's stored:
 {% extends "backroom/base.html" %}
 {% load backroom %}
 {% block content %}
-  <h1>{{ title }}</h1>
+  <div class="br-page-header"><h1>{{ title }}</h1></div>
   <form method="post" enctype="multipart/form-data">
     {% csrf_token %}
     {% form form %}

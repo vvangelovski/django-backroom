@@ -1,7 +1,9 @@
 {% extends "backroom/base.html" %}{% load i18n l10n backroom %}
 {% block content %}
-<p class="mb-0.5"><a href="{% model_url 'change' object.pk %}">{{ object }}</a></p>
-<h1>{{ title }}</h1>
+<div class="br-page-header">
+  <p class="mb-0.5"><a href="{% model_url 'change' object.pk %}">{{ object }}</a></p>
+  <h1>{{ title }}</h1>
+</div>
 <h2 class="mt-6 mb-3">{% translate "Users" context "backroom" %}</h2>
 {% include "backroom/packages/_permissions.html" with holders=users_perms.items place="permissions_manage_user" label=_("Users") %}
 {% own_widgets user_form %}

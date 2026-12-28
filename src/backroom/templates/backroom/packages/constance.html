@@ -1,7 +1,7 @@
 {% extends "backroom/base.html" %}{% load i18n backroom %}
 {% block head %}{{ block.super }}{% project_media form.media %}{% endblock %}
 {% block content %}
-<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+<div class="br-page-header flex flex-wrap items-center justify-between gap-3">
   <h1>{{ title }}</h1>
   {% if has_history %}<a class="br-button" href="{% model_url 'history' %}">{% icon "history" %} {% translate "History" %}</a>{% endif %}
 </div>

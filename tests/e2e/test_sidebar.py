@@ -2,6 +2,7 @@
 
 from io import StringIO
 
+from django.conf import settings
 from django.core.management import call_command
 from django.test import override_settings
 
@@ -35,6 +36,22 @@ class SidebarTests(BrowserTestCase):
 
     def link(self, name):
         return self.nav.get_by_role("link", name=name, exact=True)
+
+    def test_a_colour_of_its_own_in_both_themes(self):
+        look = {**settings.BACKROOM, "ACCENT": "#7a2e3b", "SIDEBAR_COLOR": "#302161"}
+        with self.settings(BACKROOM=look):
+            self.page.goto("/admin/shop/order/")
+            choice = self.page.get_by_label("Theme")
+            choice.select_option("light")
+            # Dark enough already, so it's used as it is.
+            self.expect(self.sidebar).to_have_css("background-color", "rgb(48, 33, 97)")
+            self.expect(self.sidebar).to_have_css("color", "rgb(230, 234, 235)")
+            page_text = self.page.locator("h1").evaluate(
+                "e => getComputedStyle(e).color"
+            )
+            self.assertNotEqual(page_text, "rgb(230, 234, 235)")
+            choice.select_option("dark")
+            self.expect(self.sidebar).to_have_css("background-color", "rgb(33, 28, 58)")
 
     def test_with_the_keyboard(self):
         self.assert_folded(False)

@@ -93,10 +93,9 @@ class BackroomLoginView(LoginView):
 @login_not_required
 def theme_view(request):
     # A file rather than a <style> tag, so strict content policies allow it.
-    # Pages link to it with the colour in the URL, which makes caching safe.
-    response = HttpResponse(
-        theme.stylesheet(conf.get("ACCENT")), content_type="text/css"
-    )
+    # Pages link to it with the colours in the URL, which makes caching safe.
+    css = theme.stylesheet(conf.get("ACCENT"), conf.get("SIDEBAR_COLOR"))
+    response = HttpResponse(css, content_type="text/css")
     response["Cache-Control"] = "public, max-age=86400"
     return response
 
@@ -593,6 +592,7 @@ class BackroomSite:
             site_url = request.META["SCRIPT_NAME"]
         return {
             "accent": conf.get("ACCENT"),
+            "sidebar_color": conf.get("SIDEBAR_COLOR"),
             "environment": conf.environment(),
             "logo": conf.address(conf.get("LOGO")),
             "styles": [conf.address(path) for path in conf.get("STYLES")],

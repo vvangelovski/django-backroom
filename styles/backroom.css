@@ -239,6 +239,10 @@
   .br-link-button:hover {
     text-decoration-color: currentColor;
   }
+  /* The title, with the link back above it and the buttons beside it. */
+  .br-page-header {
+    @apply mb-4;
+  }
   /* Back up to the list. */
   .br-up {
     @apply inline-flex min-h-6 items-center gap-1.5 text-muted no-underline hover:text-ink hover:underline;

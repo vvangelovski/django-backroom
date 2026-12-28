@@ -1,7 +1,9 @@
 {% extends "backroom/base.html" %}{% load i18n tz backroom %}
 {% block content %}
-<p class="mb-0.5"><a href="{% model_url 'changelist' %}">{% translate "Back" context "backroom" %}</a></p>
-<h1 class="mb-5">{{ title }}</h1>
+<div class="br-page-header mb-5">
+  <p class="mb-0.5"><a href="{% model_url 'changelist' %}">{% translate "Back" context "backroom" %}</a></p>
+  <h1>{{ title }}</h1>
+</div>
 {% if action_list.object_list %}
 <div class="br-table-wrap" tabindex="0" role="region" aria-label="{{ title }}">
   <table class="br-table">

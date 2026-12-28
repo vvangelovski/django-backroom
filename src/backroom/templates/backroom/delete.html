@@ -1,6 +1,8 @@
 {% extends "backroom/base.html" %}{% load i18n %}
 {% block content %}
-<h1 class="mb-4">{{ title }}{% if object_name %}: <span class="text-muted">{{ object_name }}</span>{% endif %}</h1>
+<div class="br-page-header">
+  <h1>{{ title }}{% if object_name %}: <span class="text-muted">{{ object_name }}</span>{% endif %}</h1>
+</div>
 {% if subtitle %}<p class="text-muted wrap-anywhere">{{ subtitle }}</p>{% endif %}
 {% block above %}{% endblock %}
 {% if perms_lacking %}

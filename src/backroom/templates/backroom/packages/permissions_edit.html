@@ -1,7 +1,9 @@
 {% extends "backroom/base.html" %}{% load i18n backroom %}
 {% block content %}
-<p class="mb-0.5"><a href="{% model_url 'permissions' object.pk %}">{% translate "Object permissions" %}</a></p>
-<h1 class="mb-4">{{ object }}: <span class="text-muted">{% firstof user_obj group_obj %}</span></h1>
+<div class="br-page-header">
+  <p class="mb-0.5"><a href="{% model_url 'permissions' object.pk %}">{% translate "Object permissions" %}</a></p>
+  <h1>{{ object }}: <span class="text-muted">{% firstof user_obj group_obj %}</span></h1>
+</div>
 <form method="post" novalidate data-turbo="false">
   {% csrf_token %}
   {{ form.non_field_errors }}

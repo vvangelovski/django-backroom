@@ -1151,6 +1151,9 @@
   .br-link-button:hover {
     text-decoration-color: currentColor;
   }
+  .br-page-header {
+    margin-bottom: calc(var(--br-space) * 4);
+  }
   .br-up {
     display: inline-flex;
     min-height: calc(var(--br-space) * 6);

@@ -25,3 +25,13 @@ class StylingTests(TestCase):
                 self.assertRegex(styles, rf"{re.escape(name)}(?![\w-])")
                 if not name.startswith("--") and name not in unused:
                     self.assertRegex(pages, rf"\b{name}(?![\w-])")
+
+    def test_every_title_is_in_a_page_header(self):
+        folder = ROOT / "src/backroom/templates/backroom"
+        for path in folder.rglob("*.html"):
+            page = path.read_text()
+            # card.html is for the pages without a menu, such as logging in.
+            if "<h1" in page and path.name != "card.html":
+                with self.subTest(path.name):
+                    before = page[: page.index("<h1")]
+                    self.assertIn('<div class="br-page-header', before)

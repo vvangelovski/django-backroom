@@ -53,6 +53,14 @@ def check_settings(app_configs, **kwargs):
                 id="backroom.E001",
             )
         )
+    color = conf.get("SIDEBAR_COLOR")
+    if color and not re.fullmatch(r"accent|#[0-9a-fA-F]{6}", str(color)):
+        problems.append(
+            checks.Error(
+                "BACKROOM['SIDEBAR_COLOR'] must be \"accent\" or a colour written as #rrggbb.",
+                id="backroom.E014",
+            )
+        )
     value = conf.get("ENVIRONMENT")
     is_pair = isinstance(value, (list, tuple)) and len(value) == 2
     if value and not isinstance(value, str) and not (is_pair and value[1] in LABELS):

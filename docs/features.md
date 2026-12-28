@@ -74,7 +74,7 @@ same: look at the stored version before you save again, above all if you added r
 | | Django's admin | Backroom | |
 | --- | --- | --- | --- |
 | [The home page](guides/home-page.md) | A list of models | Figures, charts and tables that update themselves | One function |
-| [Your colours and logo](guides/look.md) | Templates and a stylesheet | Two settings, for light and dark. More with [your own styles](guides/styling.md) | `ACCENT`, `LOGO` |
+| [Your colours and logo](guides/look.md) | Templates and a stylesheet | Three settings, for light and dark. More with [your own styles](guides/styling.md) | `ACCENT`, `SIDEBAR_COLOR`, `LOGO` |
 | [The menu](guides/look.md#sidebar) | All apps and models, by name | Your groups, order, links and icons | `SIDEBAR` |
 | Telling staging from production | A template | [A label on every page](guides/deploying.md#telling-staging-from-production) | `ENVIRONMENT` |
 | [Your own additions to a page](guides/templates.md) | Templates, for one app or model or all | The same, with blocks that keep their names | A template |

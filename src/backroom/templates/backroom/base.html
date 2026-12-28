@@ -16,7 +16,7 @@
   {% endif %}<script src="{% static 'backroom/early.js' %}" data-turbo-track="reload"></script>
   <link rel="stylesheet" href="{% static 'backroom/fonts.css' %}" data-turbo-track="reload">
   <link rel="stylesheet" href="{% static 'backroom/app.css' %}" data-turbo-track="reload">
-  <link rel="stylesheet" href="{% url 'admin:backroom_theme' %}?{{ accent|urlencode }}" data-turbo-track="reload">
+  <link rel="stylesheet" href="{% url 'admin:backroom_theme' %}?{{ accent|urlencode }}{% if sidebar_color %}&amp;{{ sidebar_color|urlencode }}{% endif %}" data-turbo-track="reload">
   <script src="{% static 'backroom/vendor/turbo.js' %}" defer data-turbo-track="reload"></script>
   <script src="{% static 'backroom/vendor/stimulus.js' %}" defer data-turbo-track="reload"></script>
   <script src="{% static 'backroom/app.js' %}" defer data-turbo-track="reload"></script>

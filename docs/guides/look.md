@@ -24,6 +24,24 @@ the name in it.
 
 The theme follows the system. Everyone can choose light or dark in the sidebar.
 
+## A coloured sidebar
+
+```python
+BACKROOM = {
+    "ACCENT": "#7a2e3b",
+    "SIDEBAR_COLOR": "accent",
+}
+```
+
+![A list of orders beside a sidebar in dark red](../_static/screenshots/sidebar-color.webp)
+
+The sidebar gets a deep shade of your brand colour, and a quieter one in the dark theme. What's inside
+is derived from it: the text, the lines, the search button and the page you're on. For
+another colour than the brand's, write it as `#rrggbb`. A colour that's too light for white text is
+darkened until it can be read.
+
+Use a [`LOGO`](#look) that can be seen on a dark background, because it's one in both themes.
+
 ## Anything else
 
 For another typeface, a denser list or one field that has to stand out, add a stylesheet.

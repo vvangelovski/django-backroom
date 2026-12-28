@@ -13,6 +13,7 @@ versions, and other `br-` classes and Tailwind's don't. Stop at the first step t
 ```python
 BACKROOM = {
     "ACCENT": "#7a2e3b",  # #rrggbb. Both themes, links and backgrounds follow from it.
+    "SIDEBAR_COLOR": "accent",  # A sidebar in a deep shade of it. Or #rrggbb. Optional.
     "LOGO": "shop/logo.svg",  # A static file, or a full address.
     "STYLES": ["shop/admin.css"],  # Loaded after ours.
     "ENVIRONMENT": "Staging",  # A label on every page. Leave it out in production.
@@ -22,7 +23,8 @@ BACKROOM = {
 ```
 
 - `ACCENT` comes first. Don't set `--br-brand` or `--br-accent` by hand: `ACCENT` also makes sure
-  that they can be read.
+  that they can be read. The same for the sidebar's colours: `SIDEBAR_COLOR` works them out. The logo
+  has to be readable on a dark background then.
 - `SIDEBAR` replaces the whole menu. Models that you leave out are still on the home page and in
   the search box.
 - Icon names are in `docs/guides/look.md`. Check W005 names a wrong one.
@@ -64,6 +66,7 @@ Ours is in cascade layers, so any rule of the project's wins. **`!important` is 
   }
   ```
 
+- `.br-page-header` is around the title of a page, with the link back and the buttons beside it.
 - `td.field-status` is a cell of the list, `.br-field.field-status` the row of the form.
 
 | For | Names |

@@ -1,7 +1,7 @@
 {% extends "backroom/base.html" %}{% load i18n l10n backroom %}
 {% block head %}{{ block.super }}{% if needs_load %}<meta name="turbo-visit-control" content="reload">{% endif %}{{ form_media }}{% endblock %}
 {% block content %}
-<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+<div class="br-page-header flex flex-wrap items-center justify-between gap-3">
   <h1>{{ title }}</h1>
   <div class="flex flex-wrap items-center gap-2.5">{% block links %}
     {% for label, url, attributes in links %}<a href="{{ url }}"{{ attributes }}>{{ label }}</a>{% endfor %}

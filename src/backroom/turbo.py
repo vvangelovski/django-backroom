@@ -41,7 +41,8 @@ FILES = [
 
 def version():
     parts = [static(f"backroom/{name}") for name in FILES]
-    parts += [str(conf.get("ACCENT")), *(conf.address(p) for p in conf.get("STYLES"))]
+    parts += [str(conf.get("ACCENT")), str(conf.get("SIDEBAR_COLOR"))]
+    parts += [conf.address(path) for path in conf.get("STYLES")]
     return digest("backroom.version", "".join(parts))[:8]
 
 

@@ -1,5 +1,6 @@
 import datetime
 import html
+import itertools
 import re
 from unittest import mock
 
@@ -457,6 +458,37 @@ class ThemeTests(SimpleTestCase):
                         theme.contrast(colours["accent"][1], theme.DARK_SURFACE), 4.5
                     )
 
+    def test_any_sidebar_colour_stays_readable(self):
+        def shades(css):
+            found = re.findall(r"--br-sidebar-(\w+): light-dark\((.+), (.+)\);", css)
+            for mode in (1, 2):
+                yield {pair[0]: theme._parse(pair[mode]) for pair in found}
+
+        steps = range(0, 256, 51)
+        for colour in itertools.product(steps, repeat=3):
+            for accent in ("#7a2e3b", "#ffe600", theme._hex(colour)):
+                for shade in shades(theme.stylesheet(accent, theme._hex(colour))):
+                    # What app.css has for text in the dark theme.
+                    text = theme._parse("#e6eaeb")
+                    for behind in ("panel", "surface", "hover", "chosen"):
+                        for front in (text, shade["muted"], shade["accent"]):
+                            ratio = theme.contrast(front, shade[behind])
+                            self.assertGreaterEqual(ratio, 4.5, (colour, behind))
+                    for behind in ("panel", "surface"):
+                        edge = theme.contrast(shade["control"], shade[behind])
+                        self.assertGreaterEqual(edge, 3, (colour, behind))
+
+    def test_sidebar_has_a_colour_only_if_asked(self):
+        plain = theme.stylesheet("#7a2e3b")
+        self.assertNotIn("sidebar", plain)
+        same = theme.stylesheet("#7a2e3b", "accent")
+        self.assertEqual(same, theme.stylesheet("#7a2e3b", "#7a2e3b"))
+        self.assertTrue(same.startswith(plain))
+        with self.settings(BACKROOM={"SIDEBAR_COLOR": "#302161"}):
+            self.assertContains(self.client.get("/admin/theme.css"), "#302161")
+            page = self.client.get("/admin/login/")
+            self.assertContains(page, "theme.css?%230b6157&amp;%23302161")
+
     def test_served_without_logging_in(self):
         response = self.client.get("/admin/theme.css")
         self.assertEqual(response["Content-Type"], "text/css")
@@ -490,13 +522,20 @@ class SettingsTests(AdminTestCase):
         self.assertEqual(check_settings(None), [])
         bad = {
             "ACCENT": "red",
+            "SIDEBAR_COLOR": "purple",
             "COLOUR": 1,
             "SIDEBAR": [{"title": "x", "items": ["shop.Nope", {"label": "y"}]}],
         }
         with self.settings(BACKROOM=bad):
             self.assertEqual(
                 [problem.id for problem in check_settings(None)],
-                ["backroom.W001", "backroom.E001", "backroom.E002", "backroom.E003"],
+                [
+                    "backroom.W001",
+                    "backroom.E001",
+                    "backroom.E014",
+                    "backroom.E002",
+                    "backroom.E003",
+                ],
             )
 
     def test_registered_site_is_left_alone(self):

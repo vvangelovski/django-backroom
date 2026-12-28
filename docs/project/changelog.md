@@ -2,6 +2,11 @@
 
 ## Not released yet
 
+- [`SIDEBAR_COLOR`](../guides/look.md#a-coloured-sidebar): a sidebar in a deep shade of your brand colour, or in another
+  colour, with everything in it readable in both themes. Without it, nothing looks different.
+- [`br-page-header`](../guides/styling.md#a-strip-behind-the-title), a class for the top of every page, for styles of your
+  own. The title used to be directly inside `#main` on most pages. If your styles have `#main > h1`, or
+  count on the element around it, use the class instead.
 - The package names the licences of what comes with it from others, beside MIT: BSD-2-Clause, ISC, OFL-1.1, Apache-2.0
   and 0BSD. Their texts were already in it, and nothing has changed in what you may do with it.
 

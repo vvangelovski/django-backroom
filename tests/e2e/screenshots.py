@@ -11,6 +11,7 @@ from pathlib import Path
 from unittest import mock
 
 from django import forms
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.management import call_command
 from django.db.models import Count
@@ -67,6 +68,12 @@ class Screenshots(CameraTestCase):
         page.mouse.wheel(0, 3000)
         page.wait_for_timeout(300)
         self.shoot("phone-form")
+
+    def test_coloured_sidebar(self):
+        self.page.set_viewport_size({"width": 1280, "height": 700})
+        with self.settings(BACKROOM={**settings.BACKROOM, "SIDEBAR_COLOR": "accent"}):
+            self.page.goto("/admin/shop/order/")
+            self.shoot("sidebar-color")
 
     def test_before_and_after(self):
         """The same ``OrderAdmin`` in both admins, for the README."""
@@ -299,6 +306,7 @@ class StyleScreenshots(CameraTestCase):
         for name, heading in [
             ("theme", "A theme"),
             ("sidebar", "A dark sidebar"),
+            ("header", "A strip behind the title"),
             ("dense", "A denser list"),
         ]:
             # Wide enough that no name needs a second line.

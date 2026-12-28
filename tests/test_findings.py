@@ -15,6 +15,7 @@ from unittest import mock
 
 from desk.models import PackedLine
 from django import forms
+from django.conf import settings
 from django.contrib import admin
 from django.contrib.admin.models import LogEntry
 from django.contrib.admin.widgets import (
@@ -478,9 +479,10 @@ class LastRoundTests(AdminTestCase):
         url = "/admin/shop/product/add/"
         old = self.client.post(url, {}, headers={"X-Backroom-Version": "old"})
         self.assertIn("X-Backroom-Outdated", old.headers)
-        with self.settings(BACKROOM={"ACCENT": "#123456"}):
-            changed = turbo.version()
-        self.assertNotEqual(changed, turbo.version())
+        for look in ({"ACCENT": "#123456"}, {"SIDEBAR_COLOR": "accent"}):
+            with self.settings(BACKROOM={**settings.BACKROOM, **look}):
+                changed = turbo.version()
+            self.assertNotEqual(changed, turbo.version())
         new = self.client.post(url, {}, headers={"X-Backroom-Version": turbo.version()})
         self.assertNotIn("X-Backroom-Outdated", new.headers)
 

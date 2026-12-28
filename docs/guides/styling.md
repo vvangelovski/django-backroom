@@ -18,6 +18,7 @@ always win,** without `!important` and however short they are.
 | You want to change | Use |
 | --- | --- |
 | The main colour, the logo | [`ACCENT` and `LOGO`](look.md) |
+| The colour of the sidebar | [`SIDEBAR_COLOR`](look.md#a-coloured-sidebar) |
 | The typeface, corners, spacing, any other colour | [A variable](#variables) |
 | How one kind of thing looks, such as buttons or tables | [A class](#classes) |
 | One field, one column, or the pages of one model | [Its name](#names-of-fields-and-models) |
@@ -60,7 +61,37 @@ For a typeface that isn't on every computer, add the file to your static files a
 ![A light list of orders beside a dark sidebar](../_static/screenshots/style-sidebar.webp)
 
 `color-scheme` picks the dark one of [each pair of colours](#light-and-dark) for
-everything inside. For a colour of your own, set `--br-panel` in the same rule.
+everything inside. For a sidebar in your brand colour, or in another one, there's
+[a setting](look.md#a-coloured-sidebar) that works out all of its shades.
+
+### A strip behind the title
+
+```css
+#main:has(> .br-page-header) {
+  --side: 2rem;
+  padding: 0 var(--side) 4rem;
+}
+.br-page-header {
+  margin: 0 calc(-1 * var(--side)) 1.25rem;
+  padding: 0.9rem var(--side);
+  background: var(--br-panel);
+  border-bottom: 1px solid var(--br-line);
+}
+.br-message:has(~ .br-page-header) {
+  margin-top: 1.25rem;
+}
+@media (width < 48rem) {
+  #main:has(> .br-page-header) {
+    --side: 1rem;
+  }
+}
+```
+
+![A list of orders. Its title and the button to add one are on a grey strip](../_static/screenshots/style-header.webp)
+
+`.br-page-header` is around the title, the link back above it and the buttons beside it, on every
+page of ours. `#main` is the page beside the sidebar. The rule sets the space around it, so that the strip knows how
+far to reach.
 
 ### A denser list
 
@@ -151,6 +182,7 @@ These keep their names and their purpose. Use them to change how something looks
 | `br-section` | A group of fields or a part of a page, starting with an `<h2>` or `<legend>` |
 | `br-field` | A label and its field, side by side on a wide screen |
 | `br-field-invalid` | With it: there's a mistake |
+| `br-page-header` | The top of a page: its title, with the link back and the buttons that go with it |
 | `br-up` | A link back above the title |
 | `br-required` | On a label: adds the star |
 | `br-help` | Small grey text |
@@ -167,6 +199,8 @@ These keep their names and their purpose. Use them to change how something looks
 | `br-inline` | The rows of one inline |
 | `br-form-buttons` | The bar with *Save* at the bottom of a form |
 | `br-dashboard` | The figures and charts on the home page |
+
+The page itself, beside the sidebar, is `#main`.
 
 You'll find more `br-` classes in the HTML. Those aren't in this list because we want to be
 free to change them. [Forms and tables](templates-and-scripts.md#forms) has examples to

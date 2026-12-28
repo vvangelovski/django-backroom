@@ -50,6 +50,9 @@ PAGE_LABELS = (
 DEFAULTS = {
     # Brand colour, as #rrggbb. The whole palette is derived from it.
     "ACCENT": "#0b6157",
+    # "accent" for a sidebar in a deep shade of ACCENT, or another colour as #rrggbb.
+    # Without one, it's a light grey, or a dark one in the dark theme.
+    "SIDEBAR_COLOR": None,
     # Static file path or URL. The site header text is used without one.
     "LOGO": None,
     # Which copy of the site this is, such as "Staging", shown at the top of each page.

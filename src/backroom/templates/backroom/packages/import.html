@@ -1,8 +1,10 @@
 {% extends "backroom/base.html" %}{% load i18n backroom %}
 {% block head %}{{ block.super }}<meta name="turbo-cache-control" content="no-cache">{% project_media form.media %}{% endblock %}
 {% block content %}
-<p class="mb-0.5"><a href="{% model_url 'changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a></p>
-<h1 class="mb-4">{{ title }}</h1>
+<div class="br-page-header">
+  <p class="mb-0.5"><a href="{% model_url 'changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a></p>
+  <h1>{{ title }}</h1>
+</div>
 {% if confirm_form %}
 <p>{% translate "Nothing is stored yet. Check what will change, then confirm." %}</p>
 {% else %}

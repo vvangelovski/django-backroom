@@ -16,6 +16,13 @@ Default: `"#0b6157"`
 
 Your brand colour, written as `#rrggbb`. See [](../guides/look.md).
 
+## `SIDEBAR_COLOR`
+
+Default: `None`, for a light grey, or a dark one in the dark theme
+
+`"accent"` for a sidebar in a deep shade of `ACCENT`, or another colour written as `#rrggbb`. See
+[](../guides/look.md#a-coloured-sidebar).
+
 ## `LOGO`
 
 Default: `None`

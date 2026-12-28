@@ -290,6 +290,8 @@ class ScriptTests(LocaleTestCase):
         self.box("company").evaluate("(box) => (box.form.noValidate = true)")
         self.save()
         self.expect(self.page.locator("#id_company_error")).to_be_visible()
+        # The list of problems takes the focus a moment after it's there.
+        self.expect(self.page.locator("[data-br-problems-target=link]")).to_be_focused()
         self.assertEqual(self.box("contact").input_value(), self.ACCENTS)
         self.box("company").focus()
         self.keyboard.type(self.ACCENTS)

@@ -2486,10 +2486,19 @@
   @media (max-height: 20rem) {
     .br-selection-bar {
       bottom: 0px;
-      flex-wrap: nowrap;
-      overflow-x: auto;
+      row-gap: var(--br-space);
       padding-block: var(--br-space);
-      white-space: nowrap;
+    }
+    .br-selection-bar > [role="status"] {
+      flex-grow: 1;
+    }
+    .br-selection-bar label {
+      min-width: 0px;
+      flex: 1 1 9rem;
+    }
+    .br-selection-bar label select {
+      min-width: 0px;
+      flex: 1;
     }
   }
   :is(.br-button, .br-link-button):disabled {

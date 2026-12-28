@@ -948,9 +948,20 @@
       scroll-padding-bottom: 9.5rem;
     }
   }
+  /* On more than one line where it doesn't fit on one, or its button would be out of sight. */
   @media (max-height: 20rem) {
     .br-selection-bar {
-      @apply bottom-0 flex-nowrap overflow-x-auto py-1 whitespace-nowrap;
+      @apply bottom-0 gap-y-1 py-1;
+    }
+    .br-selection-bar > [role="status"] {
+      @apply grow;
+    }
+    /* Shares its line with the button. */
+    .br-selection-bar label {
+      @apply min-w-0 flex-[1_1_9rem];
+    }
+    .br-selection-bar label select {
+      @apply min-w-0 flex-1;
     }
   }
   :is(.br-button, .br-link-button):disabled {

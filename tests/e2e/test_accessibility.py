@@ -3,6 +3,7 @@ Working with the keyboard alone, and what a page tells a screen reader. What onl
 judge is in docs/project/contributing.md, "With a screen reader".
 """
 
+import re
 from io import StringIO
 from urllib.parse import parse_qs
 
@@ -397,6 +398,26 @@ class KeyboardTests(KeyboardTestCase):
         self.assert_fits("its mistakes")
         self.expect(page.locator("form [role=alert] a").first).to_be_focused()
         self.tab_to(self.button("Save"))
+
+    def test_ticked_rows_when_zoomed_in(self):
+        """All of the bar is in sight, and it leaves room for the rows."""
+        page = self.page
+        bar = page.locator(".br-selection-bar")
+        action, run = bar.get_by_label("Action"), bar.get_by_role("button", name="Run")
+        clear = bar.get_by_role("button", name="Clear selection")
+        for size in [ZOOMED, {"width": 481, "height": 320}]:
+            page.set_viewport_size(size)
+            page.goto("/admin/shop/product/")
+            for box in ["Select Ajvar", "Select all on this page"]:
+                with self.subTest(size=size, box=box):
+                    page.get_by_role("checkbox", name=box).check()
+                    for part in [bar.get_by_role("status"), action, run, clear]:
+                        self.expect(part).to_be_in_viewport(ratio=1)
+                    height = bar.bounding_box()["height"]
+                    self.assertLessEqual(height, size["height"] / 2)
+        action.select_option("publish")
+        run.click()
+        self.expect(page.get_by_text(re.compile(r"^\d+ published\.$"))).to_be_visible()
 
     def assert_fits(self, what):
         wide = "document.documentElement.scrollWidth - innerWidth"

@@ -9,6 +9,8 @@
   count on the element around it, use the class instead.
 - The package names the licences of what comes with it from others, beside MIT: BSD-2-Clause, ISC, OFL-1.1, Apache-2.0
   and 0BSD. Their texts were already in it, and nothing has changed in what you may do with it.
+- In a very low window, such as a page zoomed in to 400% or a phone on its side, "Run" could be out of sight after
+  ticking rows. The bar now takes a second or third line where it needs one.
 
 ## 0.1.0b9
 

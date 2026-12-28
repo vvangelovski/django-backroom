@@ -1,14 +1,26 @@
 # Changelog
 
-## Not released yet
+## 0.1.0b10
+
+2026-12-28. A small one. Nothing here changes what is saved, and there are no new migrations. Look before you update if
+this fits:
+
+- **Your own styles count on where the title is,** such as `#main > h1`. The title used to be directly inside `#main` on
+  most pages, and now there's an element around it. Use its class,
+  [`br-page-header`](../guides/styling.md#a-strip-behind-the-title), instead.
+
+New:
 
 - [`SIDEBAR_COLOR`](../guides/look.md#a-coloured-sidebar): a sidebar in a deep shade of your brand colour, or in another
   colour, with everything in it readable in both themes. Without it, nothing looks different.
-- [`br-page-header`](../guides/styling.md#a-strip-behind-the-title), a class for the top of every page, for styles of your
-  own. The title used to be directly inside `#main` on most pages. If your styles have `#main > h1`, or
-  count on the element around it, use the class instead.
+- `br-page-header`, a class for the top of every page, for styles of your own.
 - The package names the licences of what comes with it from others, beside MIT: BSD-2-Clause, ISC, OFL-1.1, Apache-2.0
   and 0BSD. Their texts were already in it, and nothing has changed in what you may do with it.
+- [A security policy](https://github.com/vvangelovski/django-backroom/security/policy): how to report a hole privately,
+  and which versions get corrections.
+
+Fixed:
+
 - In a very low window, such as a page zoomed in to 400% or a phone on its side, "Run" could be out of sight after
   ticking rows. The bar now takes a second or third line where it needs one.
 

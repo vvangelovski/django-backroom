@@ -210,6 +210,9 @@ Django's. If you use Django's admin just as it comes, its upgrades are easy alre
 and Backroom, the smallest `ModelAdmin` that shows it, and what happens in each admin. Leave out private
 data.
 
+**Found a security hole?**
+[Report it privately](https://github.com/vvangelovski/django-backroom/security/advisories/new), not in an issue.
+
 ## Licence
 
 Backroom is under the [MIT licence](LICENSE). What it ships from others

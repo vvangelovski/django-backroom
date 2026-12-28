@@ -1,4 +1,9 @@
-# django-backroom
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/_static/logo-dark.svg">
+    <img alt="django-backroom" src="docs/_static/logo.svg" width="284" height="70">
+  </picture>
+</h1>
 
 **Keep your `ModelAdmin` classes. Give your team an admin built for working together.**
 
